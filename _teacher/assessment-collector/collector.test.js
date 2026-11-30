@@ -13,7 +13,7 @@ const plain = x => JSON.parse(JSON.stringify(x));
 
 const SCHOOL = 'grange.outwood.com';
 const base = (over = {}) => ({
-  school: SCHOOL, courseId: '111', courseName: '9X/Cs1', section: '', year: 'Y9', academicYear: '2026/27',
+  school: SCHOOL, courseId: '111', courseName: '9X/Cs1', year: 'Y9', academicYear: '2026/27',
   work: 'Y9/Python/L6_Assessment/1_Python_Assessment.html', kind: 'assessment', workId: '222', date: '2026-11-26', ...over,
 });
 const row = (over = {}) => ({ ...base(), version: '5', score: 62, ...over });
@@ -111,6 +111,13 @@ describe('snapshots', () => {
   it('rejects a base carrying anything extra', () => {
     expect(validateSnapshot(snapshot({ base: { ...base(), names: ['A'] } }), SCHOOL, CONFIG).error).toMatch(/unexpected field: names/);
     expect(validateSnapshot(snapshot({ base: { ...base(), score: 1 } }), SCHOOL, CONFIG).error).toMatch(/unexpected field: score/);
+  });
+  // Sections hold teachers' names: no longer kept, and ignored from a hub that still sends one.
+  it('drops a class section instead of storing it', () => {
+    const v = validateSnapshot(snapshot({ base: { ...base(), section: 'Mr Teacher - W45' } }), SCHOOL, CONFIG);
+    expect(v.error).toBeUndefined();
+    expect(JSON.stringify(v.rows)).not.toMatch(/section|Mr Teacher/);
+    expect(validateRow(row({ section: 'Mr Teacher' }), SCHOOL)).toMatch(/unexpected field: section/);
   });
   it("won't let a snapshot carry another assignment's rows", () => {
     expect(validateSnapshot(snapshot({ workId: '999' }), SCHOOL, CONFIG).error).toBe('row from another assignment');

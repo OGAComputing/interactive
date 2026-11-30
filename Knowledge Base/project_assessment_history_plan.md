@@ -35,7 +35,8 @@ A trust-wide history of Computing scores, kept without student names or IDs, so 
 
 From the DPIA (Step 6); each one has a test.
 
-- **Allowed fields only:** school, courseId, courseName, section, year, academicYear, work (page path), kind, version, workId, date, score. The collector rejects anything else.
+- **Allowed fields only:** school, courseId, courseName, year, academicYear, work (page path), kind, version, workId, date, score. The collector rejects anything else. The class **section** was dropped on 2026-11-30, after the first pilot send: teachers put their own names there ("Mr Houlton - W45, F5"), which is staff data the DPIA doesn't cover. The collector ignores it from an older hub.
+- **Owned classes only:** a teacher's hub sends only classes they own, so a co-taught class is shared by its owner if they opt in, not by a colleague.
 - **Date only:** the date the assignment was set, the same for the whole class. No times, so no row can be matched to a student by when it was saved.
 - **No IDs:** submission and student IDs are dropped in the browser. Rows are shuffled before sending.
 - **Who sent it:** the collector checks every request's ID token with Google (the hub's client, unexpired, a verified address at a school taking part), and keeps no teacher identity: the token is dropped, and the hourly limit counts under a one-way hash, for an hour.
@@ -51,7 +52,7 @@ From the DPIA (Step 6); each one has a test.
 After the sign-in grade sync, in the background (the work is wrapped in try/catch, with a 30 s limit per request):
 
 1. If `COLLECTOR_URL` is empty, the teacher's school isn't in `SCHOOLS`, they haven't opted in, there's no usable ID token (unexpired, nonce matching), or the hub is in `?demo`: stop.
-2. List the teacher's active classes (`teacherId=me`) and each class's hub-made assignments from the last 400 days, with each one's link (→ page path) and creation date.
+2. List the active classes the teacher owns (`teacherId=me`, then `ownerId` = their Google ID) and each class's hub-made assignments from the last 400 days, with each one's link (→ page path) and creation date.
 3. One Drive search per class for the evidence files (`ogaCourse`), as `syncClass` does; group them by assignment, keeping each submission's best score, then drop the submission ID.
 4. Build a **snapshot** per assignment: `base` (the fields the whole class shares) + `scores` (`[score, version]` pairs, shuffled) + a hash. `kind` = `assessment` when the page's `type:` is Assessment (from `activities.json`), else `classwork`. `version` = the file's `ogaLver` (set by assessment pages), else empty.
 5. Leave out snapshots the collector already accepted or rejected with the same hash (its answers are kept in localStorage `oga_hist_sent_<sub>`). POST the rest, 25 at a time, as `text/plain` with no cookies: `{ v: 1, idToken, snapshots }`. Stop at the first refusal (off, hourly limit) and try again at the next sign-in.

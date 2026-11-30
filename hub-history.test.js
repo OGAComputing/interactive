@@ -41,7 +41,7 @@ describe('page paths, years and dates', () => {
 });
 
 describe('anonymous snapshots', () => {
-  const course = { id: '111', name: '9X/Cs1', section: 'Computing' };
+  const course = { id: '111', name: '9X/Cs1', section: 'Mr Teacher - W45' };
   const work = { id: '222', creationTime: '2026-11-26T09:12:00Z' };
   const path = 'Y9/Python/L6_Assessment/1_Python_Assessment.html';
   const snap = (files, random = () => 0, kind = 'classwork') => buildSnapshot({ school: 'grange.outwood.com', course, work, path, kind, files, random });
@@ -51,13 +51,13 @@ describe('anonymous snapshots', () => {
     expect(rows).toEqual([{ score: 70, version: '5' }, { score: 20, version: '' }]);
   });
 
-  it('holds only the allowed fields, and nothing that identifies a student', () => {
+  it("holds only the allowed fields, nothing that identifies a student, and no teacher's name", () => {
     const s = snap([file('sub-1', 81, { ogaLver: '5', ogaCourse: '111', ogaWork: '222', ogaLtask: '3/5' }), file('sub-2', 44)], () => 0, 'assessment');
     expect(Object.keys(s).sort()).toEqual(['base', 'hash', 'scores', 'workId']);
-    expect(Object.keys(s.base).sort()).toEqual(['academicYear', 'courseId', 'courseName', 'date', 'kind', 'school', 'section', 'work', 'workId', 'year']);
+    expect(Object.keys(s.base).sort()).toEqual(['academicYear', 'courseId', 'courseName', 'date', 'kind', 'school', 'work', 'workId', 'year']);
     expect(s.base).toMatchObject({ school: 'grange.outwood.com', year: 'Y9', academicYear: '2026/27', date: '2026-11-26', kind: 'assessment', workId: '222' });
     expect([...s.scores].sort()).toEqual([[44, ''], [81, '5']]);
-    expect(JSON.stringify(s)).not.toMatch(/sub-|T09|3\/5/);
+    expect(JSON.stringify(s)).not.toMatch(/sub-|T09|3\/5|Mr Teacher/);
   });
 
   it('is null when nobody has a score', () => {
@@ -171,7 +171,7 @@ describe('contribute', () => {
       random: () => 0,
       log: () => {},
       listAll: async url => {
-        if (url.includes('/courses?')) return [{ id: '111', name: '9X/Cs1', section: '' }];
+        if (url.includes('/courses?')) return [{ id: '111', name: '9X/Cs1', ownerId: 'u1' }, { id: '555', name: '8q/Cs2', ownerId: 'someone-else' }];
         if (url.includes('/courseWork?')) return [
           { id: '222', creationTime: '2026-11-26T09:00:00Z', associatedWithDeveloper: true, materials: [{ link: { url: link } }] },
           { id: '333', creationTime: '2026-11-26T09:00:00Z', associatedWithDeveloper: false, materials: [{ link: { url: link } }] },
@@ -193,6 +193,7 @@ describe('contribute', () => {
     expect(Object.keys(body).sort()).toEqual(['idToken', 'snapshots', 'v']);
     expect(body.idToken).toBe(idToken);
     expect(body.snapshots.map(s => s.workId)).toEqual(['222']);
+    expect(body.snapshots.map(s => s.base.courseId)).toEqual(['111']);   // not the co-taught 555
     expect(body.snapshots[0].scores.map(s => s[0]).sort()).toEqual([30, 60]);
     expect(JSON.stringify(body.snapshots)).not.toMatch(/"a"|"b"|ogaSub|t@grange|token-123/);
   });
@@ -216,7 +217,7 @@ describe('contribute', () => {
   it('sends in batches and stops at the first refusal, to try again next time', async () => {
     const works = Array.from({ length: BATCH + 5 }, (_, i) => ({ id: String(1000 + i), creationTime: '2026-11-26T09:00:00Z', associatedWithDeveloper: true, materials: [{ link: { url: link } }] }));
     const files = works.map(w => file('s' + w.id, 50, { ogaWork: w.id }));
-    const listAll = async url => (url.includes('/courses?') ? [{ id: '111', name: '9X', section: '' }] : url.includes('/courseWork?') ? works : files);
+    const listAll = async url => (url.includes('/courses?') ? [{ id: '111', name: '9X', ownerId: 'u1' }] : url.includes('/courseWork?') ? works : files);
     const d = deps({ listAll });
     expect(await contribute(d)).toEqual({ sent: BATCH + 5 });
     expect(d.requests.map(r => r.body.snapshots.length)).toEqual([BATCH, 5]);

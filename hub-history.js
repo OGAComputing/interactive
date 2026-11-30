@@ -133,7 +133,7 @@ export function buildSnapshot({ school, course, work, path, kind, files, random 
     school,
     courseId: String(course.id),
     courseName: String(course.name || '').slice(0, 100),
-    section: String(course.section || '').slice(0, 100),
+    // Not the class's section: teachers put their own names there (staff data, DPIA R6).
     year,
     academicYear: academicYearOf(date),
     work: path,
@@ -209,7 +209,9 @@ async function run(d) {
 
   const kinds = kindsByPath(await d.getActivities());
   const since = new Date(d.now() - LOOKBACK_DAYS * 86400000).toISOString();
-  const courses = await d.listAll('https://classroom.googleapis.com/v1/courses?teacherId=me&courseStates=ACTIVE&fields=courses(id,name,section),nextPageToken', 'courses');
+  // Only classes this teacher owns: a co-taught class is its owner's to share, if they opt in.
+  const courses = (await d.listAll('https://classroom.googleapis.com/v1/courses?teacherId=me&courseStates=ACTIVE&fields=courses(id,name,ownerId),nextPageToken', 'courses'))
+    .filter(c => String(c.ownerId || '') === String(me.sub));
 
   const snapshots = [];
   for (const course of courses) {

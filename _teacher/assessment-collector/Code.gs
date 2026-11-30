@@ -52,8 +52,11 @@ const CONFIG = {
   maxRequestsPerHour: 30,
 };
 
-const FIELDS = ['school', 'courseId', 'courseName', 'section', 'year', 'academicYear',
+// No class section: teachers put their own names there (staff data, DPIA R6). Dropped
+// 2026-11-30; a hub still sending it has it ignored (DROPPED_FIELDS).
+const FIELDS = ['school', 'courseId', 'courseName', 'year', 'academicYear',
   'work', 'kind', 'version', 'workId', 'date', 'score'];
+const DROPPED_FIELDS = ['section'];
 const BASE_FIELDS = FIELDS.filter(k => k !== 'version' && k !== 'score');
 
 // ── Pure functions ──────────────────────────────────────────────────────────────────
@@ -122,15 +125,12 @@ function validateRow(row, school) {
   for (const k of Object.keys(TEXT_RE)) {
     if (typeof row[k] !== 'string' || !TEXT_RE[k].test(row[k])) return 'bad ' + k;
   }
-  for (const k of ['courseName', 'section']) {
-    if (typeof row[k] !== 'string' || row[k].length > 100) return 'bad ' + k;
-  }
+  if (typeof row.courseName !== 'string' || row.courseName.length > 100) return 'bad courseName';
   const score = row.score;
   if (typeof score !== 'number' || !isFinite(score) || score < 0 || score > 100) return 'bad score';
   const out = {};
   FIELDS.forEach(k => { out[k] = row[k]; });
   out.courseName = row.courseName.replace(/[\x00-\x1f]/g, ' ').trim();
-  out.section = row.section.replace(/[\x00-\x1f]/g, ' ').trim();
   out.score = Math.round(score);
   return out;
 }
@@ -145,7 +145,7 @@ function validateSnapshot(s, school, config) {
   const fail = error => ({ workId: workId, hash: hash, error: error });
   if (!hash) return fail('bad snapshot hash');
   if (!s.base || typeof s.base !== 'object' || Array.isArray(s.base)) return fail('bad snapshot base');
-  const extra = Object.keys(s.base).filter(k => BASE_FIELDS.indexOf(k) < 0);
+  const extra = Object.keys(s.base).filter(k => BASE_FIELDS.indexOf(k) < 0 && DROPPED_FIELDS.indexOf(k) < 0);
   if (extra.length) return fail('unexpected field: ' + extra.join(', '));
   if (!Array.isArray(s.scores) || !s.scores.length || s.scores.length > config.maxRows) return fail('bad snapshot scores');
   const rows = [];
