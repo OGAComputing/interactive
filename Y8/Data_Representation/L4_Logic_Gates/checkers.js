@@ -175,7 +175,8 @@ export const BUILDS = {
   notOut: [
     { id: 'nand', build: { g1: 'AND', g2: 'NOT', 'g1.0': 'A', 'g1.1': 'B' } },
     { id: 'nor',  build: { g1: 'OR', g2: 'NOT', 'g1.0': 'A', 'g1.1': 'B' } },
-    { id: 'nota', build: { g1: 'AND', g2: 'NOT', 'g1.0': 'A', 'g1.1': 'A' } },
+    // No NOT A target (1100): in this layout it needs A on both inputs of the first gate, which no student
+    // would think of (Nick, 2026-11-30: "I don't think it is solvable?").
   ],
   three: [
     { id: 'sprinkler', text: 'The sprinkler turns on when it is morning OR evening, AND the soil is dry.', ins: { A: 'morning', B: 'evening', C: 'soil dry' }, q: 'sprinkler on', build: { g1: 'OR', g2: 'AND', 'g1.0': 'A', 'g1.1': 'B', 'g2.1': 'C' } },

@@ -95,7 +95,7 @@ describe('scenarios and build items', () => {
   });
   it('every build item works, fits its layout and differs from the others in its pool where it must', () => {
     for (const [id, list] of Object.entries(BUILDS)) {
-      expect(list.length).toBeGreaterThanOrEqual(3);
+      expect(list.length).toBeGreaterThanOrEqual(id === 'notOut' ? 2 : 3);   // notOut: NAND and NOR are the only fair targets
       for (const it of list) {
         for (const g of slotIds(id)) expect(fits(id, g, it.build[g])).toBe(true);
         expect(circuitColumn(id, it.build, id !== 'one')).toMatch(/^[01]+$/);
@@ -226,6 +226,12 @@ describe('ladders', () => {
     expect(pExpr('notIn', { g1: 'NOT', g2: 'AND' })).toBe('NOT A');
     expect(pExpr('three', { g1: 'OR', g2: 'AND' })).toBe('A OR B');
     expect(outWithP('three', { g1: 'OR', g2: 'AND' })).toBe('P AND C');
+  });
+  it('every build from a table uses both inputs once (no NOT A that needs A on both inputs)', () => {
+    for (const it of BUILDS.notOut) {
+      expect(new Set([it.build['g1.0'], it.build['g1.1']])).toEqual(new Set(['A', 'B']));
+      expect(['1100', '1010']).not.toContain(circuitColumn('notOut', it.build, true));
+    }
   });
   it('cooldowns grow 5, 10, 15', () => {
     expect([1, 2, 3, 7].map(cooldownSeconds)).toEqual([5, 10, 15, 15]);
