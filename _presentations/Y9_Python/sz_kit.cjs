@@ -17,11 +17,19 @@ const requireGlobal = (name) => {
 };
 const pptxgen = requireGlobal('pptxgenjs');
 
+// Rules 2 and 3 of ppt-guidelines.md §9 (sentence-case labels, cover titles, unique titles, dashed green lines):
+// shared with the Y10 kit in ../deck_rules.cjs.
+const { isCapsLabel, caseLabel, placeTitles, uniqueTitles: uniqueTitlesIn } = require('../deck_rules.cjs');
+
 // fonts: { head, body, mono } to swap the typefaces (other units use Google fonts; Y9 keeps Cambria / Calibri / Consolas).
 // palette: overrides any of P's colours below, so another unit can have its own look (Y9 keeps the defaults).
 // template: true for the deck template only (it shows one ISYS example; a lesson needs 1–3 phrases, see ../isys.cjs).
 // isysMax: 4 only where Nick has allowed a lesson a fourth phrase (ppt-guidelines.md §10).
-function createDeck({ title, footerText, author = 'Nicholas Houlton', station: startState = 'none', fonts = {}, palette = {}, template = false, isysMax = 3 }) {
+// hub: { card, year, topic } puts "Before the lesson: assign it on the hub" on the hidden teacher slide 1, with
+//   screenshots of the hub's buttons (hub/*.png, from the hub's ?demo mode). card = the lesson card's title on the hub
+//   (activities.json), e.g. { card: 'The Drone — Functions', year: 'Year 9', topic: 'Python' }.
+// light: overrides any of the light theme's colours (L below), so a unit has its own light look.
+function createDeck({ title, footerText, author = 'Nicholas Houlton', station: startState = 'none', fonts = {}, palette = {}, light = {}, template = false, isysMax = 3, hub = null }) {
 // ── Palette ─────────────────────────────────────────────────────────────────
 // Approved: charcoal / gold / off-white. Station Zero adds phosphor green (story text only)
 // and alarm red (error messages only).
@@ -36,6 +44,18 @@ const P = {
   ...palette,
 };
 const HEAD = fonts.head || 'Cambria', BODY = fonts.body || 'Calibri', MONO = fonts.mono || 'Consolas';
+// ── Light theme (ppt-guidelines.md §9) ─────────────────────────────────────
+// Builders draw in the dark palette P; write() then turns every teaching slide light with these colours
+// (../theme_light.py), by role. Story slides (SZ_COVER: title, chapter card, story so far, the hidden teacher
+// slide) stay dark. A unit passes its own light colours, so each keeps its own look: Y9 warm cream and hazard
+// gold, Y8 pastel blue and indigo. Every text colour here reaches 4.5:1 on bg, card and code.
+// DECK_THEME=dark builds the old all-dark deck (for comparison only).
+const L = {
+  bg: 'FAF6EC', card: 'F1EADB', code: 'EFEAE0', hl: 'F6E3B0', lineFill: 'C9BFA8',
+  ink: '1E1E24', muted: '55524C', dim: '5F5B53', accentText: '8A5A00', accentLine: '8A5A00', border: '6E4700',
+  str: '8C4400', int: '0A5585', fn: '6B2C91', ok: '1B6E35', red: 'B3261E', line: 'A39880',
+  ...light,
+};
 const THEME = {
   name: 'Station Zero',
   headFontFace: HEAD, bodyFontFace: BODY,
@@ -57,8 +77,8 @@ pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
 
 // ── Layouts ─────────────────────────────────────────────────────────────────
 const footer = (color) => ([
-  { text: { text: footerText, options: {
-    x: M, y: 6.98, w: 6, h: 0.3, fontFace: BODY, fontSize: 12, color, charSpacing: 2, margin: 0 } } },
+  { text: { text: caseLabel(footerText), options: {
+    x: M, y: 6.98, w: 6, h: 0.3, fontFace: BODY, fontSize: 12, color, margin: 0 } } },
 ]);
 const titlePh = (color) => ({ placeholder: { options: {
   name: 'title', type: 'title', x: M, y: 0.45, w: 10.3, h: 0.85,
@@ -74,7 +94,9 @@ pres.defineSlideMaster({
   objects: [...footer(P.paperDim), titlePh(P.ink)],
   slideNumber: { x: 12.2, y: 6.98, w: 0.55, h: 0.3, fontFace: BODY, fontSize: 12, color: P.paperDim, align: 'right' },
 });
-pres.defineSlideMaster({ title: 'SZ_COVER', background: { color: P.deep }, objects: [] });
+// Cover slides draw their own big title, but it still goes in the title placeholder (Rule 3: screen readers
+// and the Slides outline list slides by title): coverTitle() moves the placeholder to where the slide wants it.
+pres.defineSlideMaster({ title: 'SZ_COVER', background: { color: P.deep }, objects: [titlePh(P.off)] });
 
 // ── Station state ───────────────────────────────────────────────────────────
 // The slides decay with the story (README.md, "Station state"). Damage is drawn only in the frame:
@@ -125,11 +147,12 @@ station(startState);
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 let slideNo = 0;
-const sections = new Set(), masterOf = new WeakMap();
+const sections = new Set(), masterOf = new WeakMap(), sectionOf = new WeakMap();
 function newSlide(master, section, title) {
   if (!sections.has(section)) { pres.addSection({ title: section }); sections.add(section); }
   const s = pres.addSlide({ masterName: master, sectionTitle: section });
   masterOf.set(s, master);
+  sectionOf.set(s, section);
   slideNo++;
   drawStation(s, master);
   if (title) s.addText(title, { placeholder: 'title' });
@@ -166,7 +189,25 @@ function addIcon(s, kind, pos = {}) {
     altText: { clarity: 'Clarity of learning intentions', info: 'New information', practice: 'Deliberate practice',
       recall: 'Recap and recall', feedback: 'Feedback' }[kind] });
 }
-function text(s, t, o) { s.addText(t, { isTextBox: true, margin: 0, fontFace: BODY, color: P.off, ...o }); }
+// A short label (letter-spaced, or under 16pt, in capitals) is drawn at 16pt+ in sentence case (Rule 2).
+// Bigger capitals in the story (WARDEN shouting) and anything monospace are left alone.
+function text(s, t, o) {
+  if (isCapsLabel(t) && !/mono|consolas|courier/i.test(o.fontFace || BODY) && (o.charSpacing || (o.fontSize || 18) < 16)) {
+    t = caseLabel(t);
+    o = { ...o, fontSize: Math.max(16, o.fontSize || 16), charSpacing: 0 };
+  }
+  s.addText(t, { isTextBox: true, margin: 0, fontFace: BODY, color: P.off, ...o });
+}
+// The slide's title, drawn where a cover slide wants it (Rule 3): runs = [{ text, options }] (a kicker line, the big
+// title, a subtitle), rect = { x, y, w, h }. Must come straight after newSlide(), so it is first in reading order.
+// The title must differ from every other slide's: 'Chapter 5 / The Drone' and 'Chapter 5 · Back in / The Drone'.
+const titleAt = new Map();   // slide number (1-based) → rect
+function coverTitle(s, runs, rect) {
+  const n = pres.slides.indexOf(s) + 1;
+  s.addText(runs.map((r, i) => ({ text: caseLabel(r.text), options: { breakLine: i < runs.length - 1, ...r.options } })),   // a run may say breakLine: false
+    { placeholder: 'title', valign: 'top' });
+  titleAt.set(n, rect);
+}
 function box(s, o) {
   s.addShape(o.r ? pres.shapes.ROUNDED_RECTANGLE : pres.shapes.RECTANGLE, {
     x: o.x, y: o.y, w: o.w, h: o.h, fill: { color: o.fill },
@@ -232,7 +273,8 @@ function codePanel(s, lines, o) {
 function terminal(s, lines, o) {
   const size = o.size || 20, lh = o.lh || size * 1.6 / 72, pad = 0.25;
   const story = o.story;
-  const h = o.h || lines.length * lh + pad * 2 + (o.label ? 0.35 : 0);
+  // o.h is a minimum: a longer story log stretches the panel instead of spilling out below it
+  const h = Math.max(o.h || 0, lines.length * lh + pad * 2 + (o.label ? 0.35 : 0));
   box(s, { x: o.x, y: o.y, w: o.w, h, fill: story ? P.termBg : P.outBg, line: story ? P.termLine : P.line, r: 0.08,
     name: o.name || 'terminal' });
   let y = o.y + pad;
@@ -306,34 +348,40 @@ function recallCards(s, questions, reveal) {
       const ox = q.code?.length ? x + 3.0 : x + 0.25, oy = by;
       q.opts.forEach((o, j) => {
         const right = reveal && q.a.startsWith('ABC'[j]);
-        text(s, [{ text: 'ABC'[j] + '   ', options: { bold: true, color: right ? P.ok : (reveal ? P.gold : P.pillInk) } },
+        // the right answer carries a tick as well as green (Rule 1)
+        text(s, [{ text: (right ? '✓ ' : '') + 'ABC'[j] + '   ', options: { bold: true, color: right ? P.ok : (reveal ? P.gold : P.pillInk) } },
           { text: o, options: { color: right ? P.ok : (reveal ? P.muted : P.ink), bold: right,
             fontFace: q.optsMono ? MONO : BODY } }],
-          { x: ox, y: oy + j * 0.36, w: q.code?.length ? 0.75 : 3.3, h: 0.36, fontSize: 18, valign: 'middle' });
+          { x: right ? ox - 0.28 : ox, y: oy + j * 0.36, w: (q.code?.length ? 0.75 : 3.3) + (right ? 0.28 : 0), h: 0.36,
+            fontSize: 18, valign: 'middle' });
       });
     }
     if (reveal && side) {
-      text(s, [{ text: q.a, options: { bold: true, color: P.ok, fontSize: 22, fontFace: q.aMono ? MONO : BODY, breakLine: true } },
-        { text: q.why, options: { color: P.muted, fontSize: 18, italic: true, fontFace: q.whyMono ? MONO : BODY } }],
+      text(s, [{ text: '✓ ', options: { bold: true, color: P.ok, fontSize: 22 } },
+        { text: q.a, options: { bold: true, color: P.ok, fontSize: 22, fontFace: q.aMono ? MONO : BODY, breakLine: true } },
+        { text: q.why, options: { color: P.muted, fontSize: 18, fontFace: q.whyMono ? MONO : BODY } }],
         { x: x + 3.55, y: by, w: CARD.w - 3.75, h: q.code.length * 0.33 + 0.2, valign: 'middle' });
     } else if (reveal && q.type === 'write') {
       const ay = by + (q.code?.length || 0) * 0.33 + (q.code?.length ? 0.28 : 0.05);
-      text(s, [{ text: q.a, options: { bold: true, color: P.ok, fontSize: 22,
-        fontFace: q.aMono ? MONO : BODY } }, { text: '   ' + q.why, options: { color: P.muted, fontSize: 18,
+      text(s, [{ text: '✓ ', options: { bold: true, color: P.ok, fontSize: 22 } }, { text: q.a, options: { bold: true, color: P.ok, fontSize: 22,
+        fontFace: q.aMono ? MONO : BODY } }, { text: '  ' + q.why, options: { color: P.muted, fontSize: 16,   // 16: room for the ✓ on one line
         fontFace: q.whyMono ? MONO : BODY } }],
         { x: x + 0.25, y: ay, w: CARD.w - 0.5, h: 0.4, valign: 'middle' });
     }
     if (reveal && q.type === 'mcq') {
       const wx = q.code?.length ? x + 3.85 : x + 3.65;
-      text(s, q.why, { x: wx, y: by, w: x + CARD.w - 0.2 - wx, h: 1.08, fontSize: 18, italic: true,
+      text(s, q.why, { x: wx, y: by, w: x + CARD.w - 0.2 - wx, h: 1.08, fontSize: 18,
         color: P.muted, valign: 'middle' });
     }
   });
 }
 
+// The kicker and the chapter name together are the slide's title ('Chapter 5 · Back in / The Drone'), so the
+// chapter card and its "back in" card have different titles.
+const kickerRun = (t) => ({ text: t, options: { fontFace: BODY, fontSize: 16, bold: true, color: P.gold } });
+const bigRun = (t, size) => ({ text: t, options: { fontFace: HEAD, fontSize: size, bold: true, color: P.off, paraSpaceBefore: 4 } });
 function chapterTask(s, o) {
-  text(s, o.kicker, { x: M, y: 0.6, w: 6, h: 0.35, fontSize: 14, bold: true, color: P.gold, charSpacing: 3 });
-  text(s, o.title, { x: M, y: 1.0, w: 6, h: 1.0, fontFace: HEAD, fontSize: 48, bold: true });
+  coverTitle(s, [kickerRun(o.kicker), bigRun(o.title, 48)], { x: M, y: 0.6, w: 6, h: 1.45 });
   terminal(s, o.log, { x: M, y: 2.35, w: 5.7, size: 20, story: true, label: o.logLabel, h: 3.05 });
   // task card
   const x = 6.75, w = 5.98;
@@ -348,7 +396,7 @@ function chapterTask(s, o) {
     box(s, { x: px, y: 3.35, w: pw, h: 0.75, fill: P.charcoal, line: P.gold, r: 0.06 });
     text(s, l, { x: px, y: 3.35, w: pw, h: 0.75, fontFace: HEAD, fontSize: 28, bold: true, color: P.gold,
       align: 'center', valign: 'middle' });
-    text(s, n, { x: px - 0.1, y: 4.15, w: pw + 0.2, h: 0.3, fontSize: 12, color: P.muted, align: 'center' });
+    text(s, n, { x: px - 0.1, y: 4.15, w: pw + 0.2, h: 0.3, fontSize: 16, color: P.muted, align: 'center' });
   });
   text(s, o.note, { x: x + 0.35, y: 4.75, w: w - 0.7, h: 1.4, fontSize: 19, color: P.off, valign: 'middle' });
   chip(s, '⏱  ' + o.time, { x: x + w - 1.65, y: 1.78, w: 1.4, fill: P.charcoal, line: P.gold, color: P.gold, size: 14 });
@@ -383,27 +431,74 @@ const ISYS = isysLib(pres, {
     if (dot) s.addShape(pres.shapes.OVAL, { x: 12.3, y: 7.09, w: 0.08, h: 0.08, fill: { color }, line: { type: 'none' }, objectName: 'isys' });
   },
   teacher(s, phrases) {
-    text(s, 'TEACHER ONLY  ·  HIDDEN SLIDE: IT DOES NOT SHOW IN THE SLIDESHOW', { x: M, y: 0.45, w: 12, h: 0.35,
-      fontSize: 14, bold: true, color: P.gold, charSpacing: 2 });
-    text(s, 'ISYS: I say, you say', { x: M, y: 0.85, w: 12, h: 0.8, fontFace: HEAD, fontSize: 36, bold: true, color: P.off });
-    text(s, 'On each ISYS slide: the phrase and a dot by the slide number. The full script is in that slide’s notes.',
-      { x: M, y: 1.65, w: 12, h: 0.4, fontSize: 16, color: P.muted });
-    // Four phrases (a lesson Nick allowed one more, isysMax) need smaller text, with Check and Reverse on their own lines.
-    const four = phrases.length > 3;
-    const rh = Math.min(1.6, 4.95 / Math.max(1, phrases.length)), top = four ? 2.15 : 2.3, hh = four ? 0.4 : 0.5;
+    coverTitle(s, [kickerRun('Teacher only · Hidden slide: it does not show in the slideshow'),
+      bigRun(hub ? 'Set up, then ISYS' : 'ISYS: I say, you say', hub ? 32 : 36)], { x: M, y: hub ? 0.3 : 0.45, w: 12, h: 1.15 });
+    let top = 2.3, avail = 4.95;
+    if (hub) {
+      setupBand(s, 1.45);
+      text(s, [{ text: 'ISYS: I say, you say', options: { fontFace: HEAD, fontSize: 22, bold: true, color: P.off } },
+        { text: '    The phrase and a dot by the slide number; the full script is in that slide’s notes.',
+          options: { fontSize: 16, color: P.muted } }], { x: M, y: 3.3, w: 12.13, h: 0.45, valign: 'middle' });
+      top = 3.85; avail = 3.5;
+    } else {
+      text(s, 'On each ISYS slide: the phrase and a dot by the slide number. The full script is in that slide’s notes.',
+        { x: M, y: 1.65, w: 12, h: 0.4, fontSize: 16, color: P.muted });
+    }
+    // Four phrases (a lesson Nick allowed one more, isysMax) need smaller text, with Check and Reverse on their own
+    // lines; under the setup band there is only room for two lines, so Check and Reverse share one.
+    const four = phrases.length > 3, tight = !!hub;
+    if (four && !hub) top = 2.15;
+    const rh = Math.min(tight ? 1.15 : 1.6, avail / Math.max(1, phrases.length)), hh = four ? 0.4 : tight ? 0.44 : 0.5;
     phrases.forEach((m, i) => {
       const y = top + i * rh;
       box(s, { x: M, y, w: 12.13, h: rh - 0.12, fill: P.panel, line: P.line, r: 0.06 });
       text(s, [{ text: m.term, options: { color: P.gold, bold: true } }, { text: '  …  ' + m.fact, options: { color: P.off, bold: true } },
         { text: `     slide ${m.n}`, options: { color: P.dim, fontSize: four ? 14 : 16 } }],
-      { x: M + 0.25, y: y + 0.08, w: 11.6, h: hh, fontSize: four ? 20 : 24, valign: 'middle' });
-      const script = four
+      { x: M + 0.25, y: y + 0.08, w: 11.6, h: hh, fontSize: four ? 20 : tight ? 22 : 24, valign: 'middle' });
+      const script = four && !tight
         ? `Say: "${m.say}"\nCheck (3, 2, 1): "${m.check}" → ${m.term}\nReverse: "${m.reverse}" → ${m.fact}`
         : `Say: "${m.say}"\nCheck (3, 2, 1): "${m.check}" → ${m.term}     Reverse: "${m.reverse}" → ${m.fact}`;
-      text(s, script, { x: M + 0.25, y: y + 0.1 + hh, w: 11.6, h: rh - hh - 0.25, fontSize: four ? 12 : 14, color: P.muted, valign: 'top' });
+      text(s, script, { x: M + 0.25, y: y + 0.1 + hh, w: 11.6, h: Math.max(0.3, rh - hh - 0.25), fontSize: four ? 12 : 14, color: P.muted, valign: 'top' });
     });
   },
 });
+
+// "Before the lesson: assign it on the hub" (createDeck({ hub })): four steps across the hidden teacher slide, each
+// with a screenshot of the real button (hub/*.png, from index.html?demo: made-up classes, no student data).
+// Refresh the screenshots when the hub's header changes: _drafts/readable_decks/teacher_setup/shoot_hub.cjs.
+const HUB_URL = 'ogacomputing.github.io/interactive';
+function setupBand(s, y) {
+  text(s, [{ text: 'Before the lesson: assign it on the hub', options: { fontFace: HEAD, fontSize: 22, bold: true, color: P.off } },
+    { text: '   ', options: { fontSize: 20 } }, { text: HUB_URL, options: { fontSize: 20, bold: true, color: P.gold, hyperlink: { url: `https://${HUB_URL}/` } } }],
+    { x: M, y, w: 12.13, h: 0.42, valign: 'middle' });
+  const steps = [
+    { t: [{ text: 'Open the hub (address above) and sign in.' }], img: 'signin.png', ratio: 470 / 90, alt: 'The hub’s “Sign in to Assign to Classroom” button' },
+    { t: [{ text: 'Choose your class. Leave the topic on Automatic.' }], img: 'class.png', ratio: 910 / 90,
+      alt: 'The class box with a class chosen, and the topic box on “Automatic (by lesson)”' },
+    { t: [{ text: `${hub.year} › ${hub.topic}: press Assign on ` }, { text: hub.card, options: { bold: true, color: P.gold } }, { text: '.' }] },
+    { t: [{ text: 'In the lesson, Live shows each student’s progress.' }], img: 'live.png', ratio: 265 / 90,
+      alt: 'The hub’s Live button and settings cog' },
+  ];
+  const gap = 0.2, cw = (12.13 - gap * 3) / 4, cy = y + 0.5;
+  steps.forEach((st, i) => {
+    const cx = M + i * (cw + gap);
+    badge(s, i + 1, cx, cy, 0.42);
+    text(s, st.t, { x: cx + 0.55, y: cy - 0.03, w: cw - 0.55, h: 0.8, fontSize: 16, color: P.off, valign: 'top' });
+    if (st.img) {
+      const ih = 0.42, iw = Math.min(ih * st.ratio, cw), h = iw / st.ratio;
+      s.addImage({ path: path.join(__dirname, 'hub', st.img), x: cx, y: cy + 0.86, w: iw, h, altText: st.alt });
+    }
+  });
+  s.addNotes([
+    'BEFORE THE LESSON (hub setup):',
+    `1 Open https://${HUB_URL}/ and sign in with your school Google account.`,
+    '2 Choose the class. Leave the topic box on Automatic: the post goes under the unit’s topic.',
+    `3 ${hub.year} tab > ${hub.topic} > "${hub.card}" > Assign to <your class>. An "Assigned!" message confirms it.`,
+    '4 In the lesson, Live shows each student’s task and score (Esc closes it).',
+    'Settings cog: tick "Attach lesson slides" to add this deck to the Classroom post. Scores reach Classroom as draft grades each time you open the hub; "Sync grades now" rechecks them.',
+    'Students open the activity from Google Classroom, not from the hub: only then is their score sent.',
+  ].join('\n'));
+}
 function isys(s, o) { ISYS.add(s, o); }
 
 // Template deck only: a one-line note in the footer row saying which recipe this is (see README.md).
@@ -412,11 +507,42 @@ function templateNote(s, t, light = false) {
     color: light ? P.pillInk : P.gold, align: 'right', valign: 'middle' });
 }
 
+// The dark palette's colours by role → the light theme's (see L). Needs python with lxml (as the audit does).
+function lightTheme(out) {
+  const spec = {
+    fill: { [P.charcoal]: L.bg, [P.deep]: L.bg, [P.paper]: L.bg, [P.card]: L.card, [P.lt2]: L.card, [P.panel]: L.card,
+      [P.code]: L.code, [P.hlBg]: L.hl, [P.line]: L.lineFill, [P.pillBg]: L.hl },
+    keepDark: [P.outBg, P.termBg],
+    text: { [P.off]: L.ink, FFFFFF: L.ink, [P.muted]: L.muted, [P.dim]: L.dim, [P.paperDim]: L.dim, [P.inkMuted]: L.muted,
+      [P.gold]: L.accentText, [P.pillInk]: L.accentText, [P.str]: L.str, [P.int]: L.int, [P.fn]: L.fn, [P.ok]: L.ok,
+      [P.red]: L.red, [P.green]: L.ok },
+    line: { [P.line]: L.line, [P.cardLine]: L.line, [P.gold]: L.accentLine, [P.muted]: L.dim, [P.dim]: L.dim, [P.off]: L.ink,
+      [P.str]: L.str, [P.int]: L.int, [P.ok]: L.ok, [P.red]: L.red, [P.green]: L.ok },
+    lighter: { [P.dim]: P.muted, [P.paperDim]: P.muted },   // text on a dark panel or a story slide
+    ink: L.ink, inkOnDark: P.off,
+    band: { colour: P.gold, alpha: 25000, border: L.border }, hlFill: P.hlBg,
+    darkLayouts: ['SZ_COVER'],
+    hide: 'station (frost|static|cracks)', soften: 'station edge',
+  };
+  const fs = require('fs'), os = require('os');
+  const specFile = path.join(os.tmpdir(), `theme_${process.pid}.json`);
+  fs.writeFileSync(specFile, JSON.stringify(spec));
+  try {
+    require('child_process').execFileSync(process.env.PYTHON || 'python', [path.join(__dirname, '..', 'theme_light.py'), out, specFile],
+      { stdio: 'inherit' });
+  } finally { fs.unlinkSync(specFile); }
+}
+
+const uniqueTitles = () => uniqueTitlesIn(pres, sectionOf);
+
 async function write(out, theme = THEME) {
   ISYS.finish({ template, max: isysMax });
+  uniqueTitles();
   await pres.writeFile({ fileName: out });
+  await placeTitles(out, titleAt, [P.ok, P.green]);
   await addClickAnimations(out, beatSlides);
   require('fs').writeFileSync(out, await isysLib.numberFromZero(require('fs').readFileSync(out)));
+  if (process.env.DECK_THEME !== 'dark') lightTheme(out);
   if (process.env.APPLY_THEME) {
     const { applyTheme } = require(process.env.APPLY_THEME);
     await applyTheme(out, theme);
@@ -424,7 +550,7 @@ async function write(out, theme = THEME) {
   console.log(`Wrote ${out} (${slideNo} slides)`);
 }
 
-return { pres, P, THEME, HEAD, BODY, MONO, W, M, newSlide, addIcon, text, box, chip, timer, arrow, pyRuns,
+return { pres, P, THEME, HEAD, BODY, MONO, W, M, newSlide, coverTitle, kickerRun, bigRun, caseLabel, addIcon, text, box, chip, timer, arrow, pyRuns,
   codePanel, terminal, varBox, badge, recallCards, chapterTask, traceTable, templateNote, isys, onClick, station, beat,
   STATES: Object.keys(STATION), write };
 }

@@ -93,9 +93,10 @@ module.exports = function drKit(K, S, { activity }) {
   // Task card: open the activity and do these tabs. tasks: [[number, name, one-line what]]
   function taskSlide(o) {
     const s = K.newSlide('SZ_COVER', o.section);
-    K.text(s, 'YOUR TASK · GOOGLE CLASSROOM', { x: M, y: 0.6, w: 8, h: 0.35, fontSize: 14, bold: true, color: P.gold, charSpacing: 3 });
-    K.text(s, [{ text: 'Open ' }, { text: activity, options: { color: P.gold } }],
-      { x: M, y: 1.0, w: 9.5, h: 0.9, fontFace: HEAD, fontSize: 40, bold: true, valign: 'middle' });
+    // kicker and "Open <activity>" are the slide's title (Rule 3); a second task card says which part it is
+    K.coverTitle(s, [K.kickerRun(o.kicker || 'YOUR TASK · GOOGLE CLASSROOM'),
+      { text: 'Open ', options: { fontFace: HEAD, fontSize: 40, bold: true, color: P.off, paraSpaceBefore: 4, breakLine: false } },
+      { text: activity, options: { fontFace: HEAD, fontSize: 40, bold: true, color: P.gold } }], { x: M, y: 0.6, w: 9.5, h: 1.4 });
     o.tasks.forEach(([n, name, what], i) => {
       const y = 2.3 + i * 1.12;
       K.box(s, { x: M, y, w: 12.13, h: 0.95, fill: P.panel, line: P.line, r: 0.08 });
@@ -103,7 +104,7 @@ module.exports = function drKit(K, S, { activity }) {
       K.text(s, [{ text: name, options: { bold: true } }, { text: '   ' + what, options: { color: P.muted } }],
         { x: M + 1.0, y, w: 10.9, h: 0.95, fontSize: 22, valign: 'middle' });
     });
-    if (o.note) K.text(s, o.note, { x: M, y: 2.3 + o.tasks.length * 1.12 + 0.15, w: 12.13, h: 0.7, fontSize: 20, italic: true, color: P.off, valign: 'middle' });
+    if (o.note) K.text(s, o.note, { x: M, y: 2.3 + o.tasks.length * 1.12 + 0.15, w: 12.13, h: 0.7, fontSize: 20, color: P.off, valign: 'middle' });
     K.chip(s, '⏱  ' + o.time, { x: 10.35, y: 0.62, w: 1.4, fill: P.charcoal, line: P.gold, color: P.gold, size: 14 });
     K.addIcon(s, 'practice');
     s.addNotes(o.notes);

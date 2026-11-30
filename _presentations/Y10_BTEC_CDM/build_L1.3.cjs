@@ -75,7 +75,7 @@ K.info({ title: 'Purpose, motivation, aim', standfirst: 'Three questions to ask 
     ['Motivation', 'for the producer', P.red, [['generate profit', 'make money'], ['raise awareness', 'make people know'],
       ['benefit a community', 'help an area or group'], ['self-expression', 'show your own ideas'], ['innovation', 'do something new'],
       ['public service responsibilities', 'a duty to serve everyone']]],
-    ['Aim', 'what it is like', '2E7D4F', [['high quality', 'well made, expensive-looking'], ['distinctive', 'stands out'],
+    ['Aim', 'what it is like', '276B43', [['high quality', 'well made, expensive-looking'], ['distinctive', 'stands out'],
       ['accessible', 'easy for everyone to use'], ['diverse', 'many kinds of people'], ['inclusive', 'everyone feels welcome'], ['impartial', 'fair to every side']]],
   ];
   const cw = (CW - 0.6) / 3;

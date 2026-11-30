@@ -35,9 +35,10 @@ function recallAnswers(K, o) {
 function titleSlide(K, o) {
   const { P, M, HEAD } = K;
   const s = K.newSlide('SZ_COVER', o.section);
-  K.text(s, o.kicker, { x: M + 0.1, y: 2.05, w: 6.6, h: 0.4, fontSize: 14, bold: true, color: P.gold, charSpacing: 3 });
-  K.text(s, o.title, { x: M + 0.1, y: 2.5, w: 6.6, h: 1.2, fontFace: HEAD, fontSize: 64, bold: true, color: P.off });
-  K.text(s, o.subtitle, { x: M + 0.1, y: 3.75, w: 6.6, h: 0.6, fontFace: HEAD, fontSize: 28, color: P.muted });
+  // kicker, title and subtitle are the slide's title (Rule 3), in the title placeholder
+  K.coverTitle(s, [K.kickerRun(o.kicker), K.bigRun(o.title, 64),
+    { text: o.subtitle, options: { fontFace: HEAD, fontSize: 28, color: P.muted, paraSpaceBefore: 6 } }],
+  { x: M + 0.1, y: 2.05, w: 6.6, h: 2.5 });
   if (o.status) K.terminal(s, o.status, { x: 7.55, y: 1.75, w: 5.1, size: 20, story: true, label: o.statusLabel || 'STATION STATUS' });
   if (o.notes) s.addNotes(o.notes);
   return s;
@@ -197,8 +198,7 @@ function chapterSlide(K, o) {
 function storySoFarSlide(K, o) {
   const { P, M, HEAD } = K;
   const s = K.newSlide('SZ_COVER', o.section);
-  K.text(s, o.kicker || 'THE STORY SO FAR', { x: M, y: 0.6, w: 8, h: 0.35, fontSize: 14, bold: true, color: P.gold, charSpacing: 3 });
-  K.text(s, o.title, { x: M, y: 1.0, w: 10, h: 1.0, fontFace: HEAD, fontSize: 48, bold: true });
+  K.coverTitle(s, [K.kickerRun(o.kicker || 'THE STORY SO FAR'), K.bigRun(o.title, 48)], { x: M, y: 0.6, w: 10, h: 1.45 });
   // A blank line between sentences, so each one lands on its own.
   const lines = o.log.flatMap((l, i) => (i ? ['', l] : [l]));
   K.terminal(s, lines, { x: M, y: 2.35, w: 12.13, size: 26, lh: 0.5, story: true, label: o.logLabel || 'STATION LOG' });

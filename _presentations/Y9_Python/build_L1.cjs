@@ -11,7 +11,8 @@ const { createDeck } = require('./sz_kit.cjs');
 const R = require('./sz_slides.cjs');
 
 const OUT = process.env.DECK_OUT || path.join(__dirname, 'L1_Python_Refresh.pptx');
-const K = createDeck({ title: 'Station Zero — Y9 Python Lesson 1: Python Refresh',
+const K = createDeck({ hub: { card: 'Wake Up — Input Refresh', year: 'Year 9', topic: 'Python' },
+  title: 'Station Zero — Y9 Python Lesson 1: Python Refresh',
   footerText: 'STATION ZERO  ·  Y9 PYTHON  ·  LESSON 1' });
 const { P, HEAD, MONO, M, newSlide, addIcon, text, box, arrow, pyRuns, codePanel, terminal, varBox } = K;
 
@@ -66,28 +67,15 @@ We come back to this question in the plenary.`,
 });
 
 // ════════════════════════════════════════════════════════════════════════════
-//  PART 1 — Wake Up (slides 5–11)
+//  PART 1 — Wake Up (slides 5–10)
 // ════════════════════════════════════════════════════════════════════════════
 const P1 = 'Part 1 — Wake Up';
 
-// The ask → store → join → print example, line by line (runLinesSlide).
 const verb = (t) => ({ text: t, options: { bold: true, color: P.gold } });
 const code = (t) => ({ text: t, options: { fontFace: MONO, color: P.off } });
-const RUN_NAME = [
-  { code: 'name = input("Name? ")',
-    say: [verb('Asks'), { text: ' the question and waits. Then ' }, verb('stores'), { text: ' what the user typed in ' }, code('name')],
-    screen: [[{ text: 'Name? ' }, { text: 'Hale', color: P.str, bold: true }]],
-    screenNote: 'The user typed Hale',
-    memory: [{ name: 'name', type: 'str', value: '"Hale"' }] },
-  { code: 'print("Hi " + name)',
-    say: [verb('Joins'), { text: ' "Hi " to what’s in ' }, code('name'), { text: ', then ' }, verb('prints'), { text: ' it' }],
-    screen: [[{ text: 'Name? Hale', color: P.dim }], [{ text: 'Hi Hale', bold: true }]],
-    memory: [{ name: 'name', type: 'str', value: '"Hale"' }],
-    memoryNote: 'No change' },
-];
 
 // The typed name is Hale (a Slides edit, Oct 2026, kept when L1 moved to the publisher on 2026-11-19).
-// Variables first: storing a value and reading it back, before input() fills the box.
+// Variables first: storing a value and reading it back.
 const sIsys0 = R.runLinesSlide(K, {
   section: P1, title: 'A variable stores data, under a name',
   lines: [
@@ -105,20 +93,12 @@ const sIsys0 = R.runLinesSlide(K, {
 Click 1–3 (line 1): = is STORE, not "equals". Python works out the right-hand side, then puts it in the box named on the left. Nothing appears on screen — many students expect it to.
 Click 4–6 (line 2): no quotes round name, so Python looks in the box and prints what's inside. Memory doesn't change — print only reads it.
 Link to the Do Now (Q2): score = 5 then score = 9 — a box holds one value, so the new one replaces the old.
-The orange box is how the activity's memory panel shows a string (str). Next slide: the same box, but the USER fills it.`,
+The orange box is how the activity's memory panel shows a string (str). Next slide: with quotes, or without?`,
 });
 K.isys(sIsys0, { term: "Variable", fact: "stores data", check: "What stores data?", reverse: "What does a variable do?", say: "A variable stores data under a name, like a labelled box." });
 
-R.runLinesSlide(K, {
-  section: P1, title: 'input(): the user fills the box',
-  lines: RUN_NAME,
-  notes: `6 clicks: each line, then what's on screen after it, then what's in memory after it. Before each click, ask "what will appear?"
-Click 1–3 (line 1): input() shows the question and WAITS. The user types Hale and presses Enter. = stores what they typed in name.
-Click 4–6 (line 2): + joins "Hi " to what's stored in name, and print() shows the result. Memory doesn't change — print only reads name.
-The four verbs in gold are today's sub-goals: ASK, STORE, JOIN, PRINT. Say them every time you live-code.
-The orange box is how the activity's memory panel shows a string (str) — the same colours they'll see later.
-LIVE CODE (optional, 2 min): type the two lines in the IDE and run it with a student's name.`,
-});
+// (A slide "input(): the user fills the box" stood here: removed in Slides by Shabana Rashid on 2026-11-20,
+// and Nick kept it removed on 2026-11-30.)
 
 R.pairSlide(K, {
   section: P1, title: 'Quotes: the word, or what’s stored?',
@@ -206,7 +186,7 @@ The memory box only has a variable called name (lower case).`,
 });
 
 // ════════════════════════════════════════════════════════════════════════════
-//  PART 2 — Life Support (slides 12–18)
+//  PART 2 — Life Support (slides 11–17)
 // ════════════════════════════════════════════════════════════════════════════
 const P2 = 'Part 2 — Life Support';
 K.station('L1b'); // still frosted; the O2 reading on the status line drops a little on every slide
@@ -337,7 +317,7 @@ Anyone who didn't finish Wake Up: finish it first; their choices carry over.`,
 });
 
 // ════════════════════════════════════════════════════════════════════════════
-//  19. Plenary
+//  18. Plenary
 // ════════════════════════════════════════════════════════════════════════════
 K.beat('L2'); // the cliffhanger: lights out, then the amber motion alarm (Chapter 2's state)
 R.plenarySlide(K, {

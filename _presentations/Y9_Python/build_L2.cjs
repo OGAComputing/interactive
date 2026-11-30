@@ -20,7 +20,8 @@ const { createDeck } = require('./sz_kit.cjs');
 const R = require('./sz_slides.cjs');
 
 const OUT = process.env.DECK_OUT || path.join(__dirname, 'L2_Selection.pptx');
-const K = createDeck({ title: 'Station Zero — Y9 Python Lesson 2: Selection',
+const K = createDeck({ hub: { card: 'Proximity — Selection', year: 'Year 9', topic: 'Python' },
+  title: 'Station Zero — Y9 Python Lesson 2: Selection',
   footerText: 'STATION ZERO  ·  Y9 PYTHON  ·  LESSON 2' });
 const { P, HEAD, MONO, M, newSlide, addIcon, text, box, arrow, pyRuns, codePanel, varBox, badge, onClick } = K;
 
@@ -493,14 +494,14 @@ const YOU_2 = [
     why: [{ text: '"n" == "y"', options: { fontFace: MONO, bold: true } }, { text: ' is False' }] },
 ];
 R.whatPrintedGridSlide(K, {
-  section: F, items: YOU_2,
+  section: F, items: YOU_2, title: 'What is printed? Round 2',   // a title of its own (Rule 3): round 1 is before the activity
   notes: `YOU DO, after the activity — silent, on your own, 3 minutes. Boards up together.
 Stuck? Four steps on the strip: look in the box, True or False, which lines run, what is printed.
 Number 2 has an indented last line: look at the spaces (Investigate step 2).
 Number 3 compares text: "n" is not equal to "y" (Modification 4).`,
 });
 R.whatPrintedGridSlide(K, {
-  section: F, items: YOU_2, reveal: true,
+  section: F, items: YOU_2, reveal: true, title: 'What is printed? Round 2 — answers',
   notes: `Check boards.
 1: 3 > 2, True → Locked. Nothing after the else, so that's all.
 2: 50 >= 50 is True (boundary) → Systems on, and NOT Done: Done is indented, so it's inside the else block and is skipped.

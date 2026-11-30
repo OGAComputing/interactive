@@ -17,7 +17,8 @@ const { createDeck } = require('./sz_kit.cjs');
 const R = require('./sz_slides.cjs');
 
 const OUT = process.env.DECK_OUT || path.join(__dirname, 'L4_For_Loops.pptx');
-const K = createDeck({ title: 'Station Zero — Y9 Python Lesson 4: For loops',
+const K = createDeck({ hub: { card: 'Distress Signal — For Loops', year: 'Year 9', topic: 'Python' },
+  title: 'Station Zero — Y9 Python Lesson 4: For loops',
   footerText: 'STATION ZERO  ·  Y9 PYTHON  ·  LESSON 4', station: 'L4' });
 const { P, MONO, M, newSlide, addIcon, text, box, arrow, codePanel, badge, onClick } = K;
 
@@ -33,12 +34,13 @@ function display(s, { x, y, w, h, label = 'BEACON DISPLAY' }) {
 // A straight line between two points (pptxgenjs lines go top-left → bottom-right; flip for the other diagonal).
 function seg(s, x1, y1, x2, y2, color = SIGNAL, width = 3) {
   s.addShape(K.pres.shapes.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1) || 0.001,
-    h: Math.abs(y2 - y1) || 0.001, flipH: (x2 - x1) * (y2 - y1) < 0, line: { color, width } });
+    h: Math.abs(y2 - y1) || 0.001, flipH: (x2 - x1) * (y2 - y1) < 0, line: { color, width },
+    objectName: 'drawing' });   // a turtle drawing: the kit leaves its green lines solid (Rule 1 dashes the others)
 }
 // The turtle: an arrowhead at (x, y) pointing along heading h (degrees, 0 = east, anticlockwise, as in turtle).
 function turtleAt(s, x, y, h, size = 0.3) {
   s.addShape(K.pres.shapes.ISOSCELES_TRIANGLE, { x: x - size * 0.4, y: y - size / 2, w: size * 0.8, h: size,
-    rotate: ((90 - h) % 360 + 360) % 360, fill: { color: 'E2F8EA' }, line: { color: SIGNAL, width: 1.5 } });
+    rotate: ((90 - h) % 360 + 360) % 360, fill: { color: 'E2F8EA' }, line: { color: SIGNAL, width: 1.5 }, objectName: 'drawing' });
 }
 // Run turtle moves ([['fd', n] | ['lt', deg] | ['rt', deg]]) from (0, 0) facing east.
 // Returns, per move, the segment it drew (if any) and the pose after it, in slide inches.

@@ -13,6 +13,8 @@ const { createDeck } = require('../Y9_Python/sz_kit.cjs');
 const S = require('../Y9_Python/sz_slides.cjs');
 
 const K = createDeck({
+  light: require('./dr_theme.cjs'),
+  hub: { card: 'Hexadecimal', year: 'Year 8', topic: 'Data Representation' },
   title: 'Hexadecimal',
   footerText: 'Y8 DATA REPRESENTATION · LESSON 3',
   fonts: { head: 'Lora', body: 'Lato', mono: 'Ubuntu Mono' },
@@ -205,9 +207,9 @@ missingBitSum(S.recallAnswers(K, { section: 'Recap & Recall', questions: RECALL,
 // 3–4 · Title, questions
 {
   const s = K.newSlide('SZ_COVER', 'Intro');
-  K.text(s, 'YEAR 8 · DATA REPRESENTATION · LESSON 3', { x: M + 0.1, y: 2.3, w: 11, h: 0.4, fontSize: 14, bold: true, color: P.gold, charSpacing: 3 });
-  K.text(s, 'Hexadecimal', { x: M + 0.1, y: 2.8, w: 11.5, h: 1.2, fontFace: HEAD, fontSize: 64, bold: true, color: P.off });
-  K.text(s, 'Writing binary with fewer digits', { x: M + 0.1, y: 4.05, w: 11, h: 0.6, fontFace: HEAD, fontSize: 28, color: P.muted });
+  K.coverTitle(s, [K.kickerRun('YEAR 8 · DATA REPRESENTATION · LESSON 3'), K.bigRun('Hexadecimal', 64),
+    { text: 'Writing binary with fewer digits', options: { fontFace: HEAD, fontSize: 28, color: P.muted, paraSpaceBefore: 6 } }],
+  { x: M + 0.1, y: 2.3, w: 11.5, h: 2.5 });
   K.text(s, '1 0 1 1 0 1 0 1   →   B 5', { x: M + 0.1, y: 5.3, w: 11, h: 0.5, fontFace: MONO, fontSize: 24, color: P.dim, charSpacing: 4 });
   s.addNotes('Lesson 3. Binary is long: eight 1s and 0s for one number. Today: a way to write the same number with just two '
     + 'characters. (The example along the bottom is the first one we work through.)');

@@ -1,8 +1,9 @@
-# Installs the kit's Google fonts (Oswald, Lato, Lora) for the current user, so PowerPoint draws the decks as Google
+# Installs the kit's Google fonts (Barlow, Lato, Lora) for the current user, so PowerPoint draws the decks as Google
 # Slides will, and render_slides.ps1 checks the real look. No admin rights needed. Run once per machine:
 #   powershell -File install_fonts.ps1
 $fonts = @{
-  'Oswald[wght].ttf'       = @('ofl/oswald/Oswald%5Bwght%5D.ttf', 'Oswald (TrueType)')
+  'Barlow-Bold.ttf'        = @('ofl/barlow/Barlow-Bold.ttf', 'Barlow Bold (TrueType)')
+  'Barlow-Regular.ttf'     = @('ofl/barlow/Barlow-Regular.ttf', 'Barlow (TrueType)')
   'Lato-Regular.ttf'       = @('ofl/lato/Lato-Regular.ttf', 'Lato Regular (TrueType)')
   'Lato-Bold.ttf'          = @('ofl/lato/Lato-Bold.ttf', 'Lato Bold (TrueType)')
   'Lato-Italic.ttf'        = @('ofl/lato/Lato-Italic.ttf', 'Lato Italic (TrueType)')

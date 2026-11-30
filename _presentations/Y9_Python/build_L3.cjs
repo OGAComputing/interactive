@@ -14,7 +14,8 @@ const { createDeck } = require('./sz_kit.cjs');
 const R = require('./sz_slides.cjs');
 
 const OUT = process.env.DECK_OUT || path.join(__dirname, 'L3_While_Loops.pptx');
-const K = createDeck({ title: 'Station Zero — Y9 Python Lesson 3: While loops',
+const K = createDeck({ hub: { card: 'Locked In — While Loops', year: 'Year 9', topic: 'Python' },
+  title: 'Station Zero — Y9 Python Lesson 3: While loops',
   footerText: 'STATION ZERO  ·  Y9 PYTHON  ·  LESSON 3', station: 'L3' });
 const { P, MONO, BODY, M, newSlide, addIcon, text, box, arrow, pyRuns, codePanel, badge, onClick } = K;
 
@@ -200,7 +201,7 @@ const FUEL = ['fuel = 0', 'while fuel < 3:', '    fuel = fuel + 1', '    print(f
   R.modeChip(K, s, 'I DO');
   addIcon(s, 'info');
   s.addNotes(`I DO — the whole loop, one line per click. Students just watch; you narrate every click in the same words.
-The gold bar is the line Python is running. The fuel box holds ONE value: each new one replaces the old. The output builds up.
+The highlighted bar is the line Python is running. The fuel box holds ONE value: each new one replaces the old. The output builds up.
 Before click 1, point at the shape: while, a condition, a colon (like an if); the indented lines are the body.
 1 "fuel = 0: put 0 in the box."  2 "Check: is 0 < 3? True, so into the body."  3 "fuel = fuel + 1: 0 + 1 is 1. This line changes fuel: without it, 0 < 3 is True for ever."  4 "print(fuel): 1."
 5 The gold arrow: "End of the body, so BACK TO THE TOP. Check again: 1 < 3? True."  6–7: 2 and print 2.
@@ -252,12 +253,12 @@ const ALARM = ['alarm = input("Alarm: ")', 'while alarm == "on":', '    print("W
       text(s, q.why, { x: 8.45, y: 4.6, w: 4.05, h: 0.8, fontSize: 19, color: P.off, valign: 'middle' });
     }, gone);
   });
-  R.banner(K, s, [{ text: 'The gold line has just run. ', options: { bold: true, color: P.gold } },
+  R.banner(K, s, [{ text: 'The highlighted line has just run. ', options: { bold: true, color: P.gold } },
     { text: 'On your board: the number of the line that runs next.' }], 6.0, 0.75, 22);
   R.modeChip(K, s, 'WE DO');
   addIcon(s, 'practice');
   s.addNotes(`WE DO — an alarm loop: it keeps printing WARNING while the alarm is "on". It uses == from last lesson, so the only new thing is the loop. 8 clicks: a question, then its answer, four times.
-Each question: the gold line has JUST run, and the box shows what's in alarm. Boards up with a line number, THEN click for the answer.
+Each question: the highlighted line has JUST run, and the box shows what's in alarm. Boards up with a line number, THEN click for the answer.
 Q1 (line 1 ran, they typed on) → line 2: the loop starts by checking the condition.
 Q2 (line 2, alarm is "on") → line 3: "on" == "on" is True, so into the body.
 Q3 (line 4 ran, they typed off) → line 2, NOT line 5: the end of the body always goes back to the top. This is the one most of the class gets wrong.
@@ -266,7 +267,7 @@ Follow-up: "How many times did the program ASK?" (twice here: line 1 and line 4.
 }
 
 // Your turn: which line runs next? (Deliberate Practice / Feedback): the We do question on three new loops.
-// The gold line has just run and the box shows the variable; the answers outline the next line in green.
+// The highlighted line has just run and the box shows the variable; the answers outline the next line in green.
 const NEXT3 = [
   { code: ['go = "no"', 'while go == "no":', '    print("Wait")', '    go = input("Go? ")', 'print("Launch")'], name: 'go', type: 'str', mem: '"no"', line: 2, next: 3 },
   { code: ['hp = 3', 'while hp > 0:', '    print("Hit!")', '    hp = hp - 1', 'print("Game over")'], name: 'hp', mem: '2', line: 4, next: 2 },
@@ -297,7 +298,7 @@ function nextSlide(reveal) {
   R.banner(K, s, reveal
     ? [{ text: 'End of the body? ', options: { bold: true, color: P.gold } }, { text: 'Back to the while line. ' },
       { text: 'False? ', options: { bold: true, color: P.gold } }, { text: 'Skip the body.' }]
-    : [{ text: 'The gold line has just run. ', options: { bold: true, color: P.gold } },
+    : [{ text: 'The highlighted line has just run. ', options: { bold: true, color: P.gold } },
       { text: 'On your board: the next line number for 1, 2 and 3.' }],
   6.15, 0.7, 22);
   if (reveal) addIcon(s, 'feedback');
@@ -305,7 +306,7 @@ function nextSlide(reveal) {
   return s;
 }
 nextSlide(false).addNotes(`YOU DO — silent, 2 minutes. The same question as the alarm loop, on three new loops.
-The gold line has JUST run; the box shows what's in the variable now. Write three line numbers: 1, 2, 3.
+The highlighted line has JUST run; the box shows what's in the variable now. Write three line numbers: 1, 2, 3.
 Boards up together on 3-2-1.`);
 nextSlide(true).addNotes(`Go through any the class split on.
 1 → 3: go is "no", and "no" == "no" is True, so into the body.

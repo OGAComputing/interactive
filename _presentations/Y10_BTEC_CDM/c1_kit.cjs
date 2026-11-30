@@ -1,5 +1,6 @@
 // Y10 BTEC Creative Media Production — Component 1 "Front Page" slide kit.
-// Editorial/magazine look: newsprint paper, black ink, one print red; condensed poster headlines.
+// Editorial/magazine look: newsprint paper, black ink, one print red; bold grotesque poster headlines (Barlow Bold:
+// the straight-sided signage look Oswald had, at normal width, as narrow fonts are harder for dyslexic readers, §9).
 // Keeps ppt-guidelines.md §9 (slide order, pillar icons, ≥ 18 pt body). Rules and feedback: README.md.
 //
 //   const { createDeck } = require('./c1_kit.cjs');
@@ -25,7 +26,9 @@ const P = {
   red: 'C8321A', redLt: 'FF6A4D', grey: '5F5A52', greyLt: 'A8A296', rule: '16161A', ruleLt: '3A3A42',
 };
 // Google fonts, so the decks look the same after publish_to_drive.cjs converts them to Google Slides.
-const HEAD = 'Oswald', BODY = 'Lato', QUOTE = 'Lora';
+// Headlines are always bold (text() adds it); quotes are upright Lora (no italics for students, §9).
+const HEAD = 'Barlow', BODY = 'Lato', QUOTE = 'Lora';
+const { caseLabel, placeTitles, uniqueTitles } = require('../deck_rules.cjs');
 const W = 13.333, M = 0.6, CW = W - 2 * M;
 const ICON = {
   clarity: ['ClarityOfLearningIntentions', 'Clarity of learning intentions'], info: ['NewInformation', 'New information'],
@@ -33,11 +36,11 @@ const ICON = {
   feedback: ['Feedback', 'Feedback'],
 };
 
-// Character widths in thousandths of an em (ASCII 32–126), measured from Oswald Regular and Lora Italic
+// Character widths in thousandths of an em (ASCII 32–126), measured from Barlow Bold and Lora Regular
 // (google/fonts). PowerPoint ignores "shrink text on overflow" until someone edits the text, so text
 // with fit: 'shrink' is sized here instead, to the largest size whose wrapped lines fit the box.
-const WIDTHS = { [HEAD]: [229,208,266,486,491,891,606,127,298,260,398,415,187,303,188,369,517,378,478,477,483,476,503,386,499,502,197,215,373,415,373,483,904,492,524,515,527,407,391,535,561,248,301,495,397,660,528,539,480,541,519,473,413,543,505,729,482,481,417,340,369,310,443,344,278,409,447,411,442,421,287,441,445,229,230,429,229,680,439,425,446,443,321,374,308,440,385,588,389,392,347,300,239,321,447],
-  [QUOTE]: [263,272,356,808,529,873,683,199,298,298,513,530,237,483,232,654,597,354,525,545,527,523,554,452,564,552,250,271,530,530,530,473,792,631,619,686,738,619,541,753,773,333,367,667,577,917,762,788,597,788,625,566,636,744,665,994,652,641,612,361,785,361,823,710,240,548,511,473,555,477,325,518,572,324,287,520,283,876,615,521,571,518,455,428,364,593,526,801,545,514,471,332,235,332,530] };
+const WIDTHS = { [HEAD]: [200,344,359,687,572,825,705,168,347,347,399,486,265,409,270,473,570,354,560,540,605,539,537,496,541,531,364,316,486,486,486,521,819,671,620,608,618,584,560,612,628,263,583,626,572,715,665,621,597,593,614,595,585,629,622,877,631,617,557,416,473,416,473,523,233,528,566,537,566,546,387,556,547,255,254,533,244,835,547,557,568,568,383,502,380,545,520,783,538,504,460,376,203,376,534],
+  [QUOTE]: [263,266,346,830,529,870,695,208,305,305,520,530,253,489,246,690,621,364,537,557,542,545,578,461,562,578,250,263,530,530,530,474,796,626,622,699,745,622,548,761,780,335,373,683,578,918,762,794,606,796,628,567,640,752,653,995,649,634,610,359,690,359,823,729,252,516,582,532,598,542,338,553,599,281,261,537,272,894,607,585,597,576,433,463,387,597,505,801,530,528,511,334,231,334,530] };
 function fitFont(str, face, w, h, max, min = 18) {
   const em = WIDTHS[face], room = w * 0.95;
   const width = (t, pt) => [...t].reduce((a, c) => a + (em[c.charCodeAt(0) - 32] ?? 600), 0) / 1000 * pt / 72;
@@ -78,14 +81,14 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
 
   // Masters: a folio line across the top (like a magazine page) and a slide number at the bottom.
   const folio = (color, ruleColor) => ([
-    { text: { text: footerText, options: { x: M, y: 0.12, w: 8, h: 0.28, fontFace: BODY, fontSize: 11, bold: true,
-      color, charSpacing: 3, margin: 0, valign: 'middle' } } },
-    { text: { text: issue, options: { x: W - M - 3, y: 0.12, w: 3, h: 0.28, fontFace: BODY, fontSize: 11, bold: true,
-      color, charSpacing: 3, margin: 0, align: 'right', valign: 'middle' } } },
+    { text: { text: caseLabel(footerText), options: { x: M, y: 0.12, w: 8, h: 0.28, fontFace: BODY, fontSize: 12, bold: true,
+      color, margin: 0, valign: 'middle' } } },
+    { text: { text: caseLabel(issue || ''), options: { x: W - M - 3, y: 0.12, w: 3, h: 0.28, fontFace: BODY, fontSize: 12, bold: true,
+      color, margin: 0, align: 'right', valign: 'middle' } } },
     { line: { x: M, y: 0.44, w: CW, h: 0, line: { color: ruleColor, width: 2.5 } } },
   ]);
   const titlePh = (color) => ({ placeholder: { options: { name: 'title', type: 'title', x: M, y: 0.62, w: 10.9, h: 1.0,
-    fontFace: HEAD, fontSize: 44, color, align: 'left', valign: 'middle', margin: 0 }, text: '' } });
+    fontFace: HEAD, fontSize: 44, bold: true, color, align: 'left', valign: 'middle', margin: 0 }, text: '' } });
   const num = (color) => ({ x: W - M - 0.8, y: 7.0, w: 0.8, h: 0.3, fontFace: BODY, fontSize: 12, bold: true, color, align: 'right' });
   pres.defineSlideMaster({ title: 'C1_PAPER', background: { color: P.paper },
     objects: [...folio(P.grey, P.rule), titlePh(P.ink)], slideNumber: num(P.grey) });
@@ -93,20 +96,22 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
     objects: [...folio(P.greyLt, P.paper), titlePh(P.paper)], slideNumber: num(P.greyLt) });
   // For slides whose headline is drawn by the recipe (key terms), so no empty "Click to add title" box shows.
   pres.defineSlideMaster({ title: 'C1_PAPER_PLAIN', background: { color: P.paper },
-    objects: folio(P.grey, P.rule), slideNumber: num(P.grey) });
+    objects: [...folio(P.grey, P.rule), titlePh(P.ink)], slideNumber: num(P.grey) });
   // For slides with a full-height picture down the left edge: the recipe draws the folio and headline beside it.
-  pres.defineSlideMaster({ title: 'C1_PAPER_TALL', background: { color: P.paper }, objects: [], slideNumber: num(P.grey) });
-  pres.defineSlideMaster({ title: 'C1_COVER', background: { color: P.ink }, objects: [] });
+  pres.defineSlideMaster({ title: 'C1_PAPER_TALL', background: { color: P.paper }, objects: [titlePh(P.ink)], slideNumber: num(P.grey) });
+  pres.defineSlideMaster({ title: 'C1_COVER', background: { color: P.ink }, objects: [titlePh(P.paper)] });
+  // PLAIN, TALL and COVER slides draw their headline themselves: drawnTitle() puts it in the placeholder, where it is drawn.
 
   // ── Drawing parts ─────────────────────────────────────────────────────────
   let slideNo = 0;
-  const sections = new Set(), imagesNeeded = [], clipsUnlinked = [], masterOf = new WeakMap();
+  const sections = new Set(), imagesNeeded = [], clipsUnlinked = [], masterOf = new WeakMap(), titleAt = new Map();
   function newSlide(master, section, t) {
     if (!sections.has(section)) { pres.addSection({ title: section }); sections.add(section); }
     const s = pres.addSlide({ masterName: master, sectionTitle: section });
     masterOf.set(s, master);
     slideNo++;
-    if (t) s.addText(t, { placeholder: 'title' });
+    // Barlow is wider than Oswald was: a long title shrinks to fit its one-inch slot
+    if (t) s.addText([{ text: t, options: { fontSize: fitFont(t, HEAD, 10.9, 1.0, 44) } }], { placeholder: 'title' });   // size on the run: pptxgenjs drops it on a placeholder
     return s;
   }
   // Slide 1 is the hidden teacher slide (ISYS phrases, filled in by write()), numbered 0 (see ../isys.cjs).
@@ -114,9 +119,21 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   const teacherSlide = newSlide('C1_COVER', 'Teacher (hidden)');
   teacherSlide.hidden = !process.env.DECK_SHOW_HIDDEN;
   const text = (s, t, o) => {
+    o = { ...o };
+    delete o.italic;   // no italics for students (§9)
+    if (o.fontFace === HEAD && o.bold === undefined) o.bold = true;
+    if (Array.isArray(t)) t = t.map((r) => ({ ...r, options: { ...(r.options || {}), italic: false } }));
     if (o.fit === 'shrink' && typeof t === 'string' && WIDTHS[o.fontFace]) o = { ...o, fontSize: fitFont(t, o.fontFace, o.w, o.h, o.fontSize) };
     return s.addText(t, { isTextBox: true, margin: 0, fontFace: BODY, color: P.ink, valign: 'top', ...o });
   };
+  // A slide that draws its own headline (cover, key term, tall annotate, teacher slide): the headline goes in the
+  // title placeholder, moved to where it is drawn (Rule 3: screen readers and the Slides outline list slides by title).
+  // runs: [{ text, options }]; rect: { x, y, w, h }. Call it first on the slide, so the title is read first.
+  function drawnTitle(s, runs, rect, o = {}) {
+    s.addText(runs.map((r, i) => ({ text: r.text, options: { breakLine: i < runs.length - 1, ...r.options } })),
+      { placeholder: 'title', valign: 'top', ...o });
+    titleAt.set(pres.slides.indexOf(s) + 1, rect);
+  }
   const box = (s, o) => s.addShape(pres.shapes.RECTANGLE, { x: o.x, y: o.y, w: o.w, h: o.h, fill: { color: o.fill },
     line: o.line ? { color: o.line, width: o.lw || 1.5, dashType: o.dash } : { type: 'none' }, objectName: o.objectName });
   const rule = (s, x, y, w, color = P.rule, weight = 2.5, more) => s.addShape(pres.shapes.LINE, { x, y, w, h: 0, line: { color, width: weight }, ...more });
@@ -124,17 +141,18 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   // point at a time. write() turns the names into PowerPoint animations (see addReveals).
   // Every recipe that uses it takes reveal: false to show everything at once.
   const at = (on, step) => (on ? { objectName: `reveal-${step}` } : {});
-  const kicker = (s, t, o) => text(s, t.toUpperCase(), { fontSize: 13, bold: true, color: P.red, charSpacing: 3, h: 0.3, ...o });
+  // Labels are sentence case at 16pt (Rule 2: capitals take away the word shapes readers rely on).
+  const kicker = (s, t, o) => text(s, caseLabel(t), { fontSize: 16, bold: true, color: P.red, h: 0.32, ...o });
   // Square-cornered label, e.g. the source-lesson tag on a recall question.
   function tag(s, t, o) {
-    const w = o.w || Math.max(1.2, 0.3 + t.length * 0.125);
-    box(s, { x: o.x, y: o.y, w, h: 0.32, fill: o.fill || P.ink });
-    text(s, t.toUpperCase(), { x: o.x, y: o.y, w, h: 0.32, fontSize: 12, bold: true, color: o.color || P.paper,
-      align: 'center', valign: 'middle', charSpacing: 2 });
+    const w = o.w || Math.max(1.2, 0.35 + t.length * 0.12);
+    box(s, { x: o.x, y: o.y, w, h: 0.36, fill: o.fill || P.ink });
+    text(s, caseLabel(t), { x: o.x, y: o.y, w, h: 0.36, fontSize: 16, bold: true, color: o.color || P.paper,
+      align: 'center', valign: 'middle' });
     return w;
   }
   function timer(s, mins, dark = false) {
-    tag(s, `TIMER  ${mins} MIN`, { x: 9.85, y: 0.82, w: 1.75, fill: P.red, color: P.white });
+    tag(s, `Timer  ${mins} min`, { x: 9.85, y: 0.82, w: 1.75, fill: P.red, color: P.white });
   }
   function addIcon(s, kind) {
     const [file, alt] = ICON[kind];
@@ -161,13 +179,13 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
     }
     imagesNeeded.push(`slide ${slideNo}: ${o.label}`);
     box(s, { x: o.x, y: o.y, w: o.w, h: o.h, fill: o.dark ? P.ink2 : P.paper2, line: o.dark ? P.ruleLt : P.greyLt, dash: 'dash', lw: 1.25 });
-    text(s, [{ text: 'IMAGE\n', options: { fontSize: 12, bold: true, charSpacing: 3, color: P.red } },
+    text(s, [{ text: 'Image\n', options: { fontSize: 16, bold: true, color: o.dark ? P.redLt : P.ink } },
       { text: o.label, options: { fontSize: 16, color: o.dark ? P.greyLt : P.grey } }],
     { x: o.x + 0.2, y: o.y, w: o.w - 0.4, h: o.h, align: 'center', valign: 'middle' });
     return slot;
   }
   const notes = (s, n) => n && s.addNotes(n);
-  const note = (s, t, dark) => text(s, t, { x: M, y: 7.0, w: 9, h: 0.3, fontSize: 12, italic: true, bold: true,
+  const note = (s, t, dark) => text(s, t, { x: M, y: 7.0, w: 9, h: 0.3, fontSize: 12, bold: true,
     color: dark ? P.redLt : P.red, valign: 'middle' });
 
   // ── Recipes ───────────────────────────────────────────────────────────────
@@ -187,7 +205,7 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
       text(s, q.q, { x: x + 0.7, y: y + 0.66, w: cw - 0.7, h: 0.95, fontSize: 20, color: dark ? P.paper : P.ink });
       if (q.options && !showAnswers) text(s, optionLine(q.options), { x: x + 0.7, y: y + 1.68, w: cw - 0.7, h: 0.62, fontSize: 18,
         bold: true, color: dark ? P.greyLt : P.red });
-      if (showAnswers) text(s, [{ text: 'ANSWER  ', options: { fontSize: 13, charSpacing: 2, color: P.greyLt } },
+      if (showAnswers) text(s, [{ text: 'Answer  ', options: { fontSize: 16, bold: true, color: P.greyLt } },
         { text: q.a, options: { fontSize: 20, color: P.redLt } }],
       { x: x + 0.7, y: y + 1.68, w: cw - 0.7, h: 0.62, bold: true });
     });
@@ -207,15 +225,16 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   // Cover: the lesson as a magazine cover. Masthead, issue line, cover line, cover image, a puff.
   function titleSlide({ masthead = 'EXPLORING MEDIA', issueLine, coverLine, standfirst, puff, img, imgLabel = 'Cover image: a real media product from this lesson', notes: n }) {
     const s = newSlide('C1_COVER', 'Title');
+    drawnTitle(s, [{ text: masthead, options: { fontFace: HEAD, bold: true, fontSize: fitFont(masthead, HEAD, 7.4, 1.6, 96), color: P.paper } }],
+      { x: M, y: 0.35, w: 7.4, h: 1.6 }, { valign: 'middle' });
     imageSlot(s, { x: 7.75, y: 0, w: W - 7.75, h: 7.5, img, label: imgLabel, dark: true });
-    text(s, masthead, { x: M, y: 0.35, w: 7.4, h: 1.6, fontFace: HEAD, fontSize: 96, color: P.paper, valign: 'middle', fit: 'shrink' });
     rule(s, M, 2.05, 6.9, P.paper, 3);
-    text(s, (issueLine || [issue, 'Y10 BTEC Creative Media Production'].filter(Boolean).join('  ·  ')).toUpperCase(),
-      { x: M, y: 2.15, w: 6.9, h: 0.35, fontSize: 13, bold: true, charSpacing: 3, color: P.greyLt });
+    text(s, caseLabel(issueLine || [issue, 'Y10 BTEC Creative Media Production'].filter(Boolean).join('  ·  ')),
+      { x: M, y: 2.15, w: 6.9, h: 0.38, fontSize: 16, bold: true, color: P.greyLt });
     box(s, { x: M, y: 3.0, w: 6.9, h: 2.25, fill: P.red });
     // With a puff, the cover line stops short of it so the circle never covers a word.
     text(s, coverLine, { x: M + 0.3, y: 3.1, w: puff ? 5.2 : 6.3, h: 2.05, fontFace: HEAD, fontSize: 54, color: P.white, valign: 'middle', fit: 'shrink' });
-    if (standfirst) text(s, standfirst, { x: M, y: 5.5, w: 6.9, h: 1.2, fontFace: QUOTE, italic: true, fontSize: 22, color: P.paper });
+    if (standfirst) text(s, standfirst, { x: M, y: 5.5, w: 6.9, h: 1.2, fontFace: QUOTE, fontSize: 22, color: P.paper });
     if (puff) {
       s.addShape(pres.shapes.OVAL, { x: 6.2, y: 2.4, w: 1.5, h: 1.5, fill: { color: P.paper }, line: { color: P.ink, width: 3 } });
       text(s, puff, { x: 6.28, y: 2.4, w: 1.34, h: 1.5, fontFace: HEAD, fontSize: 18, align: 'center', valign: 'middle', color: P.ink });
@@ -226,11 +245,11 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   function questions({ topic, lesson: lq, notes: n }) {
     const s = newSlide('C1_PAPER', 'Learning intentions', 'The big questions');
     kicker(s, 'Topic question — the whole of Component 1', { x: M, y: 1.95, w: 10, color: P.grey });
-    text(s, topic, { x: M, y: 2.35, w: 10.8, h: 1.0, fontFace: QUOTE, italic: true, fontSize: 24, color: P.grey });
+    text(s, topic, { x: M, y: 2.35, w: 10.8, h: 1.0, fontFace: QUOTE, fontSize: 24, color: P.grey });
     box(s, { x: M, y: 3.65, w: CW, h: 2.9, fill: P.ink });
     box(s, { x: M, y: 3.65, w: 0.18, h: 2.9, fill: P.red });
     kicker(s, "Today's question", { x: M + 0.55, y: 3.95, w: 8, color: P.redLt });
-    text(s, lq, { x: M + 0.55, y: 4.35, w: CW - 1.1, h: 2.0, fontFace: HEAD, fontSize: 44, color: P.paper, valign: 'middle' });
+    text(s, lq, { x: M + 0.55, y: 4.35, w: CW - 1.1, h: 2.0, fontFace: HEAD, fontSize: 44, color: P.paper, valign: 'middle', fit: 'shrink' });
     addIcon(s, 'clarity'); notes(s, n);
     return s;
   }
@@ -238,7 +257,7 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   function info({ title: t, standfirst, points, img, imgLabel, reveal = true, notes: n }) {
     const s = newSlide('C1_PAPER', 'Content', t);
     const textW = img || imgLabel ? 6.9 : CW;
-    if (standfirst) text(s, standfirst, { x: M, y: 1.8, w: textW, h: 1.0, fontFace: QUOTE, italic: true, fontSize: 24 });
+    if (standfirst) text(s, standfirst, { x: M, y: 1.8, w: textW, h: 1.0, fontFace: QUOTE, fontSize: 24 });
     const y0 = standfirst ? 3.0 : 1.95, ph = (6.75 - y0) / points.length;
     points.forEach(([lead, body], i) => {
       const y = y0 + i * ph;
@@ -255,13 +274,14 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   // Key term or theory card: the word huge, a plain definition, and a real example with its image.
   function keyTerm({ term, say, definition, example, img, imgLabel, reveal = true, notes: n }) {
     const s = newSlide('C1_PAPER_PLAIN', 'Content');
-    kicker(s, 'Key term', { x: M, y: 0.7, w: 4 });
-    text(s, term, { x: M, y: 1.0, w: 7.4, h: 1.5, fontFace: HEAD, fontSize: 80, valign: 'middle', fit: 'shrink' });
-    if (say) text(s, say, { x: M, y: 2.5, w: 7.4, h: 0.4, fontSize: 16, italic: true, color: P.grey });
+    drawnTitle(s, [{ text: 'Key term', options: { fontFace: BODY, fontSize: 16, bold: true, color: P.red } },
+      { text: term, options: { fontFace: HEAD, bold: true, fontSize: fitFont(term, HEAD, 7.4, 1.5, 80), color: P.ink } }],
+    { x: M, y: 0.7, w: 7.4, h: 1.8 });
+    if (say) text(s, say, { x: M, y: 2.5, w: 7.4, h: 0.4, fontSize: 16, color: P.grey });
     rule(s, M, 3.05, 7.2, P.rule, 3);
     text(s, definition, { x: M, y: 3.25, w: 7.2, h: 1.6, fontSize: 24 });
     box(s, { x: M, y: 5.0, w: 7.2, h: 1.75, fill: P.ink, ...at(reveal, 1) });
-    text(s, [{ text: 'IN THE REAL WORLD\n', options: { fontSize: 12, bold: true, charSpacing: 3, color: P.redLt } },
+    text(s, [{ text: 'In the real world\n', options: { fontSize: 16, bold: true, color: P.redLt } },
       { text: example, options: { fontSize: 19, color: P.paper } }], { x: M + 0.3, y: 5.15, w: 6.6, h: 1.5, ...at(reveal, 1) });
     imageSlot(s, { x: 8.15, y: 1.75, w: W - 8.15 - M, h: 5.0, img, label: imgLabel || 'Real example of this term' });
     addIcon(s, 'info'); notes(s, n);
@@ -287,12 +307,14 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   function annotateTall({ title: t, img, imgLabel, marks, pillar, prompt, reveal, ratio, notes: n }) {
     const s = newSlide('C1_PAPER_TALL', 'Content');
     const H = 7.5, pw = Math.min(H * ratio, 6.4);
+    const x0 = pw + 0.5, cw = W - M - x0;
+    // the title first, so a screen reader reads it before the picture's numbered markers
+    drawnTitle(s, [{ text: t, options: { fontFace: HEAD, bold: true, fontSize: fitFont(t, HEAD, 12.0 - x0 - 0.2, 1.0, 40), color: P.ink } }],
+      { x: x0, y: 0.62, w: 12.0 - x0 - 0.2, h: 1.0 }, { valign: 'middle' });
     const pic = imageSlot(s, { x: 0, y: 0, w: pw, h: H, img, label: imgLabel || 'Media product to annotate', dark: true });
     markers(s, pic, marks, reveal);
-    const x0 = pw + 0.5, cw = W - M - x0;
-    text(s, issue || footerText, { x: x0, y: 0.12, w: cw, h: 0.28, fontSize: 11, bold: true, color: P.grey, charSpacing: 3, valign: 'middle' });
+    text(s, caseLabel(issue || footerText), { x: x0, y: 0.12, w: cw, h: 0.28, fontSize: 12, bold: true, color: P.grey, valign: 'middle' });
     rule(s, x0, 0.44, cw, P.rule, 2.5);
-    text(s, t, { x: x0, y: 0.62, w: 12.0 - x0 - 0.2, h: 1.0, fontFace: HEAD, fontSize: 40, valign: 'middle', fit: 'shrink' });
     const y0 = 1.85, yEnd = prompt ? 6.05 : 6.75, lh = Math.min(1.25, (yEnd - y0) / marks.length);
     markNotes(s, marks, x0, y0, cw, lh, reveal);
     if (prompt) {
@@ -326,14 +348,14 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
     [a, b].forEach((p, i) => {
       const x = M + lab + i * cw;
       imageSlot(s, { x: x + 0.1, y: 1.75, w: cw - 0.2, h: ih, img: p.img, label: p.imgLabel || p.name });
-      text(s, p.name, { x: x + 0.1, y: 1.75 + ih + 0.05, w: cw - 0.2, h: 0.45, fontFace: HEAD, fontSize: 24, align: 'center' });
+      text(s, p.name, { x: x + 0.1, y: 1.75 + ih + 0.05, w: cw - 0.2, h: 0.45, fontFace: HEAD, fontSize: 24, align: 'center', fit: 'shrink' });
     });
     const rh = Math.min(0.62, (6.85 - 4.35) / rows.length);
     rows.forEach(([label, va, vb], i) => {
       const y = 4.35 + i * rh;
       const r = at(reveal, i + 1);
       rule(s, M, y, CW, P.rule, i ? 1 : 2.5, r);
-      text(s, label.toUpperCase(), { x: M, y, w: lab - 0.1, h: rh, fontSize: 13, bold: true, charSpacing: 2, color: P.red, valign: 'middle', ...r });
+      text(s, label, { x: M, y, w: lab - 0.1, h: rh, fontSize: 16, bold: true, color: P.red, valign: 'middle', ...r });
       [va, vb].forEach((v, j) => text(s, v || '', { x: M + lab + j * cw + 0.15, y, w: cw - 0.3, h: rh, fontSize: 18, valign: 'middle', ...r }));
     });
     addIcon(s, 'practice'); notes(s, n);
@@ -399,14 +421,14 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
     const s = newSlide('C1_PAPER', 'Content', t);
     box(s, { x: M, y: 1.8, w: 7.3, h: 4.95, fill: P.white, line: P.rule, lw: 1.5 });
     text(s, chunk, { x: M + 0.35, y: 2.05, w: 6.6, h: 4.0, fontFace: QUOTE, fontSize: 22 });
-    if (source) text(s, source, { x: M + 0.35, y: 6.2, w: 6.6, h: 0.35, fontSize: 13, color: P.grey, italic: true });
+    if (source) text(s, source, { x: M + 0.35, y: 6.2, w: 6.6, h: 0.35, fontSize: 13, color: P.grey });
     const stages = [['Read', 'This chunk only'], ['Jot', jot || 'Silent, 1 minute'], ['Turn & Talk', talk || 'Compare with your partner'], ['Share', 'Open Q&A']];
     const sx = 8.3, sw = W - sx - M;
     stages.forEach(([h, d], i) => {
       const y = 1.8 + i * 1.25, live = i === step;
       box(s, { x: sx, y, w: sw, h: 1.1, fill: live ? P.red : P.paper2 });
       text(s, String(i + 1), { x: sx + 0.2, y, w: 0.5, h: 1.1, fontFace: HEAD, fontSize: 36, valign: 'middle', color: live ? P.white : P.greyLt });
-      text(s, [{ text: h.toUpperCase() + '\n', options: { fontSize: 15, bold: true, charSpacing: 2 } }, { text: d, options: { fontSize: 18 } }],
+      text(s, [{ text: h + '\n', options: { fontSize: 16, bold: true } }, { text: d, options: { fontSize: 18 } }],
         { x: sx + 0.8, y: y + 0.1, w: sw - 1.0, h: 0.9, valign: 'middle', color: live ? P.white : P.grey });
     });
     addIcon(s, 'practice'); notes(s, n);
@@ -419,7 +441,7 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
     img, imgLabel, mins = 3, reveal = true, notes: n }) {
     const s = newSlide('C1_PAPER', 'Content', t);
     const tw = img || imgLabel ? 7.0 : CW;
-    if (lead) text(s, lead, { x: M, y: 1.7, w: tw, h: 0.75, fontFace: QUOTE, italic: true, fontSize: 20, color: P.grey, valign: 'top' });
+    if (lead) text(s, lead, { x: M, y: 1.7, w: tw, h: 0.75, fontFace: QUOTE, fontSize: 20, color: P.grey, valign: 'top' });
     const py = lead ? 2.6 : 1.75, ph = 3.75 - py;
     text(s, prompt, { x: M, y: py, w: tw, h: ph, fontFace: HEAD, fontSize: 40, valign: 'middle', fit: 'shrink' });
     steps.forEach((st, i) => {
@@ -444,7 +466,7 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
       text(s, String(i + 1), { x: M, y: y + 0.08, w: 0.5, h: 0.6, fontFace: HEAD, fontSize: 36, color: P.red });
       text(s, st, { x: M + 0.6, y: y + 0.14, w: lw - 0.6, h: 4.3 / steps.length - 0.2, fontSize: 20 });
     });
-    if (where) text(s, [{ text: 'FIND IT  ', options: { bold: true, color: P.red, charSpacing: 2, fontSize: 13 } }, { text: where, options: { fontSize: 18 } }],
+    if (where) text(s, [{ text: 'Find it  ', options: { bold: true, color: P.red, fontSize: 16 } }, { text: where, options: { fontSize: 18 } }],
       { x: M, y: 6.3, w: lw, h: 0.45, valign: 'middle' });
     const cx = 8.3, cw = W - cx - M;
     box(s, { x: cx, y: 1.85, w: cw, h: 4.9, fill: P.ink });
@@ -453,7 +475,7 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
       { x: cx + 0.3, y: 2.5, w: cw - 0.6, h: unlock ? 2.6 : 4.1, fontSize: 19, color: P.paper });
     if (unlock) {
       box(s, { x: cx + 0.3, y: 5.2, w: cw - 0.6, h: 1.3, fill: P.red });
-      text(s, 'UNLOCK WORD', { x: cx + 0.5, y: 5.28, w: cw - 1, h: 0.35, fontSize: 13, bold: true, charSpacing: 2, color: P.white });
+      text(s, 'Unlock word', { x: cx + 0.5, y: 5.28, w: cw - 1, h: 0.35, fontSize: 16, bold: true, color: P.white });
       text(s, unlock.toUpperCase(), { x: cx + 0.5, y: 5.6, w: cw - 1, h: 0.8, fontFace: HEAD, fontSize: 40, color: P.white, valign: 'middle' });
     }
     if (mins) timer(s, mins);
@@ -463,7 +485,7 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   // Model analytical writing, colour-coded by job. parts: [[role, text], …]; roles are named in key.
   function modelAnswer({ title: t, question, parts, key, notes: n }) {
     const s = newSlide('C1_PAPER', 'Feedback', t);
-    const colors = [P.red, '1F5FAD', '2E7D4F'];
+    const colors = [P.red, '1F5FAD', '276B43'];   // each reaches 4.5:1 on paper
     text(s, question, { x: M, y: 1.75, w: CW, h: 0.8, fontSize: 19, bold: true, color: P.grey });
     box(s, { x: M, y: 2.6, w: 8.6, h: 4.15, fill: P.white, line: P.rule, lw: 1.5 });
     text(s, parts.map(([r, t2]) => ({ text: t2 + ' ', options: { color: colors[key.indexOf(r)], bold: r === key[0] } })),
@@ -479,12 +501,12 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   function plenary({ lesson: lq, task: tk, starter, notes: n }) {
     const s = newSlide('C1_INK', 'Plenary', 'Exit ticket');
     kicker(s, "Back to today's question", { x: M, y: 1.85, w: 8, color: P.redLt });
-    text(s, lq, { x: M, y: 2.25, w: CW - 1, h: 1.5, fontFace: HEAD, fontSize: 44, color: P.paper, valign: 'middle' });
+    text(s, lq, { x: M, y: 2.25, w: CW - 1, h: 1.5, fontFace: HEAD, fontSize: 44, color: P.paper, valign: 'middle', fit: 'shrink' });
     rule(s, M, 4.0, CW, P.paper, 2);
     text(s, tk, { x: M, y: 4.2, w: CW, h: 1.0, fontSize: 22, color: P.paper });
     if (starter) {
       box(s, { x: M, y: 5.35, w: CW, h: 1.2, fill: P.red });
-      text(s, [{ text: 'START WITH  ', options: { fontSize: 13, bold: true, charSpacing: 2 } }, { text: starter, options: { fontFace: QUOTE, italic: true, fontSize: 24 } }],
+      text(s, [{ text: 'Start with  ', options: { fontSize: 16, bold: true } }, { text: starter, options: { fontFace: QUOTE, fontSize: 24 } }],
         { x: M + 0.35, y: 5.35, w: CW - 0.7, h: 1.2, valign: 'middle', color: P.white });
     }
     addIcon(s, 'recall'); notes(s, n);
@@ -505,8 +527,8 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
       s.addShape(pres.shapes.OVAL, { x: 12.3, y: 7.11, w: 0.08, h: 0.08, fill: { color }, line: { type: 'none' }, objectName: 'isys' });
     },
     teacher(s, phrases) {
-      kicker(s, 'Teacher only  ·  hidden slide: it does not show in the slideshow', { x: M, y: 0.45, w: 12, color: P.redLt });
-      text(s, 'ISYS: I say, you say', { x: M, y: 0.8, w: 12, h: 0.9, fontFace: HEAD, fontSize: 44, color: P.paper, valign: 'middle' });
+      drawnTitle(s, [{ text: 'Teacher only  ·  hidden slide: it does not show in the slideshow', options: { fontFace: BODY, fontSize: 16, bold: true, color: P.redLt } },
+        { text: 'ISYS: I say, you say', options: { fontFace: HEAD, bold: true, fontSize: 44, color: P.paper } }], { x: M, y: 0.45, w: 12, h: 1.25 });
       text(s, 'On each ISYS slide: the phrase and a dot by the slide number. The full script is in that slide’s notes.',
         { x: M, y: 1.7, w: 12, h: 0.4, fontSize: 16, color: P.greyLt });
       const rh = Math.min(1.6, 4.9 / Math.max(1, phrases.length));
@@ -526,7 +548,9 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
 
   async function write(out) {
     ISYS.finish({ template });
+    uniqueTitles(pres);
     fs.writeFileSync(out, await isysLib.numberFromZero(await addReveals(await pres.write({ outputType: 'nodebuffer' }))));
+    await placeTitles(out, titleAt, ['276B43']);   // Rule 1: the green outline (a model answer's "aim") is dashed
     console.log(`Wrote ${out} (${slideNo} slides)`);
     if (imagesNeeded.length) console.log('Images to supply:\n  ' + imagesNeeded.join('\n  '));
     if (clipsUnlinked.length) console.log('Clips with no video link (add video: <Drive ID> from Y10/media.md):\n  ' + clipsUnlinked.join('\n  '));

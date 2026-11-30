@@ -16,7 +16,8 @@ const { createDeck } = require('./sz_kit.cjs');
 const R = require('./sz_slides.cjs');
 
 const OUT = process.env.DECK_OUT || path.join(__dirname, 'L6_Assessment.pptx');
-const K = createDeck({ title: 'Station Zero — Y9 Python Lesson 6: Assessment',
+const K = createDeck({ hub: { card: 'Python Assessment — Systems Check', year: 'Year 9', topic: 'Python' },
+  title: 'Station Zero — Y9 Python Lesson 6: Assessment',
   footerText: 'STATION ZERO  ·  Y9 PYTHON  ·  LESSON 6', station: 'L6' });
 const { P, M, HEAD, MONO, newSlide, addIcon, text, box, codePanel, badge } = K;
 
@@ -29,8 +30,9 @@ const ACTIVITY = 'Python Assessment — Systems Check';
 //  the assessment needs the time. Contexts differ from the assessment's own questions.
 // ════════════════════════════════════════════════════════════════════════════
 const RR = [
-  { pill: 'LAST LESSON', q: 'Where does the call go?', type: 'mcq',
-    opts: ['Above its def', 'Below its def', 'Inside its def'], a: 'B — Below its def', why: 'Python must read the def first' },
+  // Nick made Q1 easier in Slides (2026-11-30): it was "Where does the call go?" (above / below / inside its def)
+  { pill: 'LAST LESSON', q: 'What word is used to define a function?', type: 'mcq',
+    opts: ['create', 'def', 'while'], a: 'B — def', why: 'def is short for define' },
   { pill: 'LESSON 3', q: 'How many times does the loop run?', type: 'mcq',
     code: ['n = 5', 'while n > 3:', '    n = n - 1'], opts: ['1', '2', '3'], a: 'B — 2', why: 'n is 5, then 4; at 3 it stops' },
   { pill: 'LESSON 1', q: 'SyntaxError. Fix the line.', type: 'write',
@@ -44,7 +46,7 @@ Q1–2 are multiple choice; Q3 is the easy one everyone can fix; Q4 needs a writ
 Confidence 1–3 next to each answer.` });
 
 R.recallAnswers(K, { section: 'Recap & Recall', questions: RR, notes: `Self-mark quickly: no more than 2 minutes on this today.
-Q1: Python reads from the top, so the def must come first; a call above it is a NameError.
+Q1: def (short for define) makes a function. while starts a loop; create isn't a Python word.
 Q2: n is 5: 5 > 3, round once, n becomes 4. 4 > 3, round again, n becomes 3. 3 > 3 is False: stop. 2 times.
 Q3: the bracket opened after print is never closed.
 Q4: Go, three times, each on its own line.` });
@@ -102,8 +104,7 @@ Every answer saves and goes to Classroom as they work: nothing to submit.`);
 // ════════════════════════════════════════════════════════════════════════════
 {
   const s = newSlide('SZ_COVER', 'Assessment');
-  text(s, 'CHAPTER 6', { x: M, y: 0.6, w: 6, h: 0.35, fontSize: 14, bold: true, color: P.gold, charSpacing: 3 });
-  text(s, 'Systems Check', { x: M, y: 1.0, w: 6, h: 1.0, fontFace: HEAD, fontSize: 48, bold: true });
+  K.coverTitle(s, [K.kickerRun('CHAPTER 6'), K.bigRun('Systems Check', 48)], { x: M, y: 0.6, w: 6, h: 1.45 });
   K.terminal(s, ['The rescue ship is in range.', '', 'It will not dock until', 'every system passes.', '', 'Run the check.'],
     { x: M, y: 2.35, w: 5.7, size: 20, story: true, label: 'WARDEN', h: 3.05 });
   const x = 6.75, w = 5.98;
@@ -173,8 +174,7 @@ Then: "Everyone press 📡 Transmit on the Review tab now", and the next slide.`
 K.beat('L7');   // the lights go out: Chapter 7's damage creeps in on the breach
 {
   const s = newSlide('SZ_COVER', 'Plenary');
-  text(s, 'SYSTEMS CHECK TRANSMITTED', { x: M, y: 0.6, w: 8, h: 0.35, fontSize: 14, bold: true, color: P.gold, charSpacing: 3 });
-  text(s, 'Breach', { x: M, y: 1.0, w: 6, h: 1.0, fontFace: HEAD, fontSize: 48, bold: true });
+  K.coverTitle(s, [K.kickerRun('SYSTEMS CHECK TRANSMITTED'), K.bigRun('Breach', 48)], { x: M, y: 0.6, w: 8, h: 1.45 });
   K.terminal(s, ['The docking clamps fire', 'on their own.', '', 'The station falls', 'towards the storm.', '',
     [{ text: '"IF IT REACHES THE SHIP,', color: P.gold }], [{ text: 'IT REACHES EARTH."', color: P.gold }]],
     { x: M, y: 2.35, w: 5.7, size: 18, story: true, label: 'WARDEN' });

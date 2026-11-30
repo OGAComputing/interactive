@@ -17,7 +17,8 @@ const { createDeck } = require('./sz_kit.cjs');
 const R = require('./sz_slides.cjs');
 
 const OUT = process.env.DECK_OUT || path.join(__dirname, 'L5_Functions.pptx');
-const K = createDeck({ title: 'Station Zero — Y9 Python Lesson 5: Functions',
+const K = createDeck({ hub: { card: 'The Drone — Functions', year: 'Year 9', topic: 'Python' },
+  title: 'Station Zero — Y9 Python Lesson 5: Functions',
   footerText: 'STATION ZERO  ·  Y9 PYTHON  ·  LESSON 5', station: 'L5' });
 const { P, MONO, M, newSlide, addIcon, text, box, arrow, codePanel, badge, onClick } = K;
 
@@ -244,12 +245,12 @@ const LIGHTS = ['def lights():', '    print("LIGHTS OFF")', '    print("DOORS LO
     }, gone);
   });
   box(s, { x: kx, y: 4.3, w: kw, h: 2.0, fill: P.charcoal, line: P.gold, lw: 2, r: 0.08 });
-  text(s, [{ text: 'The gold line has just run. ', options: { bold: true, color: P.gold } },
+  text(s, [{ text: 'The highlighted line has just run. ', options: { bold: true, color: P.gold } },
     { text: 'On your board: the number of the line that runs next.' }], { x: kx + 0.3, y: 4.3, w: kw - 0.6, h: 2.0, fontSize: 21, valign: 'middle' });
   R.modeChip(K, s, 'WE DO');
   addIcon(s, 'practice');
   s.addNotes(`WE DO — two commands again; lights() has TWO lines. 8 clicks: a question, then its answer, four times. Easiest first.
-Each question: the gold line has JUST run. Boards up with a line number, THEN click for the answer.
+Each question: the highlighted line has JUST run. Boards up with a line number, THEN click for the answer.
 Q1 (line 8, the call lights()) → 2: jump up into lights(), exactly as in the I do.
 Q2 (line 2 printed LIGHTS OFF) → 3: the next line, still inside lights(). Every indented line runs before Python leaves.
 Q3 (line 3 printed DOORS LOCKED) → 9: that was the last line of lights(), so back to the line after the call. Not line 4 or 5: a blank line and a def are not part of lights().

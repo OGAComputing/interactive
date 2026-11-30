@@ -41,6 +41,7 @@ Build each deck's recall questions with `recallQuestions([...])` from `dr_kit.cj
 
 ## Feedback
 
+- **2026-11-30 · L4 ISYS on the gate slides from the start** — The AND and OR phrases appeared on the slide's last click, with the rule: too late. They now show as the slide opens, so the phrase can be said as the gate is introduced (`lifeSlide` passes no click).
 - **2026-11-27 · L4 after the first class: trace before tracing alone** — Higher-ability students stalled at Task 4 (Trace): wrong Q columns were copies of B or P, not P and B put into the second gate. The deck now has a "we do" on the NOT-first circuit ("P and B go into the next gate", one row at a time, boards up for each Q) before the NOT-last one, and the P and Q table headings say what each column is (`P = NOT A`, `Q = P OR B`), as on the page. The You do moved to the NOT-last circuit (AND then NOT).
 - **2026-11-27 · L4 recap: 8 4 2 1 on binary → hex too, and no two cards on one method** — Binary → one hex digit starts with the same 8 4 2 1 step, so it gets the hint as well (now automatic in `recallQuestions`). L4 had 1011 → hex and 1010 → denary, effectively the same question, so Q4 became denary → binary (6 → 0110).
 - **2026-11-23 · 8 4 2 1 hint is standard** — Nick always tells the class to put 8 4 2 1 at the top for a binary → denary recall question; it gets them off on the right footing. Now automatic (see Recap & Recall above); L3 Q1 gained it.

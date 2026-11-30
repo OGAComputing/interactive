@@ -49,10 +49,10 @@ Rules and feedback: README.md in this folder. Rebuild with: node build_template.
     box(s, { x, y: 1.9, w: 1.5, h: 1.5, fill: c, line: P.rule, lw: 1 });
     text(s, n + '\n#' + c, { x: x + 0.1, y: 2.85, w: 1.3, h: 0.5, fontSize: 12, bold: true, color: fg });
   });
-  text(s, 'Oswald', { x: M, y: 3.75, w: 8, h: 0.9, fontFace: HEAD, fontSize: 48 });
+  text(s, 'Barlow Bold', { x: M, y: 3.75, w: 8, h: 0.9, fontFace: HEAD, fontSize: 48 });
   text(s, 'Headlines, numbers, the masthead. Google fonts only (Google Slides).', { x: M, y: 4.6, w: 8.5, h: 0.4, fontSize: 16, color: P.grey });
   text(s, 'Lato for body text — 18 pt minimum.', { x: M, y: 5.15, w: 8.5, h: 0.5, fontFace: BODY, fontSize: 24 });
-  text(s, 'Lora italic for quotes, standfirsts and the topic question.', { x: M, y: 5.8, w: 8.5, h: 0.5, fontFace: QUOTE, italic: true, fontSize: 24 });
+  text(s, 'Lora (upright) for quotes, standfirsts and the topic question.', { x: M, y: 5.8, w: 8.5, h: 0.5, fontFace: QUOTE, fontSize: 24 });
   text(s, 'Different on purpose: the Computing decks use Cambria / Calibri, charcoal and gold, and rounded cards.', {
     x: 9.5, y: 3.75, w: W - 9.5 - M, h: 2.5, fontSize: 18, color: P.grey });
   recipe(s, 'guide');

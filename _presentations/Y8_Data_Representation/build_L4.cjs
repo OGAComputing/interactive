@@ -15,6 +15,8 @@ const { createDeck } = require('../Y9_Python/sz_kit.cjs');
 const S = require('../Y9_Python/sz_slides.cjs');
 
 const K = createDeck({
+  light: require('./dr_theme.cjs'),
+  hub: { card: 'Logic Gates and Truth Tables', year: 'Year 8', topic: 'Data Representation' },
   isysMax: 4,   // Nick allowed this lesson a fourth ISYS phrase, Logic gate (2026-11-27)
   title: 'Logic Gates and Truth Tables',
   footerText: 'Y8 DATA REPRESENTATION · LESSON 4',
@@ -179,7 +181,9 @@ function lifeSlide(o) {
     gateImg(s, o.gate, sx + 1.075, 3.85, 1.85);
     K.text(s, o.gate, { x: sx, y: 4.6, w: 2.15, h: 0.5, fontFace: MONO, fontSize: 24, bold: true, color: P.off, align: 'center', valign: 'middle' });
   });
-  if (o.isys) K.isys(s, { ...o.isys, click: last });
+  // The ISYS phrase is on screen from the start, so it can be said as the gate is introduced (Nick, 2026-11-30:
+  // on the last click it came too late).
+  if (o.isys) K.isys(s, o.isys);
   K.addIcon(s, 'info');
   s.addNotes(o.notes);
   return s;
@@ -278,9 +282,9 @@ S.recallAnswers(K, { section: 'Recap & Recall', questions: RECALL,
 // 3–4 · Title, questions
 {
   const s = K.newSlide('SZ_COVER', 'Intro');
-  K.text(s, 'YEAR 8 · DATA REPRESENTATION · LESSON 4', { x: M + 0.1, y: 2.3, w: 11, h: 0.4, fontSize: 14, bold: true, color: P.gold, charSpacing: 3 });
-  K.text(s, 'Logic Gates', { x: M + 0.1, y: 2.8, w: 11.5, h: 1.2, fontFace: HEAD, fontSize: 64, bold: true, color: P.off });
-  K.text(s, 'Decisions made of 1s and 0s', { x: M + 0.1, y: 4.05, w: 11, h: 0.6, fontFace: HEAD, fontSize: 28, color: P.muted });
+  K.coverTitle(s, [K.kickerRun('YEAR 8 · DATA REPRESENTATION · LESSON 4'), K.bigRun('Logic Gates', 64),
+    { text: 'Decisions made of 1s and 0s', options: { fontFace: HEAD, fontSize: 28, color: P.muted, paraSpaceBefore: 6 } }],
+  { x: M + 0.1, y: 2.3, w: 11.5, h: 2.5 });
   ['AND', 'OR', 'NOT'].forEach((g, i) => gateImg(s, g, M + 1.0 + i * 1.9, 5.55, 1.5));
   s.addNotes('Lesson 4. So far: how computers store numbers in binary. Today: how they make decisions with 1s and 0s, using '
     + 'logic gates. The three shapes along the bottom are the gates we meet today.');
@@ -312,7 +316,7 @@ S.questionsSlide(K, { section: 'Intro', topic: TOPIC, lesson: LESSON,
   });
   K.onClick(s, 2, () => S.banner(K, s, [{ text: 'Logic gate: ', options: { bold: true, color: P.gold } },
     { text: 'makes a decision. It takes inputs of 1 or 0 and gives one output.' }], 5.35, 0.95, 24));
-  K.isys(s, { ...ISYS_GATE, click: 2 });
+  K.isys(s, ISYS_GATE);   // on screen from the start, like AND and OR (Nick, 2026-11-30)
   K.addIcon(s, 'info');
   s.addNotes('A computer decides things with tiny switches called logic gates. Inputs go in on the left, one output comes out on the '
     + 'right. Click 1: every input and output is a bit, 1 or 0, and in logic 1 means yes, on, true; 0 means no, off, false. '

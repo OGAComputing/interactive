@@ -11,6 +11,8 @@ const { createDeck } = require('../Y9_Python/sz_kit.cjs');
 const S = require('../Y9_Python/sz_slides.cjs');
 
 const K = createDeck({
+  light: require('./dr_theme.cjs'),
+  hub: { card: 'Binary and Denary', year: 'Year 8', topic: 'Data Representation' },
   title: 'Binary and Denary',
   footerText: 'Y8 DATA REPRESENTATION · LESSON 1',
   fonts: { head: 'Lora', body: 'Lato', mono: 'Ubuntu Mono' },
@@ -123,9 +125,9 @@ S.recallAnswers(K, { section: 'Recap & Recall', questions: RECALL,
 // 3–4 · Title, questions
 {
   const s = K.newSlide('SZ_COVER', 'Intro');
-  K.text(s, 'YEAR 8 · DATA REPRESENTATION · LESSON 1', { x: M + 0.1, y: 2.3, w: 11, h: 0.4, fontSize: 14, bold: true, color: P.gold, charSpacing: 3 });
-  K.text(s, 'Binary and Denary', { x: M + 0.1, y: 2.8, w: 11.5, h: 1.2, fontFace: HEAD, fontSize: 64, bold: true, color: P.off });
-  K.text(s, 'Turning numbers into 1s and 0s', { x: M + 0.1, y: 4.05, w: 11, h: 0.6, fontFace: HEAD, fontSize: 28, color: P.muted });
+  K.coverTitle(s, [K.kickerRun('YEAR 8 · DATA REPRESENTATION · LESSON 1'), K.bigRun('Binary and Denary', 64),
+    { text: 'Turning numbers into 1s and 0s', options: { fontFace: HEAD, fontSize: 28, color: P.muted, paraSpaceBefore: 6 } }],
+  { x: M + 0.1, y: 2.3, w: 11.5, h: 2.5 });
   K.text(s, '0  1  0  0  0  0  1  0', { x: M + 0.1, y: 5.3, w: 11, h: 0.5, fontFace: MONO, fontSize: 24, color: P.dim, charSpacing: 4 });
   s.addNotes('First lesson of the unit. Today is about doing: by the end everyone converts numbers both ways, first with 4 bits, '
     + 'then with 8. (The bits along the bottom are 66. By the end of the lesson they can work that out.)');
