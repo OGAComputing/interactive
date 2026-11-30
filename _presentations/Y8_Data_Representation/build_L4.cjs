@@ -34,7 +34,9 @@ const { strip, youDoSlide, taskSlide, recallQuestions } = require('./dr_kit.cjs'
 
 const TOPIC = 'How do computers represent and process different types of data using binary?';
 const LESSON = 'How is binary logic used to represent a real-world problem?';
-const GATE_IMG = (g) => path.join(__dirname, 'gates', g + '.png');
+// gates/<g>.png has white lines for dark slides (the title); gates/<g>_light.png has lines in the wire colour for the
+// light teaching slides, where white lines vanish on the pale blue (Nick, 2026-11-30). Both from make_gate_images.cjs.
+const GATE_IMG = (g, dark) => path.join(__dirname, 'gates', g + (dark || process.env.DECK_THEME === 'dark' ? '' : '_light') + '.png');
 const BULB = 'FACC15';
 
 const ISYS_AND = { term: 'AND gate', fact: 'both inputs are 1', check: 'Which gate gives 1 only when both inputs are 1?',
@@ -55,7 +57,7 @@ function seg(s, x1, y1, x2, y2, color = P.muted, t = 0.035) {
   K.box(s, { x: Math.min(x1, x2) - (x1 === x2 ? t / 2 : 0), y: Math.min(y1, y2) - (y1 === y2 ? t / 2 : 0),
     w: x1 === x2 ? t : Math.abs(x2 - x1) + t / 2, h: y1 === y2 ? t : Math.abs(y2 - y1) + t / 2, fill: color });
 }
-function gateImg(s, g, cx, cy, w) { s.addImage({ path: GATE_IMG(g), x: cx - w / 2, y: cy - w * 30 / 88, w, h: w * 60 / 88, altText: `${g} gate symbol` }); }
+function gateImg(s, g, cx, cy, w, dark = false) { s.addImage({ path: GATE_IMG(g, dark), x: cx - w / 2, y: cy - w * 30 / 88, w, h: w * 60 / 88, altText: `${g} gate symbol` }); }
 
 // The page's circuit layouts, in its 640-wide drawing units (1_Logic_Gates.html GEO / checkers.js LAYOUTS).
 const LAYOUTS = {
@@ -81,7 +83,7 @@ function circuit(s, id, o) {
         const [sx, sy] = L.g[src];
         const x1 = sx + GW, x2 = gx - GW, mid = Math.round((x1 + x2) / 2) + (k ? 14 : -6);
         seg(s, X(x1), Y(sy), X(mid), Y(sy)); seg(s, X(mid), Y(sy), X(mid), Y(ys[k])); seg(s, X(mid), Y(ys[k]), X(x2), Y(ys[k]));
-        if (o.pLabel && src === 'g1') K.text(s, 'P', { x: X(mid) + 0.08, y: Y((sy + ys[k]) / 2) - 0.2, w: 0.4, h: 0.4, fontFace: MONO, fontSize: 22, bold: true, color: P.gold, valign: 'middle' });
+        if (o.pLabel && src === 'g1') K.text(s, 'P', { x: X(mid) + 0.08, y: Y((sy + ys[k]) / 2) - (sy === ys[k] ? 0.45 : 0.2), w: 0.4, h: 0.4, fontFace: MONO, fontSize: 22, bold: true, color: P.gold, valign: 'middle' });   // a straight wire: P above it
       } else {
         // A gate's two inputs are spread apart, so the letters don't touch; the wire bends in.
         const ty = ins.length === 1 ? ys[k] : ys[k] + (k ? 12 : -12), tx = gx - GW - STUB;
@@ -285,7 +287,7 @@ S.recallAnswers(K, { section: 'Recap & Recall', questions: RECALL,
   K.coverTitle(s, [K.kickerRun('YEAR 8 · DATA REPRESENTATION · LESSON 4'), K.bigRun('Logic Gates', 64),
     { text: 'Decisions made of 1s and 0s', options: { fontFace: HEAD, fontSize: 28, color: P.muted, paraSpaceBefore: 6 } }],
   { x: M + 0.1, y: 2.3, w: 11.5, h: 2.5 });
-  ['AND', 'OR', 'NOT'].forEach((g, i) => gateImg(s, g, M + 1.0 + i * 1.9, 5.55, 1.5));
+  ['AND', 'OR', 'NOT'].forEach((g, i) => gateImg(s, g, M + 1.0 + i * 1.9, 5.55, 1.5, true));
   s.addNotes('Lesson 4. So far: how computers store numbers in binary. Today: how they make decisions with 1s and 0s, using '
     + 'logic gates. The three shapes along the bottom are the gates we meet today.');
 }

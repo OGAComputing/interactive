@@ -25,7 +25,7 @@ const { isCapsLabel, caseLabel, placeTitles, uniqueTitles: uniqueTitlesIn } = re
 // palette: overrides any of P's colours below, so another unit can have its own look (Y9 keeps the defaults).
 // template: true for the deck template only (it shows one ISYS example; a lesson needs 1–3 phrases, see ../isys.cjs).
 // isysMax: 4 only where Nick has allowed a lesson a fourth phrase (ppt-guidelines.md §10).
-// hub: { card, year, topic } puts "Before the lesson: assign it on the hub" on the hidden teacher slide 1, with
+// hub: { card, year, topic } adds a hidden slide "Before the lesson: assign it on the hub" before the ISYS slide, with
 //   screenshots of the hub's buttons (hub/*.png, from the hub's ?demo mode). card = the lesson card's title on the hub
 //   (activities.json), e.g. { card: 'The Drone — Functions', year: 'Year 9', topic: 'Python' }.
 // light: overrides any of the light theme's colours (L below), so a unit has its own light look.
@@ -158,12 +158,20 @@ function newSlide(master, section, title) {
   if (title) s.addText(title, { placeholder: 'title' });
   return s;
 }
-// Slide 1 is the hidden teacher slide (ISYS phrases, filled in by write()): made first, before any
-// builder slide, so slide numbers and story beats line up. It is numbered 0 (see ../isys.cjs).
-const teacherSlide = pres.addSlide({ masterName: 'SZ_COVER', sectionTitle: (pres.addSection({ title: 'Teacher (hidden)' }), sections.add('Teacher (hidden)'), 'Teacher (hidden)') });
-teacherSlide.hidden = !process.env.DECK_SHOW_HIDDEN;   // DECK_SHOW_HIDDEN=1 shows it, to render and check it
-slideNo++;
-masterOf.set(teacherSlide, 'SZ_COVER');
+// The hidden teacher slides come first, before any builder slide, so slide numbers and story beats line up
+// (numbered from 0, see ../isys.cjs). With createDeck({ hub }), slide 0 is "Before the lesson: assign it on the hub"
+// (drawn by setupSlide() below) and slide 1 the ISYS list; without it, the ISYS list is slide 0.
+// One topic per slide (Nick, 2026-11-30): the two used to share one slide and were squeezed.
+pres.addSection({ title: 'Teacher (hidden)' }); sections.add('Teacher (hidden)');
+function hiddenSlide() {
+  const s = pres.addSlide({ masterName: 'SZ_COVER', sectionTitle: 'Teacher (hidden)' });
+  s.hidden = !process.env.DECK_SHOW_HIDDEN;   // DECK_SHOW_HIDDEN=1 shows it, to render and check it
+  slideNo++;
+  masterOf.set(s, 'SZ_COVER');
+  return s;
+}
+const hubSlide = hub ? hiddenSlide() : null;
+const teacherSlide = hiddenSlide();   // ISYS phrases, filled in by write()
 
 // Click animation: everything draw() adds to the slide fades in on click k (1, 2, 3 …), and fades out
 // again on click `until` if given (a moving highlight, a value that gets replaced).
@@ -432,30 +440,20 @@ const ISYS = isysLib(pres, {
   },
   teacher(s, phrases) {
     coverTitle(s, [kickerRun('Teacher only · Hidden slide: it does not show in the slideshow'),
-      bigRun(hub ? 'Set up, then ISYS' : 'ISYS: I say, you say', hub ? 32 : 36)], { x: M, y: hub ? 0.3 : 0.45, w: 12, h: 1.15 });
-    let top = 2.3, avail = 4.95;
-    if (hub) {
-      setupBand(s, 1.45);
-      text(s, [{ text: 'ISYS: I say, you say', options: { fontFace: HEAD, fontSize: 22, bold: true, color: P.off } },
-        { text: '    The phrase and a dot by the slide number; the full script is in that slide’s notes.',
-          options: { fontSize: 16, color: P.muted } }], { x: M, y: 3.3, w: 12.13, h: 0.45, valign: 'middle' });
-      top = 3.85; avail = 3.5;
-    } else {
-      text(s, 'On each ISYS slide: the phrase and a dot by the slide number. The full script is in that slide’s notes.',
-        { x: M, y: 1.65, w: 12, h: 0.4, fontSize: 16, color: P.muted });
-    }
-    // Four phrases (a lesson Nick allowed one more, isysMax) need smaller text, with Check and Reverse on their own
-    // lines; under the setup band there is only room for two lines, so Check and Reverse share one.
-    const four = phrases.length > 3, tight = !!hub;
-    if (four && !hub) top = 2.15;
-    const rh = Math.min(tight ? 1.15 : 1.6, avail / Math.max(1, phrases.length)), hh = four ? 0.4 : tight ? 0.44 : 0.5;
+      bigRun('ISYS: I say, you say', 36)], { x: M, y: 0.45, w: 12, h: 1.15 });
+    text(s, 'On each ISYS slide: the phrase and a dot by the slide number. The full script is in that slide’s notes.',
+      { x: M, y: 1.65, w: 12, h: 0.4, fontSize: 16, color: P.muted });
+    // Four phrases (a lesson Nick allowed one more, isysMax) need smaller text, with Check and Reverse on their own lines.
+    const four = phrases.length > 3;
+    const top = four ? 2.15 : 2.3, avail = 4.95;
+    const rh = Math.min(1.6, avail / Math.max(1, phrases.length)), hh = four ? 0.4 : 0.5;
     phrases.forEach((m, i) => {
       const y = top + i * rh;
       box(s, { x: M, y, w: 12.13, h: rh - 0.12, fill: P.panel, line: P.line, r: 0.06 });
       text(s, [{ text: m.term, options: { color: P.gold, bold: true } }, { text: '  …  ' + m.fact, options: { color: P.off, bold: true } },
         { text: `     slide ${m.n}`, options: { color: P.dim, fontSize: four ? 14 : 16 } }],
-      { x: M + 0.25, y: y + 0.08, w: 11.6, h: hh, fontSize: four ? 20 : tight ? 22 : 24, valign: 'middle' });
-      const script = four && !tight
+      { x: M + 0.25, y: y + 0.08, w: 11.6, h: hh, fontSize: four ? 20 : 24, valign: 'middle' });
+      const script = four
         ? `Say: "${m.say}"\nCheck (3, 2, 1): "${m.check}" → ${m.term}\nReverse: "${m.reverse}" → ${m.fact}`
         : `Say: "${m.say}"\nCheck (3, 2, 1): "${m.check}" → ${m.term}     Reverse: "${m.reverse}" → ${m.fact}`;
       text(s, script, { x: M + 0.25, y: y + 0.1 + hh, w: 11.6, h: Math.max(0.3, rh - hh - 0.25), fontSize: four ? 12 : 14, color: P.muted, valign: 'top' });
@@ -463,14 +461,15 @@ const ISYS = isysLib(pres, {
   },
 });
 
-// "Before the lesson: assign it on the hub" (createDeck({ hub })): four steps across the hidden teacher slide, each
+// "Before the lesson: assign it on the hub" (createDeck({ hub })): hidden slide 0, four steps down the slide, each
 // with a screenshot of the real button (hub/*.png, from index.html?demo: made-up classes, no student data).
 // Refresh the screenshots when the hub's header changes: _drafts/readable_decks/teacher_setup/shoot_hub.cjs.
 const HUB_URL = 'ogacomputing.github.io/interactive';
-function setupBand(s, y) {
-  text(s, [{ text: 'Before the lesson: assign it on the hub', options: { fontFace: HEAD, fontSize: 22, bold: true, color: P.off } },
-    { text: '   ', options: { fontSize: 20 } }, { text: HUB_URL, options: { fontSize: 20, bold: true, color: P.gold, hyperlink: { url: `https://${HUB_URL}/` } } }],
-    { x: M, y, w: 12.13, h: 0.42, valign: 'middle' });
+function setupSlide(s) {
+  coverTitle(s, [kickerRun('Teacher only · Hidden slide: it does not show in the slideshow'),
+    bigRun('Before the lesson: assign it on the hub', 36)], { x: M, y: 0.45, w: 12, h: 1.15 });
+  text(s, [{ text: HUB_URL, options: { hyperlink: { url: `https://${HUB_URL}/` } } }],
+    { x: M, y: 1.65, w: 12, h: 0.45, fontSize: 22, bold: true, color: P.gold, valign: 'middle' });
   const steps = [
     { t: [{ text: 'Open the hub (address above) and sign in.' }], img: 'signin.png', ratio: 470 / 90, alt: 'The hub’s “Sign in to Assign to Classroom” button' },
     { t: [{ text: 'Choose your class. Leave the topic on Automatic.' }], img: 'class.png', ratio: 910 / 90,
@@ -479,16 +478,20 @@ function setupBand(s, y) {
     { t: [{ text: 'In the lesson, Live shows each student’s progress.' }], img: 'live.png', ratio: 265 / 90,
       alt: 'The hub’s Live button and settings cog' },
   ];
-  const gap = 0.2, cw = (12.13 - gap * 3) / 4, cy = y + 0.5;
+  const top = 2.35, rh = 0.98, ix = 7.0, iwMax = M + 12.13 - ix;
   steps.forEach((st, i) => {
-    const cx = M + i * (cw + gap);
-    badge(s, i + 1, cx, cy, 0.42);
-    text(s, st.t, { x: cx + 0.55, y: cy - 0.03, w: cw - 0.55, h: 0.8, fontSize: 16, color: P.off, valign: 'top' });
+    const y = top + i * rh;
+    box(s, { x: M, y, w: 12.13, h: rh - 0.14, fill: P.panel, line: P.line, r: 0.06 });
+    badge(s, i + 1, M + 0.2, y + (rh - 0.14 - 0.48) / 2, 0.48);
+    text(s, st.t, { x: M + 0.9, y, w: ix - M - 1.1, h: rh - 0.14, fontSize: 20, color: P.off, valign: 'middle' });
     if (st.img) {
-      const ih = 0.42, iw = Math.min(ih * st.ratio, cw), h = iw / st.ratio;
-      s.addImage({ path: path.join(__dirname, 'hub', st.img), x: cx, y: cy + 0.86, w: iw, h, altText: st.alt });
+      const ih = 0.52, iw = Math.min(ih * st.ratio, iwMax - 0.2), h = iw / st.ratio;
+      s.addImage({ path: path.join(__dirname, 'hub', st.img), x: ix, y: y + (rh - 0.14 - h) / 2, w: iw, h, altText: st.alt });
     }
   });
+  text(s, [{ text: 'Settings cog: tick “Attach lesson slides” to add this deck to the post.', options: { breakLine: true } },
+    { text: 'Students open the activity from Google Classroom, not from the hub: only then is their score sent.' }],
+  { x: M, y: top + 4 * rh + 0.02, w: 12.13, h: 0.75, fontSize: 16, color: P.muted, valign: 'top' });
   s.addNotes([
     'BEFORE THE LESSON (hub setup):',
     `1 Open https://${HUB_URL}/ and sign in with your school Google account.`,
@@ -499,6 +502,7 @@ function setupBand(s, y) {
     'Students open the activity from Google Classroom, not from the hub: only then is their score sent.',
   ].join('\n'));
 }
+if (hubSlide) setupSlide(hubSlide);
 function isys(s, o) { ISYS.add(s, o); }
 
 // Template deck only: a one-line note in the footer row saying which recipe this is (see README.md).
@@ -511,7 +515,9 @@ function templateNote(s, t, light = false) {
 function lightTheme(out) {
   const spec = {
     fill: { [P.charcoal]: L.bg, [P.deep]: L.bg, [P.paper]: L.bg, [P.card]: L.card, [P.lt2]: L.card, [P.panel]: L.card,
-      [P.code]: L.code, [P.hlBg]: L.hl, [P.line]: L.lineFill, [P.pillBg]: L.hl },
+      [P.code]: L.code, [P.hlBg]: L.hl, [P.line]: L.lineFill, [P.pillBg]: L.hl,
+      // Wires drawn as thin filled bars (Y8 L4 circuits): pale on a light slide, so as dark as a line (Nick, 2026-11-30)
+      [P.muted]: L.dim },
     keepDark: [P.outBg, P.termBg],
     text: { [P.off]: L.ink, FFFFFF: L.ink, [P.muted]: L.muted, [P.dim]: L.dim, [P.paperDim]: L.dim, [P.inkMuted]: L.muted,
       [P.gold]: L.accentText, [P.pillInk]: L.accentText, [P.str]: L.str, [P.int]: L.int, [P.fn]: L.fn, [P.ok]: L.ok,

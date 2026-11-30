@@ -61,7 +61,8 @@ Build or update the deck for `$ARGUMENTS`.
   for the answer itself or a word from its definition ("the main group…" → primary). See
   `Y10/CLAUDE.md`.
 - **ISYS:** the phrase and dot are on the ISYS slides only (bottom right, by the slide number) and overlap
-  nothing; the hidden teacher slide (slide 1; render it with `DECK_SHOW_HIDDEN=1`) lists every phrase;
+  nothing; the hidden ISYS slide (render the hidden slides with `DECK_SHOW_HIDDEN=1`) lists every phrase, on a
+  slide of its own: with `createDeck({ hub })` the hub setup steps are a separate hidden slide before it;
   each phrase is worded the same everywhere it appears in the deck and on the page; the Check and
   Reverse lines read naturally.
 - Y10 decks: check in PowerPoint itself with `render_slides.ps1` (the README says how).

@@ -5,9 +5,10 @@
 //
 // On that slide: the phrase ("Bit … one binary digit") in the bottom-right corner and a small dot just
 // left of the slide number, both in the slide number's colour, and the teacher script in its notes.
-// The deck's slide 1 is a hidden teacher slide (it never shows in the slideshow) listing the lesson's
-// phrases, with the same list at the top of its notes. Slides are numbered from 0, so the hidden
-// slide is 0 and the first slide students see (Recap & Recall) is still 1.
+// A hidden teacher slide at the front (it never shows in the slideshow) lists the lesson's phrases,
+// with the same list at the top of its notes. Slides are numbered from 0, so with that one hidden
+// slide the first slide students see (Recap & Recall) is still 1. A deck with the hub setup slide
+// (sz_kit's createDeck({ hub })) has two hidden slides, setup then ISYS, so Recap & Recall is 2.
 // The build fails if a lesson has no phrase or more than three, a phrase is longer than 4 words,
 // one term is given two different facts, or the Say line doesn't contain the term and the fact.
 //
@@ -115,7 +116,8 @@ module.exports = function createIsys(pres, kit) {
   return { add, finish, label, get count() { return facts.size; } };
 };
 
-// Hidden slide 1 is numbered 0, so every slide students see keeps its number.
+// Number slides from 0: with one hidden slide at the front, every slide students see keeps its number.
+// (PowerPoint ignores a negative start, so two hidden slides can't both be hidden from the count.)
 module.exports.numberFromZero = async function numberFromZero(buf) {
   const JSZip = requireGlobal('jszip');
   const zip = await JSZip.loadAsync(buf);
