@@ -593,6 +593,8 @@ export function initLive(deps) {
     state.hiddenOpen = false;
     document.body.classList.remove('live-open');
     clearTimeout(state.timer);
+    // The lesson is over: copy the scores it saved into Classroom's drafts now, not at the next sign-in.
+    deps.onClose?.();
   }
 
   function setView(v) {

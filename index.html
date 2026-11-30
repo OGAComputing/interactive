@@ -1697,6 +1697,7 @@
     getCourses: () => allCourses,
     listAll,
     alert: (title, body) => showAssignModal(title, body),
+    onClose: () => syncGrades('changed'),   // quiet unless it raises a grade or fails
   });
   // Loaded on its own, so the score history can never stop the rest of the hub working.
   import('./hub-history.js')

@@ -190,8 +190,12 @@ test.describe('Hub Live panel', () => {
     await page.locator('#live-course').selectOption('course-9y');
     await expect.poll(() => driveQueries.classroomUrls.some(u => u.includes('/courses/course-9y/courseWork'))).toBe(true);
 
+    // Closing the Live view syncs the grades the lesson saved.
+    const syncs = () => driveQueries.filter(q => q.includes("key='ogaSync'")).length;
+    const before = syncs();
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
+    await expect.poll(syncs).toBeGreaterThan(before);
   });
 
   test('a hidden student appears nowhere until shown again from the Hidden list', async ({ page }) => {

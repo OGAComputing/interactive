@@ -671,8 +671,8 @@ export const ITEMS = [
     howto: { code: 'n = 1\nwhile n <= 3:\n    print(n)\n    n = n + 1' },
     samples: [[['5'], ['4'], ['3'], ['2'], ['1'], ['Lift off!']]],
     // v5: step comments (5 of 28 in the third sitting; most wrote a count-up loop or nothing).
-    // v6: no input (2 of 29 in the fourth sitting): start = 5 is given. At least four wrote a
-    // right countdown from a fixed number (n = 3) and lost both marks when it was run with 5.
+    // v6: no input (2 of 29 in the fourth sitting): start = 5 is given. Five set their own number
+    // (n = 3, start = 3) instead of using the one typed: one of those countdowns was right.
     starter: 'start = 5\n# Step 1: a while loop that runs while start is 1 or more\n\n# Step 2 (indented): print start\n\n# Step 3 (indented): take 1 off start\n\n# Step 4 (not indented): print Lift off!\n',
     tests: [[]],
     reqs: [
