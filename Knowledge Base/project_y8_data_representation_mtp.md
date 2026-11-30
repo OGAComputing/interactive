@@ -130,6 +130,8 @@ step where adding the 0s is the task.
 
 *Decision (Nick, 2026-11-27, after teaching L4 to the first class): every student finished Tasks 1–3 within 3–10 minutes, but only 7 of 23 finished Task 4 (Trace), so even the strongest didn't reach the build. Two causes: a wrong trace answer swapped the circuit (AND ↔ OR) and cleared the table, so students were fixing a table that had changed under them; and many didn't yet put P and B into the second gate (they copied B or P into Q). Changes: a wrong trace or build brings the same circuit back with the student's answers kept and only the wrong boxes emptied, plus a hint (not the answer); after fixing a trace they do one more fresh circuit. The P and Q headings say what each column is. The three-input trace is a ★ extension, not needed to pass Task 4. "Try for Gold" only appears once every task is done (stuck students went back for gold instead of moving on). The deck gained a "we do" trace on the NOT-first circuit.*
 
+*Decision (Nick, 2026-11-30): Build step 3 (from a table) uses the NOT-first circuit, so students decide which input gets the NOT and which gate follows. NAND/NOR alone was a two-way guess, and the NOT A table needed A on both inputs. On the gate slides, rows are read as questions ("Has water? No. Switch on? Yes. Does it boil?"), not sentences, to avoid double negatives.*
+
 ### Procedural
 - Apply AND, OR and NOT to everyday conditions.
 - Name a gate from its symbol.

@@ -328,8 +328,10 @@ S.questionsSlide(K, { section: 'Intro', topic: TOPIC, lesson: LESSON,
 lifeSlide({ title: 'AND: both must be true', before: 'The kettle boils when it has water ', gate: 'AND', after: ' the switch is on.',
   a: 'Has water', b: 'Switch on', q: 'Kettle boils', isys: ISYS_AND,
   rule: [{ text: 'AND gate: ', options: { bold: true, color: P.gold } }, { text: 'gives 1 only when both inputs are 1.' }],
-  notes: 'Read the rule. Ask before each click: does it boil? Row 1: no water, switch off: no, 0. Row 2: switch on but no water: no. '
-    + 'Row 3: water but switch off: no. Row 4: both: yes, 1. Click 5: the rule. One 0 anywhere and AND gives 0.' });
+  notes: 'Say the rule first, with no negatives: "When does the kettle boil? Only when it has water AND the switch is on." '
+    + 'Then read each row as questions, never as a sentence: "Has water? No. Switch on? No. Does it boil?" Class: "No, 0." Click. '
+    + 'Row 2: "Has water? No. Switch on? Yes. Does it boil?" "No, 0." Click. After two rows in words, let them answer in bits: '
+    + '"1 and 0?" "0." Click. "1 and 1?" "1." Click 5: the rule. Any 0 going in and AND gives 0.' });
 const AND_YOU = [
   { kind: 'words', text: 'The kettle has water, but the switch is off.', ask: 'Does it boil?', a: 0, why: '1 AND 0 = 0' },
   { kind: 'bits', g: 'AND', ins: [1, 1], a: 1, why: 'Both inputs are 1' },
@@ -345,8 +347,9 @@ setupSlide({ reveal: true, items: AND_YOU,
 lifeSlide({ title: 'OR: one is enough', before: 'The dog barks when someone knocks ', gate: 'OR', after: ' the doorbell rings.',
   a: 'Knock', b: 'Doorbell', q: 'Dog barks', isys: ISYS_OR,
   rule: [{ text: 'OR gate: ', options: { bold: true, color: P.gold } }, { text: 'gives 1 when the inputs have at least one 1.' }],
-  notes: 'Ask first: does a knock on its own make it bark? Yes. A ring on its own? Yes. Both? Still yes: OR includes both. '
-    + 'Only no knock and no ring gives 0. Click 5: the rule.' });
+  notes: 'Say the rule first: "The dog barks if someone knocks OR the doorbell rings. One is enough." '
+    + 'Then each row as questions: "Knock? No. Doorbell? No. Does it bark?" "No, 0." Click. "Knock? No. Doorbell? Yes. Bark?" '
+    + '"Yes, 1." Click. Then in bits: "1 and 0?" "1." Click. "1 and 1?" Pause here: both still makes it bark, so 1. Click 5: the rule.' });
 const OR_YOU = [
   { kind: 'words', text: 'Someone knocks. The doorbell does not ring.', ask: 'Does the dog bark?', a: 1, why: '1 OR 0 = 1' },
   { kind: 'bits', g: 'OR', ins: [0, 0], a: 0, why: 'No 1 going in' },
@@ -361,8 +364,8 @@ setupSlide({ reveal: true, items: OR_YOU,
 lifeSlide({ title: 'NOT: the opposite', before: 'The heating comes on when the room is ', gate: 'NOT', after: ' warm.',
   a: 'Room warm', q: 'Heating on',
   rule: [{ text: 'NOT gate: ', options: { bold: true, color: P.gold } }, { text: 'one input. It gives the opposite.' }],
-  notes: 'NOT has only one input. Warm (1) → heating off (0). Not warm (0) → heating on (1). It flips the bit. '
-    + 'Its table has only 2 rows, because one input can only be 0 or 1.' });
+  notes: 'NOT has only one input. Say it as questions, in the order of the table: "Room warm? No, 0. Heating on?" "Yes, 1." Click. '
+    + '"Room warm? Yes, 1. Heating on?" "No, 0." Click. It flips the bit. Its table has only 2 rows, because one input can only be 0 or 1.' });
 const NOT_YOU = [
   { kind: 'words', text: 'The room is warm.', ask: 'Heating on?', a: 0, why: 'Warm is 1, so NOT 1 = 0' },
   { kind: 'bits', g: 'NOT', ins: [0], a: 1, why: 'The opposite of 0' },
@@ -496,20 +499,22 @@ taskSlide({ section: 'Trace a circuit', time: '10 MIN',
 {
   const s = K.newSlide('SZ_DARK', 'Build it', 'From a truth table to a circuit');
   K.text(s, 'Build a circuit that gives this table:', { x: M, y: 1.5, w: 7, h: 0.5, fontSize: 22, valign: 'middle' });
+  // Build step 3 is now a NOT-first circuit from a table (Nick, 2026-11-30): which input gets the NOT, then which gate.
   ttable(s, { x: M, y: 2.05, heads: ['A', 'B'], rows: rows(2), rh: 0.58, cols: [
-    { head: 'A AND B', w: 1.7, vals: '0001', at: 1, color: P.muted },
-    { head: 'Q', vals: '1110', color: P.gold },
+    { head: 'NOT A', w: 1.5, vals: '1100', at: 1, color: P.muted },
+    { head: 'Q', vals: '0100', color: P.gold },
   ] });
-  K.onClick(s, 2, () => K.text(s, [{ text: 'Q is the opposite of A AND B', options: { bold: true, color: P.gold } }, { text: ', so NOT comes last.' }],
-    { x: M, y: 4.95, w: 7.0, h: 0.6, fontSize: 22, valign: 'middle' }));
-  circuit(s, 'notOut', { x: 5.75, y: 2.0, u: 0.0115, build: { g1: 'AND', g2: 'NOT' }, names: true,
-    at: { g1: 3, 'g1.0': 3, 'g1.1': 3, g2: 4 } });
-  strip(s, ['Working column', 'Compare it with Q', 'Build it'], [1, 2, 3]);
+  K.onClick(s, 2, () => K.text(s, [{ text: 'Q is 1 only when NOT A and B are both 1', options: { bold: true, color: P.gold } }, { text: ', so the gate is AND.' }],
+    { x: M, y: 4.95, w: 7.0, h: 0.9, fontSize: 22, valign: 'middle' }));
+  circuit(s, 'notIn', { x: 5.75, y: 2.0, u: 0.0115, build: { g1: 'NOT', g2: 'AND' }, names: true,
+    at: { g1: 3, 'g1.0': 3, g2: 4, 'g2.1': 4 } });
+  strip(s, ['NOT A or NOT B?', 'Compare it with Q', 'Build it'], [1, 2, 3]);
   S.modeChip(K, s, 'WE DO');
   K.addIcon(s, 'practice');
-  s.addNotes('We do. There is no story, only the table. Q is 1 on three rows: that looks a bit like OR, but 1 1 gives 0. '
-    + 'Click 1: on the page they can add a working column; try A AND B: 0001. Click 2: Q is exactly the opposite of it. '
-    + 'Click 3: so AND first, with A and B into it; click 4: then NOT. Check one row aloud: 1 1 → AND 1 → NOT 0. ✓');
+  s.addNotes('We do. There is no story, only the table. Q is 1 on just one row, 0 1, so it looks like AND, but AND would give 1 on 1 1. '
+    + 'Something has been flipped. Click 1: a working column for NOT A: 1 1 0 0. Ask: on the row where Q is 1, what are NOT A and B? Both 1. '
+    + 'Click 2: Q is 1 only when NOT A and B are both 1, so it is NOT A, then AND with B. Clicks 3 and 4: build it. '
+    + 'If NOT A did not fit, they would try a column for NOT B. Check one row aloud: 1 1 → NOT A is 0 → 0 AND 1 = 0. ✓');
 }
 taskSlide({ section: 'Build it', time: '20 MIN',
   tasks: [[5, 'Build it', 'drag in the gates and inputs, test with the switches, then check'], [6, 'Plenary', '5 in a row'],

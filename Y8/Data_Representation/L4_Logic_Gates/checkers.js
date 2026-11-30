@@ -171,6 +171,12 @@ export const BUILDS = {
     { id: 'pet',   text: 'The pet door opens when the pet\'s tag is near AND the door is NOT locked.', ins: { A: 'tag near', B: 'door locked' }, q: 'pet door opens', build: { g1: 'NOT', g2: 'AND', 'g1.0': 'B', 'g2.1': 'A' } },
     { id: 'belt',  text: 'The warning light comes on when the seatbelt is NOT done up OR a door is open.', ins: { A: 'seatbelt done up', B: 'door open' }, q: 'warning light on', build: { g1: 'NOT', g2: 'OR', 'g1.0': 'A', 'g2.1': 'B' } },
     { id: 'plant', text: 'The plant gets watered when the soil is dry OR it has NOT rained today.', ins: { A: 'soil dry', B: 'rained today' }, q: 'plant watered', build: { g1: 'NOT', g2: 'OR', 'g1.0': 'B', 'g2.1': 'A' } },
+    // Table only (Build step 3): which input gets the NOT, and which gate comes second (Nick, 2026-11-30: NAND/NOR
+    // from a table was a two-way guess). Four different targets.
+    { id: 'notAandB', build: { g1: 'NOT', g2: 'AND', 'g1.0': 'A', 'g2.1': 'B' } },
+    { id: 'notBandA', build: { g1: 'NOT', g2: 'AND', 'g1.0': 'B', 'g2.1': 'A' } },
+    { id: 'notAorB',  build: { g1: 'NOT', g2: 'OR',  'g1.0': 'A', 'g2.1': 'B' } },
+    { id: 'notBorA',  build: { g1: 'NOT', g2: 'OR',  'g1.0': 'B', 'g2.1': 'A' } },
   ],
   notOut: [
     { id: 'nand', build: { g1: 'AND', g2: 'NOT', 'g1.0': 'A', 'g1.1': 'B' } },
@@ -223,7 +229,7 @@ export const LADDERS = {
   4: [
     { kind: 'build', layout: 'one', pins: false, from: 'story', help: 'Drag the gate that matches the rule into the box. Flip the switches to test it.' },
     { kind: 'build', layout: 'notIn', pins: true, from: 'story', help: 'Drag a gate into each box, and drag A or B onto each empty input. Test it with the switches.' },
-    { kind: 'build', layout: 'notOut', pins: true, from: 'table', help: 'No story this time: build a circuit that gives this truth table. Add a working column for the first gate (try A AND B, or A OR B) and see which one Q is the opposite of.' },
+    { kind: 'build', layout: 'notIn', pins: true, from: 'table', help: 'No story this time: build a circuit that gives this truth table. Try a working column for NOT A, then one for NOT B: which one does Q follow? Then pick the gate.' },
     { kind: 'build', layout: 'three', pins: true, from: 'story', fold: true, help: 'Three inputs. Which two go into the first gate? Build it, then test it.' },
   ],
 };
@@ -281,7 +287,8 @@ function makeQuestion(task, step, s, rnd) {
     return { ...base, build, P: p, Q: q, key: JSON.stringify(build) };
   }
   // build
-  const item = pick(BUILDS[s.layout], rnd);
+  // Story steps use the items with a story; table steps the ones without.
+  const item = pick(BUILDS[s.layout].filter(it => !!it.text === (s.from === 'story')), rnd);
   return { ...base, item: item.id, target: circuitColumn(s.layout, item.build, s.pins), key: item.id };
 }
 

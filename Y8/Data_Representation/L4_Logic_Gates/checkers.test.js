@@ -107,8 +107,9 @@ describe('scenarios and build items', () => {
       }
     }
     // The table-only steps never give the same target twice in a row.
-    for (const id of ['notOut']) {
-      const cols = BUILDS[id].map(it => circuitColumn(id, it.build, true));
+    for (const id of ['notOut', 'notIn']) {
+      const cols = BUILDS[id].filter(it => !it.text).map(it => circuitColumn(id, it.build, true));
+      expect(cols.length).toBeGreaterThanOrEqual(2);
       expect(new Set(cols).size).toBe(cols.length);
     }
   });
@@ -119,7 +120,7 @@ describe('ladders', () => {
     expect(STEP_COUNT).toEqual({ 0: 4, 1: 4, 2: 5, 3: 3, 4: 4 });
     expect(TASK_COUNT).toBe(6);
     // No three-gate build from a table: too hard for Year 8 (Nick, 2026-11-25).
-    expect(LADDERS[4].map(s => s.layout)).toEqual(['one', 'notIn', 'notOut', 'three']);
+    expect(LADDERS[4].map(s => s.layout)).toEqual(['one', 'notIn', 'notIn', 'three']);
   });
   it('the same seed gives the same question; a retry gives a different one where it can', () => {
     for (const seed of SEEDS) for (const t of Object.keys(LADDERS)) for (let st = 0; st < LADDERS[t].length; st++) {
