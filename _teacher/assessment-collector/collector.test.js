@@ -7,7 +7,8 @@ const src = readFileSync(new URL('./Code.gs', import.meta.url), 'utf8');
 const gs = vm.createContext({});
 vm.runInContext(src + '\nthis.CONFIG = CONFIG;', gs);
 const { CONFIG, trustDomainOf, takesPart, parseRequest, checkClaims, validateRow, validateSnapshot,
-  clashesWithOtherSchool, applySnapshots, percentiles, buildDistributions, isExpired } = gs;
+  clashesWithOtherSchool, applySnapshots, percentiles, buildDistributions, isExpired,
+  percentileRank, quantile, equate, assessmentVersions, buildEquatings, buildBands, schoolOfStudent, bandsFor } = gs;
 // Objects made inside the sandbox have its own prototypes; compare them as plain data.
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -181,6 +182,96 @@ describe('distributions', () => {
     ];
     const d = buildDistributions(rows, 5);
     expect(d.map(x => `${x.kind} ${x.version}`).sort()).toEqual(['assessment 4', 'assessment 5', 'classwork ']);
+  });
+});
+
+// n scores spread evenly from lo to hi (rounded), like a class's percentages.
+const spread = (n, lo, hi) => Array.from({ length: n }, (_, i) => Math.round(lo + (hi - lo) * i / Math.max(1, n - 1)));
+const sat = (scores, over = {}) => scores.map(score => row({ score, ...over }));
+
+describe('equating (Phase 3)', () => {
+  it('ranks a score among others, ties counting half', () => {
+    expect(percentileRank([10, 20, 30, 40], 25)).toBe(0.5);
+    expect(percentileRank([10, 20, 20, 40], 20)).toBe(0.5);
+    expect(percentileRank([10, 20], 5)).toBe(0);
+    expect(percentileRank([10, 20], 50)).toBe(1);
+  });
+  it('maps a score to the one with the same percentile rank on the other version', () => {
+    const older = spread(101, 0, 100), harder = spread(101, 0, 50);   // the same students, a harder paper
+    expect(equate(older, harder, 50)).toBe(25);
+    expect(equate(older, harder, 100)).toBe(50);
+    expect(equate(older, older, 37)).toBe(37);
+    expect(quantile([0, 10], 0.5)).toBe(5);
+  });
+  it('only converts versions sat by enough students, onto the highest version', () => {
+    const rows = [...sat(spread(120, 20, 100), { version: '5' }), ...sat(spread(120, 0, 80), { version: '6' }),
+      ...sat(spread(30, 0, 100), { version: '4' }), ...sat([50, 60], { version: '' })];
+    const a = plain(assessmentVersions(rows, 100))[0];
+    expect(a.current).toBe('6');
+    expect(a.equated).toEqual(['5']);
+    const e = plain(buildEquatings(rows, 100));
+    expect(e).toHaveLength(1);
+    expect(e[0]).toMatchObject({ from: '5', to: '6', nFrom: 120, nTo: 120 });
+    expect(e[0].table).toHaveLength(101);
+    expect(e[0].table[60]).toBe(40);
+    // The table never goes down as the score goes up.
+    expect(e[0].table.every((y, i, t) => i === 0 || y >= t[i - 1])).toBe(true);
+  });
+  it('converts nothing while the current version is sat by too few', () => {
+    const rows = [...sat(spread(150, 0, 100), { version: '5' }), ...sat(spread(40, 0, 100), { version: '6' })];
+    expect(plain(buildEquatings(rows, 100))).toEqual([]);
+  });
+});
+
+describe("students' bands", () => {
+  const v6 = spread(100, 0, 99);
+  it("gives the top 10%, quarter and half cut-offs of each school's own cohort", () => {
+    const rows = [...sat(v6, { version: '6' }), ...sat(spread(80, 50, 100), { version: '6', school: 'other.outwood.com' })];
+    const b = plain(buildBands(rows, 60, 100));
+    const grange = b.find(x => x.school === SCHOOL);
+    expect(grange).toMatchObject({ version: '6', n: 100, top50: 49.5 });
+    expect(grange.top10).toBe(89.5);
+    expect(grange.top25).toBe(74.5);
+    expect(b.find(x => x.school === 'other.outwood.com').top50).toBe(75);
+  });
+  it('gives nothing for a school cohort under the minimum (DPIA R11)', () => {
+    expect(plain(buildBands(sat(spread(59, 0, 100), { version: '6' }), 60, 100))).toEqual([]);
+  });
+  it('counts equated older sittings in the cohort, and converts the cut-offs back for them', () => {
+    // v5 was easier: the same students scored 20 more.
+    const rows = [...sat(spread(100, 0, 80), { version: '6' }), ...sat(spread(100, 20, 100), { version: '5' })];
+    const b = plain(buildBands(rows, 60, 100));
+    const on6 = b.find(x => x.version === '6'), on5 = b.find(x => x.version === '5');
+    expect(on6.n).toBe(200);
+    expect(on6.top50).toBe(40);
+    expect(on5.top50).toBe(60);
+  });
+  it('leaves out versions that are neither current nor equated', () => {
+    const rows = [...sat(spread(100, 0, 100), { version: '6' }), ...sat(spread(50, 0, 100), { version: '5' })];
+    expect(plain(buildBands(rows, 60, 100)).map(b => `${b.version} ${b.n}`)).toEqual(['6 100']);
+  });
+  it("finds a student's school from their address domain", () => {
+    expect(schoolOfStudent('grange.outwood.com', ['grange.outwood.com'])).toBe(SCHOOL);
+    expect(schoolOfStudent('students.grange.outwood.com', ['outwood.com', 'grange.outwood.com'])).toBe(SCHOOL);
+    expect(schoolOfStudent('evilgrange.outwood.com', ['grange.outwood.com'])).toBeNull();
+    expect(schoolOfStudent('outwood.com', ['grange.outwood.com'])).toBeNull();
+  });
+  it('answers only the three cut-offs of their own school, test and version', () => {
+    const bands = [
+      { school: SCHOOL, work: 'W.html', version: '6', n: '100', top10: '80', top25: '70', top50: '50' },
+      { school: 'other.outwood.com', work: 'W.html', version: '6', n: '90', top10: '95', top25: '90', top50: '85' },
+    ];
+    expect(plain(bandsFor(bands, SCHOOL, 'W.html', '6'))).toEqual({ top10: 80, top25: 70, top50: 50 });
+    expect(bandsFor(bands, SCHOOL, 'W.html', '5')).toBeNull();
+    expect(bandsFor(bands, SCHOOL, 'X.html', '6')).toBeNull();
+    expect(bandsFor(bands, 'third.outwood.com', 'W.html', '6')).toBeNull();
+  });
+  it('reads a bands request and refuses a bad one', () => {
+    const ask = (over = {}) => JSON.stringify({ v: 1, ask: 'bands', idToken: 'aaa.bbb.ccc', work: 'Y9/Python/L6_Assessment/1_Python_Assessment.html', version: '6', ...over });
+    expect(plain(parseRequest(ask(), CONFIG))).toMatchObject({ ask: 'bands', version: '6' });
+    expect(parseRequest(ask({ version: '' }), CONFIG).error).toBe('bad version');
+    expect(parseRequest(ask({ work: 'x' }), CONFIG).error).toBe('bad work');
+    expect(parseRequest(ask({ idToken: undefined }), CONFIG).error).toBe('not signed in');
   });
 });
 

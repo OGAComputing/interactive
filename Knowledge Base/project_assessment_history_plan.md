@@ -18,7 +18,8 @@ A trust-wide history of Computing scores, kept without student names or IDs, so 
 
 | Decision | Choice |
 | --- | --- |
-| Where scores come from | The teacher's hub, after grade sync. Students' pages never talk to the collector |
+| Where scores come from | The teacher's hub, after grade sync. Students' pages never send scores to the collector |
+| Students' bands (decided 2026-11-30) | After an assessment (Y9 Python L7), a student in the top half of **their own school** sees "top 10%", "top quarter" or "top half"; everyone else sees their strongest section, in the same card, so nobody stands out. No exact percentile. Only from a school cohort of **60+** sittings. The teacher can post the lesson with `&cohort=off` (hub ⚙ switch) |
 | Where they go | An Apps Script **web app** bound to the trust Sheet, deployed by the data owner (Nick: the trust allows no shared accounts; the URL doesn't show who owns it). The hub POSTs anonymous snapshots to it. Decided 2026-11-30, replacing a Drive mailbox (outbox/inbox files shared with the data owner), which would have put the data owner's email address in the public repo |
 | Student identity | None centrally. Names are matched to grades only in the teacher's browser |
 | Who can send | A teacher at a school taking part, proved by their Google **ID token** for the hub's own sign-in client (checked with Google). The token's address sets the school. An ID token can't be used to act as the teacher; the access token is never sent |
@@ -74,11 +75,22 @@ Each assessment page calls `window.Classroom?.setLive?.({ ver: S.ver ?? '' }, AC
 
 1. **Collector and sending (built 2026-11-27).** `Code.gs` + set-up notes, `hub-history.js`, the opt-in switch, `ver` on assessment pages, and their tests. Rebuilt 2026-11-30 as a web app with ID-token checks. Ships with an empty `COLLECTOR_URL`, so nothing is sent until the collector is deployed. Pilot at Outwood Grange only (`SCHOOLS`), then the trust.
 2. **Versions and per-question marks.** A per-page table of version dates, to tag older sittings. Per-question marks: `setLive` values are capped at 60 characters, so they need either a compact encoding or reading the `submitResults` file. Decide which before the Y9 test is frozen.
-3. **Equating.** For each assessment, convert each version to the current one by equipercentile equating, but only from versions with n ≥ 100, and flag the result "approximate". **Anchor questions** (20–30% of the marks unchanged in every version) are what separate "harder version" from "weaker class". Without them, a version sat by one class can't be equated reliably. Y9 is already at v5 with one class per version, so add anchors now.
+3. **Equating (built 2026-11-30).** For each assessment, convert each version to the current (highest) one by equipercentile equating (mid-percentile ranks; equivalent-groups design, trust-wide), but only when both versions have n ≥ 100 (`CONFIG.minEquate`), and flag the result "approximate". The collector writes the conversion tables to an **Equating** tab (`buildEquatings`) for Phase 4. Until then no version qualifies: each Y9 version so far was sat by one class. **Anchor questions** (20–30% of the marks unchanged in every version) are what separate "harder version" from "weaker class". Without them, a version sat by one class can't be equated reliably. Y9 is already at v5 with one class per version, so add anchors now.
 4. **Grade suggestions in the hub.** Fetch the distributions from the collector (groups of 5 or more only); for each student: assessment percentile (equated), recent classwork percentiles (last 6 weeks, more weight to newer work), a weighted mean, then the national GCSE maths cumulative %s → grade. Show the n behind it, and flag: classwork only / n < 150 / equated version. Calculate on demand; store nothing.
 5. **Leaders' dashboard.** Looker Studio on the Sheet: school and cohort level by default, nothing for groups under 5.
 
+### Students' bands (built 2026-11-30)
+
+1. On each write the collector also builds a **Bands** tab (`buildBands`): for each school + assessment, the cohort is every sitting at that school (all years) of the current version, plus older versions equated to it. With 60 or more, it stores the scores at the 90th, 75th and 50th percentile, once per version a student may have sat (an older version's cut-offs converted back to its own scale).
+2. The L7 page (`<meta name="classroom-id-token">`) signs the student in with an ID token as well (`classroom.js`; one silent trip to Google if a saved sign-in has none; every other page signs in as before).
+3. `Classroom.cohortBands(work, version)` POSTs `{ v: 1, ask: 'bands', idToken, work, version }`. The collector checks the token as for teachers, takes the school from the student's address (a student domain under a school's domain counts as that school) and answers only `{ top10, top25, top50 }` or `null`. The student's score never leaves the browser.
+4. The page picks the message with `cohortMessage` (`Y9/Python/L7_Targeted_Practice/checkers.js`). Off switches: the script property `BANDS_OFF` = 1 (bands only), `&cohort=off` on the posted link (the hub's ⚙ switch "Show students their place in the school").
+
 ## Open questions
+
+- [ ] Students' email domain: the bands only work if students sign in with an address at or under a school's domain (`grange.outwood.com`). Check one student account before L7 is taught
+- [ ] Freeze the Y9 test (v6) so the Grange cohort reaches 60 sittings of one version; until then L7 shows everyone their strongest section
+- [ ] DPO: the DPIA now covers students seeing their band (R11, R12)
 
 - [ ] Pilot: get the verbal agreement for the Outwood Grange pilot confirmed in an email (who agreed, the date, Grange only), and keep it with the DPIA
 - [ ] DPO sign-off (DPIA Step 7), before the trust roll-out: lawful basis, privacy notice wording, 6-year retention, pseudonymised vs anonymous

@@ -54,6 +54,29 @@
   // drive.metadata.readonly — find the saved results file again on another device.
   const SCOPE = 'https://www.googleapis.com/auth/classroom.coursework.me https://www.googleapis.com/auth/classroom.courses.readonly openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.metadata.readonly';
 
+  // The trust's score history collector (the same URL as COLLECTOR_URL in hub-history.js; a
+  // unit test keeps them equal). Students' pages only ever ask it for their school's bands.
+  const COLLECTOR_URL = 'https://script.google.com/macros/s/AKfycbys2qo-ZRU-VO5h8o414atIa6GBXTmntAXiuaxlAaP9BTFAJKtgUMsXXqwPBM-0tw8f/exec';
+
+  // A page that shows a student their place in their school (Classroom.cohortBands: the Y9
+  // L7 lesson) has <meta name="classroom-id-token" content="cohort">. Only there does sign-in
+  // also ask Google for an ID token, which proves to the collector who the student is (and so
+  // their school) but can't be used to act as them. Every other page signs in as before.
+  const wantsIdToken = () => !!document.querySelector('meta[name="classroom-id-token"]');
+  const ID_NONCE_KEY = 'oga_id_nonce';
+  let idToken = '';
+
+  // An ID token's claims (read only for its expiry and nonce; the collector checks it with Google).
+  function jwtClaims(token) {
+    const part = String(token || '').split('.')[1];
+    if (!part) return null;
+    try {
+      const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(b64 + '='.repeat((4 - b64.length % 4) % 4)));
+    } catch (_) { return null; }
+  }
+  const idTokenUsable = t => { const c = jwtClaims(t); return !!c && Number(c.exp) * 1000 > Date.now() + 60000; };
+
   const urlParams   = new URLSearchParams(window.location.search);
   // let (not const) so the fallback course scan can correct a stale courseId from a re-used post
   let courseId      = urlParams.get('courseId');
@@ -1529,13 +1552,20 @@
       return;
     }
     authLog(`→ Going to Google (prompt=${prompt}, ${auto ? 'automatic' : 'clicked'})`);
+    const withId = wantsIdToken();
     const params = new URLSearchParams({
       client_id    : CLIENT_ID,
       redirect_uri : window.location.origin + '/interactive/oauth-callback.html',
-      response_type: 'token',
+      response_type: withId ? 'token id_token' : 'token',
       scope        : SCOPE,
       prompt,
     });
+    if (withId) {
+      // Google requires a nonce with an ID token; it comes back inside the token.
+      const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+      params.set('nonce', nonce);
+      try { sessionStorage.setItem(ID_NONCE_KEY, nonce); } catch (_) {}
+    }
     try {
       sessionStorage.setItem('oga_return_url', window.location.href);
       // Tells oauth-callback.html whether an error is an expected silent-auth
@@ -1606,12 +1636,18 @@
       return true;
     }
     authLog('Picked up new token from Google');
+    // An ID token is kept only if it carries the nonce this tab sent.
+    let nonce = null;
+    try { nonce = sessionStorage.getItem(ID_NONCE_KEY); } catch (_) {}
+    idToken = data.id_token && nonce && jwtClaims(data.id_token)?.nonce === nonce ? data.id_token : '';
+    if (data.id_token) authLog(idToken ? 'Picked up an ID token too' : 'ID token dropped (nonce did not match)');
     // Persist for cross-activity reuse within the ~1-hour token lifetime.
     try {
       localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
         access_token : data.access_token,
         scope        : data.scope || '',
-        expires_at   : data.expires_at
+        expires_at   : data.expires_at,
+        ...(idToken ? { id_token: idToken } : {})
       }));
     } catch (_) {}
     handleTokenResponse({ access_token: data.access_token, scope: data.scope || '', expires_at: data.expires_at || 0 });
@@ -1628,6 +1664,20 @@
       try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (_) {}
       authLog('Saved token has expired — removed');
       return false;
+    }
+    if (idTokenUsable(data.id_token)) idToken = data.id_token;
+    // This page wants an ID token and the saved sign-in has none: one silent trip to Google
+    // per tab to get it (no new permission). If that fails, the saved token is used as before.
+    if (wantsIdToken() && !idToken) {
+      let tried = false;
+      // A silent sign-in that already failed in this tab would only fail again.
+      try { tried = !!sessionStorage.getItem('oga_id_tried') || !!sessionStorage.getItem('oga_silent_failed'); } catch (_) {}
+      if (!tried) {
+        try { sessionStorage.setItem('oga_id_tried', '1'); } catch (_) {}
+        authLog('Saved token has no ID token — signing in silently to get one');
+        return false;
+      }
+      try { sessionStorage.removeItem('oga_silent_failed'); } catch (_) {}
     }
     authLog(`Using saved token (${Math.round(((data.expires_at || 0) - Date.now()) / 60000)} min left)`);
     handleTokenResponse({ access_token: data.access_token, scope: data.scope || '', expires_at: data.expires_at || 0 }, { fromStorage: true });
@@ -1722,6 +1772,46 @@
      * @param {object} resultsObj  Plain JSON-serialisable object to store.
      * @param {string} activityName  Used to derive the Drive filename.
      */
+    /**
+     * The scores a student needs to be in the top 10%, quarter and half of everyone at their
+     * school who has sat an assessment: { top10, top25, top50 }, or null (not enough sittings
+     * yet, no ID token, the teacher posted the page with &cohort=off, or anything failed).
+     * The page compares the student's own score in the browser; the score is never sent.
+     * Needs <meta name="classroom-id-token" content="cohort"> on the page.
+     * @param {string} work     The assessment's page path, e.g. 'Y9/Python/L6_Assessment/1_Python_Assessment.html'.
+     * @param {string|number} version  The version the student sat.
+     */
+    async cohortBands(work, version) {
+      try {
+        if (!COLLECTOR_URL || !isClassroomContext || urlParams.get('cohort') === 'off') return null;
+        if (version == null || !/^\d{1,3}$/.test(String(version))) return null;
+        for (let i = 0; i < 60 && !accessToken; i++) await new Promise(r => setTimeout(r, 500));
+        if (!idTokenUsable(idToken)) return null;
+        const key = 'oga_bands|' + work + '|' + version;
+        try { const hit = JSON.parse(sessionStorage.getItem(key) || 'null'); if (hit) return hit; } catch (_) {}
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 15000);
+        let out = null;
+        try {
+          const res = await fetch(COLLECTOR_URL, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ v: 1, ask: 'bands', idToken, work, version: String(version) }),
+            redirect: 'follow', credentials: 'omit', signal: ctrl.signal,
+          });
+          const d = res.ok ? await res.json() : null;
+          const b = d && d.ok && d.bands;
+          if (b && [b.top10, b.top25, b.top50].every(Number.isFinite)) out = { top10: b.top10, top25: b.top25, top50: b.top50 };
+        } finally {
+          clearTimeout(timer);
+        }
+        if (out) try { sessionStorage.setItem(key, JSON.stringify(out)); } catch (_) {}
+        return out;
+      } catch (e) {
+        console.info('Classroom: no cohort bands', e);
+        return null;
+      }
+    },
+
     async submitResults(resultsObj, activityName) {
       if (!accessToken) return;
       if (isAssessment() && !(await checkAuthHealth('Google sign-in could not be verified while saving. Assessment paused until you sign in again.'))) return;

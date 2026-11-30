@@ -291,4 +291,12 @@ describe('settings that must agree', () => {
   it('the collector URL is empty or an Apps Script web app', () => {
     expect(COLLECTOR_URL === '' || /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(COLLECTOR_URL)).toBe(true);
   });
+  // Students' pages ask the same collector for their school's bands (classroom.js cohortBands),
+  // with the same sign-in client.
+  it('classroom.js uses the same collector and sign-in client', () => {
+    const cr = readFileSync(new URL('./classroom.js', import.meta.url), 'utf8');
+    const gs = readFileSync(new URL('./_teacher/assessment-collector/Code.gs', import.meta.url), 'utf8');
+    expect(/const COLLECTOR_URL = '([^']*)'/.exec(cr)[1]).toBe(COLLECTOR_URL);
+    expect(/const CLIENT_ID = '([^']+)'/.exec(cr)[1]).toBe(/clientId:\s*'([^']+)'/.exec(gs)[1]);
+  });
 });

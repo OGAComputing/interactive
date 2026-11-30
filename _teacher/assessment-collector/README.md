@@ -18,12 +18,13 @@ The URL can be reached by anyone, so every request has to earn its way in. In `C
 
 1. **Who's sending.** Every request carries the teacher's Google **ID token**. Google checks its signature (`tokeninfo`), and the script accepts it only if it was made for the hub's own sign-in client (`CONFIG.clientId`), hasn't expired, and is for a verified address at a school taking part. An ID token proves who someone is but can't be used to act as them: the hub never sends its access token.
 2. **The school comes from the token**, never from what was sent, so nobody can send rows as another school, or replace another school's rows.
-3. **Write only.** The answer says only which snapshots were accepted or rejected. Nothing in the Sheet can be read through the URL.
+3. **Teachers only write.** The answer to a hub says only which snapshots were accepted or rejected. The only thing anyone can read through the URL is item 8.
 4. **Strict checks:** allowed fields only (no names or IDs fit), 1 MB per request, 50 snapshots per request, 400 students per snapshot.
 5. **An hourly limit:** 30 requests per teacher, plus a lock so two requests can't clash.
 6. **No teacher identity kept.** The token is checked and dropped. The hourly count is kept under a one-way hash of the Google account number, for an hour. The log says only the school and how many were accepted.
 7. **An off switch:** **Project Settings → Script properties**, add `OFF` = `1` (delete it to turn back on). Or **Deploy → Manage deployments → Archive**, which kills the URL.
-8. **The hub fails silently.** It sends in the background after the grade sync, with a 30 s limit, and ignores every error.
+8. **Students see only their own school's bands.** The Y9 L7 page sends `{ ask: 'bands', work, version }` with the student's own ID token (same checks as item 1; the school comes from their address). The answer is three cut-off scores (top 10%, quarter, half) from the **Bands** tab, or nothing when the school has fewer than 60 sittings (`CONFIG.minBandGroup`). The student's score is never sent. Off switch for this alone: script property `BANDS_OFF` = `1`.
+9. **The hub fails silently.** It sends in the background after the grade sync, with a 30 s limit, and ignores every error.
 
 ## Schools taking part
 
@@ -43,6 +44,13 @@ The **data owner** does every step with their own account.
 5. **Triggers → Add trigger:** `purgeOld`, time-driven, daily (deletes rows more than 6 years old).
 6. Put the URL in `COLLECTOR_URL` in `hub-history.js` and push. The URL doesn't show who owns the script.
 7. Share the Sheet: edit access for the data owner only; view access for up to 2 named deputies. Leaders get a Looker Studio report on the **Distributions** tab, not the Sheet.
+
+## Tabs it writes
+
+- **Rows**: one row per student per assignment.
+- **Distributions**: n and 101 percentile points per work + version (5 or more).
+- **Equating**: for each assessment and older version sat by 100+ students (and a current version sat by 100+), the current-version score for each score 0–100.
+- **Bands**: the cut-offs students see in L7, per school + assessment + version, from 60+ sittings.
 
 ## Checking it works
 

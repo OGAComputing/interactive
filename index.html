@@ -638,6 +638,10 @@
             <input id="share-history" type="checkbox">
             <span><strong>Share anonymous scores with the trust</strong><small>Names and IDs never leave this browser. Sends anonymous scores to the trust's score history, for comparing cohorts and suggesting report grades. The first time, you sign in to Google again</small></span>
           </label>
+          <label class="settings-row teacher-only" id="cohort-row" hidden>
+            <input id="cohort-show" type="checkbox" checked>
+            <span><strong>Show students their place in the school</strong><small>After an assessment (Y9 Python L7), students in the top half of their school see "top 10%", "top quarter" or "top half"; everyone else sees their strongest section. Untick it before you assign to a class that shouldn't see it: it applies to work assigned while it's unticked</small></span>
+          </label>
           <a href="getting-started.html" class="settings-link">How grading works →</a>
           <button type="button" id="btn-signout" class="settings-link settings-signout teacher-only" hidden>Sign out</button>
         </div>
@@ -1048,7 +1052,8 @@
     const topic = await resolveTopic(courseId, activityPath);
 
     const baseUrl = window.location.origin + window.location.pathname.replace('index.html', '') + activityPath;
-    const activityUrl = `${baseUrl}?courseId=${courseId}`;
+    // &cohort=off: the teacher unticked "Show students their place in the school" (hub-history.js).
+    const activityUrl = `${baseUrl}?courseId=${courseId}${window.HubHistory?.cohortOff?.() ? '&cohort=off' : ''}`;
 
     // The lesson's deck (activities.json 'slides') goes on the post too. As a Drive file Classroom
     // shows its thumbnail and shares it with the class; if Classroom refuses that (e.g. the teacher

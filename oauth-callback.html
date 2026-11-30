@@ -106,7 +106,8 @@
       scope        : scope,
       expires_at   : Date.now() + expiresIn * 1000
     };
-    // Only the hub asks for one, for a teacher who opted in to the score history.
+    // Asked for by the hub (a teacher who opted in to the score history) and by pages that
+    // show a student their school band (<meta name="classroom-id-token">).
     if (params.get('id_token')) stored.id_token = params.get('id_token');
     sessionStorage.setItem('oga_oauth_token', JSON.stringify(stored));
     sessionStorage.removeItem('oga_return_url');

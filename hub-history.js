@@ -36,6 +36,9 @@ export const ID_TOKEN_FLAG = 'oga_hist_idtoken';
 export const LOOKBACK_DAYS = 400;      // the first send covers about a school year
 export const TIMEOUT_MS = 30 * 1000;   // per request to the collector
 export const BATCH = 25;               // snapshots per request
+// localStorage: '1' while the teacher has unticked "Show students their place in the school";
+// the hub's Assign button then adds &cohort=off to the link (classroom.js cohortBands).
+export const COHORT_OFF_KEY = 'oga_cohort_off';
 const OPTIN_PREFIX = 'oga_hist_optin_';
 const SENT_PREFIX = 'oga_hist_sent_';
 
@@ -278,13 +281,24 @@ export function initHistory(deps) {
   const row = document.getElementById('share-history-row');
   const demo = new URLSearchParams(location.search).has('demo');
   const storage = (() => { try { return window.localStorage; } catch (_) { return null; } })();
+  const cohortRow = document.getElementById('cohort-row');
+  const cohortBox = document.getElementById('cohort-show');
+  const cohortOff = () => { try { return storage?.getItem(COHORT_OFF_KEY) === '1'; } catch (_) { return false; } };
   if (!COLLECTOR_URL || demo) {
     row?.remove();
+    cohortRow?.remove();
     if (!demo) remove(storage, ID_TOKEN_FLAG);   // switched off: sign-in goes back to normal
-    return { afterSync() {} };
+    return { afterSync() {}, cohortOff: () => false };
   }
   // Shown only once we know the teacher's school takes part (not with the other teacher tools).
   row?.classList.remove('teacher-only');
+  cohortRow?.classList.remove('teacher-only');
+  if (cohortBox) {
+    cohortBox.checked = !cohortOff();
+    cohortBox.addEventListener('change', () => {
+      if (cohortBox.checked) remove(storage, COHORT_OFF_KEY); else set(storage, COHORT_OFF_KEY, '1');
+    });
+  }
 
   let mePromise = null;
   const getMe = () => (mePromise ||= deps.googleGet('https://www.googleapis.com/oauth2/v3/userinfo').catch(e => { mePromise = null; throw e; }));
@@ -311,6 +325,7 @@ export function initHistory(deps) {
     try {
       const me = await getMe().catch(() => null);
       if (row) row.hidden = !takesPart(schoolFromEmail(me?.email));
+      if (cohortRow) cohortRow.hidden = !takesPart(schoolFromEmail(me?.email));
       if (box) box.checked = isOptedIn(storage, me?.sub);
       const result = await contribute({
         collectorUrl: COLLECTOR_URL, demo, storage, post: makePost(),
@@ -327,5 +342,5 @@ export function initHistory(deps) {
       running = false;
     }
   }
-  return { afterSync };
+  return { afterSync, cohortOff };
 }

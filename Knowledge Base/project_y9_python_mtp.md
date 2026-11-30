@@ -167,6 +167,7 @@ Everything in the Y8 Unit 1 plan still applies: PRIMM, reading before writing (L
 - **The containment PRIMM replaces the Y8 extension tab** (the guessing-game "extended Make"). That stretch task can still sit after the ending for students who finish early, with no story attached.
 - **Finale (everyone, decided 2026-10-07):** after the targeted practice, a short **containment protocol** PRIMM. Its Modification 1 is the trap choice (airlock or nest), its Make is the docking call (dock now or hold the ship off), and Make passing plays the ending. See "Choices plan, L2–L7" and "L7 story layer" below.
 - As in the Y8 plan, keep L6 and L7 as **separate** lessons so there is a marking window.
+- **Results card: your place in the school (decided 2026-11-30, logic built).** One card at the start, the same look for everyone: a student in the top half of everyone at their school who has sat the test sees *Top 10%*, *Top quarter* or *Top half*; everyone else sees their strongest section. Never an exact percentile, never a rank below the top half. The page needs `<meta name="classroom-id-token" content="cohort">`, calls `Classroom.cohortBands(ASSESSMENT_WORK, ver)` with the version from L6's saved summary, and passes the answer to `cohortMessage(summary, bands, SECTIONS)` in this folder's `checkers.js` (built and tested). `null` bands (fewer than 60 sittings at the school, `&cohort=off`, offline) → the strongest-section card. Plan: `Knowledge Base/project_assessment_history_plan.md`.
 
 ### L7 story layer — repairs, then containment (planned 2026-10-14)
 
