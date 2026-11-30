@@ -688,6 +688,8 @@ function renderBonusLock() {
 // lesson can show a student their own mistakes on a different computer.
 function submit() {
   const s = refreshScore();
+  // The version sat goes on the evidence file in the same upload, for the trust's score history.
+  window.Classroom?.setLive?.({ ver: S.ver ?? '' }, ACTIVITY_TITLE);   // null: started before versions were saved (unknown)
   window.Classroom?.submitGrade(s.pct, ACTIVITY_TITLE);
   const code = Object.fromEntries(Object.entries(S.code).filter(([k]) => S.checked[k.slice(3)]));
   window.Classroom?.submitResults({ points: S.pts, sections: s.sections, earned: s.earned, max: s.max, pct: s.pct, bonus: s.bonus,

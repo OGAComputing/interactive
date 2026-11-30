@@ -1,0 +1,329 @@
+// hub-history.js — the hub's half of the trust's anonymous score history.
+//
+// After the sign-in grade sync, an opted-in teacher's hub reads the scores of every hub-made
+// assignment in their classes (as the grade sync does), removes every student name and ID
+// here in the browser, and POSTs one snapshot per assignment to the collector: an Apps Script
+// web app bound to the trust Sheet (_teacher/assessment-collector/). Each request carries the
+// teacher's Google ID token, which proves who they are but can't be used to act as them; the
+// collector checks it with Google. Its answer (accepted / rejected, by hash) is kept in this
+// browser, so only new or changed snapshots are sent next time.
+//
+// It must never get in the way: it only runs when COLLECTOR_URL is set, the teacher's school
+// is in SCHOOLS and they have opted in (⚙ menu), never in ?demo, in the background, and
+// every error is swallowed. Students' pages never take part.
+//
+// Plan and DPIA: Knowledge Base/project_assessment_history_plan.md.
+// The pure functions are exported for hub-history.test.js; initHistory() wires up the hub.
+
+// The collector web app's URL (Deploy → Web app in the Sheet's script). Empty: nothing is
+// sent, the opt-in switch doesn't show and no ID token is asked for.
+export const COLLECTOR_URL = 'https://script.google.com/macros/s/AKfycbys2qo-ZRU-VO5h8o414atIa6GBXTmntAXiuaxlAaP9BTFAJKtgUMsXXqwPBM-0tw8f/exec';
+
+// The schools taking part, by email domain; a domain also covers the schools under it.
+// Pilot (agreed verbally, Nov 2026): Outwood Grange only. When the DPIA is signed off for the
+// trust, make it ['outwood.com'] (every school), here and in the collector's CONFIG.schools.
+// Teachers at other schools don't see the opt-in switch and their hub sends nothing.
+export const SCHOOLS = ['grange.outwood.com'];
+
+// 'grange.outwood.com' takes part if SCHOOLS lists it or a domain above it ('outwood.com').
+export const takesPart = (school, schools = SCHOOLS) =>
+  !!school && schools.some(s => school === s || school.endsWith('.' + s));
+
+// localStorage: '1' makes the hub's sign-in (index.html signInViaRedirect) also ask Google for
+// an ID token. Set only while a teacher on this browser has opted in.
+export const ID_TOKEN_FLAG = 'oga_hist_idtoken';
+
+export const LOOKBACK_DAYS = 400;      // the first send covers about a school year
+export const TIMEOUT_MS = 30 * 1000;   // per request to the collector
+export const BATCH = 25;               // snapshots per request
+const OPTIN_PREFIX = 'oga_hist_optin_';
+const SENT_PREFIX = 'oga_hist_sent_';
+
+// ── Pure functions ──────────────────────────────────────────────────────────────────
+
+// An activity link → its page path ('Y9/Python/L6_Assessment/1_Python_Assessment.html'), or null.
+export function pagePathFromUrl(url) {
+  let path;
+  try { path = decodeURIComponent(new URL(url).pathname); } catch (_) { return null; }
+  const m = /(?:^|\/)(Y(?:[7-9]|1[0-3])\/.+\.html)$/.exec(path);
+  return m ? m[1] : null;
+}
+
+export const yearOf = path => /^(Y(?:[7-9]|1[0-3]))\//.exec(path || '')?.[1] || null;
+
+// '2026-11-26T09:12:00Z' → '2026-11-26'
+export const dateOf = iso => /^\d{4}-\d{2}-\d{2}/.exec(String(iso || ''))?.[0] || null;
+
+// The UK school year a date falls in: September onwards starts a new one.
+export function academicYearOf(date) {
+  const y = Number(date.slice(0, 4)), m = Number(date.slice(5, 7));
+  const start = m >= 9 ? y : y - 1;
+  return `${start}/${String((start + 1) % 100).padStart(2, '0')}`;
+}
+
+// 'teacher@grange.outwood.com' → 'grange.outwood.com'
+export function schoolFromEmail(email) {
+  const m = /^[^@\s]+@([a-z0-9.-]+)$/i.exec(String(email || '').trim());
+  return m ? m[1].toLowerCase() : null;
+}
+
+// An ID token (a JWT) → its claims, or null. Only read here to check its expiry and nonce;
+// the collector checks the signature with Google.
+export function jwtClaims(token) {
+  const part = String(token || '').split('.')[1];
+  if (!part) return null;
+  try {
+    const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(b64 + '='.repeat((4 - b64.length % 4) % 4)));
+  } catch (_) { return null; }
+}
+
+// Worth sending: unexpired for another minute, and (when this tab asked for it) the nonce matches.
+export function idTokenUsable(token, nowMs, nonce) {
+  const c = jwtClaims(token);
+  if (!c || !(Number(c.exp) * 1000 > nowMs + 60000)) return false;
+  return !nonce || c.nonce === nonce;
+}
+
+const readScore = p => {
+  const n = Number(p?.ogaScore);
+  return p?.ogaScore != null && p.ogaScore !== '' && Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : null;
+};
+
+// Evidence files for one assignment → one { score, version } per submission (its best score).
+// The submission ID is only used to merge a student's files, then dropped.
+export function bestScores(files) {
+  const bySub = new Map();
+  for (const f of files) {
+    const p = f.appProperties || {};
+    const score = readScore(p);
+    if (score === null || !p.ogaSub) continue;
+    const prev = bySub.get(p.ogaSub);
+    if (!prev || score > prev.score) bySub.set(p.ogaSub, { score, version: /^\d{1,3}$/.test(p.ogaLver || '') ? p.ogaLver : '' });
+  }
+  return [...bySub.values()];
+}
+
+// Fisher–Yates, so the order says nothing about the class list's.
+export function shuffle(items, random = Math.random) {
+  const a = items.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// The same snapshot in any order → the same hash, so an accepted one isn't resent.
+export function snapshotHash(base, scores) {
+  const text = JSON.stringify([base, scores.map(s => JSON.stringify(s)).sort()]);
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = (h * 33 + text.charCodeAt(i)) >>> 0;
+  return h.toString(36) + '.' + scores.length;
+}
+
+// One assignment → { workId, hash, base, scores } or null when there's nothing to send.
+// base holds what the whole class shares; scores is [[score, version], …], shuffled.
+export function buildSnapshot({ school, course, work, path, kind, files, random }) {
+  const date = dateOf(work.creationTime);
+  const year = yearOf(path);
+  const scores = shuffle(bestScores(files), random).map(s => [Math.round(s.score), s.version]);
+  if (!date || !year || !scores.length) return null;
+  const base = {
+    school,
+    courseId: String(course.id),
+    courseName: String(course.name || '').slice(0, 100),
+    section: String(course.section || '').slice(0, 100),
+    year,
+    academicYear: academicYearOf(date),
+    work: path,
+    kind: kind === 'assessment' ? 'assessment' : 'classwork',
+    workId: String(work.id),
+    date,
+  };
+  return { workId: base.workId, hash: snapshotHash(base, scores), base, scores };
+}
+
+// Snapshots the collector hasn't accepted (or rejected) in their current form.
+export function unacknowledged(snapshots, answers) {
+  const acked = answers?.acked || {}, rejected = answers?.rejected || {};
+  return snapshots.filter(s => acked[s.workId] !== s.hash && rejected[s.workId]?.hash !== s.hash);
+}
+
+// The collector's answer added to what it answered before.
+export function mergeAnswers(prev, res) {
+  const acked = { ...prev?.acked }, rejected = { ...prev?.rejected };
+  for (const [id, hash] of Object.entries(res?.acked || {})) { acked[id] = hash; delete rejected[id]; }
+  for (const [id, r] of Object.entries(res?.rejected || {})) { rejected[id] = r; delete acked[id]; }
+  return { acked, rejected };
+}
+
+// activities.json → Map(path → 'assessment' | 'classwork')
+export function kindsByPath(activities) {
+  return new Map((activities || []).map(a => [a.path, /^assessment$/i.test(a.type || '') ? 'assessment' : 'classwork']));
+}
+
+// ── Storage (every read and write may throw in a locked-down browser) ───────────────
+
+const get = (storage, key) => { try { return storage?.getItem(key) ?? null; } catch (_) { return null; } };
+const set = (storage, key, value) => { try { storage?.setItem(key, value); } catch (_) {} };
+const remove = (storage, key) => { try { storage?.removeItem(key); } catch (_) {} };
+
+export const isOptedIn = (storage, sub) => !!sub && get(storage, OPTIN_PREFIX + sub) === '1';
+export function setOptIn(storage, sub, on) {
+  if (!sub) return;
+  if (on) set(storage, OPTIN_PREFIX + sub, '1'); else remove(storage, OPTIN_PREFIX + sub);
+}
+
+// What the collector has answered for this teacher: { acked: {workId: hash}, rejected: {…} }.
+export function readAnswers(storage, sub) {
+  try {
+    const a = JSON.parse(get(storage, SENT_PREFIX + sub) || 'null');
+    return { acked: a?.acked || {}, rejected: a?.rejected || {} };
+  } catch (_) { return { acked: {}, rejected: {} }; }
+}
+const saveAnswers = (storage, sub, a) => set(storage, SENT_PREFIX + sub, JSON.stringify(a));
+
+// ── Contributing ────────────────────────────────────────────────────────────────────
+
+// Never throws and never shows anything: returns what happened, for the console and tests.
+export async function contribute(deps) {
+  try {
+    return await run(deps);
+  } catch (e) {
+    deps?.log?.('Score history: not sent this time', e);
+    return { sent: 0, skipped: 'error' };
+  }
+}
+
+async function run(d) {
+  if (!d.collectorUrl) return { sent: 0, skipped: 'no collector' };
+  if (d.demo) return { sent: 0, skipped: 'demo' };
+  if (!d.getToken()) return { sent: 0, skipped: 'signed out' };
+  const me = await d.getMe();
+  const school = schoolFromEmail(me?.email);
+  if (!takesPart(school, d.schools || SCHOOLS)) return { sent: 0, skipped: 'school not taking part' };
+  if (!isOptedIn(d.storage, me?.sub)) return { sent: 0, skipped: 'not opted in' };
+  const idToken = d.getIdToken();
+  if (!idTokenUsable(idToken, d.now(), d.getNonce?.())) return { sent: 0, skipped: 'needs ID token' };
+
+  const kinds = kindsByPath(await d.getActivities());
+  const since = new Date(d.now() - LOOKBACK_DAYS * 86400000).toISOString();
+  const courses = await d.listAll('https://classroom.googleapis.com/v1/courses?teacherId=me&courseStates=ACTIVE&fields=courses(id,name,section),nextPageToken', 'courses');
+
+  const snapshots = [];
+  for (const course of courses) {
+    if (!/^\d+$/.test(String(course.id))) continue;
+    const works = (await d.listAll(`https://classroom.googleapis.com/v1/courses/${course.id}/courseWork?courseWorkStates=PUBLISHED&fields=courseWork(id,creationTime,associatedWithDeveloper,materials(link(url))),nextPageToken`, 'courseWork'))
+      .filter(w => w.associatedWithDeveloper && String(w.creationTime || '') >= since)
+      .map(w => ({ work: w, path: (w.materials || []).map(m => pagePathFromUrl(m.link?.url || '')).find(p => p && kinds.has(p)) }))
+      .filter(w => w.path);
+    if (!works.length) continue;
+
+    const q = `appProperties has { key='ogaCourse' and value='${course.id}' } and trashed = false`;
+    const files = await d.listAll('https://www.googleapis.com/drive/v3/files?corpora=user&fields=files(appProperties),nextPageToken&q=' + encodeURIComponent(q), 'files');
+    const byWork = new Map();
+    for (const f of files) {
+      const w = f.appProperties?.ogaWork;
+      if (w) (byWork.get(w) || byWork.set(w, []).get(w)).push(f);
+    }
+    for (const { work, path } of works) {
+      const s = buildSnapshot({ school, course, work, path, kind: kinds.get(path), files: byWork.get(work.id) || [], random: d.random });
+      if (s) snapshots.push(s);
+    }
+  }
+
+  // Only what the collector hasn't answered for, a batch at a time. Stop at the first refusal
+  // (switched off, over the hourly limit, …) and try again at the next sign-in.
+  let answers = readAnswers(d.storage, me.sub);
+  const pending = unacknowledged(snapshots, answers);
+  let sent = 0;
+  for (let i = 0; i < pending.length; i += BATCH) {
+    const batch = pending.slice(i, i + BATCH);
+    const res = await d.post(d.collectorUrl, JSON.stringify({ v: 1, idToken, snapshots: batch }));
+    if (!res?.ok) return { sent, skipped: String(res?.error || 'refused') };
+    answers = mergeAnswers(answers, res);
+    saveAnswers(d.storage, me.sub, answers);
+    sent += batch.length;
+  }
+  return { sent };
+}
+
+// POSTs to the collector as text/plain: a "simple" request the browser sends without a
+// preflight, with no cookies. Apps Script answers through a redirect any page may read.
+export function makePost(fetchFn = (...a) => fetch(...a)) {
+  return async (url, body) => {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), TIMEOUT_MS) : 0;
+    try {
+      const res = await fetchFn(url, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body,
+        redirect: 'follow', credentials: 'omit', signal: ctrl?.signal,
+      });
+      if (!res.ok) throw new Error(`Collector ${res.status}`);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+}
+
+// ── Hub wiring ──────────────────────────────────────────────────────────────────────
+
+// deps from index.html: { getToken, getIdToken, getNonce, googleGet, listAll, requestIdToken }.
+// Returns { afterSync } for the sign-in grade sync to call when it finishes.
+export function initHistory(deps) {
+  const row = document.getElementById('share-history-row');
+  const demo = new URLSearchParams(location.search).has('demo');
+  const storage = (() => { try { return window.localStorage; } catch (_) { return null; } })();
+  if (!COLLECTOR_URL || demo) {
+    row?.remove();
+    if (!demo) remove(storage, ID_TOKEN_FLAG);   // switched off: sign-in goes back to normal
+    return { afterSync() {} };
+  }
+  // Shown only once we know the teacher's school takes part (not with the other teacher tools).
+  row?.classList.remove('teacher-only');
+
+  let mePromise = null;
+  const getMe = () => (mePromise ||= deps.googleGet('https://www.googleapis.com/oauth2/v3/userinfo').catch(e => { mePromise = null; throw e; }));
+
+  const box = document.getElementById('share-history');
+  box?.addEventListener('change', async () => {
+    try {
+      setOptIn(storage, (await getMe()).sub, box.checked);
+    } catch (_) {
+      box.checked = false;
+      return;
+    }
+    if (!box.checked) { remove(storage, ID_TOKEN_FLAG); return; }
+    set(storage, ID_TOKEN_FLAG, '1');
+    // First time: sign in again so Google adds an ID token (no new permission is asked for).
+    if (!idTokenUsable(deps.getIdToken(), Date.now(), deps.getNonce?.())) deps.requestIdToken();
+    else afterSync();
+  });
+
+  let running = false;
+  async function afterSync() {
+    if (running) return;
+    running = true;
+    try {
+      const me = await getMe().catch(() => null);
+      if (row) row.hidden = !takesPart(schoolFromEmail(me?.email));
+      if (box) box.checked = isOptedIn(storage, me?.sub);
+      const result = await contribute({
+        collectorUrl: COLLECTOR_URL, demo, storage, post: makePost(),
+        getToken: deps.getToken, getIdToken: deps.getIdToken, getNonce: deps.getNonce, getMe, listAll: deps.listAll,
+        getActivities: () => fetch('activities.json?v=' + Date.now()).then(r => r.json()),
+        now: Date.now, random: Math.random,
+        log: (...a) => console.info(...a),
+      });
+      if (result.sent) console.info(`Score history: ${result.sent} assignment${result.sent === 1 ? '' : 's'} sent`);
+      else if (result.skipped) console.info('Score history: ' + result.skipped);
+    } catch (_) {
+      // contribute() already swallows its own errors; this only guards the wiring.
+    } finally {
+      running = false;
+    }
+  }
+  return { afterSync };
+}

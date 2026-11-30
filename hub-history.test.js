@@ -1,0 +1,293 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import {
+  pagePathFromUrl, yearOf, dateOf, academicYearOf, schoolFromEmail, bestScores, shuffle,
+  buildSnapshot, unacknowledged, mergeAnswers, readAnswers, kindsByPath, isOptedIn, setOptIn,
+  contribute, makePost, jwtClaims, idTokenUsable, SCHOOLS, takesPart, BATCH, COLLECTOR_URL,
+} from './hub-history.js';
+
+const memoryStorage = () => {
+  const m = new Map();
+  return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), m };
+};
+const file = (sub, score, extra = {}) => ({ appProperties: { ogaSub: sub, ogaScore: String(score), ...extra } });
+
+describe('page paths, years and dates', () => {
+  it('takes the page path from a hub link, with spaces and a query', () => {
+    expect(pagePathFromUrl('https://x.github.io/interactive/Y9/Python/L6_Assessment/1_Python_Assessment.html?courseId=1'))
+      .toBe('Y9/Python/L6_Assessment/1_Python_Assessment.html');
+    expect(pagePathFromUrl('https://x.github.io/interactive/Y8/Python%20Unit%201/L6_Assessment/1_Python_Assessment.html'))
+      .toBe('Y8/Python Unit 1/L6_Assessment/1_Python_Assessment.html');
+  });
+  it('ignores links that are not activity pages', () => {
+    expect(pagePathFromUrl('https://docs.google.com/presentation/d/abc')).toBeNull();
+    expect(pagePathFromUrl('not a url')).toBeNull();
+    expect(pagePathFromUrl('https://x.github.io/interactive/RS/Ethics/Quiz.html')).toBeNull();
+  });
+  it('reads the year group and date', () => {
+    expect(yearOf('Y13/OOP/a.html')).toBe('Y13');
+    expect(yearOf('Y14/a/b.html')).toBeNull();
+    expect(dateOf('2026-11-26T09:12:33.123Z')).toBe('2026-11-26');
+  });
+  it('starts a new school year in September', () => {
+    expect(academicYearOf('2026-09-01')).toBe('2026/27');
+    expect(academicYearOf('2027-08-31')).toBe('2026/27');
+    expect(academicYearOf('2099-12-01')).toBe('2099/00');
+  });
+  it("takes the school from the teacher's email domain", () => {
+    expect(schoolFromEmail('N.Teacher@Grange.Outwood.com')).toBe('grange.outwood.com');
+    expect(schoolFromEmail('nobody')).toBeNull();
+  });
+});
+
+describe('anonymous snapshots', () => {
+  const course = { id: '111', name: '9X/Cs1', section: 'Computing' };
+  const work = { id: '222', creationTime: '2026-11-26T09:12:00Z' };
+  const path = 'Y9/Python/L6_Assessment/1_Python_Assessment.html';
+  const snap = (files, random = () => 0, kind = 'classwork') => buildSnapshot({ school: 'grange.outwood.com', course, work, path, kind, files, random });
+
+  it("keeps each student's best score and drops their submission ID", () => {
+    const rows = bestScores([file('a', 40), file('a', 70, { ogaLver: '5' }), file('b', 20), file('c', 'x'), { appProperties: { ogaScore: '50' } }]);
+    expect(rows).toEqual([{ score: 70, version: '5' }, { score: 20, version: '' }]);
+  });
+
+  it('holds only the allowed fields, and nothing that identifies a student', () => {
+    const s = snap([file('sub-1', 81, { ogaLver: '5', ogaCourse: '111', ogaWork: '222', ogaLtask: '3/5' }), file('sub-2', 44)], () => 0, 'assessment');
+    expect(Object.keys(s).sort()).toEqual(['base', 'hash', 'scores', 'workId']);
+    expect(Object.keys(s.base).sort()).toEqual(['academicYear', 'courseId', 'courseName', 'date', 'kind', 'school', 'section', 'work', 'workId', 'year']);
+    expect(s.base).toMatchObject({ school: 'grange.outwood.com', year: 'Y9', academicYear: '2026/27', date: '2026-11-26', kind: 'assessment', workId: '222' });
+    expect([...s.scores].sort()).toEqual([[44, ''], [81, '5']]);
+    expect(JSON.stringify(s)).not.toMatch(/sub-|T09|3\/5/);
+  });
+
+  it('is null when nobody has a score', () => {
+    expect(snap([])).toBeNull();
+  });
+
+  it('shuffles scores so their order says nothing about the class list', () => {
+    const files = Array.from({ length: 30 }, (_, i) => file('s' + i, i));
+    let seed = 1;
+    const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const scores = snap(files, random).scores.map(s => s[0]);
+    expect(scores).not.toEqual([...scores].sort((a, b) => a - b));
+    expect([...scores].sort((a, b) => a - b)).toEqual(Array.from({ length: 30 }, (_, i) => i));
+    expect(shuffle([1, 2, 3], () => 0.999)).toEqual([1, 2, 3]);
+  });
+
+  it('hashes the same scores the same way in any order', () => {
+    const a = snap([file('a', 1), file('b', 2)], () => 0);
+    const b = snap([file('b', 2), file('a', 1)], () => 0.9);
+    const c = snap([file('a', 1), file('b', 3)], () => 0);
+    expect(a.hash).toBe(b.hash);
+    expect(a.hash).not.toBe(c.hash);
+  });
+
+  it('leaves out what the collector already accepted or rejected', () => {
+    const s = [{ workId: '1', hash: 'h1' }, { workId: '2', hash: 'h2' }, { workId: '3', hash: 'h3' }, { workId: '4', hash: 'h4' }];
+    const answers = { acked: { 1: 'h1', 2: 'old' }, rejected: { 3: { hash: 'h3', error: 'bad year' }, 4: { hash: 'old', error: 'x' } } };
+    expect(unacknowledged(s, answers).map(x => x.workId)).toEqual(['2', '4']);
+    expect(unacknowledged(s, null)).toHaveLength(4);
+  });
+
+  it("adds the collector's answer to earlier ones", () => {
+    const prev = { acked: { 100: 'h100', 333: 'old' }, rejected: { 222: { hash: 'x', error: 'bad' } } };
+    expect(mergeAnswers(prev, { acked: { 222: 'h222' }, rejected: { 333: { hash: 'h333', error: 'bad year' } } })).toEqual({
+      acked: { 100: 'h100', 222: 'h222' },
+      rejected: { 333: { hash: 'h333', error: 'bad year' } },
+    });
+  });
+
+  it('marks pages whose type is Assessment', () => {
+    const k = kindsByPath([{ path: 'a.html', type: 'Assessment' }, { path: 'b.html', type: 'Practice' }]);
+    expect(k.get('a.html')).toBe('assessment');
+    expect(k.get('b.html')).toBe('classwork');
+  });
+});
+
+describe('opting in', () => {
+  it('is per Google account and off by default', () => {
+    const s = memoryStorage();
+    expect(isOptedIn(s, 'u1')).toBe(false);
+    setOptIn(s, 'u1', true);
+    expect(isOptedIn(s, 'u1')).toBe(true);
+    expect(isOptedIn(s, 'u2')).toBe(false);
+    setOptIn(s, 'u1', false);
+    expect(isOptedIn(s, 'u1')).toBe(false);
+  });
+  it('copes with storage that throws', () => {
+    const bad = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); } };
+    expect(() => setOptIn(bad, 'u1', true)).not.toThrow();
+    expect(isOptedIn(bad, 'u1')).toBe(false);
+  });
+});
+
+
+// A made-up ID token: only its claims matter to the hub (the collector checks the signature).
+const b64url = o => Buffer.from(JSON.stringify(o)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fakeIdToken = claims => `${b64url({ alg: 'RS256' })}.${b64url(claims)}.sig`;
+const NOW = Date.parse('2026-11-27T12:00:00Z');
+
+describe('ID tokens', () => {
+  it('reads the claims and checks expiry and nonce', () => {
+    const t = fakeIdToken({ exp: NOW / 1000 + 600, nonce: 'n1' });
+    expect(jwtClaims(t).nonce).toBe('n1');
+    expect(jwtClaims('nope')).toBeNull();
+    expect(idTokenUsable(t, NOW, 'n1')).toBe(true);
+    expect(idTokenUsable(t, NOW, null)).toBe(true);
+    expect(idTokenUsable(t, NOW, 'other')).toBe(false);
+    expect(idTokenUsable(t, NOW + 590 * 1000, 'n1')).toBe(false);   // less than a minute left
+    expect(idTokenUsable('', NOW, null)).toBe(false);
+  });
+});
+
+describe('contribute', () => {
+  const path = 'Y9/Python/L6_Assessment/1_Python_Assessment.html';
+  const link = 'https://x.github.io/interactive/' + path + '?courseId=111';
+  const URL_ = 'https://script.google.com/macros/s/AKfy_test/exec';
+  const idToken = fakeIdToken({ exp: NOW / 1000 + 3000, nonce: 'n1' });
+  const acceptAll = body => ({ ok: true, acked: Object.fromEntries(body.snapshots.map(s => [s.workId, s.hash])), rejected: {} });
+
+  // A pretend collector: answers with answer(body), and records each request.
+  function collector(answer = acceptAll) {
+    const requests = [];
+    const post = async (url, text) => { const body = JSON.parse(text); requests.push({ url, body }); return answer(body); };
+    return { requests, post };
+  }
+
+  function deps(over = {}) {
+    const storage = memoryStorage();
+    storage.setItem('oga_hist_optin_u1', '1');
+    const c = collector();
+    return {
+      collectorUrl: URL_,
+      storage,
+      post: c.post, requests: c.requests,
+      getToken: () => 'token-123',
+      getIdToken: () => idToken,
+      getNonce: () => 'n1',
+      getMe: async () => ({ sub: 'u1', email: 't@grange.outwood.com' }),
+      getActivities: async () => [{ path, type: 'Assessment' }],
+      now: () => NOW,
+      random: () => 0,
+      log: () => {},
+      listAll: async url => {
+        if (url.includes('/courses?')) return [{ id: '111', name: '9X/Cs1', section: '' }];
+        if (url.includes('/courseWork?')) return [
+          { id: '222', creationTime: '2026-11-26T09:00:00Z', associatedWithDeveloper: true, materials: [{ link: { url: link } }] },
+          { id: '333', creationTime: '2026-11-26T09:00:00Z', associatedWithDeveloper: false, materials: [{ link: { url: link } }] },
+          { id: '444', creationTime: '2024-01-01T09:00:00Z', associatedWithDeveloper: true, materials: [{ link: { url: link } }] },
+        ];
+        if (url.includes('drive/v3/files')) return [file('a', 60, { ogaWork: '222', ogaLver: '5' }), file('b', 30, { ogaWork: '222' }), file('c', 90, { ogaWork: '333' })];
+        throw new Error('unexpected ' + url);
+      },
+      ...over,
+    };
+  }
+
+  it('sends recent hub-made assignments with the ID token, and nothing that identifies anyone', async () => {
+    const d = deps();
+    expect(await contribute(d)).toEqual({ sent: 1 });
+    expect(d.requests).toHaveLength(1);
+    const { url, body } = d.requests[0];
+    expect(url).toBe(URL_);
+    expect(Object.keys(body).sort()).toEqual(['idToken', 'snapshots', 'v']);
+    expect(body.idToken).toBe(idToken);
+    expect(body.snapshots.map(s => s.workId)).toEqual(['222']);
+    expect(body.snapshots[0].scores.map(s => s[0]).sort()).toEqual([30, 60]);
+    expect(JSON.stringify(body.snapshots)).not.toMatch(/"a"|"b"|ogaSub|t@grange|token-123/);
+  });
+
+  it('sends only what the collector has not accepted yet', async () => {
+    const d = deps();
+    await contribute(d);
+    expect(await contribute(d)).toEqual({ sent: 0 });
+    expect(d.requests).toHaveLength(1);
+    expect(readAnswers(d.storage, 'u1').acked).toHaveProperty('222');
+  });
+
+  it('remembers rejections, so a rejected snapshot is not resent until it changes', async () => {
+    const c = collector(body => ({ ok: true, acked: {}, rejected: { 222: { hash: body.snapshots[0].hash, error: 'bad year' } } }));
+    const d = deps({ post: c.post });
+    expect(await contribute(d)).toEqual({ sent: 1 });
+    expect(await contribute(d)).toEqual({ sent: 0 });
+    expect(c.requests).toHaveLength(1);
+  });
+
+  it('sends in batches and stops at the first refusal, to try again next time', async () => {
+    const works = Array.from({ length: BATCH + 5 }, (_, i) => ({ id: String(1000 + i), creationTime: '2026-11-26T09:00:00Z', associatedWithDeveloper: true, materials: [{ link: { url: link } }] }));
+    const files = works.map(w => file('s' + w.id, 50, { ogaWork: w.id }));
+    const listAll = async url => (url.includes('/courses?') ? [{ id: '111', name: '9X', section: '' }] : url.includes('/courseWork?') ? works : files);
+    const d = deps({ listAll });
+    expect(await contribute(d)).toEqual({ sent: BATCH + 5 });
+    expect(d.requests.map(r => r.body.snapshots.length)).toEqual([BATCH, 5]);
+
+    let calls = 0;
+    const limited = collector(body => (++calls === 1 ? acceptAll(body) : { ok: false, error: 'too many requests' }));
+    const d2 = deps({ listAll, post: limited.post });
+    expect(await contribute(d2)).toEqual({ sent: BATCH, skipped: 'too many requests' });
+    expect(Object.keys(readAnswers(d2.storage, 'u1').acked)).toHaveLength(BATCH);
+  });
+
+  it('does nothing without a collector, opting in, a usable ID token, signed out, or in the demo', async () => {
+    for (const over of [
+      { collectorUrl: '' }, { demo: true }, { getToken: () => null },
+      { getIdToken: () => '' }, { getNonce: () => 'someone-else' },
+      { getIdToken: () => fakeIdToken({ exp: NOW / 1000 - 1, nonce: 'n1' }) },
+      { getMe: async () => ({ sub: 'other', email: 'o@grange.outwood.com' }) },
+    ]) {
+      const d = deps(over);
+      expect((await contribute(d)).sent).toBe(0);
+      expect(d.requests).toHaveLength(0);
+    }
+  });
+
+  // Pilot: Outwood Grange only; the trust roll-out widens SCHOOLS to ['outwood.com'].
+  it('only sends from schools taking part', async () => {
+    expect(SCHOOLS).toEqual(['grange.outwood.com']);
+    expect(takesPart('grange.outwood.com')).toBe(true);
+    expect(takesPart('other.outwood.com')).toBe(false);
+    expect(takesPart('evilgrange.outwood.com')).toBe(false);
+    expect(takesPart(null)).toBe(false);
+    expect(takesPart('other.outwood.com', ['outwood.com'])).toBe(true);
+    expect(takesPart('outwood.com.evil.org', ['outwood.com'])).toBe(false);
+
+    const other = { getMe: async () => ({ sub: 'u1', email: 't@other.outwood.com' }) };
+    const d = deps(other);
+    expect(await contribute(d)).toEqual({ sent: 0, skipped: 'school not taking part' });
+    expect(d.requests).toHaveLength(0);
+    expect((await contribute(deps({ ...other, schools: ['outwood.com'] }))).sent).toBe(1);
+  });
+
+  it('fails silently when Google or the collector errors', async () => {
+    await expect(contribute(deps({ listAll: async () => { throw new Error('403'); } }))).resolves.toEqual({ sent: 0, skipped: 'error' });
+    await expect(contribute(deps({ post: async () => { throw new Error('timeout'); } }))).resolves.toEqual({ sent: 0, skipped: 'error' });
+    await expect(contribute(deps({ post: async () => null }))).resolves.toEqual({ sent: 0, skipped: 'refused' });
+    await expect(contribute(undefined)).resolves.toMatchObject({ sent: 0 });
+  });
+});
+
+describe('makePost', () => {
+  it('sends a plain-text POST with no cookies, and reads the JSON answer', async () => {
+    const calls = [];
+    const post = makePost(async (url, opts) => { calls.push({ url, opts }); return { ok: true, json: async () => ({ ok: true }) }; });
+    expect(await post('https://script.google.com/macros/s/X/exec', '{"v":1}')).toEqual({ ok: true });
+    expect(calls[0].opts).toMatchObject({ method: 'POST', body: '{"v":1}', credentials: 'omit', redirect: 'follow' });
+    expect(calls[0].opts.headers['Content-Type']).toMatch(/^text\/plain/);
+  });
+  it('throws on an HTTP error (contribute catches it)', async () => {
+    await expect(makePost(async () => ({ ok: false, status: 500 }))('u', 'b')).rejects.toThrow('Collector 500');
+  });
+});
+
+describe('settings that must agree', () => {
+  it("the collector accepts tokens for the hub's own sign-in client, and the same schools", () => {
+    const hub = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+    const gs = readFileSync(new URL('./_teacher/assessment-collector/Code.gs', import.meta.url), 'utf8');
+    const hubClient = /clientId:\s*'([^']+)'/.exec(hub)[1];
+    expect(/clientId:\s*'([^']+)'/.exec(gs)[1]).toBe(hubClient);
+    expect(/schools:\s*(\[[^\]]*\])/.exec(gs)[1].replace(/'/g, '"')).toBe(JSON.stringify(SCHOOLS));
+  });
+  it('the collector URL is empty or an Apps Script web app', () => {
+    expect(COLLECTOR_URL === '' || /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(COLLECTOR_URL)).toBe(true);
+  });
+});

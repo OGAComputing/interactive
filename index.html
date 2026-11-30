@@ -634,6 +634,10 @@
             <small>Runs by itself when you sign in. With a class chosen, it rechecks that whole class.</small>
             <span id="sync-status" role="status"></span>
           </div>
+          <label class="settings-row teacher-only" id="share-history-row" hidden>
+            <input id="share-history" type="checkbox">
+            <span><strong>Share anonymous scores with the trust</strong><small>Names and IDs never leave this browser. Sends anonymous scores to the trust's score history, for comparing cohorts and suggesting report grades. The first time, you sign in to Google again</small></span>
+          </label>
           <a href="getting-started.html" class="settings-link">How grading works →</a>
           <button type="button" id="btn-signout" class="settings-link settings-signout teacher-only" hidden>Sign out</button>
         </div>
@@ -671,19 +675,30 @@
   };
 
   let accessToken = null;
+  let idToken = '';   // only when the score history asked for one (hub-history.js)
   // ── Redirect-based sign-in (no popup) ───────────────────
   // Navigates the whole page to Google's consent screen.
   // After sign-in Google redirects to /oauth-callback.html, which stores the
   // token in sessionStorage and bounces back here.
 
+  // A teacher who opted in to the score history (localStorage oga_hist_idtoken, set by
+  // hub-history.js) also gets an ID token: it proves who they are to the collector but, unlike
+  // the access token, can't be used to act as them. Everyone else signs in exactly as before.
   function signInViaRedirect(opts) {
+    let wantsIdToken = false;
+    try { wantsIdToken = localStorage.getItem('oga_hist_idtoken') === '1'; } catch (_) {}
     const params = new URLSearchParams({
       client_id    : GOOGLE_CONFIG.clientId,
       redirect_uri : window.location.origin + '/interactive/oauth-callback.html',
-      response_type: 'token',
-      scope        : GOOGLE_CONFIG.scopes,
+      response_type: wantsIdToken ? 'token id_token' : 'token',
+      scope        : GOOGLE_CONFIG.scopes + (wantsIdToken ? ' openid' : ''),
       prompt       : (opts && opts.prompt) || 'select_account',
     });
+    if (wantsIdToken) {
+      const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+      params.set('nonce', nonce);
+      try { sessionStorage.setItem('oga_hist_nonce', nonce); } catch (_) {}
+    }
     try { sessionStorage.setItem('oga_return_url', window.location.href); } catch (_) {}
     window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params;
   }
@@ -693,6 +708,7 @@
   // Called after successful sign-in (from redirect or session restore).
   async function onSignInSuccess(data) {
     accessToken = data.access_token;
+    idToken = data.id_token || '';
     // Persist token for the rest of this browser session (survives page reloads).
     try { sessionStorage.setItem('oga_hub_token', JSON.stringify(data)); } catch (_) {}
     localStorage.setItem('oga_hub_autosignin', '1');
@@ -705,7 +721,8 @@
     document.getElementById('btn-live').hidden = false;
     document.querySelectorAll('#settings-menu .teacher-only').forEach(el => { el.hidden = false; });
     showSignedInAccount();
-    syncGrades('changed');
+    // The score history (hub-history.js) sends in the background once grades are synced.
+    syncGrades('changed').finally(() => window.HubHistory?.afterSync());
   }
 
   // On page load: restore session if returning from redirect or if tab was reloaded.
@@ -1681,6 +1698,16 @@
     listAll,
     alert: (title, body) => showAssignModal(title, body),
   });
+  // Loaded on its own, so the score history can never stop the rest of the hub working.
+  import('./hub-history.js')
+    .then(m => {
+      window.HubHistory = m.initHistory({
+        getToken: () => accessToken, getIdToken: () => idToken, googleGet, listAll,
+        getNonce: () => { try { return sessionStorage.getItem('oga_hist_nonce'); } catch (_) { return null; } },
+        requestIdToken: () => signInViaRedirect(),
+      });
+    })
+    .catch(e => console.info('Score history unavailable', e));
 </script>
 
 <div id="assign-modal-backdrop">

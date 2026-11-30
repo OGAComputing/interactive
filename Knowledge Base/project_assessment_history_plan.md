@@ -1,0 +1,86 @@
+# Assessment history and suggested grades: plan
+
+Status: **planned 2026-11-27.** Phase 1 (the collector) is built. **Pilot (agreed verbally 2026-11-30): Outwood Grange only** (Computing lead + Grange teachers), until the DPIA is signed off for the trust. Nothing is collected until the collector web app's URL is set in `hub-history.js` (`COLLECTOR_URL`).
+
+**Pilot → trust roll-out.** The schools taking part are `SCHOOLS` in `hub-history.js` and `CONFIG.schools` in the collector's `Code.gs`, both `['grange.outwood.com']` now. Teachers at other schools don't see the opt-in switch and their hub sends nothing; the collector would refuse them anyway. To roll out once the DPIA is signed off, set both to `['outwood.com']` (a domain covers every school under it; or add schools one at a time), push, paste the new `Code.gs` and deploy a new version. Nothing else changes: same Sheet, same rows, and Grange's pilot history stays.
+
+- DPIA: https://claude.ai/artifact/TeQAskY24r5tmbMF412Cwu
+- One-page summary for the DPO: https://claude.ai/artifact/UzkTztSsY6Ub4grVJQa9J9
+
+## Goal
+
+A trust-wide history of Computing scores, kept without student names or IDs, so that:
+
+1. cohorts, schools and years can be compared, and
+2. the hub can show each teacher a **suggested** report grade for each of their students. The teacher's professional judgement always wins; nothing is written to reports.
+
+## Decisions
+
+| Decision | Choice |
+| --- | --- |
+| Where scores come from | The teacher's hub, after grade sync. Students' pages never talk to the collector |
+| Where they go | An Apps Script **web app** bound to the trust Sheet, deployed by the data owner (Nick: the trust allows no shared accounts; the URL doesn't show who owns it). The hub POSTs anonymous snapshots to it. Decided 2026-11-30, replacing a Drive mailbox (outbox/inbox files shared with the data owner), which would have put the data owner's email address in the public repo |
+| Student identity | None centrally. Names are matched to grades only in the teacher's browser |
+| Who can send | A teacher at a school taking part, proved by their Google **ID token** for the hub's own sign-in client (checked with Google). The token's address sets the school. An ID token can't be used to act as the teacher; the access token is never sent |
+| Google permission | None new. An opted-in teacher signs in once more, so Google adds an ID token (`openid`); everyone else's sign-in is unchanged |
+| Opting in | Each teacher, in the hub's ⚙ menu (off by default) |
+| Percentile → grade | National GCSE maths cumulative grade %s (JCQ, England, 16-year-olds), from the summer before the school year. Kept as a setting |
+| Combining evidence | The unit's one assessment carries most weight; recent classwork adds to it (percentile-normalised, lower weight, work not done ≠ 0) |
+| No assessment yet | Suggest from classwork alone, flagged **unreliable: classwork only** |
+| Norm referencing | Boundaries set from the trust's percentiles, then fixed for the year, so next year is compared against them from day one |
+| Assessment versions | Earlier versions converted to the current one by equating (equipercentile). Re-marking isn't possible: the questions change. Tune each test early, then freeze it from year to year |
+| Failure | Silent. Nothing may interrupt an assessment or the hub |
+
+## Data protection measures built into the code
+
+From the DPIA (Step 6); each one has a test.
+
+- **Allowed fields only:** school, courseId, courseName, section, year, academicYear, work (page path), kind, version, workId, date, score. The collector rejects anything else.
+- **Date only:** the date the assignment was set, the same for the whole class. No times, so no row can be matched to a student by when it was saved.
+- **No IDs:** submission and student IDs are dropped in the browser. Rows are shuffled before sending.
+- **Who sent it:** the collector checks every request's ID token with Google (the hub's client, unexpired, a verified address at a school taking part), and keeps no teacher identity: the token is dropped, and the hourly limit counts under a one-way hash, for an hour.
+- **School = the sender's own domain:** the collector rejects a snapshot whose `school` isn't the token's email domain, or that would replace another school's rows, so one school can't write as another.
+- **Write only, limited:** the web app answers only accepted / rejected; 1 MB and 50 snapshots per request, 30 requests per teacher per hour; an `OFF` switch.
+- **Small groups:** the collector sends every row, but distributions and dashboards show nothing for a group under 5.
+- **Retention:** rows dated more than 6 years ago are deleted by a scheduled `purgeOld` trigger.
+
+## How it works
+
+### Sending (hub, `hub-history.js`)
+
+After the sign-in grade sync, in the background (the work is wrapped in try/catch, with a 30 s limit per request):
+
+1. If `COLLECTOR_URL` is empty, the teacher's school isn't in `SCHOOLS`, they haven't opted in, there's no usable ID token (unexpired, nonce matching), or the hub is in `?demo`: stop.
+2. List the teacher's active classes (`teacherId=me`) and each class's hub-made assignments from the last 400 days, with each one's link (→ page path) and creation date.
+3. One Drive search per class for the evidence files (`ogaCourse`), as `syncClass` does; group them by assignment, keeping each submission's best score, then drop the submission ID.
+4. Build a **snapshot** per assignment: `base` (the fields the whole class shares) + `scores` (`[score, version]` pairs, shuffled) + a hash. `kind` = `assessment` when the page's `type:` is Assessment (from `activities.json`), else `classwork`. `version` = the file's `ogaLver` (set by assessment pages), else empty.
+5. Leave out snapshots the collector already accepted or rejected with the same hash (its answers are kept in localStorage `oga_hist_sent_<sub>`). POST the rest, 25 at a time, as `text/plain` with no cookies: `{ v: 1, idToken, snapshots }`. Stop at the first refusal (off, hourly limit) and try again at the next sign-in.
+
+Opting in: ticking the ⚙ switch sets localStorage `oga_hist_idtoken`, and the hub signs in once more. From then on `signInViaRedirect` asks for `token id_token` with `openid` and a nonce, and `oauth-callback.html` passes the `id_token` on. Without the flag (everyone else, or once `COLLECTOR_URL` is emptied) sign-in is exactly as before.
+
+### Storing (collector, `_teacher/assessment-collector/Code.gs`)
+
+- `doPost`: off switch → request shape and size → the ID token checked with Google's `tokeninfo`, then its claims (`aud` = the hub's client ID, issuer, expiry, verified address, school taking part) → hourly limit → under a lock, every snapshot validated on its own (allowed fields, the token's school), then its rows replace that assignment's rows in **Rows**, and **Distributions** is rebuilt. It answers `{ ok, acked, rejected }`; a refused sender only hears "not allowed".
+- Distributions: for each work + version, `n` and the 101 percentile points (p0…p100) of its scores, only when `n ≥ 5`.
+- `purgeOld()`, daily: deletes rows past 6 years.
+- Every request rewrites the Rows tab: fine for the pilot. Before the trust roll-out, time a request with a year of rows, and move the distributions to a timer if it's slow.
+
+### Assessment pages
+
+Each assessment page calls `window.Classroom?.setLive?.({ ver: S.ver ?? '' }, ACTIVITY_TITLE)` just before `submitGrade`, so the version a student sat rides on their evidence file (`ogaLver`) in the same upload. That adds no network call and can't throw. Sittings saved before this have no version: the hub sends them with an empty version, and the collector leaves them out of the distributions until they're tagged by date (Phase 2).
+
+## Phases
+
+1. **Collector and sending (built 2026-11-27).** `Code.gs` + set-up notes, `hub-history.js`, the opt-in switch, `ver` on assessment pages, and their tests. Rebuilt 2026-11-30 as a web app with ID-token checks. Ships with an empty `COLLECTOR_URL`, so nothing is sent until the collector is deployed. Pilot at Outwood Grange only (`SCHOOLS`), then the trust.
+2. **Versions and per-question marks.** A per-page table of version dates, to tag older sittings. Per-question marks: `setLive` values are capped at 60 characters, so they need either a compact encoding or reading the `submitResults` file. Decide which before the Y9 test is frozen.
+3. **Equating.** For each assessment, convert each version to the current one by equipercentile equating, but only from versions with n ≥ 100, and flag the result "approximate". **Anchor questions** (20–30% of the marks unchanged in every version) are what separate "harder version" from "weaker class". Without them, a version sat by one class can't be equated reliably. Y9 is already at v5 with one class per version, so add anchors now.
+4. **Grade suggestions in the hub.** Fetch the distributions from the collector (groups of 5 or more only); for each student: assessment percentile (equated), recent classwork percentiles (last 6 weeks, more weight to newer work), a weighted mean, then the national GCSE maths cumulative %s → grade. Show the n behind it, and flag: classwork only / n < 150 / equated version. Calculate on demand; store nothing.
+5. **Leaders' dashboard.** Looker Studio on the Sheet: school and cohort level by default, nothing for groups under 5.
+
+## Open questions
+
+- [ ] Pilot: get the verbal agreement for the Outwood Grange pilot confirmed in an email (who agreed, the date, Grange only), and keep it with the DPIA
+- [ ] DPO sign-off (DPIA Step 7), before the trust roll-out: lawful basis, privacy notice wording, 6-year retention, pseudonymised vs anonymous
+- [ ] Trust IT: a Shared Drive for the Sheet, and web apps deployable with **Anyone** access. (No shared accounts allowed, so the collector runs as the data owner; handover steps in the collector README.)
+- [ ] Weighting: 70% assessment / 30% classwork to start?
+- [ ] Which summer's JCQ maths figures to use, entered once a year

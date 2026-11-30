@@ -816,6 +816,9 @@ function refreshScore() {
   const pct   = Math.round(total / MAX_SCORE * 100);
   document.getElementById('score-pill').textContent = `Score: ${total} / ${MAX_SCORE}\u00a0\u00a0(${pct}%)`;
   document.getElementById('score-bar').style.width  = pct + '%';
+  // Version 1 (no versions yet): it rides on the evidence file for the trust's score history.
+  // Bump it whenever the questions change.
+  window.Classroom?.setLive?.({ ver: 1 }, 'Year 8 Python Assessment');
   window.Classroom?.submitGrade(pct, 'Year 8 Python Assessment');
   window.Classroom?.submitResults({ qPoints, total, max: MAX_SCORE, pct }, 'Year 8 Python Assessment');
 }

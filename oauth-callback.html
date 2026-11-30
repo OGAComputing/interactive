@@ -101,11 +101,14 @@
   }
 
   try {
-    sessionStorage.setItem('oga_oauth_token', JSON.stringify({
+    const stored = {
       access_token : token,
       scope        : scope,
       expires_at   : Date.now() + expiresIn * 1000
-    }));
+    };
+    // Only the hub asks for one, for a teacher who opted in to the score history.
+    if (params.get('id_token')) stored.id_token = params.get('id_token');
+    sessionStorage.setItem('oga_oauth_token', JSON.stringify(stored));
     sessionStorage.removeItem('oga_return_url');
   } catch (_) {}
 
