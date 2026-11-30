@@ -667,18 +667,20 @@ export const ITEMS = [
     ] },
   { id: 'w_write', section: 'while', kind: 'reqs', resettable: true,
     title: 'Write it: the countdown',
-    goal: 'Use a <code>while</code> loop to count down from the number typed to 1, then print <code>Lift off!</code>',
+    goal: 'Use a <code>while</code> loop to count down from 5 to 1, then print <code>Lift off!</code>',
     howto: { code: 'n = 1\nwhile n <= 3:\n    print(n)\n    n = n + 1' },
-    samples: [[['Count down from? ', '3'], ['3'], ['2'], ['1'], ['Lift off!']]],
-    // v5: step comments (5 of 28 in the third sitting; most wrote a count-up loop or nothing)
-    starter: 'start = int(input("Count down from? "))\n# Step 1: a while loop that runs while start is 1 or more\n\n# Step 2 (indented): print start\n\n# Step 3 (indented): take 1 off start\n\n# Step 4 (not indented): print Lift off!\n',
-    tests: [['3'], ['5'], ['1']],
-    testNote: 'Checked by running it with 3, 5 and 1.',
+    samples: [[['5'], ['4'], ['3'], ['2'], ['1'], ['Lift off!']]],
+    // v5: step comments (5 of 28 in the third sitting; most wrote a count-up loop or nothing).
+    // v6: no input (2 of 29 in the fourth sitting): start = 5 is given. At least four wrote a
+    // right countdown from a fixed number (n = 3) and lost both marks when it was run with 5.
+    starter: 'start = 5\n# Step 1: a while loop that runs while start is 1 or more\n\n# Step 2 (indented): print start\n\n# Step 3 (indented): take 1 off start\n\n# Step 4 (not indented): print Lift off!\n',
+    tests: [[]],
     reqs: [
       { text: 'Use a <code>while</code> loop',
         test: raw => usesWhile(raw) },
-      { text: 'Print every number from the one typed down to 1, one per line, then <code>Lift off!</code>',
-        test: printsExactly(([s]) => [...Array(+s).keys()].map(i => String(+s - i)).concat('Lift off!')) },
+      // At most two prints (the loop's and Lift off!), so five print lines don't count.
+      { text: 'Print 5, 4, 3, 2, 1 from the loop, one per line, then <code>Lift off!</code>',
+        test: (raw, runs) => count(raw, /\bprint\s*\(/g) <= 2 && printsExactly(() => ['5', '4', '3', '2', '1', 'Lift off!'])(raw, runs) },
     ] },
 
   // ── 5 · for loops & turtle (L4) ── 8 marks
@@ -895,7 +897,7 @@ export function bonusBlockers(pts, seed = 0) {
 }
 // Saved with every attempt, so L7 knows which version a student sat. Bump it when the
 // questions change, as the Y8 assessment did.
-export const VERSION = 5;   // 1: first class (26 Nov); 2: second class; 3: teacher review (easier openers, bonus lock); 4: after the second class; 5: after the third class (printed lines as chips)
+export const VERSION = 6;   // 1: first class (26 Nov); 2: second class; 3: teacher review (easier openers, bonus lock); 4: after the second class; 5: after the third class (printed lines as chips); 6: after the fourth class (the countdown starts from 5, no input)
 
 // Marks available for an item (for this student's version).
 export function itemMax(item, seed = 0) {

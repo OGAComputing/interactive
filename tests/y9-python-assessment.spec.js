@@ -87,7 +87,7 @@ const MODELS = {
   s_easy: 'score = int(input("Score? "))\nif score >= 50:\n    print("Pass")\nelif score >= 40:\n    print("Nearly")\nelse:\n    print("Try again")',
   s_write: 'points = int(input("Points? "))\nif points >= 100:\n    print("Gold")\nelif points >= 50:\n    print("Silver")\nelse:\n    print("Bronze")',
   w_guide: 'count = 1\nwhile count <= 5:\n    print("Beep")\n    count = count + 1',
-  w_write: 'start = int(input("Count down from? "))\nwhile start > 0:\n    print(start)\n    start = start - 1\nprint("Lift off!")',
+  w_write: 'start = 5\nwhile start > 0:\n    print(start)\n    start = start - 1\nprint("Lift off!")',
   f_guide: 'for i in range(5):\n    print("Ping")',
   f_fix: 'import turtle\nt = turtle.Turtle()\nfor i in range(4):\n    t.forward(100)\n    t.left(90)',
   f_write: 'import turtle\nt = turtle.Turtle()\nfor i in range(5):\n    t.forward(80)\n    t.right(72)',

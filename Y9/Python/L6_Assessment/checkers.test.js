@@ -94,8 +94,8 @@ describe('question bank', () => {
 
 // Version 2: the changes made after the first sitting (MTP, Lesson 6, "Version 2").
 describe('version 2', () => {
-  test('is saved as version 5, and the trap and duplicate items are retired but kept for L7', () => {
-    expect(VERSION).toBe(5);
+  test('is saved as version 6, and the trap and duplicate items are retired but kept for L7', () => {
+    expect(VERSION).toBe(6);
     for (const id of ['s_order', 's_fix', 'd_fix', 'e_kind', 's_pick', 'f_range', 's_guide', 'w_fix', 'w_forever', 'f_which']) {
       expect(itemById(id).retired, id).toBe(true);
       expect(LIVE_ITEMS.map(i => i.id)).not.toContain(id);
@@ -319,12 +319,20 @@ describe('code tasks', () => {
     expect(r.msg).toMatch(/InfiniteLoopError/);
   });
 
-  test('w_write: a while countdown from any number', () => {
-    const raw = 'start = int(input())\nwhile start > 0:\n    print(start)\n    start = start - 1\nprint("Lift off!")';
-    const runs = ['3', '5', '1'].map(s => ok([s], [`Count down from? ${s}`, ...[...Array(+s).keys()].map(i => String(+s - i)), 'Lift off!']));
+  test('w_write: a while countdown from 5, with no input (v6)', () => {
+    expect(itemById('w_write').starter).toMatch(/^start = 5\n/);
+    expect(itemById('w_write').starter).not.toMatch(/input/);
+    const runs = [ok([], ['5', '4', '3', '2', '1', 'Lift off!'])];
+    const raw = 'start = 5\nwhile start >= 1:\n    print(start)\n    start = start - 1\nprint("Lift off!")';
     expect(mark('w_write', raw, runs).pts).toBe(2);
     // The same output with a for loop gets the output mark only.
-    expect(mark('w_write', 'for i in range(start, 0, -1):\n    print(i)', runs).pts).toBe(1);
+    expect(mark('w_write', 'for i in range(5, 0, -1):\n    print(i)\nprint("Lift off!")', runs).pts).toBe(1);
+    // Five print lines (plus a while that does nothing) get the while mark only.
+    const prints = 'while False:\n    pass\nprint(5)\nprint(4)\nprint(3)\nprint(2)\nprint(1)\nprint("Lift off!")';
+    expect(mark('w_write', prints, runs).pts).toBe(1);
+    // A count-up loop (the how-to pasted in) gets the while mark only.
+    expect(mark('w_write', 'n = 1\nwhile n <= 5:\n    print(n)\n    n = n + 1\nprint("Lift off!")',
+      [ok([], ['1', '2', '3', '4', '5', 'Lift off!'])]).pts).toBe(1);
   });
 
   test('f_guide: range(5) passes; five prints do not', () => {
