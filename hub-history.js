@@ -166,6 +166,66 @@ export function kindsByPath(activities) {
   return new Map((activities || []).map(a => [a.path, /^assessment$/i.test(a.type || '') ? 'assessment' : 'classwork']));
 }
 
+// ── Suggested grades (pure) ─────────────────────────────────────────────────────────
+// The collector sends, for each version of a test, the score needed for each grade 9..1 (all
+// versions placed on one scale for the year group, cut at the national GCSE maths %s). Names
+// are put to grades here, in the teacher's browser; nothing about students is sent.
+
+export const GRADES = ['9', '8', '7', '6', '5', '4', '3', '2', '1'];
+// Under this many sittings the hub says to treat the grades as a rough guide (plan, Phase 4).
+export const GRADES_FIRM_N = 150;
+
+// A score and a version's cut-offs ([grade 9, 8, … 1], null = can't be reached) → '9'…'1' or 'U'.
+export function gradeFor(score, cuts) {
+  if (score == null || !Number.isFinite(Number(score)) || !Array.isArray(cuts)) return null;
+  for (let i = 0; i < GRADES.length; i++) if (cuts[i] != null && Number(score) >= cuts[i]) return GRADES[i];
+  return 'U';
+}
+
+// Evidence files for one assignment (with owners' names) + the collector's answer → one row
+// per student, A–Z: { name, score, version, grade }. A sitting with no version on its file takes
+// the version the collector's Versions tab gives the assignment, or the only version there is.
+// grade is null when the version isn't known or has no cut-offs.
+export function gradeRows(files, answer) {
+  const versions = Object.keys(answer?.versions || {});
+  const fallback = answer?.tagged || (versions.length === 1 ? versions[0] : '');
+  const bySub = new Map();
+  for (const f of files || []) {
+    const p = f.appProperties || {};
+    const score = readScore(p);
+    if (score === null) continue;
+    const key = p.ogaSub || f.id;
+    const prev = bySub.get(key);
+    if (prev && prev.score >= score) continue;
+    bySub.set(key, {
+      name: f.owners?.[0]?.displayName || f.lastModifyingUser?.displayName || 'Student',
+      score: Math.round(score),
+      version: /^\d{1,3}$/.test(p.ogaLver || '') ? p.ogaLver : fallback,
+    });
+  }
+  return [...bySub.values()]
+    .map(r => ({ ...r, grade: gradeFor(r.score, answer?.versions?.[r.version]?.cuts) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// What's behind the grades, as short sentences for the teacher.
+export function gradeNotes(answer, rows) {
+  if (!answer) return [];
+  const used = [...new Set((rows || []).map(r => r.version).filter(v => answer.versions?.[v]))];
+  const info = used.map(v => ({ v, ...answer.versions[v] }));
+  const notes = [`From ${answer.n} sittings of this test, all versions together, at the schools sharing scores.`];
+  if (answer.n < GRADES_FIRM_N) notes.push(`Fewer than ${GRADES_FIRM_N} sittings: treat these as a rough guide.`);
+  if (info.some(i => i.classes <= 1)) {
+    notes.push('Approximate: each version so far was sat by one class. To tell a harder version from a weaker class, the hub compares how each class did in the unit\'s classwork, which every class did.');
+  }
+  const unanchored = info.filter(i => !i.anchored).map(i => 'v' + i.v);
+  if (unanchored.length) notes.push(`${unanchored.join(', ')}: no classwork to compare, so that class is taken to be average.`);
+  if ((rows || []).some(r => r.grade === null)) notes.push('No grade: the version that student sat isn\'t known, or too few sat it.');
+  notes.push(`Grades follow ${answer.source}: the same share of students at each grade.`);
+  notes.push('Scores are each page\'s own mark, not marks changed by hand in Classroom. A suggestion only: the report grade is your judgement.');
+  return notes;
+}
+
 // ── Storage (every read and write may throw in a locked-down browser) ───────────────
 
 const get = (storage, key) => { try { return storage?.getItem(key) ?? null; } catch (_) { return null; } };
@@ -284,15 +344,18 @@ export function initHistory(deps) {
   const cohortRow = document.getElementById('cohort-row');
   const cohortBox = document.getElementById('cohort-show');
   const cohortOff = () => { try { return storage?.getItem(COHORT_OFF_KEY) === '1'; } catch (_) { return false; } };
+  const gradesBtn = document.getElementById('btn-grades');
   if (!COLLECTOR_URL || demo) {
     row?.remove();
     cohortRow?.remove();
+    gradesBtn?.remove();
     if (!demo) remove(storage, ID_TOKEN_FLAG);   // switched off: sign-in goes back to normal
     return { afterSync() {}, cohortOff: () => false };
   }
   // Shown only once we know the teacher's school takes part (not with the other teacher tools).
   row?.classList.remove('teacher-only');
   cohortRow?.classList.remove('teacher-only');
+  gradesBtn?.classList.remove('teacher-only');
   if (cohortBox) {
     cohortBox.checked = !cohortOff();
     cohortBox.addEventListener('change', () => {
@@ -318,6 +381,77 @@ export function initHistory(deps) {
     else afterSync();
   });
 
+  // ── Suggested grades: ⚙ menu → a panel for the class chosen in the class box ──
+  const dlg = document.getElementById('grades-dialog');
+  const gBody = document.getElementById('grades-body');
+  const gPick = document.getElementById('grades-work');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const say = (html) => { if (gBody) gBody.innerHTML = `<p class="grades-msg">${html}</p>`; };
+  let gWorks = [];
+
+  async function openGrades() {
+    if (!dlg) return;
+    gPick.hidden = true;
+    if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+    try {
+      const courseId = deps.getCourseId?.();
+      const course = (deps.getCourses?.() || []).find(c => String(c.id) === String(courseId));
+      document.getElementById('grades-class').textContent = course ? course.name : '';
+      if (!courseId) return say('Choose a class in the class box first.');
+      const me = await getMe();
+      if (!isOptedIn(storage, me?.sub)) return say('Suggested grades come from the scores the schools share. Tick <strong>Share anonymous scores with the trust</strong> in the ⚙ menu first.');
+      if (!idTokenUsable(deps.getIdToken(), Date.now(), deps.getNonce?.())) {
+        gBody.innerHTML = '<p class="grades-msg">Your Google sign-in needs refreshing to read the trust\'s grades.</p><button type="button" class="btn-inline-ghost" id="grades-signin">Sign in again</button>';
+        document.getElementById('grades-signin').onclick = () => deps.requestIdToken();
+        return;
+      }
+      say('Loading…');
+      const kinds = kindsByPath(await fetch('activities.json?v=' + Date.now()).then(r => r.json()));
+      gWorks = (await deps.listAll(`https://classroom.googleapis.com/v1/courses/${courseId}/courseWork?courseWorkStates=PUBLISHED&fields=courseWork(id,title,creationTime,associatedWithDeveloper,materials(link(url))),nextPageToken`, 'courseWork'))
+        .filter(w => w.associatedWithDeveloper)
+        .map(w => ({ id: String(w.id), title: w.title, created: w.creationTime || '', path: (w.materials || []).map(m => pagePathFromUrl(m.link?.url || '')).find(p => p && kinds.get(p) === 'assessment') }))
+        .filter(w => w.path)
+        .sort((a, b) => b.created.localeCompare(a.created));
+      if (!gWorks.length) return say('This class has no assessments set from the hub yet.');
+      gPick.innerHTML = gWorks.map(w => `<option value="${esc(w.id)}">${esc(w.title)}</option>`).join('');
+      gPick.hidden = gWorks.length < 2;
+      await showGrades(gWorks[0]);
+    } catch (e) {
+      console.info('Suggested grades unavailable', e);
+      say('Couldn\'t load suggested grades just now. Try again in a minute.');
+    }
+  }
+
+  async function showGrades(work) {
+    say('Loading…');
+    try {
+      const fields = 'files(id,appProperties,lastModifyingUser(displayName),owners(displayName)),nextPageToken';
+      const q = `appProperties has { key='ogaWork' and value='${work.id.replace(/['\\]/g, '')}' } and trashed = false`;
+      const [files, res] = await Promise.all([
+        deps.listAll('https://www.googleapis.com/drive/v3/files?corpora=user&fields=' + encodeURIComponent(fields) + '&q=' + encodeURIComponent(q), 'files'),
+        makePost()(COLLECTOR_URL, JSON.stringify({ v: 1, idToken: deps.getIdToken(), ask: 'grades', work: work.path, workId: work.id })),
+      ]);
+      if (!res?.ok) return say('The trust\'s score history didn\'t answer. Try again in a minute.');
+      if (!res.grades) return say(res.off ? 'Suggested grades are switched off for now.' : 'Not enough sittings of this test yet to suggest grades.');
+      const rows = gradeRows(files, res.grades);
+      if (!rows.length) return say('No scores saved for this assessment yet.');
+      gBody.innerHTML = `<table class="grades-table"><thead><tr><th scope="col">Student</th><th scope="col">Score</th><th scope="col">Version</th><th scope="col">Suggested grade</th></tr></thead><tbody>${
+        rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.score}%</td><td>${r.version ? 'v' + esc(r.version) : '?'}</td><td class="grades-grade">${r.grade ?? '–'}</td></tr>`).join('')
+      }</tbody></table><ul class="grades-notes">${gradeNotes(res.grades, rows).map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
+    } catch (e) {
+      console.info('Suggested grades unavailable', e);
+      say('Couldn\'t load suggested grades just now. Try again in a minute.');
+    }
+  }
+
+  document.getElementById('btn-grades')?.addEventListener('click', () => {
+    document.getElementById('settings-menu')?.setAttribute('hidden', '');
+    document.getElementById('btn-settings')?.setAttribute('aria-expanded', 'false');
+    openGrades();
+  });
+  gPick?.addEventListener('change', () => { const w = gWorks.find(x => x.id === gPick.value); if (w) showGrades(w); });
+  document.getElementById('grades-close')?.addEventListener('click', () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+
   let running = false;
   async function afterSync() {
     if (running) return;
@@ -326,6 +460,7 @@ export function initHistory(deps) {
       const me = await getMe().catch(() => null);
       if (row) row.hidden = !takesPart(schoolFromEmail(me?.email));
       if (cohortRow) cohortRow.hidden = !takesPart(schoolFromEmail(me?.email));
+      if (gradesBtn) gradesBtn.hidden = !takesPart(schoolFromEmail(me?.email));
       if (box) box.checked = isOptedIn(storage, me?.sub);
       const result = await contribute({
         collectorUrl: COLLECTOR_URL, demo, storage, post: makePost(),

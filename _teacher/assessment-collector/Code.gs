@@ -18,7 +18,8 @@
  *      the hub's own sign-in client, unexpired, and for a verified address at a school taking
  *      part. An ID token only proves who someone is: it can't be used to act as them.
  *   2. The school comes from that token, never from what was sent.
- *   3. Teachers' requests only write: the answer says which snapshots were accepted or rejected.
+ *   3. Sending scores only writes: the answer says which snapshots were accepted or rejected.
+ *      The one thing a teacher's hub reads back is a test's grade cut-offs (9: …).
  *   4. Strict checks: allowed fields only, size limits, capped snapshots and rows.
  *   5. A limit per teacher (requests an hour) and a lock so two requests can't clash.
  *   6. No teacher identity is stored or logged: the token is checked and dropped; the rate
@@ -29,6 +30,12 @@
  *      quarter, half) for the test and version they sat, from a cohort of at least
  *      CONFIG.minBandGroup. The school comes from the student's own ID token. Off switch for
  *      this alone: script property BANDS_OFF = 1.
+ *   9. Suggested grades: { ask: 'grades', work, workId } → for each version of that test, the
+ *      score needed for GCSE-style grades 9..1 (from CONFIG.minGradeGroup sittings, versions
+ *      of 5+), the counts behind them, and the version the Versions tab gives that assignment.
+ *      No scores, no classes, no school. The hub puts names to grades in the teacher's browser.
+ *      Any signed-in account at a school taking part can ask (an ID token doesn't say who's a
+ *      teacher). Off switch for this alone: script property GRADES_OFF = 1.
  *
  * Sheet tabs:
  *   Rows          — one row per student per assignment, no student identity
@@ -36,6 +43,14 @@
  *   Equating      — for each assessment and older version: the current-version score for each
  *                   score 0..100 (equipercentile, versions sat by CONFIG.minEquate or more)
  *   Bands         — for each school + assessment + version: the cut-offs students see in L7
+ *   Grades        — for each assessment + version: the score cut-offs for suggested grades 9..1
+ *                   (buildGrades: all versions on one scale, classwork as the anchor)
+ *   Versions      — typed by the data owner: workId + version, for sittings saved before pages
+ *                   recorded the version (Phase 2). Run rebuildSummaries() after editing it.
+ *   Estimate      — typed by the data owner: a school's estimated cut-offs for a test and
+ *                   version, used until there are enough sittings for real bands (which then
+ *                   replace them by themselves). Kept here, not in the public code, so only a
+ *                   signed-in student of that school can read them. Run rebuildSummaries().
  *
  * Plan and DPIA: Knowledge Base/project_assessment_history_plan.md.
  * The pure functions (no Apps Script services) come first and are tested by
@@ -61,6 +76,18 @@ const CONFIG = {
   // Students' bands (top 10% / quarter / half of their school): only from a school cohort of
   // at least this many sittings of the test (DPIA R11).
   minBandGroup: 60,
+  // Suggested report grades (Phase 4): the national GCSE maths results each test is scaled to,
+  // as the cumulative % at grade 9, 8+, 7+, 6+, 5+, 4+, 3+, 2+, 1+. Update every September with
+  // the summer just gone (JCQ "GCSE results by main grades, subjects, age and sex, England",
+  // Table 2: Mathematics, England, age 16, male and female).
+  gradeSource: 'GCSE Mathematics, England, age 16, summer 2026 (JCQ, 20 Aug 2026)',
+  gradeCumulative: [4.48, 12.62, 22.30, 34.42, 53.77, 71.76, 84.10, 92.35, 98.08],
+  // Grades only from a test sat at least this many times across the trust (all versions).
+  minGradeGroup: 60,
+  // How closely a student's classwork place predicts their assessment place (a correlation).
+  // It decides how much of the gap between two classes' versions is put down to the classes
+  // (as their classwork shows) rather than to the test. Check it once per-student links exist.
+  anchorCorrelation: 0.6,
   // Rows dated more than this many years ago are deleted by purgeOld (DPIA R9).
   retentionYears: 6,
   // Per request: largest body (characters) and most snapshots; per snapshot: most students.
@@ -107,6 +134,11 @@ function parseRequest(text, config) {
     if (typeof body.work !== 'string' || !TEXT_RE.work.test(body.work)) return { error: 'bad work' };
     if (typeof body.version !== 'string' || !/^[0-9]{1,3}$/.test(body.version)) return { error: 'bad version' };
     return { ask: 'bands', idToken: idToken, work: body.work, version: body.version };
+  }
+  if (body.ask === 'grades') {
+    if (typeof body.work !== 'string' || !TEXT_RE.work.test(body.work)) return { error: 'bad work' };
+    if (typeof body.workId !== 'string' || !TEXT_RE.workId.test(body.workId)) return { error: 'bad workId' };
+    return { ask: 'grades', idToken: idToken, work: body.work, workId: body.workId };
   }
   if (!Array.isArray(body.snapshots) || !body.snapshots.length || body.snapshots.length > config.maxSnapshots) {
     return { error: 'bad snapshots' };
@@ -343,11 +375,204 @@ function schoolOfStudent(domain, schools) {
 }
 
 // The bands one student may see: their own school's, for the work and version they sat.
-// Only the three cut-offs go back: no counts, no other school, no other version.
+// Only the three cut-offs go back (and provisional: true for an estimate): no counts, no other
+// school, no other version.
 function bandsFor(bands, domain, work, version) {
   const school = schoolOfStudent(domain, bands.filter(b => b.work === work).map(b => b.school));
   const b = school && bands.find(x => x.school === school && x.work === work && String(x.version) === String(version));
-  return b ? { top10: Number(b.top10), top25: Number(b.top25), top50: Number(b.top50) } : null;
+  if (!b) return null;
+  const out = { top10: Number(b.top10), top25: Number(b.top25), top50: Number(b.top50) };
+  if (b.source === 'estimate') out.provisional = true;
+  return out;
+}
+
+// The Estimate tab's rows → clean estimates, dropping any row that isn't a trust school, a page
+// path, a version number and three cut-offs from highest to lowest (0–100).
+function cleanEstimates(rows) {
+  return (rows || []).map(r => ({
+    school: String(r.school || '').trim().toLowerCase(), work: String(r.work || '').trim(),
+    version: String(r.version || '').trim(),
+    top10: Number(r.top10), top25: Number(r.top25), top50: Number(r.top50),
+  })).filter(e => trustDomainOf('x@' + e.school, CONFIG.trustDomain) && TEXT_RE.work.test(e.work) &&
+    /^[0-9]{1,3}$/.test(e.version) && [e.top10, e.top25, e.top50].every(x => isFinite(x) && x >= 0 && x <= 100) &&
+    e.top10 >= e.top25 && e.top25 >= e.top50);
+}
+
+// Computed bands + estimates → the Bands tab: an estimate only where there are no real bands
+// for that school, test and version. Each entry says which it is (source).
+function withEstimates(bands, estimates) {
+  const key = b => [b.school, b.work, b.version].join('|');
+  const have = {};
+  const out = bands.map(b => { have[key(b)] = true; return Object.assign({}, b, { source: 'computed' }); });
+  cleanEstimates(estimates).forEach(e => {
+    if (have[key(e)]) return;
+    have[key(e)] = true;
+    out.push({ school: e.school, work: e.work, version: e.version, n: '',
+      top10: e.top10, top25: e.top25, top50: e.top50, source: 'estimate' });
+  });
+  return out;
+}
+
+// ── Suggested grades (Phase 4) ──────────────────────────────────────────────────────
+// Every sitting of a test, whatever the version, is placed on one scale for the whole year
+// group, then cut at the national GCSE maths grade %s. Versions so far were each sat by one
+// class, so the scores can't say whether a low version was harder or its class weaker. The
+// unit's classwork, which every class did on the same pages, answers that: a class that did
+// as well as the others in classwork is taken to be as able, and the rest of the gap is put
+// down to the test. Anchor questions (Phase 3) would do this better, once they exist.
+
+// The standard normal distribution: Φ(z) (Abramowitz & Stegun 26.2.17, error < 1e-7) and its
+// inverse (Acklam's approximation, relative error < 1.2e-9).
+function normCdf(z) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const p = 0.3989422804014327 * Math.exp(-z * z / 2) *
+    t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z >= 0 ? 1 - p : p;
+}
+function normInv(p) {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const tail = q => (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  if (p < 0.02425) return tail(Math.sqrt(-2 * Math.log(p)));
+  if (p > 1 - 0.02425) return -tail(Math.sqrt(-2 * Math.log(1 - p)));
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+    (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+// A place (0..1) → a normal score, kept off the ends so a top or bottom score stays finite.
+const zOfPlace = p => normInv(Math.min(0.999, Math.max(0.001, p)));
+
+// 'Y9/Python/L6_Assessment/1_Python_Assessment.html' → 'Y9/Python/' (its unit's folder).
+function unitOf(work) {
+  const parts = String(work).split('/');
+  return parts.length > 2 ? parts[0] + '/' + parts[1] + '/' : '';
+}
+
+// The unit's classwork → each class's average normal score: every student's place on each
+// page among everyone who did it, as a z-score (0 = the year group's average; 0.3 apart is a
+// big gap between classes). Only pages done by 2 or more classes say anything about a class.
+// → { courseId: { z, n } }
+function classAbilities(rows, unit, year, academicYears) {
+  const byWork = {};
+  rows.forEach(r => {
+    if (r.kind !== 'classwork' || r.year !== year || academicYears.indexOf(r.academicYear) < 0 ||
+        !unit || String(r.work).indexOf(unit) !== 0) return;
+    (byWork[r.work] = byWork[r.work] || []).push(r);
+  });
+  const sum = {}, count = {};
+  Object.keys(byWork).forEach(w => {
+    const rs = byWork[w];
+    const classes = {};
+    rs.forEach(r => { classes[r.courseId] = true; });
+    if (Object.keys(classes).length < 2) return;
+    const sorted = ascending(rs.map(r => r.score));
+    rs.forEach(r => {
+      sum[r.courseId] = (sum[r.courseId] || 0) + zOfPlace(percentileRank(sorted, Number(r.score)));
+      count[r.courseId] = (count[r.courseId] || 0) + 1;
+    });
+  });
+  const out = {};
+  Object.keys(sum).forEach(c => { out[c] = { z: sum[c] / count[c], n: count[c] }; });
+  return out;
+}
+
+// Rows → for each assessment and version: the score needed for each grade, 9 down to 1 (null
+// when that version can't reach it), so a teacher's hub can suggest a grade for each student.
+// Built when the test was sat config.minGradeGroup times or more, from versions sat 5+ times.
+// Each entry: { work, version, n (all versions), nVersion, classes, shift, anchored, cuts }.
+//   shift: how far (in z) the version's classes sit from the year group, from their classwork
+//   anchored: every class that sat this version has classwork to compare
+function buildGrades(rows, config) {
+  const byWork = {};
+  rows.forEach(r => {
+    if (r.kind === 'assessment' && /^[0-9]{1,3}$/.test(String(r.version))) (byWork[r.work] = byWork[r.work] || []).push(r);
+  });
+  const out = [];
+  Object.keys(byWork).sort().forEach(work => {
+    const sittings = byWork[work];
+    if (sittings.length < config.minGradeGroup) return;
+    const years = {}, ays = {};
+    sittings.forEach(r => { years[r.year] = (years[r.year] || 0) + 1; ays[r.academicYear] = true; });
+    const year = Object.keys(years).sort((a, b) => years[b] - years[a])[0];
+    const ability = classAbilities(rows, unitOf(work), year, Object.keys(ays));
+
+    const versions = {};
+    sittings.forEach(r => {
+      const v = versions[String(r.version)] = versions[String(r.version)] || { scores: [], courses: {}, abilities: [] };
+      v.scores.push(Number(r.score));
+      v.courses[r.courseId] = true;
+      v.abilities.push(ability[r.courseId] ? ability[r.courseId].z : 0);
+    });
+    const all = [];
+    Object.keys(versions).forEach(k => { versions[k].abilities.forEach(a => all.push(a)); });
+    const mean = xs => xs.reduce((s, x) => s + x, 0) / xs.length;
+    const aMean = mean(all);
+    const between = mean(all.map(a => (a - aMean) * (a - aMean)));
+    const rho = config.anchorCorrelation;
+    // A class's spread is a little narrower than the year group's when the classes differ.
+    const spread = Math.sqrt(Math.max(0.25, 1 - rho * rho * between));
+
+    // Each sitting's place in the whole year group: its place in its own version, moved by how
+    // its classes did in classwork. Then rescaled so the whole cohort averages 0, spread 1.
+    const placeOf = {};
+    Object.keys(versions).forEach(k => {
+      const v = versions[k];
+      v.sorted = ascending(v.scores);
+      v.shift = rho * (mean(v.abilities) - aMean);
+      placeOf[k] = x => v.shift + spread * zOfPlace(percentileRank(v.sorted, x));
+    });
+    const zs = [];
+    sittings.forEach(r => zs.push(placeOf[String(r.version)](Number(r.score))));
+    const zMean = mean(zs);
+    const zSd = Math.sqrt(mean(zs.map(z => (z - zMean) * (z - zMean)))) || 1;
+
+    Object.keys(versions).sort((a, b) => Number(a) - Number(b)).forEach(k => {
+      const v = versions[k];
+      if (v.scores.length < config.minGroup) return;
+      const pct = [];
+      for (let x = 0; x <= 100; x++) pct.push(normCdf((placeOf[k](x) - zMean) / zSd));
+      const cuts = config.gradeCumulative.map(c => {
+        for (let x = 0; x <= 100; x++) if (pct[x] >= 1 - c / 100 - 1e-9) return x;
+        return null;
+      });
+      out.push({ work: work, version: k, n: sittings.length, nVersion: v.scores.length,
+        classes: Object.keys(v.courses).length, shift: Math.round(v.shift * 100) / 100,
+        anchored: Object.keys(v.courses).every(c => !!ability[c]), cuts: cuts });
+    });
+  });
+  return out;
+}
+
+// What a teacher's hub is told about one test: every version's grade cut-offs, the version the
+// Versions tab gives their assignment (sittings saved before pages recorded it), and where the
+// grade %s come from. null when there's not enough to go on.
+function gradesFor(grades, tags, work, workId, source) {
+  const mine = grades.filter(g => g.work === work);
+  if (!mine.length) return null;
+  const versions = {};
+  mine.forEach(g => {
+    versions[String(g.version)] = { cuts: g.cuts, nVersion: Number(g.nVersion), classes: Number(g.classes),
+      shift: Number(g.shift), anchored: g.anchored === true || g.anchored === 'true' };
+  });
+  const tag = (tags || []).filter(t => String(t.workId).trim() === String(workId))[0];
+  return { n: Number(mine[0].n), source: source, versions: versions,
+    tagged: tag && /^[0-9]{1,3}$/.test(String(tag.version).trim()) ? String(tag.version).trim() : null };
+}
+
+// Sittings saved before assessment pages recorded the version have none. The Versions tab
+// (workId → version, typed by the data owner from when each class sat and when each version
+// went live) fills those in. A version recorded by the page always wins.
+function applyVersionTags(rows, tags) {
+  const byWork = {};
+  (tags || []).forEach(t => {
+    const w = String(t.workId || '').trim(), v = String(t.version || '').trim();
+    if (/^[0-9]{1,20}$/.test(w) && /^[0-9]{1,3}$/.test(v)) byWork[w] = v;
+  });
+  return rows.map(r => (r.kind === 'assessment' && !r.version && byWork[r.workId])
+    ? Object.assign({}, r, { version: byWork[r.workId] }) : r);
 }
 
 // Rows older than the retention period, by their date (YYYY-MM-DD) → true.
@@ -389,6 +614,7 @@ function receive_(text) {
   }
   if (!withinLimit_(who.account)) return { ok: false, error: 'too many requests' };
   if (req.ask === 'bands') return answerBands_(req, who.school);
+  if (req.ask === 'grades') return answerGrades_(req);
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return { ok: false, error: 'busy' };
@@ -458,23 +684,62 @@ function rewrite_(sh, header, values) {
 const DIST_HEADER = ['work', 'kind', 'version', 'n', 'percentiles'];
 
 const EQ_HEADER = ['work', 'from', 'to', 'nFrom', 'nTo', 'table'];
-const BANDS_HEADER = ['school', 'work', 'version', 'n', 'top10', 'top25', 'top50'];
+const BANDS_HEADER = ['school', 'work', 'version', 'n', 'top10', 'top25', 'top50', 'source'];
+const ESTIMATE_HEADER = ['school', 'work', 'version', 'top10', 'top25', 'top50'];
+const GRADES_HEADER = ['work', 'version', 'n', 'nVersion', 'classes', 'shift', 'anchored', 'cuts'];
 
-// Everything worked out from the rows: Distributions, Equating and Bands.
-function writeSummaries_(rows) {
+// Everything worked out from the rows: Distributions, Equating and Bands. The Rows tab keeps
+// what the hubs sent; the Versions tab's tags are applied here, so a resend can't undo them.
+function writeSummaries_(sentRows) {
+  const rows = applyVersionTags(sentRows, readTags_());
   rewrite_(sheet_('Distributions', DIST_HEADER), DIST_HEADER,
     buildDistributions(rows, CONFIG.minGroup).map(d => [d.work, d.kind, d.version, d.n, JSON.stringify(d.p)]));
   rewrite_(sheet_('Equating', EQ_HEADER), EQ_HEADER,
     buildEquatings(rows, CONFIG.minEquate).map(e => [e.work, e.from, e.to, e.nFrom, e.nTo, JSON.stringify(e.table)]));
   rewrite_(sheet_('Bands', BANDS_HEADER), BANDS_HEADER,
-    buildBands(rows, CONFIG.minBandGroup, CONFIG.minEquate).map(b => BANDS_HEADER.map(k => b[k])));
-  CacheService.getScriptCache().remove('bands');
+    withEstimates(buildBands(rows, CONFIG.minBandGroup, CONFIG.minEquate), readEstimates_()).map(b => BANDS_HEADER.map(k => b[k])));
+  rewrite_(sheet_('Grades', GRADES_HEADER), GRADES_HEADER,
+    buildGrades(rows, CONFIG).map(g => GRADES_HEADER.map(k => k === 'cuts' ? JSON.stringify(g.cuts) : g[k])));
+  CacheService.getScriptCache().removeAll(['bands', 'grades']);
+}
+
+const VERSIONS_HEADER = ['workId', 'version'];
+
+function readTags_() {
+  const sh = sheet_('Versions', VERSIONS_HEADER);
+  const values = sh.getDataRange().getValues();
+  values.shift();
+  return values.map(v => ({ workId: String(v[0]), version: String(v[1]) }));
+}
+
+function readEstimates_() {
+  const sh = sheet_('Estimate', ESTIMATE_HEADER);
+  const values = sh.getDataRange().getValues();
+  const header = values.shift() || [];
+  return values.map(v => {
+    const e = {};
+    header.forEach((h, i) => { e[h] = v[i]; });
+    return e;
+  });
+}
+
+// Run from the editor after editing the Versions or Estimate tab: rebuilds Distributions, Equating and
+// Bands from the rows already in the Sheet.
+function rebuildSummaries() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(60000);
+  try {
+    writeSummaries_(readRows_(sheet_('Rows', FIELDS)));
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // A student's page asks for its school's bands. Off with the script property BANDS_OFF = 1
 // (sending scores carries on). The answer never says more than the three cut-offs.
 function answerBands_(req, domain) {
-  if (PropertiesService.getScriptProperties().getProperty('BANDS_OFF') === '1') return { ok: true, bands: null };
+  // off: pages must not show their own estimate either.
+  if (PropertiesService.getScriptProperties().getProperty('BANDS_OFF') === '1') return { ok: true, bands: null, off: true };
   return { ok: true, bands: bandsFor(readBands_(), domain, req.work, req.version) };
 }
 
@@ -493,6 +758,30 @@ function readBands_() {
   });
   try { cache.put('bands', JSON.stringify(bands), 600); } catch (e) { /* too big to cache: read the tab each time */ }
   return bands;
+}
+
+// A teacher's hub asks for a test's grade cut-offs (the ⚙ menu's Suggested grades). Off with
+// the script property GRADES_OFF = 1. The answer holds cut-off scores and counts only.
+function answerGrades_(req) {
+  if (PropertiesService.getScriptProperties().getProperty('GRADES_OFF') === '1') return { ok: true, grades: null, off: true };
+  return { ok: true, grades: gradesFor(readGrades_(), readTags_(), req.work, req.workId, CONFIG.gradeSource) };
+}
+
+// The Grades tab, cached for 10 minutes.
+function readGrades_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('grades');
+  if (hit) return JSON.parse(hit);
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Grades');
+  const values = sh ? sh.getDataRange().getValues() : [];
+  const header = values.shift() || [];
+  const grades = values.filter(v => v.some(x => x !== '')).map(v => {
+    const g = {};
+    header.forEach((h, i) => { g[h] = h === 'cuts' ? JSON.parse(String(v[i])) : String(v[i]); });
+    return g;
+  });
+  try { cache.put('grades', JSON.stringify(grades), 600); } catch (e) { /* too big to cache */ }
+  return grades;
 }
 
 // Daily time trigger (README): deletes rows past the retention period.

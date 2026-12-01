@@ -18,12 +18,13 @@ The URL can be reached by anyone, so every request has to earn its way in. In `C
 
 1. **Who's sending.** Every request carries the teacher's Google **ID token**. Google checks its signature (`tokeninfo`), and the script accepts it only if it was made for the hub's own sign-in client (`CONFIG.clientId`), hasn't expired, and is for a verified address at a school taking part. An ID token proves who someone is but can't be used to act as them: the hub never sends its access token.
 2. **The school comes from the token**, never from what was sent, so nobody can send rows as another school, or replace another school's rows.
-3. **Teachers only write.** The answer to a hub says only which snapshots were accepted or rejected. The only thing anyone can read through the URL is item 8.
+3. **Sending only writes.** The answer to a hub says only which snapshots were accepted or rejected. The only things anyone can read through the URL are items 8 and 8a.
 4. **Strict checks:** allowed fields only (no names or IDs fit), 1 MB per request, 50 snapshots per request, 400 students per snapshot.
 5. **An hourly limit:** 30 requests per teacher, plus a lock so two requests can't clash.
 6. **No teacher identity kept.** The token is checked and dropped. The hourly count is kept under a one-way hash of the Google account number, for an hour. The log says only the school and how many were accepted.
 7. **An off switch:** **Project Settings → Script properties**, add `OFF` = `1` (delete it to turn back on). Or **Deploy → Manage deployments → Archive**, which kills the URL.
 8. **Students see only their own school's bands.** The Y9 L7 page sends `{ ask: 'bands', work, version }` with the student's own ID token (same checks as item 1; the school comes from their address). The answer is three cut-off scores (top 10%, quarter, half) from the **Bands** tab, or nothing when the school has fewer than 60 sittings (`CONFIG.minBandGroup`). The student's score is never sent. Off switch for this alone: script property `BANDS_OFF` = `1`.
+8a. **Suggested grades: cut-offs only.** The hub's ⚙ **Suggested grades for this class** sends `{ ask: 'grades', work, workId }` with the teacher's ID token. The answer gives, for each version of that test, the score needed for grades 9 to 1, the counts behind them (all sittings, that version's, how many classes) and the version the **Versions** tab gives that assignment. It holds no scores, classes or schools. The hub puts names to grades in the teacher's browser. An ID token doesn't say who is a teacher, so a student at a school taking part could ask too and see the cut-offs; they would learn nothing about anyone else. Off switch for this alone: script property `GRADES_OFF` = `1`.
 9. **The hub fails silently.** It sends in the background after the grade sync, with a 30 s limit, and ignores every error.
 
 ## Schools taking part
@@ -51,6 +52,9 @@ The **data owner** does every step with their own account.
 - **Distributions**: n and 101 percentile points per work + version (5 or more).
 - **Equating**: for each assessment and older version sat by 100+ students (and a current version sat by 100+), the current-version score for each score 0–100.
 - **Bands**: the cut-offs students see in L7, per school + assessment + version, from 60+ sittings.
+- **Grades**: for each assessment + version (sat 5+ times, the test 60+ times in all), the score needed for each suggested grade, 9 down to 1 (`cuts`; empty = can't be reached on that version). Every version is placed on one scale for the year group, then cut at the national GCSE maths %s (`CONFIG.gradeCumulative`, England, age 16; **update it each September** from JCQ Table 2). While each version was sat by one class, the unit's classwork (the same pages for every class) decides how much of the gap between versions comes from the classes: `shift` is how far that version's classes sat from the year group in classwork (in z), and `anchored` = false when a class has no classwork to compare.
+- **Estimate** (you type this one): `school`, `work`, `version`, `top10`, `top25`, `top50`: a school's estimated cut-offs for a test, used until there are 60 sittings of that version (real bands then replace them by themselves; the Bands tab's `source` says which). Kept in the Sheet, not the public code, so only a signed-in student of that school can read them. Run `rebuildSummaries` after editing it.
+- **Versions** (you type this one): `workId` and `version`, one row per class's assignment, for sittings saved before the assessment page recorded its version. Work each one out from when the class sat it and when each version went live (`gh run list` for the page's commits). After editing it, run `rebuildSummaries` from the editor. A version the page recorded always wins, and a hub resending its rows can't undo a tag.
 
 ## Checking it works
 

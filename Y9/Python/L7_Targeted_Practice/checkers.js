@@ -14,6 +14,10 @@
 
 export const ASSESSMENT_WORK = 'Y9/Python/L6_Assessment/1_Python_Assessment.html';
 
+// Until a version has 60 sittings at the school, the collector answers with the data owner's
+// estimate (the Sheet's Estimate tab), marked provisional: true. The numbers are kept out of
+// this public code on purpose (DPIA R11).
+
 const BANDS = [
   { band: 'top10', title: 'Top 10%',     text: 'Your score is in the top 10% of everyone at your school who has sat this test.' },
   { band: 'top25', title: 'Top quarter', text: 'Your score is in the top quarter of everyone at your school who has sat this test.' },

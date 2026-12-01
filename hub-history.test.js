@@ -4,6 +4,7 @@ import {
   pagePathFromUrl, yearOf, dateOf, academicYearOf, schoolFromEmail, bestScores, shuffle,
   buildSnapshot, unacknowledged, mergeAnswers, readAnswers, kindsByPath, isOptedIn, setOptIn,
   contribute, makePost, jwtClaims, idTokenUsable, SCHOOLS, takesPart, BATCH, COLLECTOR_URL,
+  gradeFor, gradeRows, gradeNotes, GRADES_FIRM_N,
 } from './hub-history.js';
 
 const memoryStorage = () => {
@@ -277,6 +278,60 @@ describe('makePost', () => {
   });
   it('throws on an HTTP error (contribute catches it)', async () => {
     await expect(makePost(async () => ({ ok: false, status: 500 }))('u', 'b')).rejects.toThrow('Collector 500');
+  });
+});
+
+describe('suggested grades', () => {
+  const cuts = [90, 80, 70, 60, 50, 40, 30, 20, 10];
+  const answer = (over = {}) => ({ n: 104, source: 'GCSE Mathematics, England, age 16, summer 2026 (JCQ)', tagged: '2', versions: {
+    2: { cuts, nVersion: 26, classes: 1, shift: -0.1, anchored: true },
+    5: { cuts: [null, 95, 85, 75, 65, 55, 45, 35, 25], nVersion: 29, classes: 1, shift: 0.1, anchored: false },
+  }, ...over });
+  const named = (sub, score, name, extra = {}) => ({ ...file(sub, score, extra), owners: [{ displayName: name }] });
+
+  it('turns a score into a grade with its version\'s cut-offs', () => {
+    expect(gradeFor(95, cuts)).toBe('9');
+    expect(gradeFor(80, cuts)).toBe('8');
+    expect(gradeFor(79, cuts)).toBe('7');
+    expect(gradeFor(10, cuts)).toBe('1');
+    expect(gradeFor(9, cuts)).toBe('U');
+    expect(gradeFor(99, [null, 95, 85, 75, 65, 55, 45, 35, 25])).toBe('8');   // 9 out of reach on this version
+    expect(gradeFor(null, cuts)).toBeNull();
+    expect(gradeFor(50, undefined)).toBeNull();
+  });
+
+  it("puts names to grades, using each file's version, else the assignment's", () => {
+    const rows = gradeRows([
+      named('s1', 72, 'Zara Ali', { ogaLver: '5' }),
+      named('s2', 72, 'Adam Brown'),                       // no version on the file: the Versions tab's
+      named('s2', 40, 'Adam Brown'),                       // a lower score from the same student
+      named('s3', 15, 'Ben Cole', { ogaLver: '9' }),       // a version with no cut-offs
+      { appProperties: { ogaSub: 's4' } },                 // no score yet
+    ], answer());
+    expect(rows).toEqual([
+      { name: 'Adam Brown', score: 72, version: '2', grade: '7' },
+      { name: 'Ben Cole', score: 15, version: '9', grade: null },
+      { name: 'Zara Ali', score: 72, version: '5', grade: '5' },
+    ]);
+  });
+
+  it('uses the only version there is when the assignment has no tag', () => {
+    const one = answer({ tagged: null, versions: { 6: { cuts, nVersion: 70, classes: 3, shift: 0, anchored: true } } });
+    expect(gradeRows([named('s1', 55, 'A B')], one)[0]).toMatchObject({ version: '6', grade: '5' });
+    expect(gradeRows([named('s1', 55, 'A B')], answer({ tagged: null }))[0].grade).toBeNull();
+  });
+
+  it('says what the grades rest on, and how far to trust them', () => {
+    const rows = gradeRows([named('s1', 72, 'A', { ogaLver: '5' }), named('s2', 50, 'B')], answer());
+    const notes = gradeNotes(answer(), rows).join(' ');
+    expect(notes).toMatch(/104 sittings/);
+    expect(notes).toMatch(new RegExp(`Fewer than ${GRADES_FIRM_N}`));
+    expect(notes).toMatch(/one class/);
+    expect(notes).toMatch(/v5: no classwork/);
+    expect(notes).toMatch(/England, age 16/);
+    expect(notes).toMatch(/your judgement/);
+    expect(gradeNotes(answer({ n: 400 }), []).join(' ')).not.toMatch(/Fewer than/);
+    expect(gradeNotes(null, rows)).toEqual([]);
   });
 });
 

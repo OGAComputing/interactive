@@ -313,6 +313,24 @@
     .assign-btn-secondary { background: #374151; color: #d1d5db; }
     .assign-btn-secondary:hover { background: #4b5563; }
 
+    /* ── Suggested grades (hub-history.js) ── */
+    #grades-dialog {
+      margin: auto; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+      padding: 20px 24px; width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 64px);
+      font-family: 'Segoe UI', system-ui, sans-serif; box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    }
+    #grades-dialog::backdrop { background: rgba(0,0,0,0.65); }
+    .grades-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .grades-head h2 { font-size: 1.1rem; }
+    #grades-class { color: var(--muted); font-weight: 400; }
+    #grades-work { margin-bottom: 12px; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 0.85rem; }
+    .grades-msg { color: var(--muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 10px; }
+    .grades-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .grades-table th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 6px 8px; }
+    .grades-table td { border-bottom: 1px solid var(--line); padding: 5px 8px; font-variant-numeric: tabular-nums; }
+    .grades-table .grades-grade { font-weight: 700; font-size: 1rem; }
+    .grades-notes { margin: 14px 0 0 18px; color: var(--muted); font-size: 0.78rem; line-height: 1.55; }
+
     /* ── Footer ── */
     footer {
       text-align: center;
@@ -642,6 +660,7 @@
             <input id="cohort-show" type="checkbox" checked>
             <span><strong>Show students their place in the school</strong><small>After an assessment (Y9 Python L7), students in the top half of their school see "top 10%", "top quarter" or "top half"; everyone else sees their strongest section. Untick it before you assign to a class that shouldn't see it: it applies to work assigned while it's unticked</small></span>
           </label>
+          <button type="button" id="btn-grades" class="settings-link teacher-only" hidden>🎓 Suggested grades for this class…</button>
           <a href="getting-started.html" class="settings-link">How grading works →</a>
           <button type="button" id="btn-signout" class="settings-link settings-signout teacher-only" hidden>Sign out</button>
         </div>
@@ -1709,12 +1728,24 @@
     .then(m => {
       window.HubHistory = m.initHistory({
         getToken: () => accessToken, getIdToken: () => idToken, googleGet, listAll,
+        getCourseId: () => selectedCourseId, getCourses: () => allCourses,
         getNonce: () => { try { return sessionStorage.getItem('oga_hist_nonce'); } catch (_) { return null; } },
         requestIdToken: () => signInViaRedirect(),
       });
     })
     .catch(e => console.info('Score history unavailable', e));
 </script>
+
+<!-- Suggested grades (hub-history.js): teacher only, never in the Live view, which goes on the board -->
+<dialog id="grades-dialog" aria-labelledby="grades-title">
+  <div class="grades-head">
+    <h2 id="grades-title">Suggested grades <span id="grades-class"></span></h2>
+    <button type="button" id="grades-close" class="btn-inline-ghost" aria-label="Close">✕</button>
+  </div>
+  <label class="sr-only" for="grades-work">Assessment</label>
+  <select id="grades-work" hidden></select>
+  <div id="grades-body" role="status" aria-live="polite"></div>
+</dialog>
 
 <div id="assign-modal-backdrop">
   <div id="assign-modal">

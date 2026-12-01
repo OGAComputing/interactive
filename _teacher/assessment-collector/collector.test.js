@@ -8,7 +8,8 @@ const gs = vm.createContext({});
 vm.runInContext(src + '\nthis.CONFIG = CONFIG;', gs);
 const { CONFIG, trustDomainOf, takesPart, parseRequest, checkClaims, validateRow, validateSnapshot,
   clashesWithOtherSchool, applySnapshots, percentiles, buildDistributions, isExpired,
-  percentileRank, quantile, equate, assessmentVersions, buildEquatings, buildBands, schoolOfStudent, bandsFor } = gs;
+  percentileRank, quantile, equate, assessmentVersions, buildEquatings, buildBands, schoolOfStudent, bandsFor,
+  applyVersionTags, cleanEstimates, withEstimates, normCdf, normInv, unitOf, classAbilities, buildGrades, gradesFor } = gs;
 // Objects made inside the sandbox have its own prototypes; compare them as plain data.
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -272,6 +273,145 @@ describe("students' bands", () => {
     expect(parseRequest(ask({ version: '' }), CONFIG).error).toBe('bad version');
     expect(parseRequest(ask({ work: 'x' }), CONFIG).error).toBe('bad work');
     expect(parseRequest(ask({ idToken: undefined }), CONFIG).error).toBe('not signed in');
+  });
+});
+
+describe('versions typed in for older sittings (Phase 2)', () => {
+  it("fills in an assessment's missing version from its assignment", () => {
+    const rows = [row({ version: '' }), row({ version: '' }), row({ workId: '333', version: '' })];
+    const out = plain(applyVersionTags(rows, [{ workId: '222', version: '4' }]));
+    expect(out.map(r => r.version)).toEqual(['4', '4', '']);
+  });
+  it('never changes a version the page recorded, or classwork', () => {
+    const rows = [row({ version: '5' }), row({ kind: 'classwork', version: '' })];
+    expect(plain(applyVersionTags(rows, [{ workId: '222', version: '4' }])).map(r => r.version)).toEqual(['5', '']);
+  });
+  it('ignores tags that are not an assignment ID and a version number', () => {
+    const tags = [{ workId: 'abc', version: '4' }, { workId: '222', version: 'v4' }, { workId: '', version: '' }];
+    expect(plain(applyVersionTags([row({ version: '' })], tags))[0].version).toBe('');
+    expect(plain(applyVersionTags([row({ version: '' })], [{ workId: ' 222 ', version: '1' }]))[0].version).toBe('1');
+  });
+});
+
+describe('estimated bands (until there are enough sittings)', () => {
+  const W = 'Y9/Python/L6_Assessment/1_Python_Assessment.html';
+  const est = (over = {}) => ({ school: SCHOOL, work: W, version: '5', top10: 90, top25: 70, top50: 45, ...over });
+  it('keeps only well-formed estimates', () => {
+    expect(cleanEstimates([est()])).toHaveLength(1);
+    expect(cleanEstimates([est({ school: ' Grange.Outwood.com ', version: 5 })])[0]).toMatchObject({ school: SCHOOL, version: '5' });
+    expect(cleanEstimates([est({ school: 'gmail.com' }), est({ work: 'x' }), est({ version: 'v5' }),
+      est({ top10: 'high' }), est({ top10: 40 }), est({ top50: 101, top25: 102, top10: 103 })])).toEqual([]);
+  });
+  it('fills in only where there are no real bands, and says which is which', () => {
+    const real = [{ school: SCHOOL, work: W, version: '5', n: 70, top10: 90, top25: 70, top50: 50 }];
+    const out = plain(withEstimates(real, [est(), est({ version: '1', top10: 85, top25: 65, top50: 40 })]));
+    expect(out.map(b => `${b.version} ${b.source} ${b.top50}`)).toEqual(['5 computed 50', '1 estimate 40']);
+  });
+  it('tells a student when their band is only an estimate', () => {
+    const bands = plain(withEstimates([], [est()]));
+    expect(plain(bandsFor(bands, SCHOOL, W, '5'))).toEqual({ top10: 90, top25: 70, top50: 45, provisional: true });
+    expect(bandsFor(bands, 'other.outwood.com', W, '5')).toBeNull();
+  });
+});
+
+describe('suggested grades (Phase 4)', () => {
+  const W = 'Y9/Python/L6_Assessment/1_Python_Assessment.html';
+  const CW = 'Y9/Python/L3_While_Loops/1_Locked_In_PRIMM.html';
+  const spread = Array.from({ length: 30 }, (_, i) => 10 + i * 3);   // 10, 13, … 97
+  // One class sitting one version, with its classwork on a page every class did.
+  const klass = (courseId, version, scores, classwork) => [
+    ...scores.map(score => row({ courseId, workId: 'w' + courseId, version, score })),
+    ...classwork.map(score => row({ courseId, workId: 'c' + courseId, kind: 'classwork', work: CW, version: '', score })),
+  ];
+  const byVersion = rows => Object.fromEntries(plain(buildGrades(rows, CONFIG)).map(g => [g.version, g]));
+
+  it('has a working normal distribution', () => {
+    expect(normInv(0.975)).toBeCloseTo(1.96, 3);
+    expect(normCdf(-1.96)).toBeCloseTo(0.025, 4);
+    for (const p of [0.001, 0.02, 0.3, 0.5, 0.9, 0.99]) expect(normCdf(normInv(p))).toBeCloseTo(p, 6);
+  });
+
+  it("uses this year's national GCSE maths %s, highest grade first", () => {
+    expect(CONFIG.gradeCumulative).toHaveLength(9);
+    CONFIG.gradeCumulative.forEach((c, i, a) => { if (i) expect(c).toBeGreaterThan(a[i - 1]); });
+    expect(CONFIG.gradeSource).toMatch(/Mathematics.*England.*16/);
+  });
+
+  it("finds a test's unit folder", () => {
+    expect(unitOf(W)).toBe('Y9/Python/');
+    expect(unitOf('Y11/2.1 Algorithms/Iteration.html')).toBe('Y11/2.1 Algorithms/');
+  });
+
+  it("gives nothing until the test has been sat often enough", () => {
+    expect(buildGrades(klass('1', '1', spread, spread), CONFIG)).toEqual([]);
+  });
+
+  it('reads how each class did in the classwork every class did', () => {
+    const rows = [...klass('1', '1', spread, spread), ...klass('2', '2', spread, spread.map(s => s + 2)),
+      row({ courseId: '3', kind: 'classwork', work: 'Y9/Python/L2_Selection/1.html', version: '', score: 90 }),
+      row({ courseId: '1', kind: 'classwork', work: 'Y8/Python/x.html', version: '', score: 0 })];
+    const a = plain(classAbilities(rows, 'Y9/Python/', 'Y9', ['2026/27']));
+    expect(a['2'].z).toBeGreaterThan(a['1'].z);
+    expect(a['3']).toBeUndefined();   // only its class did that page, and other units don't count
+    expect(a['1'].n).toBe(30);
+  });
+
+  it('puts a version sat by an equally strong class down to the test', () => {
+    // Same classwork, so a version 10 marks higher was 10 marks easier: the cut-offs move by 10.
+    const g = byVersion([...klass('1', '1', spread, spread), ...klass('2', '2', spread.map(s => s - 10), spread)]);
+    expect(g['1'].shift).toBe(0);
+    expect(g['1'].anchored).toBe(true);
+    g['2'].cuts.forEach((c, i) => { if (c !== null && g['1'].cuts[i] !== null) expect(g['1'].cuts[i] - c).toBe(10); });
+  });
+
+  it('puts the same scores from a stronger class down to a harder version', () => {
+    const g = byVersion([...klass('1', '1', spread, spread), ...klass('2', '2', spread, spread.map(s => s + 15))]);
+    expect(g['2'].shift).toBeGreaterThan(g['1'].shift);
+    g['2'].cuts.forEach((c, i) => expect(c).toBeLessThanOrEqual(g['1'].cuts[i]));
+    expect(g['2'].cuts[4]).toBeLessThan(g['1'].cuts[4]);   // grade 5
+  });
+
+  it('gives about the national share of each grade', () => {
+    const rows = ['1', '2', '3'].flatMap(c => klass(c, c, spread, spread));
+    const g = byVersion(rows);
+    const grade4 = g['1'].cuts[5];
+    const share = spread.filter(s => s >= grade4).length / spread.length;
+    expect(share).toBeGreaterThan(0.6);
+    expect(share).toBeLessThan(0.8);
+    for (const v of ['1', '2', '3']) {
+      const cuts = g[v].cuts;
+      cuts.forEach((c, i) => { if (i && c !== null && cuts[i - 1] !== null) expect(c).toBeLessThanOrEqual(cuts[i - 1]); });
+      expect(g[v]).toMatchObject({ n: 90, nVersion: 30, classes: 1 });
+    }
+  });
+
+  it('flags a version whose class has no classwork to compare', () => {
+    const g = byVersion([...klass('1', '1', spread, spread), ...klass('2', '2', spread, spread),
+      ...klass('3', '3', spread, [])]);
+    expect(g['3'].anchored).toBe(false);
+    expect(g['1'].anchored).toBe(true);
+  });
+
+  it("tells a teacher's hub only the cut-offs, counts and their assignment's version", () => {
+    const grades = [
+      { work: W, version: '1', n: '104', nVersion: '20', classes: '1', shift: '-0.1', anchored: 'true', cuts: [90, 80, 70, 60, 50, 40, 30, 20, 10] },
+      { work: W, version: '5', n: '104', nVersion: '29', classes: '1', shift: '0', anchored: 'false', cuts: [null, 95, 85, 70, 55, 45, 35, 25, 15] },
+      { work: 'Y9/Other.html', version: '1', n: '70', nVersion: '70', classes: '3', shift: '0', anchored: 'true', cuts: [] },
+    ];
+    const out = plain(gradesFor(grades, [{ workId: '222', version: '1' }], W, '222', 'GCSE'));
+    expect(out).toEqual({ n: 104, source: 'GCSE', tagged: '1', versions: {
+      1: { cuts: [90, 80, 70, 60, 50, 40, 30, 20, 10], nVersion: 20, classes: 1, shift: -0.1, anchored: true },
+      5: { cuts: [null, 95, 85, 70, 55, 45, 35, 25, 15], nVersion: 29, classes: 1, shift: 0, anchored: false },
+    } });
+    expect(plain(gradesFor(grades, [], W, '999', 'GCSE')).tagged).toBeNull();
+    expect(gradesFor(grades, [], 'Y9/Nothing.html', '222', 'GCSE')).toBeNull();
+  });
+
+  it('accepts a request for grades only with a page and an assignment', () => {
+    const ask = over => parseRequest(JSON.stringify({ v: 1, idToken: 'aaa.bbb.ccc', ask: 'grades', work: W, workId: '222', ...over }), CONFIG);
+    expect(plain(ask())).toEqual({ ask: 'grades', idToken: 'aaa.bbb.ccc', work: W, workId: '222' });
+    expect(ask({ workId: 'abc' }).error).toBeTruthy();
+    expect(ask({ work: '../x' }).error).toBeTruthy();
   });
 });
 

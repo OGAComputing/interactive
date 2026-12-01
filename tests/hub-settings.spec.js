@@ -50,6 +50,7 @@ test('the score history switch is absent and nothing is sent in the demo', async
   await page.locator('#btn-settings').click();
   await expect(page.locator('#btn-sync')).toBeVisible();
   await expect(page.locator('#share-history-row')).toHaveCount(0);
+  await expect(page.locator('#btn-grades')).toHaveCount(0);   // suggested grades read the collector too
   expect(scriptCalls).toEqual([]);
 });
 

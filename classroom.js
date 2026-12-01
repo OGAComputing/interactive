@@ -1764,19 +1764,11 @@
     },
 
     /**
-     * Save a small per-activity results JSON to the student's Drive so a
-     * follow-up activity can read which questions were missed even when
-     * localStorage is unavailable (different device / cleared browser).
-     * Debounced separately from Classroom sync.
-     *
-     * @param {object} resultsObj  Plain JSON-serialisable object to store.
-     * @param {string} activityName  Used to derive the Drive filename.
-     */
-    /**
      * The scores a student needs to be in the top 10%, quarter and half of everyone at their
-     * school who has sat an assessment: { top10, top25, top50 }, or null (not enough sittings
-     * yet, no ID token, the teacher posted the page with &cohort=off, or anything failed).
-     * The page compares the student's own score in the browser; the score is never sent.
+     * school who has sat an assessment: { top10, top25, top50 }, plus provisional: true while
+     * they are only the data owner's estimate (too few sittings yet). null when there are none,
+     * the teacher posted the page with &cohort=off, the student has no ID token, or anything
+     * failed. The page compares the student's own score in the browser; the score is never sent.
      * Needs <meta name="classroom-id-token" content="cohort"> on the page.
      * @param {string} work     The assessment's page path, e.g. 'Y9/Python/L6_Assessment/1_Python_Assessment.html'.
      * @param {string|number} version  The version the student sat.
@@ -1800,7 +1792,9 @@
           });
           const d = res.ok ? await res.json() : null;
           const b = d && d.ok && d.bands;
-          if (b && [b.top10, b.top25, b.top50].every(Number.isFinite)) out = { top10: b.top10, top25: b.top25, top50: b.top50 };
+          if (b && [b.top10, b.top25, b.top50].every(Number.isFinite)) {
+            out = { top10: b.top10, top25: b.top25, top50: b.top50, ...(b.provisional === true ? { provisional: true } : {}) };
+          }
         } finally {
           clearTimeout(timer);
         }
@@ -1812,6 +1806,15 @@
       }
     },
 
+    /**
+     * Save a small per-activity results JSON to the student's Drive so a
+     * follow-up activity can read which questions were missed even when
+     * localStorage is unavailable (different device / cleared browser).
+     * Debounced separately from Classroom sync.
+     *
+     * @param {object} resultsObj  Plain JSON-serialisable object to store.
+     * @param {string} activityName  Used to derive the Drive filename.
+     */
     async submitResults(resultsObj, activityName) {
       if (!accessToken) return;
       if (isAssessment() && !(await checkAuthHealth('Google sign-in could not be verified while saving. Assessment paused until you sign in again.'))) return;
