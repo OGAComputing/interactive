@@ -1,0 +1,172 @@
+# Y9 Creative Media taster — Medium Term Plan
+
+**Status: DRAFT for Nick to agree** (2026-11-26).
+
+**Scope:** 6 × 1-hour lessons (weekly), straight after Y9 Python. Lessons 1–4 teach, L5 is an assessment and L6 is SRT (targeted practice), if the timetable allows it. The aim is an honest taster of the **BTEC Tech Award in Creative Media Production** that Y10 takes: what the course is, what working in media is like, and real practice in the two tools students will use most, **Photoshop** (print) and **Premiere Pro** (moving image).
+
+**Why now:** the unit falls in or just before Y9 options, so for many students it is the only taste of the course they get before choosing. Every lesson ends with students having **made something**, and L1 shows them what Y10 actually does.
+
+## Shape
+
+| Lesson | Title | Tool | Students make | Hub activity (main kinds) |
+|---|---|---|---|---|
+| 1 | What Is Creative Media? | Photoshop (first contact) | One photo, two moods: crop, an adjustment layer, a headline, export JPG | Sort real products into the three sectors; match jobs to products |
+| 2 | Lights, Camera, Shot Types | Premiere Pro (first contact) | A 15-second "first cut" from supplied clips: import, trim, put in order, export MP4 | Name the shot type and angle from real music video stills (`reveal`, `hotspot`) |
+| 3 | Cut the Teaser | Premiere Pro | A 30-second teaser for their artist's first single: cuts to the beat, one transition, a title, H.264 export | Put a scrambled real music video teaser in order (`order`); spot the editing slips |
+| 4 | Make the Poster | Photoshop | Their artist's tour poster: layers, a cut-out with a layer mask, type hierarchy, tour name, dates and ticket block | Find poster conventions on real posters (`hotspot`); first run of the PSD checker |
+| 5 | Assessment | Photoshop + quiz | Part A: knowledge quiz (~15 min). Part B: a poster for a new brief (~40 min), checked by the PSD checker | `choice` with `once: true`; PSD checker in assessment mode |
+| 6 | SRT | Photoshop | Fixes to their own L5 poster, chosen from what the checker and quiz found | Routed tasks per missed technique; checker re-run shows the improvement |
+
+**The order:** video (L2–L3) comes **before** the poster (L4), so the Photoshop lesson sits right next to the Photoshop assessment. Students still meet Photoshop in L1, so it isn't new in L4. Teaser then poster is also how a real campaign works (Component 1's "how products are marketed"), so L4's poster is for the same artist as L3's teaser.
+
+**If SRT doesn't happen:** L5 still stands on its own. The checker gives every student their result straight away and the teacher adds the look mark later, so nothing waits for L6.
+
+## Vocational context (the client brief)
+
+BTEC work always answers a client's brief: client, product, audience, purpose. The taster uses one made-up brief throughout so students feel that from L1.
+
+- **The brief: launch a new artist.** A made-up record label is launching a new artist and needs a 30-second teaser (for the first single's video) and an A4 tour poster, aimed at 13–18-year-olds. In L1 each student creates the artist: a name and a style (pop, rap, rock, electronic…), so the work is theirs from the first lesson. The same artist runs through every lesson (L1 cover art → L2 first cut → L3 teaser → L4 tour poster).
+- **Why music, not a film of the Python story** (Nick, 2026-11-26): the taster is meant to appeal to students who don't want to do Computer Science, so nothing in it should feel like Computing. Music appeals widely, and the quick-win techniques suit it best (a double exposure is a classic album-cover look, Lumetri Looks are how music videos get their colour, and a music teaser is cut on the beat).
+- **The L5 brief is new**: a poster for a made-up summer music festival aimed at a different audience (families, or 18–25s), with the festival name, dates and line-up given. It uses the same conventions taught in L4 (the name biggest, dates, a line-up or ticket block), so it tests **applying** them to a new brief, not something untaught.
+- **Guard rail:** neither brief may touch the theme of the live Component 1 PSA, so Y10 materials can't be confused with it (the theme is in `BTEC_CDM/secure/` and is never named here). Check any new brief against it.
+- Real products are the worked models, never invented ones (as in `Y10/CLAUDE.md`): real music video teasers, music videos, album covers and tour posters. They must suit 13-year-olds (clean versions, nothing sexualised, no artist facing serious allegations), and should be different from the ones Y10 C1 uses where possible (Y10 3.2 uses Taylor Swift: The Eras Tour). Candidates to check: Olivia Rodrigo (*GUTS* tour), Billie Eilish (*Hit Me Hard and Soft* tour), Dua Lipa (*Radical Optimism* tour), Coldplay (*Music of the Spheres*), Ed Sheeran (*Mathematics* tour). Mix the genres so it isn't all pop, pick 3–4, and use each in more than one lesson.
+
+## Teaching approach
+
+### Quick to do, looks impressive (the main design rule; Nick, 2026-11-26)
+
+The taster has to make students think "I made *that*?" in an hour, so each lesson is built around the techniques with the best ratio of effect to effort.
+
+- **Something impressive within 10 minutes of opening the software**, every lesson. The long, careful skills come after that, not before it.
+- **Use the one-click professional features:**
+  - Photoshop: Select › Subject (cut-outs in one click), Edit › Sky Replacement, the Color Lookup and Gradient Map adjustment layers (an instant film grade), blend modes (Screen/Multiply) for a double exposure, and a photo clipped inside text (Create Clipping Mask).
+  - Premiere: Lumetri Color › Creative › Look presets (an instant grade), Essential Graphics title templates (animated titles you drag on), Remix on the music (it fits the track to the video's length by itself), and Scene Edit Detection for a trailer that is already cut.
+- **Good raw materials do half the work.** The clip packs, photos and music are chosen to look and sound professional before students touch them: strong, moody footage, a track with obvious beats, and photos with clean subjects that Select Subject cuts out well.
+- **Start from a half-built file when it saves time and isn't the skill being taught.** E.g. L3's project file has the clips already imported into bins, and L4's PSD has the background and grade layers set up, so the time goes on the impressive part.
+- **One "wow" per lesson, then polish.** Each lesson names its wow technique (in the table below). The step card gets students there first, and the conventions and ★ tasks are layered on top.
+- **No Generative Fill or Neural Filters**: they need an Adobe sign-in, cloud credits or extra downloads that school accounts probably don't have, and the results aren't the student's own work. Check before using anything that needs Adobe's cloud.
+
+| Lesson | The wow (≤ 10 min) | Built on top |
+|---|---|---|
+| 1 | A double exposure: a portrait blended with a city or forest (Select Subject + Screen blend mode) | A headline, then a second mood with a Color Lookup grade |
+| 2 | A Lumetri Look on their first cut, which turns stock clips into "a music video" | Shot order: establishing shot → close-up |
+| 3 | Music remixed to exactly 30 s plus an Essential Graphics title with the artist's name: a teaser that already feels like a real one | Cuts on the beats, a Dip to Black, the "out Friday" card |
+| 4 | The artist cut out in one click, set in a Gradient Map grade | Type hierarchy, tour name, dates and ticket block, then the name filled with a photo (★) |
+
+### House style
+
+The repo's house style applies in full: drag-drop over dropdowns, per-question green and red feedback, real understanding checks with a cooldown (no click-to-continue), per-student seeded order, `submitGrade` on every completed task, hover definitions, a Warm-up and ★ Challenge in every lesson, and lesson parts unlocked by a word. On top of that:
+
+- **Making beats talking.** At most ~15 minutes of teaching before students are in the software. Knowledge (sectors, shot types, conventions) is introduced just in time, then used straight away in the tool.
+- **Software skills by worked demo, then a step card.** The teacher demos one skill live (≤ 3 min); students then follow a numbered step card with Photoshop 2024 / Premiere Pro menu paths and a picture of each step, then use the skill on their own brief. Subgoal labels as in the Python units (e.g. **Mask:** ① select the subject ② Add Layer Mask ③ paint black to hide, white to show).
+- **A safety net for files.** Students lose work when software is new. Every software lesson starts with the same file habits (Component 2 B1: folder structure, file names, file formats): one `CreativeMedia` folder in their home drive, the file names given, *Save* before *Export*. In Premiere this also prevents "Media Offline" (media copied into the project folder before importing).
+- **Use the BTEC words, sparingly.** Use spec terms (sector, audience, purpose, conventions, shot type, layer, mask, export) wherever they fit, so students meet the real vocabulary, but each lesson teaches at most 3 new ones (ISYS as in the Y10 decks).
+- **Engine:** the pages reuse the Y10 BTEC template engine (`_templates/BTEC_Y10.html` + `checkers.js`), which already has `sort`, `reveal`, `hotspot`, `choice` (`once`) and `write`. `order` is planned there but not built yet; L3 would build it in the template, not in one page. The pages get the Y9 theme from their path (`data-year="9"`), not the Y10 "Front Page" look.
+
+## Lessons
+
+### L1 — What Is Creative Media?
+
+- **Lesson question:** what do people who make media actually make, and could you?
+- **Part 1 (15 min):** the three sectors (audio/moving image, print, interactive), with real products students use. A sort task puts them into sectors. Then the jobs: who made it (editor, photographer, graphic designer, games artist…). One slide shows the course: the three components and what Y10 is doing right now (the magazine-cover mock, analysing real media). If the options video is finished, show it here.
+- **Create the artist (3 min, on the hub page):** a name, a genre from a short list, and three mood words. It is saved locally (shared by every taster page, since they're on the same site), so later pages and the PSD checker already know the artist's name. A "can't decide" button suggests a name, so nobody spends ten minutes on it.
+- **Part 2 (32 min), Photoshop first contact:** the artist's first single cover, a **double exposure** (the wow): on a square canvas open a supplied portrait, Select › Subject, add a layer mask, drop a city or forest photo on top, set it to Screen and clip it to the portrait. Then a headline with the Type tool and a Color Lookup grade, and export JPG. Then save a copy with a different grade and headline: **one image, two moods** (the same idea as Y10 1.2, so it's a true taster).
+- **Evidence:** the two JPGs go to Classroom. The hub page scores the sort and job tasks.
+- **★:** a third mood, with a Gradient Map set to a low opacity.
+- **New terms:** sector, layer mask, export.
+
+### L2 — Lights, Camera, Shot Types
+
+- **Lesson question:** why does a music video show you *that* shot, at *that* moment?
+- **Part 1 (15 min):** shot types (extreme long → extreme close-up), two angles (high, low) and what each makes us feel (a low angle makes the artist look powerful), from stills of the chosen real music videos. Hub: name the shot from the still (`reveal`, so guessing early earns more stars), then click the part of the frame that tells you it's a low angle (`hotspot`).
+- **Part 2 (35 min), Premiere Pro first contact:** the file-safety routine, then a new project, import the supplied clip pack, drag onto the timeline, trim with the Razor tool (C) and ripple delete, put 5–6 clips in an order that starts with an establishing long shot, apply one Lumetri Look (Creative › Look) to every clip with an adjustment layer (the wow), export a 15-second MP4.
+- **Evidence:** the MP4 to Classroom (by hand). The hub page scores the shot-type tasks.
+- **★:** a sequence that goes long shot → mid shot → close-up on the same subject.
+- **New terms:** shot type, camera angle, timeline.
+
+### L3 — Cut the Teaser
+
+- **Lesson question:** how does a 30-second teaser make you want the whole song?
+- **Part 1 (12 min):** teaser conventions: a hook in the first 3 seconds, cuts on the beat, a rising pace (shots get shorter), the artist's name and song title, the release date at the end. Hub: put a scrambled real music video teaser's shots back in order (`order`, the new engine kind), then spot the editing slips in an imaginary student's teaser plan (`spot`).
+- **Part 2 (40 min):** build their artist's teaser from a half-built project (clips already in bins, the L2 Look saved as a preset). First the wow: drop the track on, Remix it to 30 s, and drag on an Essential Graphics title template with the artist's name. Then cuts timed to the beats (markers, M), one Dip to Black, an "out Friday" card at the end, export with the H.264 "Match Source" preset. The sound-ducking step from the first draft moves to ★: it is slow and few students notice it.
+- **Evidence:** the MP4 to Classroom. The hub page scores the order and spot tasks.
+- **★:** keyframes: a slow zoom (Scale) on one shot, timed to the build-up before the drop; or a speed ramp on one clip.
+- **New terms:** pace, transition, conventions.
+- **Possible auto-check (after the PSD spike, if it works):** a `.prproj` file is gzipped XML, so a hub page could read it in the browser (`DecompressionStream('gzip')`) and check the clip count, length, transition, title and audio track. Not promised: test it on a school PC with a real project first.
+
+### L4 — Make the Poster
+
+- **Lesson question:** what makes you stop and look at a tour poster?
+- **Part 1 (12 min):** poster conventions: the artist's name, the main image, the tour name, dates and venues, a ticket block (where to buy, special guests), and a visual hierarchy (the biggest thing is read first). Hub: find each convention on real tour posters (`hotspot`), then the hierarchy order of one poster (`order`).
+- **Part 2 (40 min):** their artist's tour poster from a half-built A4 PSD (background and an empty, named layer structure). First the wow: Select › Subject on a supplied artist photo (from a photo bank of performers with clean outlines), a **layer mask**, then a Gradient Map grade over everything. Then the artist's name as the largest text, the tour name, at least three dates and venues, a ticket block. Layers named as they go.
+- **The PSD checker, first run (last 8 min):** students drop their .psd onto the hub page and see which requirements their poster meets (see below). This is practice for L5, so here the checker also says *how* to fix each miss, with a link to the step card.
+- **Evidence:** the checker's result (auto, via `submitGrade`), plus the JPG to Classroom.
+- **★:** the artist's name filled with a photo (the photo layer clipped to the text with Create Clipping Mask), or a second adjustment layer clipped to just the cut-out so the subject stands out.
+- **New terms:** layer mask, visual hierarchy, credit block.
+
+### L5 — Assessment
+
+Follows the assessment-design rules: each section opens with very basic confidence questions, tests only what was taught, as it was taught, and uses examples that are pictures or clips under the question.
+
+- **Part A, knowledge (~15 min, auto-marked, `once: true`):** sectors (put a product in its sector), jobs, shot types and angles from real stills, teaser conventions, poster conventions on a tour or festival poster nobody has seen in class, the Photoshop and Premiere tools ("which tool hides part of a layer without deleting it?"). Sections are scored separately so L6 can route. No glossary entries for the terms being tested.
+- **Part B, creative (~40 min):** the festival brief (a different event, audience and mood; festival name, dates and line-up given) and a supplied asset pack. Students make the poster in Photoshop, then drop the .psd onto the checker, which is in assessment mode: it says what is missing but not how to fix it (like `once: true`), and it gives the technical mark. The last check before the end of the lesson counts.
+- **Look mark:** the teacher adds a short best-fit mark for how well the poster suits the brief (fits the audience, the mood comes across, the hierarchy reads), from the JPG, on a 0–4 scale with one descriptor each. This is the only part not auto-marked.
+- **Score:** Part A 40%, the checker 40%, the look mark 20% (to agree). Per-section scores and each checker miss are saved under `oga_y9cm_assess_v1` so L6 can read them, and sent as Live fields (`task`) so the hub's Live view shows progress during the lesson.
+
+### L6 — SRT
+
+- Reads `oga_y9cm_assess_v1` and gives each student their own task list: one card per checker requirement they missed (e.g. "Your title isn't the biggest text", which opens the type-hierarchy step card) and one short re-teach + retry per quiz section under 60%.
+- Students reopen **their own L5 poster** and improve it, then re-run the checker (practice mode, with fix hints), so they see the score rise. That is the point of SRT, and it can only be done because the poster's checks are automatic.
+- Students with nothing to fix get the ★ route: a second version of the poster for a different audience, or the L3 teaser's ★ keyframes.
+- **Closer (10 min):** what Y10 does next and where the course leads (Level 3, apprenticeships, jobs), and a self-review: what would you get better at next?
+
+## The PSD checker
+
+A hub page (and a shared module, used by L4, L5 and L6) that reads a Photoshop file **in the browser**. The file is never uploaded anywhere: the page reads only the structure it needs with `File.slice`, so a 100 MB PSD is fine. No library is needed: the PSD format is documented by Adobe, and the parts used here are the header, the image resources and the layer records.
+
+**What it can read reliably:** canvas size and resolution (A4 check), every layer's name, kind and position, whether it has a layer mask, adjustment layers (by their key, e.g. `levl`, `curv`, `hue2`, `blwh`), text layers (`TySh`) with their text, and, from the text engine data, each text layer's font and size.
+
+**The L4/L5 checklist (about 10 checks, each 1 mark):**
+
+1. The document is A4 portrait (210 × 297 mm at any resolution, within 1%).
+2. At least one picture layer, plus a background that isn't plain white.
+3. At least one layer mask on a picture layer.
+4. At least one adjustment layer.
+5. The main name is live text: the artist's name (from L1, saved on the PC) in L4, the festival's name (from the brief) in L5.
+6. The main name is the largest text on the page (the visual hierarchy).
+7. A second heading: the tour name in L4, the headliners in L5 (a text layer that isn't the name or the small print).
+8. Dates: at least three dates (e.g. `14 MAR`, `14/03`) in L4, the festival's dates in L5.
+9. Everything important is inside a 5% margin (no text cut off at the edge).
+10. At most two font families, and no layer still called "Layer 1" or "Layer 2".
+
+These check **technique and conventions**, which really can be marked by a machine. Whether the poster is *good* stays the teacher's look mark.
+
+**Risks, to settle with a spike before building L4:**
+
+- Build the reader first and test it on real files saved by **Photoshop 2024 on a school PC** (a simple file, one with groups, one with a smart object). Text engine data is the hardest part. If font sizes can't be read reliably, check 6 falls back to the text layer's height.
+- Students must save as `.psd` (not only export a JPG) and keep layers (not Flatten Image). The step cards say so, and the checker explains a flattened file clearly.
+- Placed images come in as smart objects (`SoLd`/`PlLd`); these count as picture layers.
+
+## Assets needed (before building)
+
+- **Clip pack for L2–L3:** about 12 short 1080p clips that work for any genre (a performer under stage lights, crowd hands, neon city at night, headphones, a mic close-up, slow motion, a car at night). Pexels video is free with no attribution needed. No faces that dominate the clip, so every student's artist can be "anyone".
+- **Music:** four instrumental tracks (pop, hip-hop, rock, electronic) with clear beats and a drop, so each genre from L1 has one. Pixabay Music or the YouTube Audio Library; check the licence allows school use. Kept on Drive in a Y9 folder shared with the Outwood domain, view-only, as for Y10.
+- **Photo bank for L1, L4 and L5:** performer portraits with clean outlines (for Select Subject), textures for double exposures (city, forest, smoke, neon), and festival images for L5 (Pexels/Unsplash).
+- **Real products:** 3–4 tour posters and single or album covers, stills from music videos for 8–10 shot types and angles, and one real music video teaser for L3's order task (short, school-only, as for Y10 clips). `/find-images` and `/add-clip` can fetch and upload these once the artists are chosen.
+- **L1:** about 16 product images for the sector sort, and pictures of a Y10 piece, if a student agrees to its use, or the teacher's own example.
+
+## To confirm
+
+- **Is Premiere Pro installed and working on the Y9 room's PCs**, which version, and does it run smoothly (it needs a decent graphics card)? Is Photoshop 2024 the same as in Y10? Is there a fallback room?
+- **Start date and the Christmas break:** if L1 is w/c 7 Dec, the break falls between L2 and L3, in the middle of the Premiere work. Check that project files survive (saved in the home drive, media inside the project folder), or move L2–L3 to January.
+- When are Y9 options choices due, and should L1 or L6 carry a short options message?
+- Which real artists to use as models (the candidates under "Vocational context"), after checking their videos and covers are suitable for Y9.
+- Weighting of the L5 score (40 / 40 / 20 proposed) and whether the look mark goes into the Classroom grade or is reported separately.
+- Headphones for L2–L3 (editing to music needs sound).
+- That the quick-win features work on school PCs and accounts: Sky Replacement and Select Subject (both run on the PC in Photoshop 2024), Premiere's Remix and Essential Graphics templates (Remix needs Premiere 2023 or later; some templates need a download), and the Lumetri Looks. Try each once on a student account.
+
+## Decisions
+
+- 2026-11-26: 6 weekly 1-hour lessons after Y9 Python: four teaching, one assessment, one SRT. The two tools are **Photoshop** and **Premiere Pro** (Nick). The creative piece in the assessment is auto-marked by a **PSD checker** that reads the .psd in the browser, with a short teacher look mark added (Nick).
+- 2026-11-26: The main design rule is **quick to do, looks impressive** (Nick): something impressive within 10 minutes of opening the software, one-click professional features, high-quality supplied assets and half-built starter files.
+- 2026-11-26: The brief is **launching a new artist** (a teaser and a tour poster; the L5 brief is a music festival poster), not a film of the Station Zero story (Nick): the taster has to appeal to students who don't want to do Computer Science, and the Python story could put them off.
