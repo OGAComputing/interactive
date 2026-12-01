@@ -25,15 +25,15 @@ const LESSON = 'Who is in a story, who tells it, and how does it talk to us?';
 const WHERE = 'Hub › Year 10 › Lesson 5.1 › Who\'s Telling It?';
 
 // Clips (Y10/media.md). The Wild Robot trailer is still to be cut by Nick (90 s at most) and uploaded with /add-clip.
-const WILD_CLIP = '';   // "The Wild Robot - Trailer.mp4": fill in the Drive ID once it is uploaded
+const WILD_CLIP = '1uohb74s8Twd51wS4-0ZfKgcM-22imxiZ';   // "The Wild Robot - Trailer.mp4" (1:15), cut from Universal's Official and Final Trailers
 
 // Recap: four earlier lessons, one question each: 4.3 and 4.1 (recent), 3.2 and 1.2 (a while ago).
 // Four options each, all real terms from that lesson, and no question names its answer or a word from its definition.
 const RECALL = [
-  { tag: 'Lesson 4.3', q: 'Inside Out 2 (2024) ends with Riley happy and her new friends made. There is nothing left for a sequel to sort out. Which term?', options: ['open ending', 'closed ending', 'circular', 'multi-strand'], a: 'Closed ending: the story is finished' },
-  { tag: 'Lesson 4.1', q: 'A horror poster shows a dark house, a full moon and a bloody knife. What are these objects?', options: ['genre', 'iconography', 'conventions', 'sector'], a: 'Iconography: the things we can see that signal the genre' },
-  { tag: 'Lesson 3.2', q: 'You watch I\'m a Celebrity so you can talk about it with your mates at school the next day. Which need?', options: ['information', 'escapism', 'personal identity', 'social interaction'], a: 'Social interaction: it gives you something to share with others' },
-  { tag: 'Lesson 1.2', q: 'A photo shows an empty street in the rain. Most people say it seems lonely. Which term?', options: ['denotation', 'connotation', 'anchorage', 'polysemy'], a: 'Connotation: the idea a picture suggests' },
+  { tag: 'Lesson 4.3', q: 'Inside Out 2 (2024) ends with Riley happy and nothing left to sort out. Which term?', options: ['open ending', 'closed ending', 'circular', 'multi-strand'], a: 'Closed ending: the story is finished' },
+  { tag: 'Lesson 4.1', q: 'A horror poster: a dark house, a full moon, a bloody knife. Which term?', options: ['genre', 'iconography', 'conventions', 'sector'], a: 'Iconography: the things we can see that signal the genre' },
+  { tag: 'Lesson 3.2', q: 'You watch I\'m a Celebrity to chat about it at school. Which need?', options: ['information', 'escapism', 'personal identity', 'social interaction'], a: 'Social interaction: it gives you something to share with others' },
+  { tag: 'Lesson 1.2', q: 'A photo of an empty street in the rain seems lonely. Which term?', options: ['denotation', 'connotation', 'anchorage', 'polysemy'], a: 'Connotation: the idea a picture suggests' },
 ];
 K.recallStarter({ questions: RECALL, mins: 4,
   notes: 'One question from each of four earlier lessons: Q1 looks back at 4.3, Q2 at 4.1, Q3 at 3.2 and Q4 at 1.2, so two come from a while ago. Each has four options; no notes.' });
@@ -81,8 +81,8 @@ K.choice({ title: 'Which STEAL clue?', question: 'Beetlejuice Beetlejuice (2024)
 
 K.clip({ title: 'Meet The Wild Robot', from: '0:00', to: 'end', where: 'Click to play · official trailer', video: WILD_CLIP,
   img: img('the_wild_robot_2024.jpg'), imgLabel: 'The Wild Robot (2024) · DreamWorks Animation / Universal Pictures',
-  questions: ['Who is the hero, and what is her goal?', 'How do the animals react to Roz at first?'],
-  notes: 'Drive clip "The Wild Robot - Trailer.mp4" (90 s at most, Y10/media.md), cut from Universal\'s official trailers. Roz washes up on the island and looks for a task; the animals scream "monster" and run; she finds the egg and the gosling thinks she is his mum; Fink the fox; the robots come for her. Before Task 1, so everyone knows the characters; don\'t sort them as a class. Q2 is an Effect on others clue.' });
+  questions: ['The robot is called Roz. What becomes her goal?', 'Who comes to take Roz away, and what does she say back?'],
+  notes: 'Drive clip "The Wild Robot - Trailer.mp4" (1:15, Y10/media.md), cut from Universal\'s Official Trailer and Final Trailer. 0:00–0:23 the robot switches on in her crate on the shore while otters peer in. 0:23–1:06 a gosling hatches and thinks she is his mum; "I do not have the programming to be a mother"; an opossum mum tells her what babies need; "I will protect him"; a fox joins them by the fire. 1:06–1:15 robots from the company that made her come for her: "You are ordered to return home." "I am already home." The trailer never says her name, so tell the class: the robot is called Roz. Q1: to raise the gosling and keep him alive. Q2: the robots (their leader is Vontra); she says she is already home. Before Task 1, so everyone knows the characters; don\'t sort them as a class.' });
 
 K.task({ title: 'Map the characters', mins: 15, where: WHERE,
   steps: ['The page opens on the Warm-up: hero, villain, helper or mentor? The meanings are open.',

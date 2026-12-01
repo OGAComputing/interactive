@@ -211,6 +211,53 @@ async function uploadDeck(file, opts) {
   }
 }
 
+// A clip slide (Y10's K.clip with video:) carries a picture and a play button that link to the Drive clip, which
+// opened it in a new tab. In Google Slides the clip can play on the slide itself, beside its questions (Nick,
+// 2026-12-01), so after each upload every picture linked to a Drive file's /view?t=<s> becomes that Drive video,
+// 16:9, centred where the picture was, starting at <s>; the play button shapes with the same link go. Needs the
+// Google Slides API enabled in the OAuth client's Cloud project. A failure only warns: the links still work.
+const SLIDES = 'https://slides.googleapis.com/v1/presentations';
+async function embedClips(id) {
+  const fields = 'slides(objectId,pageElements(objectId,size,transform,image(imageProperties/link),shape(shapeProperties/link)))';
+  let p;
+  try { p = await drive(`${SLIDES}/${id}?fields=${encodeURIComponent(fields)}`); }
+  catch (e) { console.log(`  (clips not embedded: ${e.status === 403 ? 'the Google Slides API is off in the Cloud project' : e.message.slice(0, 200)})`); return 0; }
+  const clipOf = (url) => url?.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)\/view(?:\?t=(\d+))?/);
+  // Slides only embeds video: an audio clip (3.3's War of the Worlds MP3s) keeps its link to Drive's player.
+  const isVideo = {};
+  for (const s of p.slides || []) for (const e of s.pageElements || []) {
+    const m = clipOf(e.image?.imageProperties?.link?.url);
+    if (m && !(m[1] in isVideo)) {
+      try { isVideo[m[1]] = (await drive(`${API}/files/${m[1]}?${ALL_DRIVES}&fields=mimeType`)).mimeType.startsWith('video/'); }
+      catch { isVideo[m[1]] = false; }
+    }
+  }
+  const requests = [];
+  let n = 0;
+  for (const s of p.slides || []) {
+    const els = s.pageElements || [];
+    for (const pic of els.filter((e) => isVideo[clipOf(e.image?.imageProperties?.link?.url)?.[1]])) {
+      const [, video, t] = clipOf(pic.image.imageProperties.link.url), tf = pic.transform || {};
+      const w0 = pic.size.width.magnitude * (tf.scaleX ?? 1), h0 = pic.size.height.magnitude * (tf.scaleY ?? 1);
+      const cx = (tf.translateX || 0) + w0 / 2, cy = (tf.translateY || 0) + h0 / 2;
+      const [w, h] = w0 / h0 >= 16 / 9 ? [w0, w0 * 9 / 16] : [h0 * 16 / 9, h0];
+      const objectId = `clip_${s.objectId}_${n++}`.replace(/[^\w-]/g, '_');
+      requests.push(
+        { createVideo: { objectId, source: 'DRIVE', id: video, elementProperties: { pageObjectId: s.objectId,
+          size: { width: { magnitude: Math.round(w), unit: 'EMU' }, height: { magnitude: Math.round(h), unit: 'EMU' } },
+          transform: { scaleX: 1, scaleY: 1, translateX: Math.round(cx - w / 2), translateY: Math.round(cy - h / 2), unit: 'EMU' } } } },
+        { updateVideoProperties: { objectId, videoProperties: { start: Number(t || 0), autoPlay: false }, fields: 'start,autoPlay' } },
+        ...els.filter((e) => clipOf(e.image?.imageProperties?.link?.url || e.shape?.shapeProperties?.link?.url)?.[1] === video)
+          .map((e) => ({ deleteObject: { objectId: e.objectId } })));
+    }
+  }
+  if (!requests.length) return 0;
+  try { await drive(`${SLIDES}/${id}:batchUpdate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requests }) }); }
+  catch (e) { console.log(`  (clips not embedded: ${e.message.slice(0, 300)})`); return 0; }
+  console.log(`  embedded ${n} clip${n === 1 ? '' : 's'} on the slides`);
+  return n;
+}
+
 // ── Main ───────────────────────────────────────────────────────────────────────
 // unit: { here: the unit folder, folderName(key) and deckName(key): the Drive names for deck <key>.pptx,
 //         lessonSlides?: the site folder holding the lesson folders, to record each deck in lesson-slides.json }
@@ -272,6 +319,7 @@ module.exports = (unit) => (async () => {
       const prev = t.slot === 'deck' ? rec.slidesId : rec.resources?.[t.slot]?.id;
       const f = await (t.slot === 'deck' ? uploadDeck : upload)(t.file, { parentId: rec.folderId, name: t.name, existingId: prev });
       if (t.slot === 'deck') {
+        await embedClips(f.id);   // before modifiedTime is recorded, so the embedding doesn't count as an edit in Slides
         Object.assign(rec, { slidesId: f.id, sha: t.sha, link: f.webViewLink, modified: await modified(f.id) });
         if (unit.lessonSlides) recordLessonSlides(`${unit.lessonSlides}/${key}`, f.id, key);
       }
@@ -289,3 +337,4 @@ module.exports.upload = (file, opts) => upload(file, opts);
 module.exports.drive = (url, opts) => drive(url, opts);
 module.exports.API = API;
 module.exports.ALL_DRIVES = ALL_DRIVES;
+module.exports.embedClips = (id) => embedClips(id);

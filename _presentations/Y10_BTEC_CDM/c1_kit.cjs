@@ -364,7 +364,9 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   // A Drive clip: a film frame with the watch window, then the questions to answer after watching.
   // The page can't stop the clip, so the window is always written on the slide. video (the Drive file ID
   // from Y10/media.md) links the picture and a play button to the clip, opened at `from`, so a click in
-  // the slideshow plays it (Drive's player, in a new tab; school accounts only, like the hub pages).
+  // the slideshow plays it (Drive's player, in a new tab; school accounts only, like the hub pages). In the published
+  // Google Slides copy, drive_publish.cjs swaps the picture and button for the Drive video itself (embedClips), so it
+  // plays on the slide beside the questions (Nick, 2026-12-01).
   function clip({ title: t, from, to, where, video, img, imgLabel, questions: qs, reveal = true, notes: n }) {
     const s = newSlide('C1_INK', 'Content', t);
     const fx = M, fy = 1.8, fw = 7.2, fh = 4.5;
