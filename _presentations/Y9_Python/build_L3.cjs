@@ -242,7 +242,7 @@ const ALARM = ['alarm = input("Alarm: ")', 'while alarm == "on":', '    print("W
     }, gone);
     onClick(s, ans, () => {
       s.addShape(K.pres.shapes.RECTANGLE, { x: cx + 0.06, y: top(q.next), w: cw - 0.12, h: cp.lh,
-        fill: { type: 'none' }, line: { color: P.ok, width: 2.5 } });
+        fill: { color: P.ok, transparency: 80 }, line: { color: P.ok, width: 3 } });
       if (Math.abs(q.next - q.line) > 1) {       // a jump: round the left of the code, from this line to the next
         const lx = cx - 0.4, y1 = cp.ys[q.line - 1], y2 = cp.ys[q.next - 1];
         s.addShape(K.pres.shapes.LINE, { x: lx, y: y1, w: cx - lx, h: 0, line: { color: P.ok, width: 2.5 } });
@@ -289,7 +289,7 @@ function nextSlide(reveal) {
     text(s, 'NEXT LINE', { x: x + 2.15, y: y + 3.15, w: 1.5, h: 0.3, fontSize: 13, bold: true, color: P.dim, charSpacing: 2 });
     if (reveal) {
       s.addShape(K.pres.shapes.RECTANGLE, { x: cx + 0.06, y: top(it.next), w: cw - 0.12, h: cp.lh,
-        fill: { type: 'none' }, line: { color: P.ok, width: 2.5 } });
+        fill: { color: P.ok, transparency: 80 }, line: { color: P.ok, width: 3 } });
       text(s, String(it.next), { x: x + 2.15, y: y + 3.45, w: 1.5, h: 0.65, fontFace: MONO, fontSize: 40, bold: true,
         color: P.ok, valign: 'middle' });
     } else text(s, '?', { x: x + 2.15, y: y + 3.45, w: 1.5, h: 0.65, fontFace: MONO, fontSize: 40, bold: true,

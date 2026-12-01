@@ -1,14 +1,16 @@
 // Draws the AND, OR and NOT symbols as PNGs for the decks, from the same SVG as the Lesson 4 activity page
 // (Y8/Data_Representation/L4_Logic_Gates/1_Logic_Gates.html, GATE_SVG), so slides and page match.
 // gates/<g>.png: light lines on the deck's indigo panel colour, for dark slides (the title).
-// gates/<g>_light.png: lines in the wire colour (dr_theme.cjs dim), for the light teaching slides.
+// gates/<g>_light.png: a white body with slate lines (dr_theme.cjs wire), as in a textbook, for the light teaching
+// slides (Nick, 2026-12-01: solid indigo bodies with dark lines looked heavy on the pale blue).
 // 88 × 60 drawing units, rendered at 6 px per unit.
 //   node make_gate_images.cjs   → gates/AND.png, OR.png, NOT.png and their _light copies
 const path = require('path');
 const { chromium } = require(require.resolve('@playwright/test', { paths: [path.join(__dirname, '../..')] }));
 
-const LINE = { '': '#F5F5FF', _light: '#' + require('./dr_theme.cjs').dim };
-const BODY = 'fill="#2E2A6E" stroke="LINE" stroke-width="3" stroke-linejoin="round"';
+const LINE = { '': '#F5F5FF', _light: '#' + require('./dr_theme.cjs').wire };
+const FILL = { '': '#2E2A6E', _light: '#FFFFFF' };
+const BODY = 'fill="FILL" stroke="LINE" stroke-width="3" stroke-linejoin="round"';
 const STUB = 'stroke="LINE" stroke-width="3"';
 const GATE = {
   AND: `<line ${STUB} x1="-44" y1="-15" x2="-28" y2="-15"/><line ${STUB} x1="-44" y1="15" x2="-28" y2="15"/>
@@ -25,7 +27,7 @@ const GATE = {
   for (const [g, svg] of Object.entries(GATE)) {
     for (const [suffix, line] of Object.entries(LINE)) {
       await p.setContent(`<html><body style="margin:0;background:transparent">
-        <svg xmlns="http://www.w3.org/2000/svg" width="88" height="60" viewBox="-44 -30 88 60">${svg.replaceAll('LINE', line)}</svg></body></html>`);
+        <svg xmlns="http://www.w3.org/2000/svg" width="88" height="60" viewBox="-44 -30 88 60">${svg.replaceAll('LINE', line).replaceAll('FILL', FILL[suffix])}</svg></body></html>`);
       await p.locator('svg').screenshot({ path: path.join(__dirname, 'gates', g + suffix + '.png'), omitBackground: true });
     }
   }

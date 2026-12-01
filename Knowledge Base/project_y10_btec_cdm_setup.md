@@ -61,7 +61,7 @@ From https://claude.ai/project/019eb0ea-1cb5-7755-86dc-0a7dc4d466d2:
 - [ ] **You:** look through `C1_Deck_Template.pptx` in PowerPoint and say what to change.
 - [x] **Claude:** draft the Component 1 lesson sequence → `Knowledge Base/project_y10_btec_cdm_c1_mtp.md` (2026-11-02, May 2027 series).
 - [ ] **You:** agree the MTP draft and answer its "To confirm" list (term dates, kit, PSA theme).
-- [ ] **Claude + You:** build Lesson 1: activity page, deck (`/lesson-deck`), any printable resources. Run `/audit-activity`, then `/ship`.
+- [ ] **Claude + You:** build Lesson 1: activity page, deck (`/lesson-deck`), any printable resources. Run `/audit-activity`, then `/deploy`.
 - [ ] **You:** teach it, then `/log-feedback`.
 
 ## Notes

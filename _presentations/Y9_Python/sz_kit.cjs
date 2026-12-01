@@ -48,10 +48,11 @@ const HEAD = fonts.head || 'Cambria', BODY = fonts.body || 'Calibri', MONO = fon
 // Builders draw in the dark palette P; write() then turns every teaching slide light with these colours
 // (../theme_light.py), by role. Story slides (SZ_COVER: title, chapter card, story so far, the hidden teacher
 // slide) stay dark. A unit passes its own light colours, so each keeps its own look: Y9 warm cream and hazard
-// gold, Y8 pastel blue and indigo. Every text colour here reaches 4.5:1 on bg, card and code.
+// gold, Y8 pastel blue and indigo. Every text colour here reaches 4.5:1 on bg, card and code. Code panels are a cool
+// slate, so code stands out from the warm cream as it did on the dark slides (Nick, 2026-12-01).
 // DECK_THEME=dark builds the old all-dark deck (for comparison only).
 const L = {
-  bg: 'FAF6EC', card: 'F1EADB', code: 'EFEAE0', hl: 'F6E3B0', lineFill: 'C9BFA8',
+  bg: 'FAF6EC', card: 'F1EADB', code: 'DFE4EA', hl: 'F6E3B0', lineFill: 'C9BFA8',
   ink: '1E1E24', muted: '55524C', dim: '5F5B53', accentText: '8A5A00', accentLine: '8A5A00', border: '6E4700',
   str: '8C4400', int: '0A5585', fn: '6B2C91', ok: '1B6E35', red: 'B3261E', line: 'A39880',
   ...light,
@@ -515,7 +516,7 @@ function templateNote(s, t, light = false) {
 function lightTheme(out) {
   const spec = {
     fill: { [P.charcoal]: L.bg, [P.deep]: L.bg, [P.paper]: L.bg, [P.card]: L.card, [P.lt2]: L.card, [P.panel]: L.card,
-      [P.code]: L.code, [P.hlBg]: L.hl, [P.line]: L.lineFill, [P.pillBg]: L.hl,
+      [P.code]: L.code, [P.hlBg]: L.hl, [P.line]: L.lineFill, [P.pillBg]: L.hl, [P.ok]: L.ok,
       // Wires drawn as thin filled bars (Y8 L4 circuits): pale on a light slide, so as dark as a line (Nick, 2026-11-30)
       [P.muted]: L.dim },
     keepDark: [P.outBg, P.termBg],

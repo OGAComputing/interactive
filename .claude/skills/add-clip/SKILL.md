@@ -66,4 +66,4 @@ a missing Outwood share.
 ## 6. Report
 
 Clip lengths, the table of what is in each, anything left out to fit 90 s, the Drive IDs, and anything
-still for Nick to check (e.g. the player on a student account). Then `/ship` if asked.
+still for Nick to check (e.g. the player on a student account). Then `/deploy` if asked.

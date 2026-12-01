@@ -62,4 +62,4 @@ before building the deck. If they ask for changes, make them and re-run `/test-p
   - the audit result
   - what's left for the user: `/story-stills <page>` for Y9 Station Zero, any Y10 images
     still to supply (`/find-images <page>`), any `FILL IN`s
-- Commit only if asked (`/ship` does it).
+- Commit only if asked (`/deploy` does it).

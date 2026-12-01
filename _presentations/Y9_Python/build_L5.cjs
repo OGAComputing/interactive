@@ -233,12 +233,13 @@ const LIGHTS = ['def lights():', '    print("LIGHTS OFF")', '    print("DOORS LO
     onClick(s, ask, () => runBar(s, cp, cx, cw, q.line), gone);
     onClick(s, ans, () => {
       s.addShape(K.pres.shapes.RECTANGLE, { x: cx + 0.06, y: top(q.next), w: cw - 0.12, h: cp.lh,
-        fill: { type: 'none' }, line: { color: P.ok, width: 2.5 } });
+        fill: { color: P.ok, transparency: 80 }, line: { color: P.ok, width: 3 } });
       if (q.next < q.line) jumpIn(s, cp, cx, q.line, q.next, P.ok);
-      else if (q.next - q.line > 1) {   // down past other lines: round the right
-        const rx = cx + cw - 0.12;
-        hline(s, cx + codeEnd(LIGHTS[q.line - 1]) + 0.15, rx, cp.ys[q.line - 1], P.ok); vline(s, rx, cp.ys[q.line - 1], cp.ys[q.next - 1], P.ok);
-        arrow(s, rx, cp.ys[q.next - 1], cx + codeEnd(LIGHTS[q.next - 1]) + 0.15, cp.ys[q.next - 1], P.ok);
+      else if (q.next - q.line > 1) {   // down past other lines: round the right, OUTSIDE the panel like jumpIn on the
+        // left, so the dashed answer line never crosses the code or the highlights (Nick, 2026-12-01)
+        const ex = cx + cw, rx = ex + 0.25;
+        hline(s, ex, rx, cp.ys[q.line - 1], P.ok); vline(s, rx, cp.ys[q.line - 1], cp.ys[q.next - 1], P.ok);
+        arrow(s, rx, cp.ys[q.next - 1], ex, cp.ys[q.next - 1], P.ok);
       }
       text(s, String(q.next), { x: kx + 0.25, y: 2.1, w: kw - 0.5, h: 0.8, fontFace: MONO, fontSize: 44, bold: true, color: P.ok, valign: 'middle' });
       text(s, q.why, { x: kx + 0.25, y: 2.9, w: kw - 0.5, h: 0.95, fontSize: 19, color: P.off, valign: 'middle' });

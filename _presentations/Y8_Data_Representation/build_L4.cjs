@@ -38,6 +38,8 @@ const LESSON = 'How is binary logic used to represent a real-world problem?';
 // light teaching slides, where white lines vanish on the pale blue (Nick, 2026-11-30). Both from make_gate_images.cjs.
 const GATE_IMG = (g, dark) => path.join(__dirname, 'gates', g + (dark || process.env.DECK_THEME === 'dark' ? '' : '_light') + '.png');
 const BULB = 'FACC15';
+// Wires match the light gate images' slate lines (dr_theme.cjs wire); the theme leaves this colour alone.
+const WIRE = process.env.DECK_THEME === 'dark' ? P.muted : require('./dr_theme.cjs').wire;
 
 const ISYS_AND = { term: 'AND gate', fact: 'both inputs are 1', check: 'Which gate gives 1 only when both inputs are 1?',
   reverse: 'When does an AND gate give 1?', say: 'An AND gate gives 1 only when both inputs are 1.' };
@@ -53,7 +55,7 @@ const rows = (n) => Array.from({ length: 1 << n }, (_, r) => Array.from({ length
 
 // ── Drawing: lines, gates and circuits ─────────────────────────────────────
 // A straight wire, horizontal or vertical (thin rectangles draw crisper than line shapes).
-function seg(s, x1, y1, x2, y2, color = P.muted, t = 0.035) {
+function seg(s, x1, y1, x2, y2, color = WIRE, t = 0.035) {
   K.box(s, { x: Math.min(x1, x2) - (x1 === x2 ? t / 2 : 0), y: Math.min(y1, y2) - (y1 === y2 ? t / 2 : 0),
     w: x1 === x2 ? t : Math.abs(x2 - x1) + t / 2, h: y1 === y2 ? t : Math.abs(y2 - y1) + t / 2, fill: color });
 }
@@ -226,7 +228,7 @@ function traceSlide(o) {
 //   { kind: 'bits', g, ins }      the gate written with bits: 1 AND 0
 //   { kind: 'gate', g, ins }      the gate's symbol with bits on its input wires
 // Each card also has a (the answer, 0 or 1) and why. reveal: the answer in green and the reason underneath.
-const CARD_KICKER = { words: 'IN WORDS', bits: 'IN BITS', gate: 'AS A GATE' };
+const CARD_KICKER = { words: 'IN WORDS', bits: 'IN BITS', gate: 'GATE SYMBOL' };
 function setupSlide(o) {
   const s = K.newSlide('SZ_DARK', 'Gates in real life', o.reveal ? 'Answers' : 'Your turn');
   const cw = 3.84, gx = 0.3, iw = 2.0, off = 15 * iw / 88;
@@ -363,13 +365,16 @@ setupSlide({ reveal: true, items: OR_YOU,
   takeaway: [{ text: 'It is logic, not adding: ', options: { bold: true, color: P.gold } }, { text: '1 OR 1 is 1, not 2.' }],
   notes: 'Ask: what is 1 OR 1? Some will say 2. The output is only ever one bit, and OR gives 1 when there is at least one 1.' });
 
-lifeSlide({ title: 'NOT: the opposite', before: 'The heating comes on when the room is ', gate: 'NOT', after: ' warm.',
-  a: 'Room warm', q: 'Heating on',
+lifeSlide({ title: 'NOT: the opposite', before: 'The street lights are on when it is ', gate: 'NOT', after: ' daytime.',
+  a: 'Daytime', q: 'Lights on',
   rule: [{ text: 'NOT gate: ', options: { bold: true, color: P.gold } }, { text: 'one input. It gives the opposite.' }],
-  notes: 'NOT has only one input. Say it as questions, in the order of the table: "Room warm? No, 0. Heating on?" "Yes, 1." Click. '
-    + '"Room warm? Yes, 1. Heating on?" "No, 0." Click. It flips the bit. Its table has only 2 rows, because one input can only be 0 or 1.' });
+  // Street lights, not "heating when the room is NOT warm" (Nick, 2026-12-01: clunky aloud). Both questions are yes/no
+  // with no negative in them; the page's Task 1 uses a night light, so this stays a fresh example.
+  notes: 'NOT has only one input. Say the rule first: "Street lights come on at night, when it is NOT daytime." '
+    + 'Then each row as two questions: "Is it daytime? No, 0. Are the street lights on?" "Yes, 1." Click. '
+    + '"Is it daytime? Yes, 1. Are the lights on?" "No, 0." Click. It flips the bit. Its table has only 2 rows, because one input can only be 0 or 1.' });
 const NOT_YOU = [
-  { kind: 'words', text: 'The room is warm.', ask: 'Heating on?', a: 0, why: 'Warm is 1, so NOT 1 = 0' },
+  { kind: 'words', text: 'It is daytime.', ask: 'Street lights on?', a: 0, why: 'Daytime is 1, so NOT 1 = 0' },
   { kind: 'bits', g: 'NOT', ins: [0], a: 1, why: 'The opposite of 0' },
   { kind: 'gate', g: 'NOT', ins: [1], a: 0, why: 'The opposite of 1' },
 ];

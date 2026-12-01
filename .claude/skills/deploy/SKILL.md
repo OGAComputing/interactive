@@ -1,6 +1,6 @@
 ---
-name: ship
-description: Test, commit, rebase onto main, push and watch the GitHub Actions run until the site is deployed. Use only when the user runs /ship.
+name: deploy
+description: Test, commit, rebase onto main, push and watch the GitHub Actions run until the site is deployed. Use only when the user runs /deploy.
 argument-hint: [commit message]
 disable-model-invocation: true
 ---

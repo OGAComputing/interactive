@@ -5,4 +5,5 @@ module.exports = {
   bg: 'EAF1FB', card: 'F7FAFF', code: 'DDE7F7', hl: 'D3E9F9', lineFill: 'B9C6E6',
   ink: '1E1B4B', muted: '3F3C7A', dim: '4B4891', accentText: '075985', accentLine: '0369A1', border: '0C4A6E',
   str: '9A3412', int: '1D4ED8', fn: '7E22CE', ok: '166534', red: 'BE123C', line: '6B78AE',
+  wire: '475569',   // L4 circuits: gate outlines and wires, slate (7:1 on bg), lighter-looking than indigo (2026-12-01)
 };
