@@ -56,7 +56,7 @@
 
   // The trust's score history collector (the same URL as COLLECTOR_URL in hub-history.js; a
   // unit test keeps them equal). Students' pages only ever ask it for their school's bands.
-  const COLLECTOR_URL = 'https://script.google.com/macros/s/AKfycbys2qo-ZRU-VO5h8o414atIa6GBXTmntAXiuaxlAaP9BTFAJKtgUMsXXqwPBM-0tw8f/exec';
+  const COLLECTOR_URL = 'https://script.google.com/macros/s/AKfycbzmwOFzwjtszfstWXw4AxArk3-o-ndsdH7vmzH51YpoPCIhAMveKhvCuob573JmXH28/exec';
 
   // A page that shows a student their place in their school (Classroom.cohortBands: the Y9
   // L7 lesson) has <meta name="classroom-id-token" content="cohort">. Only there does sign-in

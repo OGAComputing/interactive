@@ -17,7 +17,7 @@
 
 // The collector web app's URL (Deploy → Web app in the Sheet's script). Empty: nothing is
 // sent, the opt-in switch doesn't show and no ID token is asked for.
-export const COLLECTOR_URL = 'https://script.google.com/macros/s/AKfycbys2qo-ZRU-VO5h8o414atIa6GBXTmntAXiuaxlAaP9BTFAJKtgUMsXXqwPBM-0tw8f/exec';
+export const COLLECTOR_URL = 'https://script.google.com/macros/s/AKfycbzmwOFzwjtszfstWXw4AxArk3-o-ndsdH7vmzH51YpoPCIhAMveKhvCuob573JmXH28/exec';
 
 // The schools taking part, by email domain; a domain also covers the schools under it.
 // Pilot (agreed verbally, Nov 2026): Outwood Grange only. When the DPIA is signed off for the
