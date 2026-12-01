@@ -119,6 +119,15 @@ K.task({ title: 'Who gets shown?', mins: 20, unlock: 'emoji', where: WHERE,
   criteria: ['Missing or hardly there = under-representation', 'Shown as something it isn\'t = misrepresentation', 'Every Task 4 box uses its word'],
   notes: 'Unlock word EMOJI opens Tasks 3, 4, ★ Fix the line-up and ★ Photoshop. Teacher mode or "outwood" opens every part. Task 3: three cards per box; a wrong check costs 10 s. Each card says what the product did, never which kind it is. Task 4 is evidence for Classroom: each box must use its word (represents, under-represented, stereotype, misrepresented, audience). It is the MTP\'s make: what one cover includes and leaves out.' });
 
+// Made by make_leftout_example.py on a different cover from the students' FIFA 23, so there is nothing to trace.
+K.annotate({ title: 'Before and after', pillar: 'info', img: img('leftout_example_pair.jpg'),
+  imgLabel: 'Match of the Day magazine · BBC / Immediate Media, with a woman from the Photo Bank added',
+  marks: [{ at: [0.175, 0.39], label: 'Before', note: 'Every footballer on the cover is a man' },
+    { at: [0.475, 0.86], label: 'After', note: 'A woman at the front, like a cover star' },
+    { at: [0.75, 0.24], label: 'The edge', note: 'Clean round every curl: Select and Mask' }],
+  prompt: 'Who was left out, and what does the cover say now?',
+  notes: 'One marker per click. Made for this lesson on a different cover from theirs (they use FIFA 23 or their FIZZIKAL cover), so there is nothing to trace. Point at the close-up: Select › Subject on its own leaves grey wall caught in the curls; the Refine Edge Brush in Select and Mask clears it, and Output To: Layer Mask keeps the original photo safe underneath. Ask: who reads Match of the Day magazine? (8–14-year-olds, boys and girls) So who is left out of this cover, and what might a girl reading it think?' });
+
 K.task({ title: '★ Photoshop: who was left out?', mins: 15, where: 'Hub › Lesson 5.2 › ★ Photoshop  ·  Drive › Images: fifa_23_standard.jpg',
   steps: ['File › Open fifa_23_standard.jpg (or your FIZZIKAL cover).',
     'Place Embedded… a person who was left out. Right-click › Rasterize Layer, then Select › Subject.',
