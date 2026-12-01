@@ -4,7 +4,7 @@ import {
   pagePathFromUrl, yearOf, dateOf, academicYearOf, schoolFromEmail, bestScores, shuffle,
   buildSnapshot, unacknowledged, mergeAnswers, readAnswers, kindsByPath, isOptedIn, setOptIn,
   contribute, makePost, jwtClaims, idTokenUsable, SCHOOLS, takesPart, BATCH, COLLECTOR_URL,
-  gradeFor, gradeRows, gradeNotes, GRADES_FIRM_N,
+  gradeFor, gradeRows, gradeNotes, GRADES_FIRM_N, classroomScores, SCORES_ON_FILES_FROM,
 } from './hub-history.js';
 
 const memoryStorage = () => {
@@ -260,6 +260,33 @@ describe('contribute', () => {
     expect((await contribute(deps({ ...other, schools: ['outwood.com'] }))).sent).toBe(1);
   });
 
+  // Before 23 Oct 2026 pages didn't save their mark on the evidence file: the Classroom grade stands in.
+  it('uses the Classroom grade for older assignments whose files have no score', async () => {
+    const asked = [];
+    const old = { id: '777', creationTime: '2026-10-13T12:55:59Z', maxPoints: 50, associatedWithDeveloper: true, materials: [{ link: { url: link } }] };
+    const listAll = async url => {
+      asked.push(url);
+      if (url.includes('/courses?')) return [{ id: '111', name: '8s/Cs1', ownerId: 'u1' }];
+      if (url.includes('/courseWork?')) return [old, { id: '222', creationTime: '2026-11-26T09:00:00Z', maxPoints: 100, associatedWithDeveloper: true, materials: [{ link: { url: link } }] }];
+      if (url.includes('/studentSubmissions?')) return [
+        { id: 'x1', assignedGrade: 40 },              // 80%
+        { id: 'x2', draftGrade: 21 },                 // 42%, not returned yet
+        { id: 'x3', assignedGrade: 10 },              // has its own score on a file: that wins
+        { id: 'x4' },                                 // no grade: left out
+      ];
+      if (url.includes('drive/v3/files')) return [file('x3', 77, { ogaWork: '777' }), file('a', 60, { ogaWork: '222' })];
+      throw new Error('unexpected ' + url);
+    };
+    const d = deps({ listAll });
+    expect(await contribute(d)).toEqual({ sent: 2 });
+    const old777 = d.requests[0].body.snapshots.find(s => s.workId === '777');
+    expect(old777.scores.map(s => s[0]).sort()).toEqual([42, 77, 80]);
+    expect(old777.scores.every(s => s[1] === '')).toBe(true);           // the Versions tab gives it
+    expect(JSON.stringify(old777)).not.toMatch(/x1|x2|x3|classroom/);
+    // Only the older assignment costs a request for its submissions.
+    expect(asked.filter(u => u.includes('/studentSubmissions?'))).toEqual([expect.stringContaining('/courseWork/777/')]);
+  });
+
   it('fails silently when Google or the collector errors', async () => {
     await expect(contribute(deps({ listAll: async () => { throw new Error('403'); } }))).resolves.toEqual({ sent: 0, skipped: 'error' });
     await expect(contribute(deps({ post: async () => { throw new Error('timeout'); } }))).resolves.toEqual({ sent: 0, skipped: 'error' });
@@ -332,6 +359,40 @@ describe('suggested grades', () => {
     expect(notes).toMatch(/your judgement/);
     expect(gradeNotes(answer({ n: 400 }), []).join(' ')).not.toMatch(/Fewer than/);
     expect(gradeNotes(null, rows)).toEqual([]);
+    expect(notes).toMatch(/each page's own mark/);
+    expect(notes).not.toMatch(/Classroom grade/);
+  });
+
+  it('turns Classroom grades into scores only for submissions with no score on a file', () => {
+    expect(SCORES_ON_FILES_FROM).toBe('2026-10-24');
+    const subs = [
+      { id: 'x1', assignedGrade: 40, draftGrade: 45, assignmentSubmission: { attachments: [{ link: {} }, { driveFile: { id: 'f1' } }] } },
+      { id: 'x2', draftGrade: '21' },
+      { id: 'x3', assignedGrade: 10 },
+      { id: 'x4' }, { id: 'x5', assignedGrade: 'n/a' }, { assignedGrade: 5 },
+      { id: 'x6', assignedGrade: 70 },                                   // over the points: capped at 100
+    ];
+    const out = classroomScores(subs, [file('x3', 77)], 50);
+    expect(out).toEqual([
+      { id: 'f1', appProperties: { ogaSub: 'x1', ogaScore: '80', ogaFrom: 'classroom' } },   // assigned beats draft
+      { id: '', appProperties: { ogaSub: 'x2', ogaScore: '42', ogaFrom: 'classroom' } },
+      { id: '', appProperties: { ogaSub: 'x6', ogaScore: '100', ogaFrom: 'classroom' } },
+    ]);
+    expect(classroomScores(subs, [], undefined)).toEqual([]);           // ungraded assignment
+    expect(classroomScores(subs, [], 0)).toEqual([]);
+  });
+
+  it('marks Classroom grades in the rows and says what they are', () => {
+    const fromClassroom = { ...classroomScores([{ id: 'x1', assignedGrade: 36 }], [], 50)[0], owners: [{ displayName: 'Cara Dean' }] };
+    const rows = gradeRows([named('s1', 72, 'Zara Ali', { ogaLver: '2' }), fromClassroom], answer());
+    expect(rows).toEqual([
+      { name: 'Cara Dean', score: 72, version: '2', grade: '7', fromClassroom: true },
+      { name: 'Zara Ali', score: 72, version: '2', grade: '7' },
+    ]);
+    const notes = gradeNotes(answer(), rows).join(' ');
+    expect(notes).toMatch(/\* The Classroom grade/);
+    expect(notes).toMatch(/changed by hand counts/);
+    expect(notes).toMatch(/your judgement/);
   });
 });
 

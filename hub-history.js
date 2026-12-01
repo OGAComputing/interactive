@@ -107,6 +107,37 @@ export function bestScores(files) {
   return [...bySub.values()];
 }
 
+// Pages only saved their score on the evidence file (ogaScore) from 23 Oct 2026; before that the
+// grade went to Classroom through the old grade proxy. For assignments posted before this date,
+// a submission with no score on a file takes its Classroom grade instead (assigned, else draft),
+// as a % of the assignment's points. A grade changed by hand in Classroom counts as it stands.
+export const SCORES_ON_FILES_FROM = '2026-10-24';
+
+// Submissions ({ id, assignedGrade, draftGrade, assignmentSubmission }) + the evidence files
+// already found + the assignment's maxPoints → stand-in files for the submissions that have a
+// Classroom grade but no score on a file: { id: attached file, appProperties: { ogaSub,
+// ogaScore, ogaFrom: 'classroom' } }. No version: the Versions tab gives it.
+export function classroomScores(submissions, files, maxPoints) {
+  const max = Number(maxPoints);
+  if (!(max > 0)) return [];
+  const scored = new Set((files || []).map(f => f.appProperties || {})
+    .filter(p => p.ogaSub && readScore(p) !== null).map(p => String(p.ogaSub)));
+  const out = [];
+  for (const s of submissions || []) {
+    const grade = s?.assignedGrade ?? s?.draftGrade;
+    const n = Number(grade);
+    if (grade == null || grade === '' || !Number.isFinite(n) || !s.id || scored.has(String(s.id))) continue;
+    out.push({
+      id: (s.assignmentSubmission?.attachments || []).map(a => a.driveFile?.id).find(Boolean) || '',
+      appProperties: { ogaSub: String(s.id), ogaScore: String(Math.round(Math.min(100, Math.max(0, n / max * 100)))), ogaFrom: 'classroom' },
+    });
+  }
+  return out;
+}
+
+const submissionsUrl = (courseId, workId, extra = '') =>
+  `https://classroom.googleapis.com/v1/courses/${courseId}/courseWork/${workId}/studentSubmissions?fields=studentSubmissions(id,assignedGrade,draftGrade${extra}),nextPageToken`;
+
 // Fisher–Yates, so the order says nothing about the class list's.
 export function shuffle(items, random = Math.random) {
   const a = items.slice();
@@ -201,6 +232,7 @@ export function gradeRows(files, answer) {
       name: f.owners?.[0]?.displayName || f.lastModifyingUser?.displayName || 'Student',
       score: Math.round(score),
       version: /^\d{1,3}$/.test(p.ogaLver || '') ? p.ogaLver : fallback,
+      ...(p.ogaFrom === 'classroom' ? { fromClassroom: true } : {}),
     });
   }
   return [...bySub.values()]
@@ -222,7 +254,12 @@ export function gradeNotes(answer, rows) {
   if (unanchored.length) notes.push(`${unanchored.join(', ')}: no classwork to compare, so that class is taken to be average.`);
   if ((rows || []).some(r => r.grade === null)) notes.push('No grade: the version that student sat isn\'t known, or too few sat it.');
   notes.push(`Grades follow ${answer.source}: the same share of students at each grade.`);
-  notes.push('Scores are each page\'s own mark, not marks changed by hand in Classroom. A suggestion only: the report grade is your judgement.');
+  if ((rows || []).some(r => r.fromClassroom)) {
+    notes.push('* The Classroom grade: the page didn\'t save its own mark on the evidence file before 23 Oct 2026, so a grade changed by hand counts as it stands. The other scores are each page\'s own mark.');
+  } else {
+    notes.push('Scores are each page\'s own mark, not marks changed by hand in Classroom.');
+  }
+  notes.push('A suggestion only: the report grade is your judgement.');
   return notes;
 }
 
@@ -279,7 +316,7 @@ async function run(d) {
   const snapshots = [];
   for (const course of courses) {
     if (!/^\d+$/.test(String(course.id))) continue;
-    const works = (await d.listAll(`https://classroom.googleapis.com/v1/courses/${course.id}/courseWork?courseWorkStates=PUBLISHED&fields=courseWork(id,creationTime,associatedWithDeveloper,materials(link(url))),nextPageToken`, 'courseWork'))
+    const works = (await d.listAll(`https://classroom.googleapis.com/v1/courses/${course.id}/courseWork?courseWorkStates=PUBLISHED&fields=courseWork(id,creationTime,maxPoints,associatedWithDeveloper,materials(link(url))),nextPageToken`, 'courseWork'))
       .filter(w => w.associatedWithDeveloper && String(w.creationTime || '') >= since)
       .map(w => ({ work: w, path: (w.materials || []).map(m => pagePathFromUrl(m.link?.url || '')).find(p => p && kinds.has(p)) }))
       .filter(w => w.path);
@@ -293,7 +330,12 @@ async function run(d) {
       if (w) (byWork.get(w) || byWork.set(w, []).get(w)).push(f);
     }
     for (const { work, path } of works) {
-      const s = buildSnapshot({ school, course, work, path, kind: kinds.get(path), files: byWork.get(work.id) || [], random: d.random });
+      let workFiles = byWork.get(work.id) || [];
+      if ((dateOf(work.creationTime) || '') < SCORES_ON_FILES_FROM) {
+        const subs = await d.listAll(submissionsUrl(course.id, work.id), 'studentSubmissions');
+        workFiles = workFiles.concat(classroomScores(subs, workFiles, work.maxPoints));
+      }
+      const s = buildSnapshot({ school, course, work, path, kind: kinds.get(path), files: workFiles, random: d.random });
       if (s) snapshots.push(s);
     }
   }
@@ -407,9 +449,9 @@ export function initHistory(deps) {
       }
       say('Loading…');
       const kinds = kindsByPath(await fetch('activities.json?v=' + Date.now()).then(r => r.json()));
-      gWorks = (await deps.listAll(`https://classroom.googleapis.com/v1/courses/${courseId}/courseWork?courseWorkStates=PUBLISHED&fields=courseWork(id,title,creationTime,associatedWithDeveloper,materials(link(url))),nextPageToken`, 'courseWork'))
+      gWorks = (await deps.listAll(`https://classroom.googleapis.com/v1/courses/${courseId}/courseWork?courseWorkStates=PUBLISHED&fields=courseWork(id,title,creationTime,maxPoints,associatedWithDeveloper,materials(link(url))),nextPageToken`, 'courseWork'))
         .filter(w => w.associatedWithDeveloper)
-        .map(w => ({ id: String(w.id), title: w.title, created: w.creationTime || '', path: (w.materials || []).map(m => pagePathFromUrl(m.link?.url || '')).find(p => p && kinds.get(p) === 'assessment') }))
+        .map(w => ({ id: String(w.id), courseId: String(courseId), title: w.title, created: w.creationTime || '', maxPoints: w.maxPoints, path: (w.materials || []).map(m => pagePathFromUrl(m.link?.url || '')).find(p => p && kinds.get(p) === 'assessment') }))
         .filter(w => w.path)
         .sort((a, b) => b.created.localeCompare(a.created));
       if (!gWorks.length) return say('This class has no assessments set from the hub yet.');
@@ -433,10 +475,21 @@ export function initHistory(deps) {
       ]);
       if (!res?.ok) return say('The trust\'s score history didn\'t answer. Try again in a minute.');
       if (!res.grades) return say(res.off ? 'Suggested grades are switched off for now.' : 'Not enough sittings of this test yet to suggest grades.');
-      const rows = gradeRows(files, res.grades);
+      // Sat before pages saved their mark on the file: the Classroom grade, named from the
+      // student's own evidence file (the hub can't read the class list's names).
+      let extra = [];
+      if ((dateOf(work.created) || '') < SCORES_ON_FILES_FROM) {
+        const subs = await deps.listAll(submissionsUrl(work.courseId, work.id, ',assignmentSubmission(attachments(driveFile(id)))'), 'studentSubmissions');
+        extra = classroomScores(subs, files, work.maxPoints);
+        await Promise.all(extra.map(async f => {
+          if (!f.id) return;
+          try { f.owners = (await deps.googleGet(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(f.id)}?fields=owners(displayName)`))?.owners; } catch (_) {}
+        }));
+      }
+      const rows = gradeRows(files.concat(extra), res.grades);
       if (!rows.length) return say('No scores saved for this assessment yet.');
       gBody.innerHTML = `<table class="grades-table"><thead><tr><th scope="col">Student</th><th scope="col">Score</th><th scope="col">Version</th><th scope="col">Suggested grade</th></tr></thead><tbody>${
-        rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.score}%</td><td>${r.version ? 'v' + esc(r.version) : '?'}</td><td class="grades-grade">${r.grade ?? '–'}</td></tr>`).join('')
+        rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.score}%${r.fromClassroom ? '*' : ''}</td><td>${r.version ? 'v' + esc(r.version) : '?'}</td><td class="grades-grade">${r.grade ?? '–'}</td></tr>`).join('')
       }</tbody></table><ul class="grades-notes">${gradeNotes(res.grades, rows).map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
     } catch (e) {
       console.info('Suggested grades unavailable', e);
