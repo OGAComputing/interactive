@@ -79,7 +79,7 @@ K.annotate({ title: 'Worked model: Harry Potter', pillar: 'info', img: img('harr
   prompt: 'Point at it → name it (object, costume, setting) → what genre does it say?',
   notes: 'Markers sit beside what they label. Model aloud: "I can see a pointed hat. That is a costume. A costume like that says fantasy." Do one, then let the class do the rest. This is Task 2: they place numbered pins on a film still and a poster.' });
 
-K.choice({ question: 'A poster shows a dusty street, a sheriff\'s badge and a horse outside a saloon. What is the badge?',
+K.choice({ title: 'What is the badge?', question: 'A poster shows a dusty street, a sheriff\'s badge and a horse outside a saloon. What is the badge?',
   options: ['The genre', 'The sector', 'Iconography', 'The audience'], answer: 'C',
   notes: 'Answer C: an object you can point at that tells you the genre (western). The genre is western; the sector is print (a poster). Anyone who said A has mixed up the sign with what it tells you.' });
 
@@ -129,7 +129,7 @@ K.annotate({ title: 'Your turn: spot the conventions', img: img('youtube_watch_p
 Then reveal one marker per click and ask who had it. Push for others: like and share buttons, the title under the video, the view count, comments below. They are conventions because every video page has them, so you know where to look before you have even read anything.
 Task 3 hides six real products and gives one convention at a time: they name the genre.` });
 
-K.choice({ question: 'Every new Pokémon game starts with you choosing one of three starter Pokémon. What is that?',
+K.choice({ title: 'Three starter Pokémon', question: 'Every new Pokémon game starts with you choosing one of three starter Pokémon. What is that?',
   options: ['A sector', 'A convention', 'An audience', 'A genre'], answer: 'B',
   notes: 'Answer B: something players expect every time, so a convention of Pokémon games. Not iconography either: it\'s something that happens, not an object you can point at.' });
 

@@ -63,7 +63,9 @@ async function placeTitles(file, rects, dashColours = []) {
 // Rule 3: every slide's title is different (screen readers and the Slides outline list slides by title). Slides that
 // share one get what tells them apart: their I do / We do / You do chip, else their section, else a number:
 // "Binary → denary: we do", "Your turn: 4 bits → hex", "Answers (2)".
-function uniqueTitles(pres, sectionOf = new WeakMap()) {
+// { number: false } leaves the last kind alone: Y10 students found "Which one? (1)" and "(2)" confusing (Nick,
+// 2026-12-01), so Y10 gives such slides titles of their own (choice({ title })) instead.
+function uniqueTitles(pres, sectionOf = new WeakMap(), { number = true } = {}) {
   const textOf = (o) => (Array.isArray(o.text) ? o.text.map((r) => r.text).join('') : String(o.text || ''));
   const groups = new Map();
   pres.slides.forEach((s) => {
@@ -81,7 +83,8 @@ function uniqueTitles(pres, sectionOf = new WeakMap()) {
     const distinct = (a) => a.every(Boolean) && new Set(a).size === a.length;
     const suffix = distinct(modes) ? modes.map((m) => ': ' + m.toLowerCase().replace(/^i /, 'I '))
       : distinct(secs) ? secs.map((v) => ': ' + (/^[A-Z][a-z]/.test(v) ? v[0].toLowerCase() + v.slice(1) : v))
-        : xs.map((_, i) => ` (${i + 1})`);
+        : number ? xs.map((_, i) => ` (${i + 1})`) : null;
+    if (!suffix) continue;
     xs.forEach(({ o }, i) => {
       if (Array.isArray(o.text)) o.text[o.text.length - 1].text += suffix[i];
       else o.text += suffix[i];

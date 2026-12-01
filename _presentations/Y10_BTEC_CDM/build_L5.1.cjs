@@ -65,7 +65,7 @@ const sFunc = K.keyTerm({ term: 'Character function', say: 'KA-rik-ter FUNK-shun
 K.isys(sFunc, { term: 'Character function', fact: 'a character\'s job', check: 'What do we call a character\'s job in a story?', reverse: 'What is a character function?',
   say: 'A character function is a character\'s job in the story: hero, villain, helper or mentor.' });
 
-K.choice({ question: 'How to Train Your Dragon (2025): Gobber runs dragon training, and teaches Hiccup how to face a dragon. What is Gobber\'s function?',
+K.choice({ title: "What is Gobber's job?", question: 'How to Train Your Dragon (2025): Gobber runs dragon training, and teaches Hiccup how to face a dragon. What is Gobber\'s function?',
   options: ['Hero', 'Villain', 'Helper', 'Mentor'], answer: 'D',
   notes: 'Answer D: he teaches the hero a skill, so he is the mentor. C is the slip: a helper goes along with the hero and helps; a mentor teaches or advises. Hiccup is the hero; Toothless, the dragon who flies with him, is the helper.' });
 
@@ -75,7 +75,7 @@ const sChar = K.keyTerm({ term: 'Characterisation', say: 'KA-rik-ter-eye-ZAY-shu
   img: img('shrek_2001.jpg'), imgLabel: 'Shrek (2001) key art · DreamWorks',
   notes: 'Spec B1: characterisation (direct and indirect; STEAL is from Pearson\'s Teacher Guide). Example on click. Ask: what does each clue tell us? Looks say "scary ogre"; the villagers think so too; but his actions show he is kinder than he looks. Thoughts: we only get them when a character narrates or talks to themselves, so films often leave them out. Task 2 asks which STEAL clue each sentence is.' });
 
-K.choice({ question: 'Beetlejuice Beetlejuice (2024): Beetlejuice wears a black-and-white striped suit, and his hair is wild and green. Which STEAL clue is that?',
+K.choice({ title: 'Which STEAL clue?', question: 'Beetlejuice Beetlejuice (2024): Beetlejuice wears a black-and-white striped suit, and his hair is wild and green. Which STEAL clue is that?',
   options: ['Speech', 'Looks', 'Actions', 'Effect on others'], answer: 'B',
   notes: 'Answer B: what he looks like. C is the slip: actions are what he does, not what he wears. Ask: what do the stripes and the green hair tell us about him? (messy, wild, not to be trusted)' });
 
@@ -134,7 +134,7 @@ const sMode = K.keyTerm({ term: 'Mode of address', say: 'MODE ov a-DRESS',
 K.isys(sMode, { term: 'Mode of address', fact: 'how it talks', check: 'What do we call how a product talks to its audience?', reverse: 'What does mode of address mean?',
   say: 'Mode of address is how it talks: formal or informal, and whether it talks straight to you.' });
 
-K.choice({ question: 'A YouTuber looks straight into the camera and says: "You won\'t believe what happens next!" Which is this?',
+K.choice({ title: 'The YouTuber', question: 'A YouTuber looks straight into the camera and says: "You won\'t believe what happens next!" Which is this?',
   options: ['Third person', 'Setting', 'Theme', 'Direct address'], answer: 'D',
   notes: 'Answer D: talking straight to "you", into the camera. A is the slip: the YouTuber is in the video, talking to us, not a narrator outside it. B and C are what and where, not how it talks.' });
 

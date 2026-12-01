@@ -108,7 +108,7 @@ K.compare({ title: 'Two more structures',
     ['So…', 'it ends where it began', 'your choices change what happens']],
   notes: 'One row per click. Circular: the ending comes back to the beginning (the same place, the same picture, the same words). Interactive: the audience makes choices that change the story; games, and some streaming shows. Interactive is also one of the three sectors from 1.1: an interactive product, the user makes choices.' });
 
-K.choice({ question: 'A film opens with the hero in hospital. Then it jumps back to show the morning of the accident. Which structure is it?',
+K.choice({ title: 'Which structure?', question: 'A film opens with the hero in hospital. Then it jumps back to show the morning of the accident. Which structure is it?',
   options: ['Linear', 'Circular', 'Non-linear', 'Interactive'], answer: 'C',
   notes: 'Answer C: the plot starts near the end of the story, then jumps back. A is the slip: the rest of the film may run in order, but starting at the end makes it non-linear. B would need the ending to come back to the beginning.' });
 
@@ -155,7 +155,7 @@ const sPyr = K.keyTerm({ term: 'Inverted pyramid', say: 'in-VUR-tid PIR-uh-mid',
 K.isys(sPyr, { term: 'Inverted pyramid', fact: 'most important first', check: 'What do we call a news story with the most important first?', reverse: 'How is an inverted pyramid ordered?',
   say: 'An inverted pyramid puts the most important first, so the reader gets the news straight away.' });
 
-K.choice({ question: 'A news story about a new Minecraft update. Which goes at the top?',
+K.choice({ title: 'Which goes at the top?', question: 'A news story about a new Minecraft update. Which goes at the top?',
   options: ['A new mob is in Minecraft from today', 'Minecraft first came out in 2011', 'The new mob lives deep in caves', 'An earlier update added the armadillo'], answer: 'A',
   notes: 'Answer A: what happened, and when. C is a detail (it goes next). B and D are background: true, but a reader could do without them, so they go at the bottom.' });
 

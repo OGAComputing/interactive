@@ -54,7 +54,7 @@ K.info({ title: 'Three questions about any situation', standfirst: 'Ask all thre
     ['Who with?', 'On your own, with family or friends, or with thousands of other fans.']],
   notes: 'One per click. These are the three boxes of the Warm-up, and the help panel in Task 1 has the same three questions. "When" includes the day: a film on Christmas Day, a final on a Saturday night.' });
 
-K.choice({ question: 'Mo and his dad watch every Arsenal match live on TV at home. For the cup final, they watch it live at Wembley. What has changed?',
+K.choice({ title: 'What has changed?', question: 'Mo and his dad watch every Arsenal match live on TV at home. For the cup final, they watch it live at Wembley. What has changed?',
   options: ['Where?', 'When?', 'Who with?'], answer: 'A',
   notes: 'Answer A: where. It is still live (when) and still with his dad (who with). Follow-up: and watching the final on catch-up the next day with his mates? (when and who with both change).' });
 
@@ -91,7 +91,7 @@ K.info({ title: 'Three ways to get involved', standfirst: 'Products give their a
   img: img('roblox.jpg'), imgLabel: 'Roblox',
   notes: 'Spec: interactive features, online voting, consumer-generated content (CGC). One per click. "Consumer" = the audience; "generated" = made. These are Task 3\'s three boxes.' });
 
-K.choice({ question: 'A BBC Bitesize quiz shows your score after every question. Which kind of involvement is it?',
+K.choice({ title: 'Which kind of involvement?', question: 'A BBC Bitesize quiz shows your score after every question. Which kind of involvement is it?',
   options: ['Online voting', 'Interactive features', 'Consumer-generated content'], answer: 'B',
   notes: 'Answer B: it responds to what you click. Not voting (your answers don\'t change the programme), not CGC (you didn\'t make the quiz).' });
 

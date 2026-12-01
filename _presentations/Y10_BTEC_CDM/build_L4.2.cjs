@@ -83,7 +83,7 @@ K.info({ title: 'Why do genres change?', standfirst: 'Producers change a genre o
     ['Something new gets talked about', 'A surprise gets shared, reviewed and remembered.']],
   notes: 'One per click. Link point 3 to audiences (2.2) and point 4 to producers\' aims (1.3). Ask after point 3: who would want to watch Ghostbusters? (horror fans AND comedy fans, including families who don\'t like full horror).' });
 
-K.choice({ question: 'Lilo & Stitch (2025): a family comedy about a girl whose best friend is an alien who crash-landed in Hawaii. What is it?',
+K.choice({ title: 'Sub-genre or hybrid?', question: 'Lilo & Stitch (2025): a family comedy about a girl whose best friend is an alien who crash-landed in Hawaii. What is it?',
   options: ['A sub-genre of science fiction', 'A hybrid of horror and sitcom', 'A sub-genre of family comedy', 'A hybrid of comedy and science fiction'], answer: 'D',
   notes: 'Answer D: the jokes and family story of comedy, and the alien and spaceship of science fiction, so two genres mixed. C is the slip to listen for: it IS a comedy, but the alien comes from another genre. Task 1 asks this about six real products.' });
 
@@ -133,7 +133,7 @@ K.clip({ title: 'Clip 3: Untitled Goose Game', from: '0:00', to: 'end', where: '
   questions: ['What genre is Untitled Goose Game?', 'What do you expect from a stealth game?'],
   notes: 'Drive clip "Untitled Goose Game - trailer clip.mp4" (44 s, no words). A stealth game: you sneak and hide so nobody sees you, you tick off goals, and you usually play a spy or a hero. Leave what the goose does to Task 3.' });
 
-K.choice({ question: 'In most police films the hero cop is big and tough. In Zootropolis the hero cop is a small rabbit everyone says is too weak. What is that?',
+K.choice({ title: 'The rabbit cop', question: 'In most police films the hero cop is big and tough. In Zootropolis the hero cop is a small rabbit everyone says is too weak. What is that?',
   options: ['Subverting a convention', 'Repeating a convention', 'A new sub-genre', 'A new hybrid'], answer: 'A',
   notes: 'Answer A: the film does the opposite of what we expect from a police hero, on purpose. B would be a big, tough cop. C and D are about the genre itself splitting or mixing, not about one convention.' });
 

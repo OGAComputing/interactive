@@ -8,7 +8,7 @@
 // (Select and Mask, building on 3.2's Object Selection tool and layer mask).
 // The page's own examples (Gaston, Lady Tremaine, Sheldon, Doofenshmirtz, Peach, the nine sort cards, FIFA 23) are not
 // worked through here, so no slide gives a task's answer away. Worked models: Bluey (representation), Disney princesses
-// and Frozen (stereotype), Marvel's leads (under-representation), The Lion King's hyenas (misrepresentation).
+// and Frozen (stereotype), Marvel's leads and Black Panther (under-representation), The Lion King's hyenas (misrepresentation).
 // Positive and negative representations, positioning and identification are 5.3.
 //
 //   node build_L5.2.cjs   → L5.2_Who_Gets_Shown.pptx
@@ -70,11 +70,11 @@ const sSter = K.keyTerm({ term: 'Stereotype', say: 'STEH-ree-oh-type',
 K.isys(sSter, { term: 'Stereotype', fact: 'a fixed, simple idea', check: 'What do we call a fixed, simple idea about a whole group?', reverse: 'What is a stereotype?',
   say: 'A stereotype is a fixed, simple idea about a whole group.' });
 
-K.turnTalk({ lead: 'People say stereotypes are "only films". The spec asks about their consequences: what they do to real people.',
+K.turnTalk({ lead: 'People say stereotypes are "only films". But what do they do to the real people watching?',
   prompt: 'If film after film shows the girl waiting to be saved, what might a young girl watching start to believe?',
   notes: 'Listen for: that girls don\'t do the saving; that she should wait; that the exciting jobs are for boys. Then: what might a boy believe? The same works for any group: if gamers are always shown as lonely boys, girls who game feel they don\'t belong. Task 1 ends with two questions on real consequences (a LEGO survey and the "draw a scientist" studies).' });
 
-K.choice({ question: 'Which of these is a stereotype?',
+K.choice({ title: 'Stereotype or not?', question: 'Which of these is a stereotype?',
   options: ['Gru in Despicable Me adopts three girls', 'Our school\'s netball team won the league', 'In adverts, it\'s always mum who cleans', 'My nan plays football every Sunday'], answer: 'C',
   notes: 'Answer C: a whole group (mums), the same simple idea, repeated in advert after advert. A, B and D are about one character, one team or one person: true or not, they say nothing about everyone in a group. D even breaks a stereotype. The Warm-up sorts sentences in the same way.' });
 
@@ -97,7 +97,7 @@ K.info({ title: 'Who were these made for?', standfirst: 'Two everyday products. 
 const sUnder = K.keyTerm({ term: 'Under-representation', say: 'UN-der rep-ri-zen-TAY-shun',
   definition: 'Shown too little: a group left out, or shown much less than in real life.',
   example: 'Marvel\'s first 17 films (2008–2017) all had a white man in the lead. Black Panther (2018) was the first with a Black lead, and Captain Marvel (2019) the first led by a woman.',
-  img: img('avengers_infinity_war_2018.jpg'), imgLabel: 'Avengers: Infinity War (2018) poster · Marvel Studios',
+  img: img('black_panther_2018.jpg'), imgLabel: 'Black Panther (2018) poster · Marvel Studios',
   notes: 'Teacher Guide B1: under-representation (the MTP names it for this lesson). Example on click. Ask: who was in those films, just not in the lead? (women and Black characters were sidekicks and helpers, from 5.1) Under-representation is about who is missing, or how rarely they get the big parts. Task 3 sorts it from stereotypes and misrepresentation; Task 4 uses the word.' });
 K.isys(sUnder, { term: 'Under-representation', fact: 'shown too little', check: 'What do we call it when a group is shown too little?', reverse: 'What does under-representation mean?',
   say: 'Under-representation is when a group is shown too little, or left out.' });
@@ -108,7 +108,7 @@ K.keyTerm({ term: 'Misrepresentation', say: 'MISS-rep-ri-zen-TAY-shun',
   img: img('the_lion_king_1994.jpg'), imgLabel: 'The Lion King (1994) poster · Walt Disney Feature Animation',
   notes: 'Teacher Guide B1: misrepresentation. Example on click. The difference from under-representation: there, a group is missing; here, it is there but shown wrongly. The difference from a stereotype: a stereotype is a simple idea repeated about a whole group; a misrepresentation is shown as false, often by one product. They can overlap: ask which fits best.' });
 
-K.choice({ question: 'A newspaper headline says a whole school "rioted". The video shows two pupils arguing at the gate. Which is it?',
+K.choice({ title: 'Which kind is it?', question: 'A newspaper headline says a whole school "rioted". The video shows two pupils arguing at the gate. Which is it?',
   options: ['Stereotype', 'Misrepresentation', 'Under-representation'], answer: 'B',
   notes: 'Answer B: the event is shown as something it wasn\'t (two pupils, not a riot). A is the slip: no whole group is shown the same way again and again; this is one false story. C: nobody is missing. Task 3 has nine real cases like this.' });
 

@@ -78,7 +78,7 @@ K.info({ title: 'What really happened', standfirst: 'Researchers later checked t
   img: img('war_of_the_worlds_nyt_1938.jpg'), imgLabel: 'The New York Times, 31 October 1938 (cropped)',
   notes: 'One per click. The point to land: listeners did NOT all react the same way, so they were not one passive audience. The ones who checked another station were being an active audience (3.1). Why would the newspapers make it sound bigger? Leave that hanging: it is the ★ challenge.' });
 
-K.choice({ question: 'A news report says one TikTok trend made thousands of teenagers copy it. What kind of audience does the report think teenagers are?',
+K.choice({ title: 'Which kind of audience?', question: 'A news report says one TikTok trend made thousands of teenagers copy it. What kind of audience does the report think teenagers are?',
   options: ['An active audience', 'A secondary audience', 'A passive audience'], answer: 'C',
   notes: 'Answer C: it says the message went in and they all copied it, so it treats them as passive. Ask: did EVERY teenager who saw it copy it? That is the War of the Worlds question again.' });
 
@@ -110,7 +110,7 @@ K.isys(sReads, { term: 'Oppositional reading', fact: 'rejects the message',
   check: 'Which reading rejects the message?', reverse: 'What does an oppositional reading do?',
   say: 'An oppositional reading rejects the message.' });
 
-K.choice({ question: 'Grace watches the Wicked: For Good trailer: "The songs look amazing, but I\'m not paying £12 to see it at the cinema." Which reading?',
+K.choice({ title: 'Which reading?', question: 'Grace watches the Wicked: For Good trailer: "The songs look amazing, but I\'m not paying £12 to see it at the cinema." Which reading?',
   options: ['Preferred', 'Negotiated', 'Oppositional'], answer: 'B',
   notes: 'Answer B: she accepts part of the message (the songs look amazing) but not all of it (go and see it at the cinema). The "but" is the clue.' });
 

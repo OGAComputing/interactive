@@ -337,7 +337,7 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
       const r = at(reveal, i + 1);
       rule(s, lx, y, lw, P.rule, 1.25, r);
       text(s, String(i + 1), { x: lx, y: y + 0.08, w: 0.45, h: 0.5, fontFace: HEAD, fontSize: 28, color: P.red, ...r });
-      text(s, [{ text: m.label + '\n', options: { bold: true, fontSize: 19 } }, { text: m.note || '', options: { fontSize: 18, color: P.grey } }],
+      text(s, [{ text: m.label + '\n', options: { bold: true, fontSize: 19 } }, { text: m.note || '', options: { fontSize: 18, color: P.ink } }],
         { x: lx + 0.5, y: y + 0.1, w: lw - 0.5, h: lh - 0.15, ...r });
     });
   }
@@ -398,12 +398,13 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   // Hinge question: 2–4 lettered options. Students show A/B/C on fingers or whiteboards.
   // `answer` is the right letter. Students noticed the answer was nearly always A (2026-11-19), so vary where the
   // right option sits: hinge-answers.test.js checks the spread across the course. The notes' "Answer X" must match.
-  function choice({ question, options, answer, pillar = 'feedback', notes: n }) {
+  // title: what this hinge is about, in a few words ("Stereotype or not?"), so two hinges in a deck don't share a title.
+  function choice({ title: t = 'Which one?', question, options, answer, pillar = 'feedback', notes: n }) {
     const letters = 'ABCD'.slice(0, options.length);
     if (!answer || !letters.includes(answer)) throw new Error(`choice "${question}": answer must be one of ${letters.split('').join('/')}`);
     const said = /\bAnswer ([A-D])\b/.exec(n || '');
     if (said && said[1] !== answer) throw new Error(`choice "${question}": answer is ${answer} but the notes say Answer ${said[1]}`);
-    const s = newSlide('C1_PAPER', 'Content', 'Which one?');
+    const s = newSlide('C1_PAPER', 'Content', t);
     text(s, question, { x: M, y: 1.8, w: CW, h: 1.3, fontFace: HEAD, fontSize: 32, valign: 'middle', fit: 'shrink' });
     const gap = 0.3, ow = (CW - gap * (options.length - 1)) / options.length;
     options.forEach((o, i) => {
@@ -436,12 +437,13 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   }
   // Turn & Talk: one question in big type, then think → partner A → partner B. Optional image.
   // The question is the thing to look at, so it is a headline, not a standfirst. Context the students
-  // need first ("The Jaws poster is print…") goes in lead, in Lora italic above it.
+  // need first ("The Jaws poster is print…") goes in lead, in upright Lora above it, in ink: students must read it
+  // (it was grey, and read as a side note: Nick, 2026-12-01).
   function turnTalk({ title: t = 'Turn & Talk', lead, prompt, steps = ['Think on your own: 30 seconds', 'Partner A answers. B listens.', 'B adds one thing or disagrees, with a reason.'],
     img, imgLabel, mins = 3, reveal = true, notes: n }) {
     const s = newSlide('C1_PAPER', 'Content', t);
     const tw = img || imgLabel ? 7.0 : CW;
-    if (lead) text(s, lead, { x: M, y: 1.7, w: tw, h: 0.75, fontFace: QUOTE, fontSize: 20, color: P.grey, valign: 'top' });
+    if (lead) text(s, lead, { x: M, y: 1.7, w: tw, h: 0.75, fontFace: QUOTE, fontSize: 20, color: P.ink, valign: 'top' });
     const py = lead ? 2.6 : 1.75, ph = 3.75 - py;
     text(s, prompt, { x: M, y: py, w: tw, h: ph, fontFace: HEAD, fontSize: 40, valign: 'middle', fit: 'shrink' });
     steps.forEach((st, i) => {
@@ -486,7 +488,7 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   function modelAnswer({ title: t, question, parts, key, notes: n }) {
     const s = newSlide('C1_PAPER', 'Feedback', t);
     const colors = [P.red, '1F5FAD', '276B43'];   // each reaches 4.5:1 on paper
-    text(s, question, { x: M, y: 1.75, w: CW, h: 0.8, fontSize: 19, bold: true, color: P.grey });
+    text(s, question, { x: M, y: 1.75, w: CW, h: 0.8, fontSize: 19, bold: true, color: P.ink });
     box(s, { x: M, y: 2.6, w: 8.6, h: 4.15, fill: P.white, line: P.rule, lw: 1.5 });
     text(s, parts.map(([r, t2]) => ({ text: t2 + ' ', options: { color: colors[key.indexOf(r)], bold: r === key[0] } })),
       { x: M + 0.35, y: 2.85, w: 7.9, h: 3.7, fontFace: QUOTE, fontSize: 21, lineSpacingMultiple: 1.15 });
@@ -548,7 +550,7 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
 
   async function write(out) {
     ISYS.finish({ template });
-    uniqueTitles(pres);
+    uniqueTitles(pres, undefined, { number: false });
     fs.writeFileSync(out, await isysLib.numberFromZero(await addReveals(await pres.write({ outputType: 'nodebuffer' }))));
     await placeTitles(out, titleAt, ['276B43']);   // Rule 1: the green outline (a model answer's "aim") is dashed
     console.log(`Wrote ${out} (${slideNo} slides)`);
