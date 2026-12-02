@@ -113,6 +113,24 @@ test('every code question: starter scores 0, model answer scores full marks', as
   }
 });
 
+// Runs start fresh (fresh: true): score made in 3.3 must not be found in 3.4, where only points exists.
+test('a name from another task gives a NameError, as in real Python', async ({ page }) => {
+  test.setTimeout(120000);
+  await openWith(page, { seed: SEED, tab: tabOf('s_easy') });
+  await waitForPython(page);
+  await setCode(page, 'ed_s_easy', MODELS.s_easy);
+  await page.click('#check_s_easy');
+  await expect(page.locator('#fb_s_easy')).toHaveClass(/correct/, { timeout: 30000 });
+  const wrong = 'points = int(input("Points? "))\nif score >= 100:\n    print("Gold")\nelif score >= 50:\n    print("Silver")\nelse:\n    print("Bronze")';
+  await setCode(page, 'ed_s_write', wrong);
+  await page.click('#check_s_write');
+  await expect(page.locator('#fb_s_write')).toContainText('NameError', { timeout: 30000 });
+  await page.click('[data-run="ed_s_write"]');
+  await page.keyboard.type('120');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#card_s_write')).toContainText("name 'score' is not defined", { timeout: 30000 });
+});
+
 test('the bonus is locked until every core code question has full marks', async ({ page }) => {
   const core = ITEMS.filter(i => !i.bonus && ['fix', 'reqs'].includes(i.kind));
   const pts = Object.fromEntries(core.map(i => [i.id, itemMax(i, SEED)]));

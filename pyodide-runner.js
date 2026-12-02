@@ -161,6 +161,13 @@ const MAX_TRACE_STEPS = 150;
 //                       and where it starts in `stdout`. Used by the editor's
 //                       step-through replay; see MAX_TRACE_STEPS.
 //   timeLimitMs       — see DEFAULT_TIME_LIMIT_MS.
+//   fresh             — forget every variable, function and import left by
+//                       earlier runs first, as real Python does when a program
+//                       starts. Without it a name the code never made (score
+//                       where it made points, Name where it made name) can
+//                       still hold a value from another task, and no NameError
+//                       is given. Off by default: some pages may rely on
+//                       globals persisting between runs.
 export async function runPython(code, {
   inputs = [],
   onInputsExhausted = 'zero',
@@ -168,6 +175,7 @@ export async function runPython(code, {
   timeLimitMs = DEFAULT_TIME_LIMIT_MS,
   trackVars = false,
   traceLines = false,
+  fresh = false,
 } = {}) {
   if (!_loading) _loading = _init();
   await _loading;
@@ -322,9 +330,22 @@ export async function runPython(code, {
     `    globals().pop(_n, None)\n` +
     (trackVars ? trackPreamble : '') +
     `_ast.fix_missing_locations(_rq_tree)\n` +
-    (traceLines ? traceExec : `exec(compile(_rq_tree, '<student>', 'exec'), globals())\n`);
+    // Remember every name the student's code adds (in _rq_user), so a fresh
+    // run can forget them without touching other helpers' imports
+    // (code-editor's analyser keeps tokenize, html, … here).
+    `_rq_before = set(globals())\n` +
+    `try:\n` +
+    (traceLines ? traceExec : `exec(compile(_rq_tree, '<student>', 'exec'), globals())\n`)
+      .replace(/^(?=.)/gm, '    ') +
+    `finally:\n` +
+    `    _rq_user = globals().get('_rq_user', set()) | {_k for _k in globals() if _k not in _rq_before and not _k.startswith('_')}\n`;
 
-  const preamble = resetPreamble + inputsPreamble + seedPreamble + guardPreamble;
+  // fresh: forget what earlier student runs made (the runner's own names start with _).
+  const freshPreamble = fresh
+    ? `for _n in globals().get('_rq_user', ()): globals().pop(_n, None)\n_rq_user = set()\n`
+    : '';
+
+  const preamble = resetPreamble + freshPreamble + inputsPreamble + seedPreamble + guardPreamble;
   const stdout = () => out.length ? out.join('\n') + '\n' : '';
 
   let result;

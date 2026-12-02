@@ -957,7 +957,7 @@ async function runTests(code, tests) {
   const runs = [];
   if (usesTurtle(code)) await turtleReady;
   for (const inputs of tests) {
-    const run = { ...(await runPython(code, { inputs, onInputsExhausted: 'error' })), inputs };
+    const run = { ...(await runPython(code, { inputs, onInputsExhausted: 'error', fresh: true })), inputs };
     if (usesTurtle(code)) run.drawing = readDrawing();
     runs.push(run);
   }
@@ -1131,7 +1131,7 @@ showTab(Number.isInteger(S.tab) && S.tab >= START ? Math.min(S.tab, REVIEW) : ST
 
 // 💡 Get help is on, as in the Y8 assessment at the teacher's request: it explains what a Python
 // error means, never how to meet a requirement. No step-through, no memory view.
-setupEditors('.checker-textarea', { errorHints: true });
+setupEditors('.checker-textarea', { errorHints: true, fresh: true });
 ITEMS.filter(it => V[it.id].turtle).forEach(it => attachTurtle($('#ed_' + it.id), { title: 'Beacon display', look: 'space' }));
 
 preload()
