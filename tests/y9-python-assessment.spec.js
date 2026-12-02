@@ -113,7 +113,7 @@ test('every code question: starter scores 0, model answer scores full marks', as
   }
 });
 
-// Runs start fresh (fresh: true): score made in 3.3 must not be found in 3.4, where only points exists.
+// Runs start fresh (runPython default): score made in 3.3 must not be found in 3.4, where only points exists.
 test('a name from another task gives a NameError, as in real Python', async ({ page }) => {
   test.setTimeout(120000);
   await openWith(page, { seed: SEED, tab: tabOf('s_easy') });

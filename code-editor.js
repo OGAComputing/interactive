@@ -599,7 +599,6 @@ const _uiTimers = new Map(); // textarea → debounce for fast UI tasks
 
 // ── Just-in-time error helper state ─────────────────────────────────────────────
 const _errHintsOn   = new Set(); // textareas opted into friendly error help
-const _freshOn      = new Set(); // textareas whose runs forget earlier runs' variables
 const _errHelperMap = new Map(); // textarea → .error-helper element
 const _errHelpBtnMap = new Map(); // textarea → "Get help" button shown after a failed run
 
@@ -1089,7 +1088,7 @@ async function _runLive(ta) {
   const trackVars = _memEnabled(ta);
   if (trackVars) _renderMemory(ta, null);   // a fresh run starts with empty memory
   for (;;) {
-    const r = await runPython(ta.value, { inputs: answers, onInputsExhausted: 'ask', seed, trackVars, fresh: _freshOn.has(ta) });
+    const r = await runPython(ta.value, { inputs: answers, onInputsExhausted: 'ask', seed, trackVars });
     // A newer Run click owns the output panel now.
     if (_liveRuns.get(ta) !== token) return { ok: true, output: '', cancelled: true };
     if (!r.needsInput) {
@@ -1376,7 +1375,6 @@ async function _runStepped(ta, inputs, manual = false) {
     _stepStatus(ta, '▶ Running…');
     const r = await runPython(code, {
       inputs: answers, onInputsExhausted: live ? 'ask' : 'zero', seed, trackVars, traceLines: true,
-      fresh: _freshOn.has(ta),
     });
     if (_stepRuns.get(ta) !== run) return cancelled;
     // Preset answers are typed in for the student; their own live answers aren't.
@@ -1436,7 +1434,7 @@ export async function runCode(ta, { inputs = null, manual = false } = {}) {
   if (resolvedInputs === null) return { ok: true, output: '', cancelled: true };
 
   const trackVars = _memEnabled(ta);
-  const r = await runPython(ta.value, { inputs: resolvedInputs, trackVars, fresh: _freshOn.has(ta) });
+  const r = await runPython(ta.value, { inputs: resolvedInputs, trackVars });
   if (trackVars) { _renderMemory(ta, null); _renderMemory(ta, r.vars); }
 
   const panel = _outputMap.get(ta);
@@ -1486,9 +1484,6 @@ export async function runCode(ta, { inputs = null, manual = false } = {}) {
  *   runCode() replay the run line by line, STEP_MS per line, lighting the line
  *   that is running and printing its output as it goes (with a Skip button).
  *   `?step=off` / `?step=on` in the page URL overrides both.
- *   Pass `{fresh: true}` to start every run with no variables from earlier
- *   runs (see runPython's `fresh`), so a misspelt or wrong name gives a
- *   NameError instead of a value left by another task. On for assessments.
  */
 export function setupEditors(selector = '.checker-textarea', opts = {}) {
   _injectStyles();
@@ -1497,7 +1492,6 @@ export function setupEditors(selector = '.checker-textarea', opts = {}) {
     if (ta.dataset.editorInitialized) return;
     ta.dataset.editorInitialized = "true";
     if (opts.errorHints) _errHintsOn.add(ta);
-    if (opts.fresh) _freshOn.add(ta);
 
     // ── Build DOM structure ────────────────────────────────────────────────
     const wrap = document.createElement('div');

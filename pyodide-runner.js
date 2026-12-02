@@ -161,13 +161,14 @@ const MAX_TRACE_STEPS = 150;
 //                       and where it starts in `stdout`. Used by the editor's
 //                       step-through replay; see MAX_TRACE_STEPS.
 //   timeLimitMs       — see DEFAULT_TIME_LIMIT_MS.
-//   fresh             — forget every variable, function and import left by
-//                       earlier runs first, as real Python does when a program
-//                       starts. Without it a name the code never made (score
-//                       where it made points, Name where it made name) can
-//                       still hold a value from another task, and no NameError
-//                       is given. Off by default: some pages may rely on
-//                       globals persisting between runs.
+//   fresh             — (default true) forget every variable, function and
+//                       import earlier student code made, as real Python does
+//                       when a program starts. Otherwise a name this code never
+//                       made (score where it made points, Name where it made
+//                       name) could still hold a value from another task or an
+//                       earlier run, and no NameError would be given. Names
+//                       starting with _ (the runner's, pseudocode's _psc_writes)
+//                       are kept. Pass false only to build on an earlier run.
 export async function runPython(code, {
   inputs = [],
   onInputsExhausted = 'zero',
@@ -175,7 +176,7 @@ export async function runPython(code, {
   timeLimitMs = DEFAULT_TIME_LIMIT_MS,
   trackVars = false,
   traceLines = false,
-  fresh = false,
+  fresh = true,
 } = {}) {
   if (!_loading) _loading = _init();
   await _loading;
