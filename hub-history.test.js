@@ -4,7 +4,7 @@ import {
   pagePathFromUrl, yearOf, dateOf, academicYearOf, schoolFromEmail, bestScores, shuffle,
   buildSnapshot, unacknowledged, mergeAnswers, readAnswers, kindsByPath, isOptedIn, setOptIn,
   contribute, makePost, jwtClaims, idTokenUsable, SCHOOLS, takesPart, BATCH, COLLECTOR_URL,
-  gradeFor, gradeRows, gradeNotes, GRADES_FIRM_N, classroomScores, SCORES_ON_FILES_FROM,
+  gradeFor, gradeRows, gradeConfidence, gradeMethod, gradesCsv, surnameKey, GRADES_FIRM_N, GRADES_HIGH_N, classroomScores, SCORES_ON_FILES_FROM,
 } from './hub-history.js';
 
 const memoryStorage = () => {
@@ -335,10 +335,10 @@ describe('suggested grades', () => {
       named('s3', 15, 'Ben Cole', { ogaLver: '9' }),       // a version with no cut-offs
       { appProperties: { ogaSub: 's4' } },                 // no score yet
     ], answer());
-    expect(rows).toEqual([
+    expect(rows).toEqual([                                 // by surname
+      { name: 'Zara Ali', score: 72, version: '5', grade: '5' },
       { name: 'Adam Brown', score: 72, version: '2', grade: '7' },
       { name: 'Ben Cole', score: 15, version: '9', grade: null },
-      { name: 'Zara Ali', score: 72, version: '5', grade: '5' },
     ]);
   });
 
@@ -348,19 +348,85 @@ describe('suggested grades', () => {
     expect(gradeRows([named('s1', 55, 'A B')], answer({ tagged: null }))[0].grade).toBeNull();
   });
 
-  it('says what the grades rest on, and how far to trust them', () => {
-    const rows = gradeRows([named('s1', 72, 'A', { ogaLver: '5' }), named('s2', 50, 'B')], answer());
-    const notes = gradeNotes(answer(), rows).join(' ');
-    expect(notes).toMatch(/104 sittings/);
-    expect(notes).toMatch(new RegExp(`Fewer than ${GRADES_FIRM_N}`));
-    expect(notes).toMatch(/one class/);
-    expect(notes).toMatch(/v5: no classwork/);
-    expect(notes).toMatch(/England, age 16/);
-    expect(notes).toMatch(/your judgement/);
-    expect(gradeNotes(answer({ n: 400 }), []).join(' ')).not.toMatch(/Fewer than/);
-    expect(gradeNotes(null, rows)).toEqual([]);
-    expect(notes).toMatch(/each page's own mark/);
-    expect(notes).not.toMatch(/Classroom grade/);
+  it('sorts by surname, then first name', () => {
+    expect(surnameKey('Zara Ali')).toBe('ali zara');
+    expect(surnameKey('Cher')).toBe('cher');
+    const names = gradeRows([named('a', 50, 'Tom Smith'), named('b', 50, 'amy smith'), named('c', 50, 'Zed Adams')], answer()).map(r => r.name);
+    expect(names).toEqual(['Zed Adams', 'amy smith', 'Tom Smith']);
+  });
+
+  it('rates the class by how far to trust its grades, sample size first', () => {
+    const many = { cuts, nVersion: 120, classes: 4, shift: 0, anchored: true };
+    const rows = [named('s1', 72, 'A', { ogaLver: '2' }), named('s2', 50, 'B', { ogaLver: '2' })];
+    // 104 sittings: low, whatever else
+    const low = gradeConfidence(answer(), gradeRows(rows, answer()));
+    expect(low.level).toBe('Low');
+    expect(low.why.join(' ')).toMatch(new RegExp(`Only 104 .*${GRADES_FIRM_N}\\+ for medium`));
+    expect(low.rows.every(r => r.flag === null)).toBe(true);
+    // enough sittings, every version sat by several classes: high
+    const big = answer({ n: GRADES_HIGH_N, versions: { 2: many } });
+    expect(gradeConfidence(big, gradeRows(rows, big))).toMatchObject({ level: 'High' });
+    // in between, or a version sat by one class: medium
+    const mid = answer({ n: 200, versions: { 2: many } });
+    expect(gradeConfidence(mid, gradeRows(rows, mid)).level).toBe('Medium');
+    const oneClass = answer({ n: 400, versions: { 2: { ...many, classes: 1 } } });
+    const c = gradeConfidence(oneClass, gradeRows(rows, oneClass));
+    expect(c.level).toBe('Medium');
+    expect(c.why.join(' ')).toMatch(/one class only/);
+    expect(gradeConfidence(null, rows)).toMatchObject({ level: null, why: [] });
+  });
+
+  it('marks with * each student rated differently from the class, saying why', () => {
+    const many = { cuts, nVersion: 120, classes: 4, shift: 0, anchored: true };
+    const a = answer({ n: 400, versions: { 2: many, 5: { ...many, anchored: false }, 7: { ...many, nVersion: 8 } } });
+    const fromClassroom = { ...classroomScores([{ id: 'x1', assignedGrade: 36 }], [], 50)[0], owners: [{ displayName: 'Cara Dean' }] };
+    const rows = gradeRows([
+      named('s1', 72, 'Amy One', { ogaLver: '2' }), named('s2', 60, 'Bo Two', { ogaLver: '2' }), named('s3', 55, 'Cy Three', { ogaLver: '2' }),
+      named('s4', 72, 'Di Four', { ogaLver: '5' }),          // no classwork for that class
+      named('s5', 72, 'Ed Five', { ogaLver: '7' }),          // a version few have sat
+      named('s6', 72, 'Fay Six', { ogaLver: '9' }),          // a version with no cut-offs
+      fromClassroom,                                         // version 2 via the tag, Classroom grade
+    ], a);
+    const c = gradeConfidence(a, rows);
+    expect(c.level).toBe('High');
+    const by = Object.fromEntries(c.rows.map(r => [r.name, r]));
+    expect(by['Amy One']).toMatchObject({ confidence: 'High', flag: null });
+    expect(by['Di Four'].confidence).toBe('Low');
+    expect(by['Di Four'].flag).toMatch(/^Low confidence: .*no classwork/);
+    expect(by['Ed Five'].flag).toMatch(/Only 8 students have sat their version/);
+    expect(by['Fay Six']).toMatchObject({ confidence: null, grade: null });
+    expect(by['Fay Six'].flag).toMatch(/^No grade/);
+    expect(by['Cara Dean'].flag).toMatch(/^Medium confidence: .*Classroom grade/);
+    // A student rated above the class says the class's reasons don't apply to them.
+    const mostlyLow = answer({ n: 400, versions: { 2: { ...many, anchored: false }, 5: many } });
+    const up = gradeConfidence(mostlyLow, gradeRows([named('s1', 72, 'A', { ogaLver: '2' }), named('s2', 60, 'B', { ogaLver: '2' }), named('s3', 60, 'C', { ogaLver: '5' })], mostlyLow));
+    expect(up.level).toBe('Low');
+    expect(up.rows.find(r => r.name === 'C').flag).toMatch(/^High confidence: what lowers the rest/);
+  });
+
+  it('explains the method, naming the classwork and its weights', () => {
+    const a = answer({ anchors: [{ work: 'Y9/Python/L2.html', n: 75 }, { work: 'Y9/Python/L3.html', n: 25 }], anchorWeight: 0.6 });
+    const m = gradeMethod(a, 'Python Assessment', p => ({ 'Y9/Python/L2.html': 'Choices' }[p] || p));
+    expect(m.classwork).toEqual([{ title: 'Choices', n: 75, share: 75 }, { title: 'Y9/Python/L3.html', n: 25, share: 25 }]);
+    const text = m.steps.join(' ');
+    expect(text).toMatch(/Python Assessment is the only score/);
+    expect(text).toMatch(/104 students/);
+    expect(text).toMatch(/60% strength/);
+    expect(text).toMatch(/England, age 16/);
+    expect(gradeMethod(answer(), 'T').classwork).toBeNull();                 // an older collector: not told which
+    expect(gradeMethod(answer({ anchors: [] }), 'T').steps.join(' ')).toMatch(/taken to be average/);
+    expect(gradeMethod(null, 'T')).toEqual({ steps: [], classwork: null });
+  });
+
+  it('downloads as CSV that a spreadsheet reads safely', () => {
+    const csv = gradesCsv([
+      { name: 'Zara Ali', score: 72, grade: '7', confidence: 'High', flag: null },
+      { name: '=HYPERLINK("x")', score: 40, grade: null, confidence: null, flag: 'No grade: it, "quoted"' },
+    ]);
+    expect(csv.startsWith('﻿Student,Score (%),Suggested grade,Confidence,Note\r\n')).toBe(true);
+    expect(csv).toContain('Zara Ali,72,7,High,\r\n');
+    expect(csv).toContain(`"'=HYPERLINK(""x"")",40,,,`);
+    expect(csv).toContain(`"No grade: it, ""quoted""` + '"');
   });
 
   it('turns Classroom grades into scores only for submissions with no score on a file', () => {
@@ -386,13 +452,9 @@ describe('suggested grades', () => {
     const fromClassroom = { ...classroomScores([{ id: 'x1', assignedGrade: 36 }], [], 50)[0], owners: [{ displayName: 'Cara Dean' }] };
     const rows = gradeRows([named('s1', 72, 'Zara Ali', { ogaLver: '2' }), fromClassroom], answer());
     expect(rows).toEqual([
-      { name: 'Cara Dean', score: 72, version: '2', grade: '7', fromClassroom: true },
       { name: 'Zara Ali', score: 72, version: '2', grade: '7' },
+      { name: 'Cara Dean', score: 72, version: '2', grade: '7', fromClassroom: true },
     ]);
-    const notes = gradeNotes(answer(), rows).join(' ');
-    expect(notes).toMatch(/\* The Classroom grade/);
-    expect(notes).toMatch(/changed by hand counts/);
-    expect(notes).toMatch(/your judgement/);
   });
 });
 

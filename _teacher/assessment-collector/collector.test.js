@@ -361,6 +361,7 @@ describe('suggested grades (Phase 4)', () => {
     const g = byVersion([...klass('1', '1', spread, spread), ...klass('2', '2', spread.map(s => s - 10), spread)]);
     expect(g['1'].shift).toBe(0);
     expect(g['1'].anchored).toBe(true);
+    expect(g['1'].anchors).toEqual([{ work: CW, n: 60 }]);   // both classes' classwork on that page
     g['2'].cuts.forEach((c, i) => { if (c !== null && g['1'].cuts[i] !== null) expect(g['1'].cuts[i] - c).toBe(10); });
   });
 
@@ -404,6 +405,9 @@ describe('suggested grades (Phase 4)', () => {
       5: { cuts: [null, 95, 85, 70, 55, 45, 35, 25, 15], nVersion: 29, classes: 1, shift: 0, anchored: false },
     } });
     expect(plain(gradesFor(grades, [], W, '999', 'GCSE')).tagged).toBeNull();
+    // With the classwork compared (a newer Grades tab) and how strongly it counts.
+    const withAnchors = grades.map(g => ({ ...g, anchors: [{ work: CW, n: '60' }] }));
+    expect(plain(gradesFor(withAnchors, [], W, '222', 'GCSE', 0.6))).toMatchObject({ anchors: [{ work: CW, n: 60 }], anchorWeight: 0.6 });
     expect(gradesFor(grades, [], 'Y9/Nothing.html', '222', 'GCSE')).toBeNull();
   });
 

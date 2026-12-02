@@ -32,7 +32,8 @@
  *      this alone: script property BANDS_OFF = 1.
  *   9. Suggested grades: { ask: 'grades', work, workId } → for each version of that test, the
  *      score needed for GCSE-style grades 9..1 (from CONFIG.minGradeGroup sittings, versions
- *      of 5+), the counts behind them, and the version the Versions tab gives that assignment.
+ *      of 5+), the counts behind them, the version the Versions tab gives that assignment, and
+ *      the unit's classwork pages compared (with how many scores each) and how strongly.
  *      No scores, no classes, no school. The hub puts names to grades in the teacher's browser.
  *      Any signed-in account at a school taking part can ask (an ID token doesn't say who's a
  *      teacher). Off switch for this alone: script property GRADES_OFF = 1.
@@ -456,18 +457,10 @@ function unitOf(work) {
 // big gap between classes). Only pages done by 2 or more classes say anything about a class.
 // → { courseId: { z, n } }
 function classAbilities(rows, unit, year, academicYears) {
-  const byWork = {};
-  rows.forEach(r => {
-    if (r.kind !== 'classwork' || r.year !== year || academicYears.indexOf(r.academicYear) < 0 ||
-        !unit || String(r.work).indexOf(unit) !== 0) return;
-    (byWork[r.work] = byWork[r.work] || []).push(r);
-  });
+  const byWork = unitClasswork(rows, unit, year, academicYears);
   const sum = {}, count = {};
   Object.keys(byWork).forEach(w => {
     const rs = byWork[w];
-    const classes = {};
-    rs.forEach(r => { classes[r.courseId] = true; });
-    if (Object.keys(classes).length < 2) return;
     const sorted = ascending(rs.map(r => r.score));
     rs.forEach(r => {
       sum[r.courseId] = (sum[r.courseId] || 0) + zOfPlace(percentileRank(sorted, Number(r.score)));
@@ -479,12 +472,29 @@ function classAbilities(rows, unit, year, academicYears) {
   return out;
 }
 
+// The unit's classwork pages that 2 or more classes did → { work: [rows] }.
+function unitClasswork(rows, unit, year, academicYears) {
+  const byWork = {};
+  rows.forEach(r => {
+    if (r.kind !== 'classwork' || r.year !== year || academicYears.indexOf(r.academicYear) < 0 ||
+        !unit || String(r.work).indexOf(unit) !== 0) return;
+    (byWork[r.work] = byWork[r.work] || []).push(r);
+  });
+  Object.keys(byWork).forEach(w => {
+    const classes = {};
+    byWork[w].forEach(r => { classes[r.courseId] = true; });
+    if (Object.keys(classes).length < 2) delete byWork[w];
+  });
+  return byWork;
+}
+
 // Rows → for each assessment and version: the score needed for each grade, 9 down to 1 (null
 // when that version can't reach it), so a teacher's hub can suggest a grade for each student.
 // Built when the test was sat config.minGradeGroup times or more, from versions sat 5+ times.
-// Each entry: { work, version, n (all versions), nVersion, classes, shift, anchored, cuts }.
+// Each entry: { work, version, n (all versions), nVersion, classes, shift, anchored, cuts, anchors }.
 //   shift: how far (in z) the version's classes sit from the year group, from their classwork
 //   anchored: every class that sat this version has classwork to compare
+//   anchors: the classwork pages compared, [{ work, n }] (n = scores on that page, its weight)
 function buildGrades(rows, config) {
   const byWork = {};
   rows.forEach(r => {
@@ -498,6 +508,8 @@ function buildGrades(rows, config) {
     sittings.forEach(r => { years[r.year] = (years[r.year] || 0) + 1; ays[r.academicYear] = true; });
     const year = Object.keys(years).sort((a, b) => years[b] - years[a])[0];
     const ability = classAbilities(rows, unitOf(work), year, Object.keys(ays));
+    const classwork = unitClasswork(rows, unitOf(work), year, Object.keys(ays));
+    const anchors = Object.keys(classwork).sort().map(w => ({ work: w, n: classwork[w].length }));
 
     const versions = {};
     sittings.forEach(r => {
@@ -540,7 +552,7 @@ function buildGrades(rows, config) {
       });
       out.push({ work: work, version: k, n: sittings.length, nVersion: v.scores.length,
         classes: Object.keys(v.courses).length, shift: Math.round(v.shift * 100) / 100,
-        anchored: Object.keys(v.courses).every(c => !!ability[c]), cuts: cuts });
+        anchored: Object.keys(v.courses).every(c => !!ability[c]), cuts: cuts, anchors: anchors });
     });
   });
   return out;
@@ -548,8 +560,9 @@ function buildGrades(rows, config) {
 
 // What a teacher's hub is told about one test: every version's grade cut-offs, the version the
 // Versions tab gives their assignment (sittings saved before pages recorded it), and where the
-// grade %s come from. null when there's not enough to go on.
-function gradesFor(grades, tags, work, workId, source) {
+// grade %s come from, and what goes into them (the classwork compared, how strongly). null when
+// there's not enough to go on.
+function gradesFor(grades, tags, work, workId, source, anchorWeight) {
   const mine = grades.filter(g => g.work === work);
   if (!mine.length) return null;
   const versions = {};
@@ -558,8 +571,13 @@ function gradesFor(grades, tags, work, workId, source) {
       shift: Number(g.shift), anchored: g.anchored === true || g.anchored === 'true' };
   });
   const tag = (tags || []).filter(t => String(t.workId).trim() === String(workId))[0];
-  return { n: Number(mine[0].n), source: source, versions: versions,
+  const out = { n: Number(mine[0].n), source: source, versions: versions,
     tagged: tag && /^[0-9]{1,3}$/.test(String(tag.version).trim()) ? String(tag.version).trim() : null };
+  if (Array.isArray(mine[0].anchors)) {
+    out.anchors = mine[0].anchors.map(a => ({ work: String(a.work), n: Number(a.n) }));
+  }
+  if (anchorWeight != null) out.anchorWeight = Number(anchorWeight);
+  return out;
 }
 
 // Sittings saved before assessment pages recorded the version have none. The Versions tab
@@ -686,7 +704,8 @@ const DIST_HEADER = ['work', 'kind', 'version', 'n', 'percentiles'];
 const EQ_HEADER = ['work', 'from', 'to', 'nFrom', 'nTo', 'table'];
 const BANDS_HEADER = ['school', 'work', 'version', 'n', 'top10', 'top25', 'top50', 'source'];
 const ESTIMATE_HEADER = ['school', 'work', 'version', 'top10', 'top25', 'top50'];
-const GRADES_HEADER = ['work', 'version', 'n', 'nVersion', 'classes', 'shift', 'anchored', 'cuts'];
+const GRADES_HEADER = ['work', 'version', 'n', 'nVersion', 'classes', 'shift', 'anchored', 'cuts', 'anchors'];
+const GRADES_JSON = ['cuts', 'anchors'];
 
 // Everything worked out from the rows: Distributions, Equating and Bands. The Rows tab keeps
 // what the hubs sent; the Versions tab's tags are applied here, so a resend can't undo them.
@@ -699,7 +718,7 @@ function writeSummaries_(sentRows) {
   rewrite_(sheet_('Bands', BANDS_HEADER), BANDS_HEADER,
     withEstimates(buildBands(rows, CONFIG.minBandGroup, CONFIG.minEquate), readEstimates_()).map(b => BANDS_HEADER.map(k => b[k])));
   rewrite_(sheet_('Grades', GRADES_HEADER), GRADES_HEADER,
-    buildGrades(rows, CONFIG).map(g => GRADES_HEADER.map(k => k === 'cuts' ? JSON.stringify(g.cuts) : g[k])));
+    buildGrades(rows, CONFIG).map(g => GRADES_HEADER.map(k => GRADES_JSON.indexOf(k) >= 0 ? JSON.stringify(g[k]) : g[k])));
   CacheService.getScriptCache().removeAll(['bands', 'grades']);
 }
 
@@ -764,7 +783,7 @@ function readBands_() {
 // the script property GRADES_OFF = 1. The answer holds cut-off scores and counts only.
 function answerGrades_(req) {
   if (PropertiesService.getScriptProperties().getProperty('GRADES_OFF') === '1') return { ok: true, grades: null, off: true };
-  return { ok: true, grades: gradesFor(readGrades_(), readTags_(), req.work, req.workId, CONFIG.gradeSource) };
+  return { ok: true, grades: gradesFor(readGrades_(), readTags_(), req.work, req.workId, CONFIG.gradeSource, CONFIG.anchorCorrelation) };
 }
 
 // The Grades tab, cached for 10 minutes.
@@ -777,7 +796,10 @@ function readGrades_() {
   const header = values.shift() || [];
   const grades = values.filter(v => v.some(x => x !== '')).map(v => {
     const g = {};
-    header.forEach((h, i) => { g[h] = h === 'cuts' ? JSON.parse(String(v[i])) : String(v[i]); });
+    header.forEach((h, i) => {
+      if (GRADES_JSON.indexOf(h) < 0) { g[h] = String(v[i]); return; }
+      try { g[h] = JSON.parse(String(v[i])); } catch (e) { g[h] = null; }
+    });
     return g;
   });
   try { cache.put('grades', JSON.stringify(grades), 600); } catch (e) { /* too big to cache */ }

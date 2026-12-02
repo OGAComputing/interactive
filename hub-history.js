@@ -237,30 +237,116 @@ export function gradeRows(files, answer) {
   }
   return [...bySub.values()]
     .map(r => ({ ...r, grade: gradeFor(r.score, answer?.versions?.[r.version]?.cuts) }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort(bySurname);
 }
 
-// What's behind the grades, as short sentences for the teacher.
-export function gradeNotes(answer, rows) {
-  if (!answer) return [];
-  const used = [...new Set((rows || []).map(r => r.version).filter(v => answer.versions?.[v]))];
-  const info = used.map(v => ({ v, ...answer.versions[v] }));
-  const notes = [`From ${answer.n} sittings of this test, all versions together, at the schools sharing scores.`];
-  if (answer.n < GRADES_FIRM_N) notes.push(`Fewer than ${GRADES_FIRM_N} sittings: treat these as a rough guide.`);
-  if (info.some(i => i.classes <= 1)) {
-    notes.push('Approximate: each version so far was sat by one class. To tell a harder version from a weaker class, the hub compares how each class did in the unit\'s classwork, which every class did.');
+// 'Zara Ali' → 'ali zara': surname first, for sorting a class list.
+export function surnameKey(name) {
+  const parts = String(name || '').trim().split(/\s+/);
+  return (parts.length > 1 ? [parts.at(-1), ...parts.slice(0, -1)] : parts).join(' ').toLowerCase();
+}
+const bySurname = (a, b) => surnameKey(a.name).localeCompare(surnameKey(b.name), 'en', { sensitivity: 'base' });
+
+// ── How far to trust a suggested grade ──
+// Each thing that weakens a grade caps it at Low (0) or Medium (1); otherwise it's High (2).
+// The class gets the rating most of its grades have; a student whose rating differs is marked *.
+export const CONFIDENCE = ['Low', 'Medium', 'High'];
+export const GRADES_HIGH_N = 300;   // sittings of the test (all versions) for high confidence
+export const VERSION_FEW = 20;      // fewer sittings of a student's version than this: low
+
+function limitsOf(answer, row) {
+  const v = answer.versions[row.version];
+  const out = [];
+  if (answer.n < GRADES_FIRM_N) {
+    out.push({ key: 'n', cap: 0, text: `Only ${answer.n} students across the trust have sat this test so far (${GRADES_FIRM_N}+ for medium confidence, ${GRADES_HIGH_N}+ for high).` });
+  } else if (answer.n < GRADES_HIGH_N) {
+    out.push({ key: 'n', cap: 1, text: `${answer.n} students across the trust have sat this test so far (${GRADES_HIGH_N}+ for high confidence).` });
   }
-  const unanchored = info.filter(i => !i.anchored).map(i => 'v' + i.v);
-  if (unanchored.length) notes.push(`${unanchored.join(', ')}: no classwork to compare, so that class is taken to be average.`);
-  if ((rows || []).some(r => r.grade === null)) notes.push('No grade: the version that student sat isn\'t known, or too few sat it.');
-  notes.push(`Grades follow ${answer.source}: the same share of students at each grade.`);
-  if ((rows || []).some(r => r.fromClassroom)) {
-    notes.push('* The Classroom grade: the page didn\'t save its own mark on the evidence file before 23 Oct 2026, so a grade changed by hand counts as it stands. The other scores are each page\'s own mark.');
-  } else {
-    notes.push('Scores are each page\'s own mark, not marks changed by hand in Classroom.');
+  if (!v.anchored) {
+    out.push({ key: 'unanchored', cap: 0, text: 'The class that sat their version of the test has no classwork from this unit to compare with other classes, so it is taken to be average.' });
+  } else if (Number(v.classes) <= 1) {
+    out.push({ key: 'oneClass', cap: 1, text: 'Their version of the test was sat by one class only, so whether it was harder or easier is judged from the classes\' classwork.' });
   }
-  notes.push('A suggestion only: the report grade is your judgement.');
-  return notes;
+  if (Number(v.nVersion) < VERSION_FEW) {
+    out.push({ key: 'fewVersion', cap: 0, text: `Only ${v.nVersion} students have sat their version of the test.` });
+  }
+  if (row.fromClassroom) {
+    out.push({ key: 'classroom', cap: 1, text: 'Their score is the Classroom grade: the page didn\'t save its own mark before 23 Oct 2026, so a mark changed by hand counts.' });
+  }
+  return out;
+}
+
+// gradeRows' rows + the collector's answer → { level: 'Low'|'Medium'|'High'|null, why: [sentences],
+// rows: each row + confidence ('Low'…, null with no grade) + flag (why it differs from level, or null) }.
+export function gradeConfidence(answer, rows) {
+  if (!answer) return { level: null, why: [], rows: rows || [] };
+  const rated = (rows || []).map(r => {
+    if (r.grade == null || !answer.versions?.[r.version]) return { row: r, level: null, limits: [] };
+    const limits = limitsOf(answer, r);
+    return { row: r, level: Math.min(2, ...limits.map(l => l.cap)), limits };
+  });
+  // The most common rating; a tie goes to the lower one.
+  const counts = [0, 0, 0];
+  rated.forEach(r => { if (r.level != null) counts[r.level]++; });
+  let level = null;
+  for (let l = 0; l < 3; l++) if (counts[l] && (level == null || counts[l] > counts[level])) level = l;
+
+  const typical = rated.filter(r => r.level === level);
+  const shared = typical.length ? typical[0].limits.filter(l => typical.every(r => r.limits.some(m => m.key === l.key))) : [];
+  const sharedKeys = new Set(shared.map(l => l.key));
+  const why = shared.map(l => l.text);
+  if (level === 2 && !why.length) why.push(`${answer.n} students across the trust have sat this test, and every version is compared through the unit's classwork.`);
+
+  const flagOf = r => {
+    if (r.level === level) return null;
+    if (r.level == null) {
+      return r.row.version ? 'No grade: too few students have sat the version of the test they sat to grade it yet.'
+        : 'No grade: the version of the test they sat isn\'t known.';
+    }
+    const own = r.limits.filter(l => !sharedKeys.has(l.key)).map(l => l.text);
+    if (r.level < level) return `${CONFIDENCE[r.level]} confidence: ${own.join(' ')}`;
+    return `${CONFIDENCE[r.level]} confidence: what lowers the rest of the class doesn't apply to the version they sat.${own.length ? ' ' + own.join(' ') : ''}`;
+  };
+  return {
+    level: level == null ? null : CONFIDENCE[level],
+    why,
+    rows: rated.map(r => ({ ...r.row, confidence: r.level == null ? null : CONFIDENCE[r.level], flag: flagOf(r) })),
+  };
+}
+
+// How the grades were worked out, for the panel's last section. titleOf(path) → the page's title.
+// → { steps: [sentences], classwork: [{ title, n, share (whole %) }] | null (not told which) }
+export function gradeMethod(answer, testTitle, titleOf = p => p) {
+  if (!answer) return { steps: [], classwork: null };
+  const weight = Number.isFinite(Number(answer.anchorWeight)) && answer.anchorWeight != null ? Number(answer.anchorWeight) : 0.6;
+  const anchors = Array.isArray(answer.anchors) ? answer.anchors.filter(a => Number(a.n) > 0) : null;
+  const total = anchors ? anchors.reduce((s, a) => s + Number(a.n), 0) : 0;
+  const classwork = anchors && anchors.length
+    ? anchors.map(a => ({ title: titleOf(a.work), n: Number(a.n), share: Math.round(Number(a.n) / total * 100) }))
+    : anchors ? [] : null;
+  const steps = [
+    `Each student's own score on ${testTitle || 'this assessment'} is the only score of theirs used. It decides where they rank among the ${answer.n} students across the trust who have sat the test, compared only with others who sat the same version.`,
+    'Versions can be harder or easier, so raw scores aren\'t compared across versions. Each version\'s group is placed against the others by how their classes did in the unit\'s classwork, which every class did on the same pages. ' +
+      `Classwork counts at ${Math.round(weight * 100)}% strength, because classwork only partly predicts a test result; the rest of any gap between versions is put down to the test.`,
+    classwork && classwork.length
+      ? 'Classwork used (pages done by two or more classes). Each student\'s score on each page counts once, so a page more students did carries more weight:'
+      : classwork ? 'No classwork from this unit was done by two or more classes yet, so every class is taken to be average.'
+        : 'Classwork used: the unit\'s pages done by two or more classes, each student\'s score on each page counting once.',
+    `The whole year group is then cut into grades 9 to 1 at the same shares as ${answer.source}.`,
+  ];
+  return { steps, classwork };
+}
+
+// The panel's rows → a CSV file's text (with a BOM so Excel reads it as UTF-8).
+export function gradesCsv(rows) {
+  const cell = v => {
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;   // a spreadsheet must never run a name as a formula
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [['Student', 'Score (%)', 'Suggested grade', 'Confidence', 'Note']]
+    .concat((rows || []).map(r => [r.name, r.score, r.grade ?? '', r.confidence ?? '', r.flag ?? '']));
+  return '﻿' + lines.map(l => l.map(cell).join(',')).join('\r\n') + '\r\n';
 }
 
 // ── Storage (every read and write may throw in a locked-down browser) ───────────────
@@ -430,6 +516,8 @@ export function initHistory(deps) {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = (html) => { if (gBody) gBody.innerHTML = `<p class="grades-msg">${html}</p>`; };
   let gWorks = [];
+  let gTitles = new Map();
+  const pageTitle = p => gTitles.get(p) || String(p).split('/').pop().replace(/\.html$/i, '').replace(/^\d+_/, '').replace(/_/g, ' ');
 
   async function openGrades() {
     if (!dlg) return;
@@ -448,7 +536,9 @@ export function initHistory(deps) {
         return;
       }
       say('Loading…');
-      const kinds = kindsByPath(await fetch('activities.json?v=' + Date.now()).then(r => r.json()));
+      const activities = await fetch('activities.json?v=' + Date.now()).then(r => r.json());
+      const kinds = kindsByPath(activities);
+      gTitles = new Map((activities || []).map(a => [a.path, a.lesson ? `${a.title} (${a.lesson})` : a.title]));
       gWorks = (await deps.listAll(`https://classroom.googleapis.com/v1/courses/${courseId}/courseWork?courseWorkStates=PUBLISHED&fields=courseWork(id,title,creationTime,maxPoints,associatedWithDeveloper,materials(link(url))),nextPageToken`, 'courseWork'))
         .filter(w => w.associatedWithDeveloper)
         .map(w => ({ id: String(w.id), courseId: String(courseId), title: w.title, created: w.creationTime || '', maxPoints: w.maxPoints, path: (w.materials || []).map(m => pagePathFromUrl(m.link?.url || '')).find(p => p && kinds.get(p) === 'assessment') }))
@@ -486,11 +576,38 @@ export function initHistory(deps) {
           try { f.owners = (await deps.googleGet(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(f.id)}?fields=owners(displayName)`))?.owners; } catch (_) {}
         }));
       }
-      const rows = gradeRows(files.concat(extra), res.grades);
-      if (!rows.length) return say('No scores saved for this assessment yet.');
-      gBody.innerHTML = `<table class="grades-table"><thead><tr><th scope="col">Student</th><th scope="col">Score</th><th scope="col">Version</th><th scope="col">Suggested grade</th></tr></thead><tbody>${
-        rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.score}%${r.fromClassroom ? '*' : ''}</td><td>${r.version ? 'v' + esc(r.version) : '?'}</td><td class="grades-grade">${r.grade ?? '–'}</td></tr>`).join('')
-      }</tbody></table><ul class="grades-notes">${gradeNotes(res.grades, rows).map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
+      const plain = gradeRows(files.concat(extra), res.grades);
+      if (!plain.length) return say('No scores saved for this assessment yet.');
+      const conf = gradeConfidence(res.grades, plain);
+      const method = gradeMethod(res.grades, work.title, pageTitle);
+      const flag = r => r.flag ? `<span class="grades-flag" tabindex="0" role="img" title="${esc(r.flag)}" aria-label="${esc(r.flag)}">*</span>` : '';
+      const level = conf.level ? conf.level.toLowerCase() : 'none';
+      gBody.innerHTML = `
+        <div class="grades-bar">
+          <p class="grades-conf grades-conf-${level}">${conf.level ? `<strong>${conf.level} confidence.</strong> ${esc(conf.why.join(' '))}` : '<strong>No grades yet.</strong>'}
+            ${conf.rows.some(r => r.flag) ? '<br><span class="grades-hint">* This student\'s grade is rated differently: hover over the * to see why.</span>' : ''}</p>
+          <button type="button" class="btn-inline-ghost" id="grades-csv">⬇ Download CSV</button>
+        </div>
+        <table class="grades-table"><thead><tr><th scope="col">Student</th><th scope="col">Score</th><th scope="col">Suggested grade</th></tr></thead><tbody>${
+          conf.rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.score}%${flag(r)}</td><td class="grades-grade">${r.grade ?? '–'}</td></tr>`).join('')
+        }</tbody></table>
+        <details class="grades-method"><summary>How have these grades been calculated?</summary>
+          <ol>${method.steps.map((s, i) => `<li>${esc(s)}${i === 2 && method.classwork?.length
+            ? `<table class="grades-table grades-cw"><thead><tr><th scope="col">Classwork page</th><th scope="col">Scores</th><th scope="col">Weight</th></tr></thead><tbody>${
+                method.classwork.map(c => `<tr><td>${esc(c.title)}</td><td>${c.n}</td><td>${c.share}%</td></tr>`).join('')}</tbody></table>` : ''}</li>`).join('')}</ol>
+          <p>${plain.some(r => r.fromClassroom) ? 'Some scores are the Classroom grade, because the page didn\'t save its own mark before 23 Oct 2026; the rest are each page\'s own mark. ' : 'Scores are each page\'s own mark, not marks changed by hand in Classroom. '}A suggestion only: the report grade is your judgement.</p>
+        </details>`;
+      document.getElementById('grades-csv').onclick = () => {
+        const course = (deps.getCourses?.() || []).find(c => String(c.id) === String(work.courseId));
+        const blob = new Blob([gradesCsv(conf.rows)], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Suggested grades - ${[course?.name, work.title].filter(Boolean).join(' - ')}.csv`.replace(/[\\/:*?"<>|]+/g, ' ');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
     } catch (e) {
       console.info('Suggested grades unavailable', e);
       say('Couldn\'t load suggested grades just now. Try again in a minute.');
