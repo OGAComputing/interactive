@@ -26,7 +26,7 @@
 //     What a code task prints is marked on its letters and numbers only (loose): capitals,
 //     spaces and punctuation are forgiven ("helloSam", "It is fun,"), with a "no marks lost"
 //     note, and a line a letter or two out gets "Nearly: it printed … where it should print …".
-//     The trace output and the bonus extension still check the spaces exactly.
+//     The trace output still checks the spaces exactly (the + join is what it tests).
 //   • One section per lesson (L1–L5), so the DIRT lesson (L7) can route students to the
 //     lessons they need. Per-section scores go to Drive via Classroom.submitResults().
 //   • Multiple-choice, trace and sort answers are ONE TRY: they lock when checked, show the
@@ -369,8 +369,10 @@ const O_WRITE = () => ['I am learning Python', 'It is fun'];
 const GREETING = /hello|hiya|hey|\bhi/i;
 const runFor = (runs, ...inputs) => runs.find(r => r.inputs.join('|') === inputs.join('|'));
 const allOk = runs => runs.length > 0 && runs.every(r => r.ok);
-// Exact words, but a full stop or ! at the end is forgiven (as in the speed camera).
-const shopSays = (line, want) => same(line.replace(/[.!]+\s*$/, ''), want);
+// Words and numbers, as in the other code tasks: spaces, capitals and punctuation are forgiven
+// (2 Dec 2026; a missing space used to cost the mark).
+// loose() drops a minus sign, so a negative number (money - cost the wrong way round) is checked apart.
+const shopSays = (line, want) => close(line, want) && /-\s*\d/.test(line) === /-\s*\d/.test(want);
 
 export const ITEMS = [
   // ── 1 · Output & errors (Lesson 1) ── 8 marks
@@ -787,17 +789,17 @@ export const ITEMS = [
     ],
     starter: '# Speed camera\n',
     tests: EXT_TESTS,
-    testNote: 'Checked with 30 and 36, 30 and 30, 50 and 72, then 20 and 15. The printed lines must match word for word.',
+    testNote: 'Checked with 30 and 36, 30 and 30, 50 and 72, then 20 and 15. The words and numbers printed must match.',
     reqs: [
       { text: 'Ask for the limit, then the speed, and cast both to whole numbers. No errors for any test',
         test: (raw, runs) => inputCount(raw) >= 2 && intCount(raw) >= 2 && allOk(runs) },
       { text: 'Over the limit, print exactly <code>You were N mph over the limit</code> (with the right N)',
         test: withText(([l, s]) => +s > +l ? [`You were ${s - l} mph over the limit`] : [], (raw, runs) => allOk(runs) && runs.filter(r => +r.inputs[1] > +r.inputs[0]).every(r =>
-          printedLines(r).some(l => same(l.replace(/[.!]+\s*$/, ''), `You were ${r.inputs[1] - r.inputs[0]} mph over the limit`))), true) },
+          printedLines(r).some(l => close(l, `You were ${r.inputs[1] - r.inputs[0]} mph over the limit`))), true) },
       { text: 'At or under the limit, print exactly <code>Within the limit, thank you</code> — and every run ends with <code>Drive safely</code>',
         test: withText(([l, s]) => +s > +l ? ['Drive safely'] : ['Within the limit, thank you', 'Drive safely'], (raw, runs) => allOk(runs)
-          && runs.filter(r => +r.inputs[1] <= +r.inputs[0]).every(r => printedLines(r).some(l => /^within the limit,? thank you[.!]*$/i.test(squash(l))))
-          && runs.every(r => { const ls = printedLines(r); return ls.length && /^drive safely[.!]*$/i.test(squash(ls[ls.length - 1])); }), true) },
+          && runs.filter(r => +r.inputs[1] <= +r.inputs[0]).every(r => printedLines(r).some(l => close(l, 'Within the limit, thank you')))
+          && runs.every(r => { const ls = printedLines(r); return ls.length && close(ls[ls.length - 1], 'Drive safely'); }), true) },
       { text: 'Build the "over the limit" message by joining with <code>+</code>, using <code>str()</code> to turn the number into text',
         test: (raw, runs) => allOk(runs) && count(raw, /\bstr\s*\(/g) >= 1 && codeLines(raw).some(l => /\bprint\s*\(.*\+/.test(l)) },
     ] },
@@ -811,7 +813,7 @@ export const ITEMS = [
     ],
     starter: '# Tuck shop till\n',
     tests: SHOP_TESTS,
-    testNote: 'Checked with 4 and 10, 5 and 10, 5 and 7, then 1 and 1. The printed lines must match word for word.',
+    testNote: 'Checked with 4 and 10, 5 and 10, 5 and 7, then 1 and 1. The words and numbers printed must match.',
     reqs: [
       { text: 'Ask for the number of cookies, then the money, and cast both to whole numbers. No errors for any test',
         test: (raw, runs) => inputCount(raw) >= 2 && intCount(raw) >= 2 && allOk(runs) },
@@ -822,13 +824,13 @@ export const ITEMS = [
         test: withText(([c, m]) => +m >= 2 * c ? [`Your change is ${m - 2 * c} pounds`] : [], (raw, runs) => allOk(runs)
           && runs.filter(r => +r.inputs[1] >= 2 * r.inputs[0]).every(r => {
             const ls = printedLines(r);
-            return ls.some(l => shopSays(l, `Your change is ${r.inputs[1] - 2 * r.inputs[0]} pounds`)) && !ls.some(l => /^you need/i.test(squash(l)));
+            return ls.some(l => shopSays(l, `Your change is ${r.inputs[1] - 2 * r.inputs[0]} pounds`)) && !ls.some(l => /^youneed/.test(loose(l)));
           }), true) },
       { text: 'Without enough money, print <code>You need N more pounds</code> and no change message',
         test: withText(([c, m]) => +m < 2 * c ? [`You need ${2 * c - m} more pounds`] : [], (raw, runs) => allOk(runs)
           && runs.filter(r => +r.inputs[1] < 2 * r.inputs[0]).every(r => {
             const ls = printedLines(r);
-            return ls.some(l => shopSays(l, `You need ${2 * r.inputs[0] - r.inputs[1]} more pounds`)) && !ls.some(l => /^your change/i.test(squash(l)));
+            return ls.some(l => shopSays(l, `You need ${2 * r.inputs[0] - r.inputs[1]} more pounds`)) && !ls.some(l => /^yourchange/.test(loose(l)));
           }), true) },
     ] },
 ];

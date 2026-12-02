@@ -315,6 +315,10 @@ describe('extension: the tuck shop', () => {
     const runs = [good[0], run('5', '10', 'That costs 10 pounds', 'You need 0 more pounds'), good[2], good[3]];
     expect(evalCode(it, code, runs).results).toEqual([true, true, false, true]);
   });
+  test('a missing space or capital loses no mark', () => {
+    const runs = [run('4', '10', 'That costs8 pounds', 'your change is 2 pounds.'), good[1], run('5', '7', 'That costs 10 pounds', 'You need 3more pounds'), good[3]];
+    expect(evalCode(it, code, runs).pts).toBe(4);
+  });
   test('subtracting the wrong way round loses the fourth mark', () => {
     const runs = [good[0], good[1], run('5', '7', 'That costs 10 pounds', 'You need -3 more pounds'), run('1', '1', 'That costs 2 pounds', 'You need -1 more pounds')];
     expect(evalCode(it, code, runs).results).toEqual([true, true, true, false]);

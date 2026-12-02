@@ -384,6 +384,14 @@ describe('code tasks', () => {
     const run = gs => ok(gs, gs.flatMap((g, i) => [`Guess: ${g}`, ...(i < gs.length - 1 ? [+g < 7 ? 'Too low' : 'Too high'] : [`Correct! You took ${gs.length} guesses`])]));
     expect(mark('x_guess', raw, [['3', '9', '7'], ['8', '1', '2', '7'], ['6', '7']].map(run)).pts).toBe(3);
   });
+
+  test('x_guess: a missing space or capital loses no mark, a wrong count does', () => {
+    const raw = 'g = int(input("Guess: "))\nn = 1\nwhile g != 7:\n    ...';
+    const run = (gs, end) => ok(gs, gs.flatMap((g, i) => [`Guess: ${g}`, ...(i < gs.length - 1 ? [+g < 7 ? 'too low' : 'Too high!'] : [end(gs.length)])]));
+    const tests = [['3', '9', '7'], ['8', '1', '2', '7'], ['6', '7']];
+    expect(mark('x_guess', raw, tests.map(gs => run(gs, n => `Correct!You took ${n} guesses`))).pts).toBe(3);
+    expect(mark('x_guess', raw, tests.map(gs => run(gs, n => `Correct! You took ${n - 1} guesses`))).pts).toBe(2);
+  });
 });
 
 describe('Station Zero closing report', () => {

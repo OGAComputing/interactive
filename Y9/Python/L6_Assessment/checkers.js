@@ -16,7 +16,7 @@
 //   • Every code task that starts from code has a worked example from a DIFFERENT program.
 //   • What a code task prints is marked on letters and numbers only (loose), with a "no marks
 //     lost" note and "Nearly: …" for a line a letter or two out. A program that prints the same
-//     thing whatever is typed is told to use the variables. The bonus stays word for word.
+//     thing whatever is typed is told to use the variables. The bonus is marked the same way (since 2 Dec 2026).
 //   • The one longer program (the ★ cinema till) starts from step comments, never a blank editor.
 //   • One-try MCQ/trace/branch answers lock at once; options and versions come from a saved
 //     seed; opts[0] is always the right answer here, and it isn't the longest on half or more.
@@ -851,7 +851,8 @@ export const ITEMS = [
         test: (raw, runs) => allOk(runs) && runs.every(r => printedLines(r).some(l => close(l, 'Group discount!')) === (+r.inputs[0] >= 5)) },
     ] },
 
-  // The guessing game: 3 bonus marks, while + if/elif, word for word.
+  // The guessing game: 3 bonus marks, while + if/elif. Marked on words and numbers like the
+  // other code tasks (2 Dec 2026: "Correct!You took 3 guesses" lost a mark for one missing space).
   { id: 'x_guess', section: 'ext', kind: 'reqs', bonus: true, title: 'Copy the machine: the guessing game',
     goal: 'The secret number is <strong>7</strong>. All that is left of this game is two sample runs. Write a program that behaves <strong>exactly</strong> the same way.',
     samples: [
@@ -860,21 +861,21 @@ export const ITEMS = [
     ],
     starter: '# Guessing game\n',
     tests: [['3', '9', '7'], ['8', '1', '2', '7'], ['6', '7']],
-    testNote: 'Checked with 3, 9, 7; then 8, 1, 2, 7; then 6, 7. The printed lines must match word for word.',
+    testNote: 'Checked with 3, 9, 7; then 8, 1, 2, 7; then 6, 7. The words and numbers printed must match.',
     reqs: [
       { text: 'Keep asking with <code>input()</code> in a <code>while</code> loop until 7 is guessed, with no errors',
         test: (raw, runs) => usesWhile(raw) && inputCount(raw) >= 1 && allOk(runs) },
-      { text: 'After each wrong guess, print exactly <code>Too low</code> or <code>Too high</code>',
-        test: (raw, runs) => allOk(runs) && runs.every(r => {
+      { text: 'After each wrong guess, print <code>Too low</code> or <code>Too high</code>',
+        test: withText(inputs => inputs.slice(0, -1).map(g => +g < 7 ? 'Too low' : 'Too high'), (raw, runs) => allOk(runs) && runs.every(r => {
           const want = r.inputs.slice(0, -1).map(g => +g < 7 ? 'Too low' : 'Too high');
-          const got = printedLines(r).filter(l => /^too (low|high)/i.test(squash(l)));
-          return got.length === want.length && want.every((w, i) => same(got[i].replace(/[.!]+\s*$/, ''), w));
-        }) },
-      { text: 'Finish with exactly <code>Correct! You took N guesses</code> (with the right N)',
-        test: (raw, runs) => allOk(runs) && runs.every(r => {
+          const got = printedLines(r).filter(l => /^too(low|high)/.test(loose(l)));
+          return got.length === want.length && want.every((w, i) => close(got[i], w));
+        }), true) },
+      { text: 'Finish with <code>Correct! You took N guesses</code> (with the right N)',
+        test: withText(inputs => [`Correct! You took ${inputs.length} guesses`], (raw, runs) => allOk(runs) && runs.every(r => {
           const ls = printedLines(r);
-          return ls.length && same(ls[ls.length - 1], `Correct! You took ${r.inputs.length} guesses`);
-        }) },
+          return ls.length && close(ls[ls.length - 1], `Correct! You took ${r.inputs.length} guesses`);
+        }), true) },
     ] },
 ];
 
