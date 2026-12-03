@@ -263,6 +263,52 @@ export function themeFor(url) {
   return { year, topic, skin };
 }
 
+// ── Station Zero's evacuation (Y9 Python L7, Last Stand) ─────────────────────
+// The teacher sets the time the rescue ship docks. The hub writes it into the assignment's
+// description as one line; each student's page reads the assignment every 30 s
+// (Classroom.watchCourseWork), counts down for the last DOCK_COUNTDOWN_MIN minutes and plays
+// the ending at that time, finished or not. The line is in plain words because students see
+// the description in Classroom too. L7's checkers.js parses it with the same pattern.
+export const DOCK_PAGES = /\/Y9\/Python\/L7_Targeted_Practice\//;
+export const DOCK_COUNTDOWN_MIN = 10;
+// How long before the bell to set it: about 2 minutes to read the ending, and about
+// 2.5 minutes to log out and leave the room (the teacher's timing, 2026-12-02).
+export const DOCK_BEFORE_BELL_MIN = 5;
+const DOCK_RE = /⏱ Station Zero: the rescue ship docks at (\d{1,2}):(\d{2}) on (\d{4})-(\d{2})-(\d{2})\.?/;
+const pad2 = n => String(n).padStart(2, '0');
+export function dockLine(d) {
+  return `⏱ Station Zero: the rescue ship docks at ${pad2(d.getHours())}:${pad2(d.getMinutes())} on ${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}.`;
+}
+// The docking time in a description (a local Date), or null.
+export function parseDock(description) {
+  const m = DOCK_RE.exec(String(description || ''));
+  if (!m) return null;
+  const d = new Date(+m[3], +m[4] - 1, +m[5], +m[1], +m[2]);
+  return Number.isNaN(+d) || +m[1] > 23 || +m[2] > 59 ? null : d;
+}
+// The description with the docking line set (d), or taken out (null). Everything else is kept.
+export function withDock(description, d) {
+  const rest = String(description || '').split('\n').filter(l => !DOCK_RE.test(l)).join('\n').replace(/\s+$/, '');
+  if (!d) return rest;
+  return rest ? `${rest}\n\n${dockLine(d)}` : dockLine(d);
+}
+// "HH:MM" typed into the time box, as today's Date at that time (null if it isn't a time).
+export function dockFromInput(value, now = new Date()) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(value || '').trim());
+  if (!m || +m[1] > 23 || +m[2] > 59) return null;
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), +m[1], +m[2]);
+}
+const hhmm = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+// The line under the time box: when the countdown starts, or the advice.
+export function dockNote(d, now = new Date()) {
+  const advice = `Set it about ${DOCK_BEFORE_BELL_MIN} minutes before the bell: about 2 minutes to read the ending, and 2½ to log out and leave.`;
+  if (!d) return `No docking time set. Each student's ${DOCK_COUNTDOWN_MIN}-minute countdown starts ${DOCK_COUNTDOWN_MIN} minutes before it, and the ending plays at that time, finished or not. ${advice}`;
+  const start = new Date(+d - DOCK_COUNTDOWN_MIN * 60000);
+  if (now >= d) return `The ship docked at ${hhmm(d)}: the ending has played on every open page.`;
+  if (now >= start) return `Countdown running: the ship docks at ${hhmm(d)}.`;
+  return `Countdown starts at ${hhmm(start)}; the ending plays at ${hhmm(d)}. ${advice}`;
+}
+
 export function ago(ms) {
   const s = Math.max(0, Math.round(ms / 1000));
   if (s < 60) return 'just now';
@@ -282,11 +328,12 @@ const ICON_EYE_OFF = '<svg class="live-icon" viewBox="0 0 24 24" aria-hidden="tr
 const ICON_TREND = '<svg class="live-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>';
 const shortDate = iso => { const d = new Date(iso); return Number.isNaN(+d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
 
-// deps: { getCourseId(), getCourses(), listAll(url, key), alert(title, body) } from index.html.
+// deps: { getCourseId(), getCourses(), listAll(url, key), patch(url, body), alert(title, body) } from index.html.
 export function initLive(deps) {
   const $ = id => document.getElementById(id);
   const panel = $('live-panel');
   const state = {
+    dockError: '', dockEditing: false,
     courseId: '', works: [], links: {}, workId: '', compareId: '', view: 'progress', order: 'help', board: '', reveal: false, hiddenOpen: false,
     rows: [], total: null, earlier: { rows: {}, loading: false, error: '' }, timer: 0, checking: false, lastOk: 0, error: '',
   };
@@ -308,7 +355,7 @@ export function initLive(deps) {
     const courseId = state.courseId;
     const sel = $('live-work');
     sel.innerHTML = '<option value="">Loading assignments…</option>';
-    const works = (await deps.listAll(`https://classroom.googleapis.com/v1/courses/${courseId}/courseWork?courseWorkStates=PUBLISHED&fields=courseWork(id,title,creationTime,associatedWithDeveloper,materials(link(url))),nextPageToken`, 'courseWork'))
+    const works = (await deps.listAll(`https://classroom.googleapis.com/v1/courses/${courseId}/courseWork?courseWorkStates=PUBLISHED&fields=courseWork(id,title,description,creationTime,associatedWithDeveloper,materials(link(url))),nextPageToken`, 'courseWork'))
       .filter(w => w.associatedWithDeveloper)
       .sort((a, b) => (b.creationTime || '').localeCompare(a.creationTime || ''));
     if (courseId !== state.courseId) return;   // the teacher picked another class meanwhile
@@ -525,6 +572,37 @@ export function initLive(deps) {
     $('live-heading').textContent = t.skin ? SKINS[t.skin].title : 'Live';
   }
 
+  // Station Zero's evacuation: only for an assignment that links to L7 (DOCK_PAGES).
+  const currentWork = () => state.works.find(w => w.id === state.workId);
+  function renderDock() {
+    const w = currentWork();
+    const show = !!w && DOCK_PAGES.test(state.links[w.id] || '');
+    $('live-dock-row').hidden = !show;
+    if (!show) return;
+    const d = parseDock(w.description);
+    const box = $('live-dock');
+    if (document.activeElement !== box && !state.dockEditing) box.value = d ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}` : '';
+    $('live-dock-clear').hidden = !d;
+    const note = $('live-dock-note');
+    note.textContent = state.dockError || dockNote(d);
+    note.classList.toggle('err', !!state.dockError);
+  }
+  async function setDock(d) {
+    const w = currentWork();
+    if (!w || !deps.patch) return;
+    state.dockError = '';
+    const description = withDock(w.description, d);
+    try {
+      const out = await deps.patch(`https://classroom.googleapis.com/v1/courses/${state.courseId}/courseWork/${w.id}?updateMask=description`, { description });
+      w.description = out?.description ?? description;
+    } catch (e) {
+      console.error('Live view: could not set the docking time', e);
+      state.dockError = 'Could not save the docking time to the assignment. Try again, or check you are signed in.';
+    }
+    state.dockEditing = false;
+    renderDock();
+  }
+
   function renderBusy() {
     $('live-refresh').disabled = state.checking;
     $('live-refresh').classList.toggle('busy', state.checking);
@@ -542,6 +620,7 @@ export function initLive(deps) {
     $('live-order').hidden = state.view !== 'progress';
     $('live-order').value = state.order;
     $('live-compare-row').hidden = state.view !== 'improved' || !state.workId;
+    renderDock();
 
     const started = state.rows.length;
     const done = state.rows.filter(r => r.done).length;
@@ -630,7 +709,7 @@ export function initLive(deps) {
   $('live-work').addEventListener('change', async e => {
     state.workId = e.target.value;
     try { localStorage.setItem(`oga_live_work_${state.courseId}`, state.workId); } catch (_) {}
-    state.rows = []; state.total = null; state.lastOk = 0; state.board = ''; state.reveal = false;
+    state.rows = []; state.total = null; state.lastOk = 0; state.board = ''; state.reveal = false; state.dockError = ''; state.dockEditing = false;
     fillCompare();
     render();
     if (state.view === 'improved') loadCompare();
@@ -638,6 +717,16 @@ export function initLive(deps) {
     schedule();
   });
   $('live-compare').addEventListener('change', e => { state.compareId = e.target.value; loadCompare(); });
+  $('live-dock').addEventListener('input', () => { state.dockEditing = true; });
+  $('live-dock-set').addEventListener('click', () => {
+    const d = dockFromInput($('live-dock').value);
+    if (!d) { state.dockError = 'Type a time first, such as 10:45.'; renderDock(); return; }
+    if (+d < Date.now()) { state.dockError = 'That time has already passed today.'; renderDock(); return; }
+    setDock(d);
+  });
+  $('live-dock-clear').addEventListener('click', () => setDock(null));
+  // The note ("Countdown starts at …") moves on while the panel is open.
+  setInterval(() => { if (!panel.hidden) renderDock(); }, 30 * 1000);
   $('live-order').addEventListener('change', e => {
     state.order = e.target.value;
     try { localStorage.setItem('oga_live_order', state.order); } catch (_) {}

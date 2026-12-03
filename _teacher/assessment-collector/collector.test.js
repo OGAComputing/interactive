@@ -411,6 +411,40 @@ describe('suggested grades (Phase 4)', () => {
     expect(gradesFor(grades, [], 'Y9/Nothing.html', '222', 'GCSE')).toBeNull();
   });
 
+  it("gives each score's place in the year group, agreeing with the cut-offs", () => {
+    const g = byVersion([...klass('1', '1', spread, spread), ...klass('2', '2', spread.map(s => s - 10), spread)]);
+    for (const v of ['1', '2']) {
+      const { places, cuts } = g[v];
+      expect(places).toHaveLength(101);
+      places.forEach((p, x) => { if (x) expect(p).toBeGreaterThanOrEqual(places[x - 1]); });
+      // The grade 5 cut-off is where the place passes the top 53.77%.
+      const z5 = normInv(1 - CONFIG.gradeCumulative[4] / 100);
+      expect(places[cuts[4]]).toBeGreaterThanOrEqual(z5 - 0.01);
+      expect(places[cuts[4] - 1]).toBeLessThan(z5 + 0.01);
+    }
+    // The easier version (scores 10 higher for the same classes) puts the same score lower.
+    expect(g['1'].places[60]).toBeLessThan(g['2'].places[60]);
+  });
+
+  it("sends a version's places and the grade %s when it has them", () => {
+    const places = Array.from({ length: 101 }, (_, i) => (i - 50) / 20);
+    const grades = [{ work: W, version: '1', n: '80', nVersion: '80', classes: '3', shift: '0', anchored: 'true', cuts: [90, 80, 70, 60, 50, 40, 30, 20, 10], places }];
+    const out = plain(gradesFor(grades, [], W, '222', 'GCSE', 0.6, CONFIG.gradeCumulative));
+    expect(out.versions['1'].places).toEqual(places);
+    expect(out.cumulative).toEqual(CONFIG.gradeCumulative);
+    expect(plain(gradesFor([{ ...grades[0], places: [1, 2] }], [], W, '222', 'GCSE')).versions['1'].places).toBeUndefined();
+  });
+
+  it('accepts a request for several tests at once, up to a limit', () => {
+    const ask = tests => parseRequest(JSON.stringify({ v: 1, idToken: 'aaa.bbb.ccc', ask: 'grades', tests }), CONFIG);
+    expect(plain(ask([{ work: W, workId: '222' }, { work: CW, workId: '333', extra: 'x' }])))
+      .toEqual({ ask: 'grades', idToken: 'aaa.bbb.ccc', tests: [{ work: W, workId: '222' }, { work: CW, workId: '333' }] });
+    expect(plain(ask([])).tests).toEqual([]);   // only marked-in-Classroom work: the grade %s still come back
+    expect(ask([{ work: W, workId: 'abc' }]).error).toBeTruthy();
+    expect(ask('x').error).toBeTruthy();
+    expect(ask(Array.from({ length: CONFIG.maxGradeTests + 1 }, () => ({ work: W, workId: '222' }))).error).toBeTruthy();
+  });
+
   it('accepts a request for grades only with a page and an assignment', () => {
     const ask = over => parseRequest(JSON.stringify({ v: 1, idToken: 'aaa.bbb.ccc', ask: 'grades', work: W, workId: '222', ...over }), CONFIG);
     expect(plain(ask())).toEqual({ ask: 'grades', idToken: 'aaa.bbb.ccc', work: W, workId: '222' });

@@ -29,7 +29,11 @@ BTEC work always answers a client's brief: client, product, audience, purpose. T
 - **Why music, not a film of the Python story** (Nick, 2026-11-26): the taster is meant to appeal to students who don't want to do Computer Science, so nothing in it should feel like Computing. Music appeals widely, and the quick-win techniques suit it best (a double exposure is a classic album-cover look, Lumetri Looks are how music videos get their colour, and a music teaser is cut on the beat).
 - **The L5 brief is new**: a poster for a made-up summer music festival aimed at a different audience (families, or 18–25s), with the festival name, dates and line-up given. It uses the same conventions taught in L4 (the name biggest, dates, a line-up or ticket block), so it tests **applying** them to a new brief, not something untaught.
 - **Guard rail:** neither brief may touch the theme of the live Component 1 PSA, so Y10 materials can't be confused with it (the theme is in `BTEC_CDM/secure/` and is never named here). Check any new brief against it.
-- Real products are the worked models, never invented ones (as in `Y10/CLAUDE.md`): real music video teasers, music videos, album covers and tour posters. They must suit 13-year-olds (clean versions, nothing sexualised, no artist facing serious allegations), and should be different from the ones Y10 C1 uses where possible (Y10 3.2 uses Taylor Swift: The Eras Tour). Candidates to check: Olivia Rodrigo (*GUTS* tour), Billie Eilish (*Hit Me Hard and Soft* tour), Dua Lipa (*Radical Optimism* tour), Coldplay (*Music of the Spheres*), Ed Sheeran (*Mathematics* tour). Mix the genres so it isn't all pop, pick 3–4, and use each in more than one lesson.
+- Real products are the worked models, never invented ones (as in `Y10/CLAUDE.md`): real music video teasers, music videos, album covers and tour posters. They must suit 13-year-olds (clean versions, nothing sexualised, no artist facing serious allegations), and should be different from the ones Y10 C1 uses where possible (Y10 3.2 uses Taylor Swift: The Eras Tour). **Artists (Nick, 2026-11-30): Olivia Rodrigo, Coldplay and Dua Lipa**, with great care over album covers. Approve a list of specific pieces (the named cover, poster, video and timestamp), not whole artists; nothing goes in a lesson unless it's on that list, and a track or album with the Explicit label is used only for its cover. Suggested split, each piece checked by eye before use:
+  - **Coldplay** (the safest): L4's tour-poster conventions (*Music of the Spheres*) and some L2 shot stills. Never the *Viva la Vida* cover (a bare-breasted figure in the painting).
+  - **Olivia Rodrigo**: *SOUR* for L1's cover work; single covers and the tour poster, never a *GUTS* tracklist (explicit titles). Video stills only from checked frames ("drivers license", "vampire").
+  - **Dua Lipa** (the riskiest): the *Radical Optimism* cover only, as a second cover example; no video stills.
+  - L3's teaser order task: a Coldplay or Olivia Rodrigo teaser, moments picked by Nick (as with `/add-clip`).
 
 ## Teaching approach
 
@@ -111,7 +115,7 @@ Follows the assessment-design rules: each section opens with very basic confiden
 - **Part A, knowledge (~15 min, auto-marked, `once: true`):** sectors (put a product in its sector), jobs, shot types and angles from real stills, teaser conventions, poster conventions on a tour or festival poster nobody has seen in class, the Photoshop and Premiere tools ("which tool hides part of a layer without deleting it?"). Sections are scored separately so L6 can route. No glossary entries for the terms being tested.
 - **Part B, creative (~40 min):** the festival brief (a different event, audience and mood; festival name, dates and line-up given) and a supplied asset pack. Students make the poster in Photoshop, then drop the .psd onto the checker, which is in assessment mode: it says what is missing but not how to fix it (like `once: true`), and it gives the technical mark. The last check before the end of the lesson counts.
 - **Look mark:** the teacher adds a short best-fit mark for how well the poster suits the brief (fits the audience, the mood comes across, the hierarchy reads), from the JPG, on a 0–4 scale with one descriptor each. This is the only part not auto-marked.
-- **Score:** Part A 40%, the checker 40%, the look mark 20% (to agree). Per-section scores and each checker miss are saved under `oga_y9cm_assess_v1` so L6 can read them, and sent as Live fields (`task`) so the hub's Live view shows progress during the lesson.
+- **Score:** Part A 40%, the checker 40%, the look mark 20% (agreed 2026-12-02). Quiz + checker go to Classroom at the end of the lesson; the look mark is entered later in a teacher-mode box on the L5 page, which resubmits the full grade. Per-section scores and each checker miss are saved under `oga_y9cm_assess_v1` so L6 can read them, and sent as Live fields (`task`) so the hub's Live view shows progress during the lesson.
 
 ### L6 — SRT
 
@@ -151,22 +155,59 @@ These check **technique and conventions**, which really can be marked by a machi
 
 - **Clip pack for L2–L3:** about 12 short 1080p clips that work for any genre (a performer under stage lights, crowd hands, neon city at night, headphones, a mic close-up, slow motion, a car at night). Pexels video is free with no attribution needed. No faces that dominate the clip, so every student's artist can be "anyone".
 - **Music:** four instrumental tracks (pop, hip-hop, rock, electronic) with clear beats and a drop, so each genre from L1 has one. Pixabay Music or the YouTube Audio Library; check the licence allows school use. Kept on Drive in a Y9 folder shared with the Outwood domain, view-only, as for Y10.
-- **Photo bank for L1, L4 and L5:** performer portraits with clean outlines (for Select Subject), textures for double exposures (city, forest, smoke, neon), and festival images for L5 (Pexels/Unsplash).
+- **Photo bank for L1, L4 and L5:** the AI artist bank (below) for the performers, plus textures for double exposures (city, forest, smoke, neon) and festival images for L5 (Pexels/Unsplash).
+
+## The artist bank (AI-generated, Nick 2026-12-02)
+
+Free stock photos rarely look like a pop star, so the performer photos are **made-up artists generated by the teacher before the unit** (Gemini in Chrome, as for the Station Zero stills), never by students in the lesson. They are supplied material, like stock photos: students still choose, cut out, grade and design everything, so the work stays theirs (and it fits the "no Generative Fill" rule).
+
+Made with `/artist-bank` from `_drafts/Y9_Creative_Media/artist_bank/PROMPTS.md` (per artist, a studio shot on a plain backdrop and an **empty, lit stage** in their style: students cut the artist out and place them on the stage in L4, because Gemini can't keep a made-up face the same between images); full-size images in that folder's `images/` (git-ignored), then the Drive asset pack.
+
+**No artist video (2026-12-02):** the L2–L3 clip pack stays generic stock footage, so no AI video (and no paid Gemini plan) is needed. A student brings their artist into the teaser as a still: the studio cut-out over a clip, or a slow zoom (Scale keyframes) on the stage shot.
+
+**Rules for every image:**
+- Prompt for a **type** of artist, never a real one ("a five-member K-pop girl group", never "like BLACKPINK"), and reject any image that looks like a real person.
+- Make the bank mixed as a set (solo and groups, genders, ethnicities, ages 18–30), because generators give each genre one look.
+- Reject faults: hands, instruments, mic stands, lettering on clothes, anything uncanny.
+- Clothes: normal pop-star styling is fine, including crop tops and short shorts (Nick, 2026-12-02); don't prompt for them or against them. Reject anything very revealing or sexualised, any logos, and alcohol, smoking or gang signs.
+- Portrait 3:4, the largest size the tool gives, the subject on a plain contrasting background (so Select Subject cuts it cleanly), plus one stage-lit version per artist for L4. Check the pixel size: about 2K is enough for a cover or half-page photo, not a full-bleed A4 at 300 dpi.
+- Named `AI_<Artist>_<n>.jpg` and labelled "AI-generated, not a real artist" in the pack and on the L1 slide.
+- Search each name once before use and change any that belongs to a real act.
+
+**The ten artists** (also the "can't decide" choices in L1; students who make up their own artist pick the photo closest to it; the ones nobody chose can fill the L5 festival line-up):
+
+| # | Name | Genre (L2–L3 track) | Look to prompt for |
+|---|---|---|---|
+| 1 | LUMI.NA | K-pop girl group, 5 (pop) | Matching pastel and silver stage outfits, synchronised pose, pink and blue light |
+| 2 | VANTA7 | K-pop boy group, 7 (electronic) | Black and white streetwear with one colour accent each, dramatic low-angle stage light |
+| 3 | Nova Rae | Solo pop singer (pop) | Woman, early 20s, bold coloured hair, sequinned jacket, glitter, confident to camera |
+| 4 | Kairo | UK rapper (hip-hop) | Young man, puffer jacket, chain, night city behind him, serious look |
+| 5 | The Static Hearts | Indie rock, 4-piece (rock) | Mixed band in denim and band T-shirts with guitars, in a brick rehearsal room |
+| 6 | Paper Satellites | Pop-punk trio (rock) | Two men and a woman, checked shirts and Converse, jumping, skate-park feel |
+| 7 | DUSKWAVE | Electronic DJ duo (electronic) | Two DJs behind decks, LED visor or masks, laser beams and haze |
+| 8 | Amara Sol | R&B / soul singer (hip-hop) | Woman, mid 20s, warm gold light, vintage microphone, calm and soulful |
+| 9 | Tobi Ade | Afrobeats singer (pop) | Young man in bright patterned shirt, sunset colours, dancing mid-move |
+| 10 | Harbour & Pine | Folk-pop duo (pop) | Man and woman with acoustic guitar and banjo, autumn woodland, golden hour |
 - **Real products:** 3–4 tour posters and single or album covers, stills from music videos for 8–10 shot types and angles, and one real music video teaser for L3's order task (short, school-only, as for Y10 clips). `/find-images` and `/add-clip` can fetch and upload these once the artists are chosen.
 - **L1:** about 16 product images for the sector sort, and pictures of a Y10 piece, if a student agrees to its use, or the teacher's own example.
 
 ## To confirm
 
-- **Is Premiere Pro installed and working on the Y9 room's PCs**, which version, and does it run smoothly (it needs a decent graphics card)? Is Photoshop 2024 the same as in Y10? Is there a fallback room?
-- **Start date and the Christmas break:** if L1 is w/c 7 Dec, the break falls between L2 and L3, in the middle of the Premiere work. Check that project files survive (saved in the home drive, media inside the project folder), or move L2–L3 to January.
-- When are Y9 options choices due, and should L1 or L6 carry a short options message?
-- Which real artists to use as models (the candidates under "Vocational context"), after checking their videos and covers are suitable for Y9.
-- Weighting of the L5 score (40 / 40 / 20 proposed) and whether the look mark goes into the Classroom grade or is reported separately.
-- Headphones for L2–L3 (editing to music needs sound).
-- That the quick-win features work on school PCs and accounts: Sky Replacement and Select Subject (both run on the PC in Photoshop 2024), Premiere's Remix and Essential Graphics templates (Remix needs Premiere 2023 or later; some templates need a download), and the Lumetri Looks. Try each once on a student account.
+- The specific pieces for each artist (see "Vocational context").
+- Approve the AI artist bank, image by image (see "The artist bank").
+
+Settled 2026-12-02: Photoshop and Premiere Pro are both **2024** on the Y9 PCs; Select Subject, Sky Replacement, Essential Graphics title templates and the Remix tool all work on a student account (Nick); Premiere runs well enough on the Y9 PCs (Y8 already has a Premiere unit, so students won't be new to it); headphones are always available; Christmas falls in the middle (see Decisions); options are due mid-January.
 
 ## Decisions
 
 - 2026-11-26: 6 weekly 1-hour lessons after Y9 Python: four teaching, one assessment, one SRT. The two tools are **Photoshop** and **Premiere Pro** (Nick). The creative piece in the assessment is auto-marked by a **PSD checker** that reads the .psd in the browser, with a short teacher look mark added (Nick).
 - 2026-11-26: The main design rule is **quick to do, looks impressive** (Nick): something impressive within 10 minutes of opening the software, one-click professional features, high-quality supplied assets and half-built starter files.
 - 2026-11-26: The brief is **launching a new artist** (a teaser and a tour poster; the L5 brief is a music festival poster), not a film of the Station Zero story (Nick): the taster has to appeal to students who don't want to do Computer Science, and the Python story could put them off.
+- 2026-11-30: Real-product models are **Olivia Rodrigo, Coldplay and Dua Lipa**, approved piece by piece, with great care over album covers (Nick).
+- 2026-12-02: Premiere runs well enough on the Y9 PCs, and Y9s already did a Premiere unit in Y8, so L2 can move faster through the basics (import, trim) and spend the time on the Look and shot order. Headphones are always available (Nick).
+- 2026-12-02: The Christmas break falls in the middle of the unit (Nick). With L1 in w/c 7 Dec: L1–L2 before Christmas, L3–L6 in January. L2 must end with the project saved in the home-drive `CreativeMedia` folder and the media inside the project folder, so L3 opens without "Media Offline"; L3 starts with a 3-minute "reopen your project" check.
+- 2026-12-02: Options choices are due mid-January (Nick), around L4. So L1 carries the options message (what the course is, what Y10 does), and L3, the first lesson back, gets a one-slide reminder of the deadline.
+- 2026-12-02: Photoshop and Premiere Pro are both 2024 on the Y9 PCs, and every quick-win feature tested works on a student account (Nick).
+- 2026-12-02: The artist bank's stage shots are empty stages; students composite their cut-out artist onto them in L4 (Nick, after a test where Gemini drew a different band on stage).
+- 2026-12-02: The L5 score split is quiz 40%, checker 40%, look mark 20% (Nick).
+- 2026-12-02: The performer photos are an **AI-generated bank of ten made-up artists**, made by the teacher before the unit and approved image by image (Nick). See "The artist bank".

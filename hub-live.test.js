@@ -310,3 +310,45 @@ describe('defaultCompare', () => {
     expect(defaultCompare(works, 'missing')).toBe('');
   });
 });
+
+import { dockLine, parseDock, withDock, dockFromInput, dockNote, DOCK_PAGES } from './hub-live.js';
+import { parseDock as pageParseDock } from './Y9/Python/L7_Targeted_Practice/checkers.js';
+
+describe('Station Zero docking time (L7 evacuation)', () => {
+  const d = new Date(2026, 11, 2, 10, 47);
+  it('writes one plain line that both the hub and the L7 page read back', () => {
+    expect(dockLine(d)).toBe('⏱ Station Zero: the rescue ship docks at 10:47 on 2026-12-02.');
+    expect(+parseDock(dockLine(d))).toBe(+d);
+    expect(+pageParseDock(dockLine(d))).toBe(+d);
+  });
+  it('replaces or removes its own line and keeps the rest of the description', () => {
+    const desc = withDock('Open the link.', d);
+    expect(desc).toBe('Open the link.\n\n⏱ Station Zero: the rescue ship docks at 10:47 on 2026-12-02.');
+    const later = withDock(desc, new Date(2026, 11, 2, 11, 5));
+    expect(later.match(/⏱/g)).toHaveLength(1);
+    expect(+parseDock(later)).toBe(+new Date(2026, 11, 2, 11, 5));
+    expect(withDock(later, null)).toBe('Open the link.');
+    expect(withDock('', d)).toBe(dockLine(d));
+  });
+  it('finds nothing in a description without the line, or with a broken one', () => {
+    expect(parseDock('')).toBeNull();
+    expect(parseDock(undefined)).toBeNull();
+    expect(parseDock('⏱ Station Zero: the rescue ship docks at 25:10 on 2026-12-02.')).toBeNull();
+  });
+  it('reads the time box as today at that time', () => {
+    const now = new Date(2026, 11, 2, 9, 0);
+    expect(+dockFromInput('10:47', now)).toBe(+d);
+    expect(dockFromInput('', now)).toBeNull();
+    expect(dockFromInput('24:00', now)).toBeNull();
+  });
+  it('says when the countdown starts, and how long before the bell to set it', () => {
+    expect(dockNote(null)).toMatch(/5 minutes before the bell/);
+    expect(dockNote(d, new Date(2026, 11, 2, 10, 0))).toMatch(/^Countdown starts at 10:37; the ending plays at 10:47/);
+    expect(dockNote(d, new Date(2026, 11, 2, 10, 40))).toMatch(/^Countdown running/);
+    expect(dockNote(d, new Date(2026, 11, 2, 10, 48))).toMatch(/docked at 10:47/);
+  });
+  it('shows only for the Last Stand page', () => {
+    expect(DOCK_PAGES.test('https://x.github.io/interactive/Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html?courseId=1')).toBe(true);
+    expect(DOCK_PAGES.test('https://x.github.io/interactive/Y9/Python/L5_Functions/1_The_Drone_PRIMM.html')).toBe(false);
+  });
+});

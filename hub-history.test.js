@@ -5,6 +5,7 @@ import {
   buildSnapshot, unacknowledged, mergeAnswers, readAnswers, kindsByPath, isOptedIn, setOptIn,
   contribute, makePost, jwtClaims, idTokenUsable, SCHOOLS, takesPart, BATCH, COLLECTOR_URL,
   gradeFor, gradeRows, gradeConfidence, gradeMethod, gradesCsv, surnameKey, GRADES_FIRM_N, GRADES_HIGH_N, classroomScores, SCORES_ON_FILES_FROM,
+  strandsFor, strandOf, topicOfPath, gradeOfPlace, combinePlaces, overallGrades, overallCsv, normInv, MIN_COVERAGE,
 } from './hub-history.js';
 
 const memoryStorage = () => {
@@ -455,6 +456,147 @@ describe('suggested grades', () => {
       { name: 'Zara Ali', score: 72, version: '2', grade: '7' },
       { name: 'Cara Dean', score: 72, version: '2', grade: '7', fromClassroom: true },
     ]);
+  });
+});
+
+describe('overall grades', () => {
+  const CUM = [4.48, 12.62, 22.30, 34.42, 53.77, 71.76, 84.10, 92.35, 98.08];
+  const weights = { years: { Y8: { strands: [
+    { name: 'Programming', weight: 35, topics: ['Python Unit 1', 'Python Unit 2'] },
+    { name: 'Data representation', weight: 35, topics: ['Data_Representation'] },
+    { name: 'People in technology', weight: 15, topics: [] },
+    { name: 'Media', weight: 15, topics: ['Media project'] },
+  ] } } };
+  const strands = strandsFor(weights, 'Y8');
+  // A version whose places are linear: 50% is average, every 10 marks is half a standard deviation.
+  const places = Array.from({ length: 101 }, (_, x) => (x - 50) / 20);
+  const trust = (over = {}) => ({ n: 400, tagged: null, versions: { 1: { cuts: [], nVersion: 200, classes: 4, anchored: true, places } }, ...over });
+  const test = (id, strand, scores, answer = trust()) => ({ id, title: id, strand, answer,
+    scores: Object.fromEntries(Object.entries(scores).map(([u, s]) => [u, { score: s, version: '1' }])) });
+  const byName = res => Object.fromEntries(res.rows.map(r => [r.name, r]));
+
+  it('reads the strands for a year group, and nothing for one not set up', () => {
+    expect(strands.map(s => s.weight)).toEqual([35, 35, 15, 15]);
+    expect(strandsFor(weights, 'Y9')).toBeNull();
+    expect(strandsFor(null, 'Y8')).toBeNull();
+    expect(strandsFor({ years: { Y8: { strands: [{ name: 'X', weight: 0 }, { weight: 5 }] } } }, 'Y8')).toBeNull();
+  });
+
+  it('puts work in a strand by its topic, unless the teacher chose otherwise', () => {
+    expect(topicOfPath('Y8/Python Unit 2/L5_Assessment/1_Python_Assessment.html')).toBe('Python Unit 2');
+    expect(strandOf(strands, 'Python Unit 2')).toBe('Programming');
+    expect(strandOf(strands, 'data representation')).toBe('Data representation');   // any case or underscores
+    expect(strandOf(strands, 'People in Technology')).toBe('People in technology');   // the strand's own name
+    expect(strandOf(strands, 'Homework')).toBeNull();
+    expect(strandOf(strands, 'Homework', 'Media')).toBe('Media');
+    expect(strandOf(strands, 'Python Unit 1', '-')).toBeNull();
+    expect(strandOf(strands, 'Python Unit 1', 'Not a strand')).toBe('Programming');
+  });
+
+  it('cuts a place at the national grade shares', () => {
+    expect(gradeOfPlace(normInv(1 - 0.03), CUM)).toBe('9');
+    expect(gradeOfPlace(normInv(1 - 0.10), CUM)).toBe('8');
+    expect(gradeOfPlace(0, CUM)).toBe('5');   // the middle student: 50% above, inside 53.77%
+    expect(gradeOfPlace(normInv(0.005), CUM)).toBe('U');
+    expect(gradeOfPlace(NaN, CUM)).toBeNull();
+  });
+
+  it('stretches an average back out, more when the work agrees less', () => {
+    expect(combinePlaces([{ z: 1, weight: 1 }], 0.5)).toBeCloseTo(1, 6);
+    expect(combinePlaces([{ z: 1, weight: 1 }, { z: 1, weight: 1 }], 1)).toBeCloseTo(1, 6);
+    // Two tests that agree at 0.5, both 1 SD up: rarer than either alone.
+    expect(combinePlaces([{ z: 1, weight: 1 }, { z: 1, weight: 1 }], 0.5)).toBeCloseTo(1 / Math.sqrt(0.75), 6);
+    expect(combinePlaces([{ z: 2, weight: 3 }, { z: 0, weight: 1 }], 1)).toBeCloseTo(1.5, 6);
+    expect(combinePlaces([], 0.5)).toBeNull();
+  });
+
+  it('weights strands, so a heavy strand moves the grade more than a light one', () => {
+    const tests = [test('prog', 'Programming', { a: 90, b: 50 }), test('media', 'Media', { a: 50, b: 90 })];
+    const res = overallGrades({ strands, tests, names: { a: 'Amy Zed', b: 'Ben Young' }, cumulative: CUM });
+    const by = byName(res);
+    expect(Number(by['Amy Zed'].grade)).toBeGreaterThan(Number(by['Ben Young'].grade));
+    expect(by['Amy Zed'].strands).toEqual({ Programming: gradeOfPlace(2, CUM), Media: gradeOfPlace(0, CUM) });
+    expect(by['Amy Zed'].coverage).toBe(100);   // of the strands with work set so far
+    expect(res.rows.map(r => r.name)).toEqual(['Ben Young', 'Amy Zed']);   // surname order
+  });
+
+  it('shares a strand between its pieces of work', () => {
+    const tests = [test('u1', 'Programming', { a: 70 }), test('u2', 'Programming', { a: 30 }), test('dr', 'Data representation', { a: 50 })];
+    const r = overallGrades({ strands, tests, names: { a: 'A' }, cumulative: CUM }).rows[0];
+    expect(r.strands.Programming).toBe(gradeOfPlace(0, CUM));
+    expect(r.grade).toBe('5');
+  });
+
+  it('leaves out work a student missed, says so, and gives no grade with too little marked', () => {
+    const tests = [test('prog', 'Programming', { a: 80, b: 80, c: 80 }), test('dr', 'Data representation', { a: 80, c: 80 }),
+      test('media', 'Media', { a: 80 })];
+    const res = overallGrades({ strands, tests, names: { a: 'A', b: 'B', c: 'C', d: 'D' }, cumulative: CUM });
+    const by = byName(res);
+    expect(by.B.coverage).toBe(41);   // 35 of 85
+    expect(by.B.grade).toBeNull();
+    expect(by.B.flag).toMatch(/No overall grade: only 41%.*dr, media/);
+    expect(by.C.coverage).toBe(82);
+    expect(by.C.grade).toBe(by.A.grade);   // missing work isn't a 0
+    expect(by.C.flag).toMatch(/Missed or not marked yet: media/);
+    expect(by.C.confidence).toBe('Medium');
+    expect(res.unmarked).toBe(1);   // D has nothing marked at all
+    expect(overallGrades({ strands, tests, names: {}, cumulative: CUM, minCoverage: 30 }).rows.find(r => r.userId === 'b').grade).not.toBeNull();
+    expect(MIN_COVERAGE).toBe(50);
+  });
+
+  it('ranks work marked in Classroom within the class, placing the class by its trust-compared work', () => {
+    const tests = [test('prog', 'Programming', { a: 90, b: 80, c: 70 }),   // all well above the trust's average
+      { id: 'media', title: 'Media project', strand: 'Media', answer: null, scores: { a: { score: 40 }, b: { score: 30 }, c: { score: 20 } } }];
+    const res = overallGrades({ strands, tests, names: { a: 'A', b: 'B', c: 'C' }, cumulative: CUM });
+    const by = byName(res);
+    // C, bottom of this class in Media, is still placed above the year group's middle: the class is strong.
+    expect(Number(by.C.strands.Media)).toBeGreaterThanOrEqual(6);
+    expect(Number(by.A.strands.Media)).toBeGreaterThan(Number(by.C.strands.Media));
+    expect(res.level).toBe('Medium');
+    expect(res.why.join(' ')).toMatch(/Media project is marked in Classroom/);
+  });
+
+  it('rates it low when most of the weighting is only ranked within the class', () => {
+    const tests = [test('prog', 'Programming', { a: 60 }),
+      { id: 'dr', title: 'Binary quiz', strand: 'Data representation', answer: null, scores: { a: { score: 60 } } },
+      { id: 'media', title: 'Media project', strand: 'Media', answer: null, scores: { a: { score: 60 } } }];
+    expect(overallGrades({ strands, tests, names: { a: 'A' }, cumulative: CUM }).level).toBe('Low');
+  });
+
+  it("carries each test's own reasons for doubt, and is high when nothing lowers it", () => {
+    expect(overallGrades({ strands, tests: [test('prog', 'Programming', { a: 60 })], names: {}, cumulative: CUM }).level).toBe('High');
+    const few = overallGrades({ strands, tests: [test('prog', 'Programming', { a: 60 }, trust({ n: 90 }))], names: {}, cumulative: CUM });
+    expect(few.level).toBe('Low');
+    expect(few.why[0]).toMatch(/^prog: Only 90 students/);
+  });
+
+  it('uses the version the collector tags the assignment with, and skips a version with no places', () => {
+    const v = { nVersion: 200, classes: 4, anchored: true };
+    const answer = trust({ tagged: '2', versions: { 1: { ...v, places }, 2: { ...v, places: places.map(p => p - 1) }, 3: { nVersion: 3 } } });
+    const t = { id: 'prog', title: 'prog', strand: 'Programming', answer,
+      scores: { a: { score: 70, version: '' }, b: { score: 70, version: '1' }, c: { score: 70, version: '3' } } };
+    const res = overallGrades({ strands, tests: [t], names: {}, cumulative: CUM });
+    const by = Object.fromEntries(res.rows.map(r => [r.userId, r]));
+    expect(Number(by.b.grade)).toBeGreaterThan(Number(by.a.grade));
+    expect(by.c).toBeUndefined();
+    expect(res.unmarked).toBe(1);
+  });
+
+  it('writes a CSV with a column per strand', () => {
+    const text = overallCsv([{ name: 'Amy Zed', strands: { Programming: '7' }, grade: '6', confidence: 'Low', flag: null }], ['Programming', 'Media']);
+    expect(text.split('\r\n')[0]).toBe('﻿Student,Programming,Media,Overall grade,Confidence,Note');
+    expect(text.split('\r\n')[1]).toBe('Amy Zed,7,,6,Low,');
+  });
+
+  it('the weights file is valid', () => {
+    const file = JSON.parse(readFileSync(new URL('./grade-weights.json', import.meta.url), 'utf8'));
+    expect(strandsFor(file, 'Y8')?.length).toBeGreaterThan(1);
+    for (const [year, y] of Object.entries(file.years)) {
+      expect(year).toMatch(/^Y(?:[7-9]|1[0-3])$/);
+      expect(strandsFor(file, year)).toHaveLength(y.strands.length);   // every strand named and weighted
+    }
+    expect(file.correlation).toBeGreaterThanOrEqual(0);
+    expect(file.correlation).toBeLessThanOrEqual(0.95);
   });
 });
 

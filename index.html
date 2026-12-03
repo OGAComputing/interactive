@@ -343,6 +343,7 @@
     .grades-method ol { margin: 8px 0 8px 18px; }
     .grades-method li { margin-bottom: 6px; }
     .grades-method .grades-cw { margin-top: 6px; font-size: 0.8rem; }
+    .grades-strand { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; font: inherit; }
 
     /* ── Footer ── */
     footer {
@@ -412,6 +413,14 @@
     #live-order[hidden], #live-compare-row[hidden] { display: none; }
     /* Outside #live-body, so the 30-second redraw never closes it mid-pick. */
     #live-compare-row { max-width: 760px; margin: 1rem auto 0; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; font-weight: 700; }
+    /* Station Zero's evacuation time (L7 only; hub-live.js DOCK_PAGES). Outside #live-body too. */
+    #live-dock-row[hidden] { display: none; }
+    #live-dock-row { max-width: 1280px; margin: 0.8rem auto 0; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; font-weight: 700; }
+    #live-dock { min-height: 44px; padding: 0 0.6rem; border-radius: 8px; background: var(--lv-card); color: var(--lv-text); border: 1px solid var(--lv-line); font: inherit; }
+    #live-dock-row button { min-height: 44px; padding: 0 1rem; border-radius: 999px; background: transparent; color: var(--lv-text); border: 1px solid var(--lv-line); font: inherit; cursor: pointer; }
+    #live-dock-row button:hover { border-color: var(--lv-accent); }
+    #live-dock-note { flex: 1 1 100%; font-weight: 400; color: var(--lv-muted); font-size: 0.85rem; }
+    #live-dock-note.err { color: var(--lv-warn); }
     #live-compare { flex: 1 1 260px; min-width: 0; min-height: 44px; padding: 0 0.6rem; border-radius: 8px; cursor: pointer;
       background: var(--lv-card); color: var(--lv-text); border: 1px solid var(--lv-line); font: inherit; font-weight: 400; }
     .live-icon { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1721,6 +1730,7 @@
   <div class="live-main">
   <div class="live-sub"><span id="live-summary"></span><span id="live-status" role="status" aria-live="polite"></span></div>
   <div id="live-compare-row" hidden><label for="live-compare">Compared with</label><select id="live-compare"></select></div>
+  <div id="live-dock-row" hidden><label for="live-dock">🚀 Rescue ship docks at</label><input type="time" id="live-dock"><button type="button" id="live-dock-set">Set</button><button type="button" id="live-dock-clear">Clear</button><span id="live-dock-note" role="status" aria-live="polite"></span></div>
   <div id="live-body" role="tabpanel" aria-labelledby="live-tab-progress"></div>
   </div>
 </section>
@@ -1733,6 +1743,12 @@
     getCourseId: () => selectedCourseId,
     getCourses: () => allCourses,
     listAll,
+    // Changes an assignment the hub made (only the Station Zero docking line, for now).
+    patch: async (url, body) => {
+      const res = await googleFetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(`${res.status} ${await res.text().catch(() => '')}`);
+      return res.json();
+    },
     alert: (title, body) => showAssignModal(title, body),
     onClose: () => syncGrades('changed'),   // quiet unless it raises a grade or fails
   });

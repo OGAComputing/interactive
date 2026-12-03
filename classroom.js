@@ -1807,6 +1807,39 @@
     },
 
     /**
+     * Read this page's assignment now and every `ms` (default 30 s) while the page is open, and
+     * hand it to cb({ description }). Teachers change the description from the hub (Station
+     * Zero's docking time, Y9 Python L7). Does nothing without a Classroom link or sign-in, and
+     * never throws: a failed read is skipped until the next one. Returns a stop function.
+     * @param {(courseWork: {description?: string}) => void} cb
+     * @param {number} [ms]
+     */
+    watchCourseWork(cb, ms = 30000) {
+      let stopped = false, timer = 0, busy = false;
+      if (!isClassroomContext) return () => {};
+      const tick = async () => {
+        if (stopped || busy) return;
+        busy = true;
+        clearTimeout(timer);
+        try {
+          if (accessToken && courseWorkId && !document.hidden) {
+            const res = await fetch(`https://classroom.googleapis.com/v1/courses/${courseId}/courseWork/${courseWorkId}?fields=description`,
+              { headers: { Authorization: `Bearer ${accessToken}` } });
+            if (res.ok && !stopped) cb(await res.json());
+          }
+        } catch (e) {
+          console.info('Classroom: could not read the assignment', e);
+        }
+        busy = false;
+        if (!stopped) timer = setTimeout(tick, courseWorkId ? ms : 2000);   // quicker until sign-in has found the assignment
+      };
+      tick();
+      const onShow = () => { if (!document.hidden) tick(); };
+      document.addEventListener('visibilitychange', onShow);
+      return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onShow); };
+    },
+
+    /**
      * Save a small per-activity results JSON to the student's Drive so a
      * follow-up activity can read which questions were missed even when
      * localStorage is unavailable (different device / cleared browser).

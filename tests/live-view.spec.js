@@ -242,4 +242,57 @@ test.describe('Hub Live panel', () => {
     await expect(page.locator('#live-hidden-btn')).toBeHidden();
     await expect(page.locator('.live-card')).toHaveCount(4);
   });
+
+  test('Station Zero L7: the docking time goes into the assignment, and only for that page', async ({ page }) => {
+    await mockHubTeacher(page);
+    const L7 = { id: 'cw-l7', title: 'Last Stand', creationTime: '2026-12-02T09:00:00Z', associatedWithDeveloper: true, description: 'Open the link.',
+      materials: [{ link: { url: 'https://x.github.io/interactive/Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html?courseId=c' } }] };
+    const patches = [];
+    await page.route('https://classroom.googleapis.com/**', r => {
+      const url = r.request().url();
+      if (r.request().method() === 'PATCH') {
+        const body = JSON.parse(r.request().postData());
+        patches.push({ url, body });
+        L7.description = body.description;
+        return r.fulfill({ json: { ...L7 } });
+      }
+      if (/\/courseWork\?/.test(url)) return r.fulfill({ json: { courseWork: [L7] } });
+      return r.fallback();
+    });
+    await page.goto('/index.html');
+    await page.locator('#btn-live').click();
+    await expect(page.locator('#live-work')).toHaveValue('cw-l7');
+    const row = page.locator('#live-dock-row');
+    await expect(row).toBeVisible();
+    await expect(page.locator('#live-dock-note')).toContainText('5 minutes before the bell');
+    await expect(page.locator('#live-dock-clear')).toBeHidden();
+
+    // A time later today (unless the test runs in the last minutes of the day).
+    const later = new Date(Date.now() + 30 * 60000);
+    test.skip(later.getDate() !== new Date().getDate(), 'too close to midnight');
+    const hhmm = `${String(later.getHours()).padStart(2, '0')}:${String(later.getMinutes()).padStart(2, '0')}`;
+    await page.locator('#live-dock').fill(hhmm);
+    await page.locator('#live-dock-set').click();
+    await expect.poll(() => patches.length).toBe(1);
+    expect(patches[0].url).toContain('/courseWork/cw-l7?updateMask=description');
+    expect(patches[0].body.description.startsWith('Open the link.\n\n⏱ Station Zero: the rescue ship docks at ' + hhmm + ' on ')).toBe(true);
+    await expect(page.locator('#live-dock-note')).toContainText('Countdown starts at');
+    await expect(page.locator('#live-dock-clear')).toBeVisible();
+
+    // A time already gone is refused; Clear takes the line out and keeps the rest.
+    await page.locator('#live-dock').fill('00:00');
+    await page.locator('#live-dock-set').click();
+    await expect(page.locator('#live-dock-note')).toContainText('already passed');
+    await page.locator('#live-dock-clear').click();
+    await expect.poll(() => patches.length).toBe(2);
+    expect(patches[1].body.description).toBe('Open the link.');
+  });
+
+  test('the docking row stays hidden for other assignments', async ({ page }) => {
+    await mockHubTeacher(page);
+    await page.goto('/index.html');
+    await page.locator('#btn-live').click();
+    await expect(page.locator('#live-work')).toHaveValue('cw-new');
+    await expect(page.locator('#live-dock-row')).toBeHidden();
+  });
 });

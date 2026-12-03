@@ -97,6 +97,8 @@ const CONFIG = {
   maxRows: 400,
   // Requests one teacher may make in an hour.
   maxRequestsPerHour: 30,
+  // Tests one request may ask the grades of (the hub's overall grade asks for a class's tests at once).
+  maxGradeTests: 20,
 };
 
 // No class section: teachers put their own names there (staff data, DPIA R6). Dropped
@@ -135,6 +137,17 @@ function parseRequest(text, config) {
     if (typeof body.work !== 'string' || !TEXT_RE.work.test(body.work)) return { error: 'bad work' };
     if (typeof body.version !== 'string' || !/^[0-9]{1,3}$/.test(body.version)) return { error: 'bad version' };
     return { ask: 'bands', idToken: idToken, work: body.work, version: body.version };
+  }
+  // Several tests at once, for an overall grade: tests = [{ work, workId }, …].
+  if (body.ask === 'grades' && body.tests !== undefined) {
+    if (!Array.isArray(body.tests) || body.tests.length > config.maxGradeTests) return { error: 'bad tests' };
+    const tests = [];
+    for (const t of body.tests) {
+      if (!t || typeof t.work !== 'string' || !TEXT_RE.work.test(t.work)) return { error: 'bad work' };
+      if (typeof t.workId !== 'string' || !TEXT_RE.workId.test(t.workId)) return { error: 'bad workId' };
+      tests.push({ work: t.work, workId: t.workId });
+    }
+    return { ask: 'grades', idToken: idToken, tests: tests };
   }
   if (body.ask === 'grades') {
     if (typeof body.work !== 'string' || !TEXT_RE.work.test(body.work)) return { error: 'bad work' };
@@ -550,9 +563,13 @@ function buildGrades(rows, config) {
         for (let x = 0; x <= 100; x++) if (pct[x] >= 1 - c / 100 - 1e-9) return x;
         return null;
       });
+      // Each score's place in the year group as a normal score (0 = average, spread 1), so a
+      // hub can combine a student's tests into an overall grade (hub-history.js overallRows).
+      const places = [];
+      for (let x = 0; x <= 100; x++) places.push(Math.round((placeOf[k](x) - zMean) / zSd * 100) / 100);
       out.push({ work: work, version: k, n: sittings.length, nVersion: v.scores.length,
         classes: Object.keys(v.courses).length, shift: Math.round(v.shift * 100) / 100,
-        anchored: Object.keys(v.courses).every(c => !!ability[c]), cuts: cuts, anchors: anchors });
+        anchored: Object.keys(v.courses).every(c => !!ability[c]), cuts: cuts, anchors: anchors, places: places });
     });
   });
   return out;
@@ -562,13 +579,14 @@ function buildGrades(rows, config) {
 // Versions tab gives their assignment (sittings saved before pages recorded it), and where the
 // grade %s come from, and what goes into them (the classwork compared, how strongly). null when
 // there's not enough to go on.
-function gradesFor(grades, tags, work, workId, source, anchorWeight) {
+function gradesFor(grades, tags, work, workId, source, anchorWeight, cumulative) {
   const mine = grades.filter(g => g.work === work);
   if (!mine.length) return null;
   const versions = {};
   mine.forEach(g => {
     versions[String(g.version)] = { cuts: g.cuts, nVersion: Number(g.nVersion), classes: Number(g.classes),
       shift: Number(g.shift), anchored: g.anchored === true || g.anchored === 'true' };
+    if (Array.isArray(g.places) && g.places.length === 101) versions[String(g.version)].places = g.places.map(Number);
   });
   const tag = (tags || []).filter(t => String(t.workId).trim() === String(workId))[0];
   const out = { n: Number(mine[0].n), source: source, versions: versions,
@@ -577,6 +595,7 @@ function gradesFor(grades, tags, work, workId, source, anchorWeight) {
     out.anchors = mine[0].anchors.map(a => ({ work: String(a.work), n: Number(a.n) }));
   }
   if (anchorWeight != null) out.anchorWeight = Number(anchorWeight);
+  if (Array.isArray(cumulative)) out.cumulative = cumulative.map(Number);
   return out;
 }
 
@@ -704,8 +723,8 @@ const DIST_HEADER = ['work', 'kind', 'version', 'n', 'percentiles'];
 const EQ_HEADER = ['work', 'from', 'to', 'nFrom', 'nTo', 'table'];
 const BANDS_HEADER = ['school', 'work', 'version', 'n', 'top10', 'top25', 'top50', 'source'];
 const ESTIMATE_HEADER = ['school', 'work', 'version', 'top10', 'top25', 'top50'];
-const GRADES_HEADER = ['work', 'version', 'n', 'nVersion', 'classes', 'shift', 'anchored', 'cuts', 'anchors'];
-const GRADES_JSON = ['cuts', 'anchors'];
+const GRADES_HEADER = ['work', 'version', 'n', 'nVersion', 'classes', 'shift', 'anchored', 'cuts', 'anchors', 'places'];
+const GRADES_JSON = ['cuts', 'anchors', 'places'];
 
 // Everything worked out from the rows: Distributions, Equating and Bands. The Rows tab keeps
 // what the hubs sent; the Versions tab's tags are applied here, so a resend can't undo them.
@@ -783,7 +802,15 @@ function readBands_() {
 // the script property GRADES_OFF = 1. The answer holds cut-off scores and counts only.
 function answerGrades_(req) {
   if (PropertiesService.getScriptProperties().getProperty('GRADES_OFF') === '1') return { ok: true, grades: null, off: true };
-  return { ok: true, grades: gradesFor(readGrades_(), readTags_(), req.work, req.workId, CONFIG.gradeSource, CONFIG.anchorCorrelation) };
+  const grades = readGrades_(), tags = readTags_();
+  const one = (work, workId) => gradesFor(grades, tags, work, workId, CONFIG.gradeSource, CONFIG.anchorCorrelation, CONFIG.gradeCumulative);
+  if (req.tests) {
+    const out = {};
+    req.tests.forEach(t => { out[t.workId] = one(t.work, t.workId); });
+    // The grade %s go back even when no test has grades yet: work marked in Classroom needs them too.
+    return { ok: true, tests: out, cumulative: CONFIG.gradeCumulative, source: CONFIG.gradeSource };
+  }
+  return { ok: true, grades: one(req.work, req.workId) };
 }
 
 // The Grades tab, cached for 10 minutes.

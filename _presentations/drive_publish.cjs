@@ -260,7 +260,8 @@ async function embedClips(id) {
 
 // ── Main ───────────────────────────────────────────────────────────────────────
 // unit: { here: the unit folder, folderName(key) and deckName(key): the Drive names for deck <key>.pptx,
-//         lessonSlides?: the site folder holding the lesson folders, to record each deck in lesson-slides.json }
+//         lessonSlides?: the site folder holding the lesson folders, to record each deck in lesson-slides.json
+//         (or a function from the deck's key to its lesson folder, when a deck isn't named after its folder) }
 module.exports = (unit) => (async () => {
   HERE = unit.here;
   CONFIG = path.join(HERE, 'drive.json');
@@ -321,7 +322,7 @@ module.exports = (unit) => (async () => {
       if (t.slot === 'deck') {
         await embedClips(f.id);   // before modifiedTime is recorded, so the embedding doesn't count as an edit in Slides
         Object.assign(rec, { slidesId: f.id, sha: t.sha, link: f.webViewLink, modified: await modified(f.id) });
-        if (unit.lessonSlides) recordLessonSlides(`${unit.lessonSlides}/${key}`, f.id, key);
+        if (unit.lessonSlides) recordLessonSlides(typeof unit.lessonSlides === 'function' ? unit.lessonSlides(key) : `${unit.lessonSlides}/${key}`, f.id, key);
       }
       else (rec.resources ||= {})[t.slot] = { id: f.id, sha: t.sha };
       console.log(`  ${prev === f.id ? 'updated' : 'uploaded'} ${f.name}: ${f.webViewLink}`);

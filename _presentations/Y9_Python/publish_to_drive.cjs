@@ -8,4 +8,6 @@
 // Each deck goes to a folder named after it, e.g. L3_While_Loops/L3_While_Loops, and its Slides ID is written to
 // ../lesson-slides.json under Y9/Python/<deck name>, so the hub attaches it to the lesson's Classroom post.
 
-require('../drive_publish.cjs')({ here: __dirname, folderName: (key) => key, deckName: (key) => key, lessonSlides: 'Y9/Python' });
+// A deck not named after its lesson folder (L7's deck is Last Stand; its page is in L7_Targeted_Practice).
+const LESSON_FOLDER = { L7_Last_Stand: 'L7_Targeted_Practice' };
+require('../drive_publish.cjs')({ here: __dirname, folderName: (key) => key, deckName: (key) => key, lessonSlides: (key) => `Y9/Python/${LESSON_FOLDER[key] || key}` });
