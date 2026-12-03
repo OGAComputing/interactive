@@ -310,7 +310,7 @@ All eight inlined: `nest` from `l5_drone_duct_feed.png` (2026-11-16), the other 
 
 ## Chapter 7 — Last Stand (`Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html`)
 
-Inlined: `breach` from `breach_imminent.png`, `end_good` from `ending_1.png` and `end_bad` from `ending_2.png` (2026-12-02). The rest are still to make.
+Inlined: `breach` from `breach_imminent.png`, `end_good` from `ending_1.png` and `end_bad` from `ending_2.png` (2026-12-02). The other 11 were made and inlined on 2026-12-03.
 
 ### Intro — "Chapter 7 — Last Stand" → `breach_imminent.png`
 *(Inlined.)*
@@ -320,40 +320,40 @@ Inlined: `breach` from `breach_imminent.png`, `end_good` from `ending_1.png` and
 ### fix_1–fix_4 — "<Room> online" → `ls_repair.jpg`
 > A dark maintenance panel with its cover hanging off, a tangle of cables, and one small green status light coming back on among a row of dead ones.
 
-`python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html repair _drafts/story/ls_repair.jpg`
+`python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html repair _drafts/story/ls_repair.jpg 0,12,1376,756`
 
 ### P — "One routine left" → `ls_p_protocol.jpg`
-> A single terminal screen in a dark room showing a few lines of green program text; the reflection of a red glowing eye in the glass.
+> A single old terminal screen in a dark room, showing a few short glowing green lines too blurred and out of focus to read; the reflection of one round red camera light in the glass.
 
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html protocol _drafts/story/ls_p_protocol.jpg`
 
 ### R — "Bolts" → `ls_r_bolts.jpg`
-> Close-up of a heavy round bulkhead door as three thick steel bolts slide home round its rim, a few sparks at their edges.
+> A heavy round bulkhead door held shut by exactly three identical thick steel bolts, stacked one above another down its right-hand side, top, middle and bottom, each sliding home into the frame with a small burst of orange sparks.
 
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html bolts _drafts/story/ls_r_bolts.jpg`
 
 ### I1 (crew) — "Bait" → `ls_i1_crew.jpg`
-> Three figures wrapped in silver thermal blankets huddled together in a cryo bay, heaters glowing orange, frost creeping across the floor from the open door. Faces not visible.
+> Three figures seen from behind, wrapped in silver thermal blankets and huddled together in a cryo bay, heaters glowing orange beside them, frost creeping across the floor from an open doorway. No faces visible.
 
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html bait_crew _drafts/story/ls_i1_crew.jpg`
 
 ### I1 (you) — "Bait" → `ls_i1_you.jpg`
-> A helmet-camera view down a dark station corridor, the edges of a visor in frame, frost spreading across the floor towards the camera.
+> A helmet-camera view down a dark empty station corridor, the curved edges of a visor just in frame, thick frost spreading along the walls and floor towards the camera.
 
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html bait_you _drafts/story/ls_i1_you.jpg`
 
 ### I — "Protocol repaired" → `ls_i_sealed.jpg`
-> The same heavy bulkhead door fully sealed, its warning light above it now green.
+> A heavy round bulkhead door, fully sealed, with thick steel bolts locked round its rim, lit by one bright green light above it.
 
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html sealed _drafts/story/ls_i_sealed.jpg`
 
 ### M1 (airlock) — "The trap" → `ls_m1_airlock.jpg`
-> The inside of an airlock seen through a frosted round porthole: a dark shape at the far end, and the outer door just beginning to open onto stars.
+> The inside of an airlock seen through a frosted round porthole: only a vague dark shadow in the haze at the far end, and the outer door just beginning to open onto stars.
 
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html trap_airlock _drafts/story/ls_m1_airlock.jpg`
 
 ### M1 (nest) — "The trap" → `ls_m1_nest.jpg`
-> Robotic welding arms sealing a maintenance hatch, bright white sparks, thick frost round the hatch edge.
+> Robotic welding arms sealing a closed maintenance hatch in the wall, bright white sparks, thick frost round the hatch edge.
 
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html trap_nest _drafts/story/ls_m1_nest.jpg`
 
@@ -363,12 +363,12 @@ Inlined: `breach` from `breach_imminent.png`, `end_good` from `ending_1.png` and
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html end_good _drafts/story/ending_1.png`
 
 ### M2 (recovered) — "By hand" → `ls_m2_hold.jpg`
-> Two gloved hands gripping a big manual release wheel, an airlock door shut tight behind it, frost on the metal.
+> Two hands in thick spacesuit gloves gripping a big manual release wheel, seen from the wearer's own eyes, an airlock door shut tight behind it, frost on the metal. Only the gloves and sleeves are visible.
 
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html end_hold _drafts/story/ls_m2_hold.jpg`
 
 ### M2 (uneasy) — "In a box" → `ls_m2_box.jpg`
-> A sealed containment unit strapped down in a ship's cargo bay, frost on its small window, a green CONTAINED light above it.
+> A sealed metal containment unit strapped down in a ship's cargo bay, thick frost covering its small window so nothing inside can be seen, and above it one glowing green sign with the single word CONTAINED.
 
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html end_box _drafts/story/ls_m2_box.jpg`
 
@@ -378,7 +378,7 @@ Inlined: `breach` from `breach_imminent.png`, `end_good` from `ending_1.png` and
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html end_bad _drafts/story/ending_2.png`
 
 ### RC — "Roll call" → `ls_rc_medbay.jpg`
-> A rescue ship's medical bay in soft blue light: a row of beds, a heart monitor glowing beside each, no faces visible.
+> A rescue ship's medical bay in soft blue light: a row of empty beds, a heart monitor glowing beside each, showing only a plain green heartbeat line with no numbers or letters.
 
 `python _drafts/story/add_still.py Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html rollcall _drafts/story/ls_rc_medbay.jpg`
 
