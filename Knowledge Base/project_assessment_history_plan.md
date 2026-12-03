@@ -83,13 +83,14 @@ Each assessment page calls `window.Classroom?.setLive?.({ ver: S.ver ?? '' }, AC
 
 1. On each write the collector also builds a **Bands** tab (`buildBands`): for each school + assessment, the cohort is every sitting at that school (all years) of the current version, plus older versions equated to it. With 60 or more, it stores the scores at the 90th, 75th and 50th percentile, once per version a student may have sat (an older version's cut-offs converted back to its own scale).
 2. The L7 page (`<meta name="classroom-id-token">`) signs the student in with an ID token as well (`classroom.js`; one silent trip to Google if a saved sign-in has none; every other page signs in as before).
-3. `Classroom.cohortBands(work, version)` POSTs `{ v: 1, ask: 'bands', idToken, work, version }`. The collector checks the token as for teachers, takes the school from the student's address (a student domain under a school's domain counts as that school) and answers only `{ top10, top25, top50 }` or `null`. The student's score never leaves the browser.
+3. `Classroom.cohortBands(work, version)` POSTs `{ v: 1, ask: 'bands', idToken, work, version, courseId }`. The collector checks the token as for teachers, finds the school from the student's class (the school that sent scores for that class ID: every school's students share `@student.outwood.com`; decided 2026-12-03, after the first three L7 classes were all refused) and answers only `{ top10, top25, top50 }` or `null`. The student's score never leaves the browser.
 4. **Estimates (2026-12-01):** until a version has 60 sittings at a school, the data owner can type estimated cut-offs into the Sheet's **Estimate** tab; they go out the same way, marked `provisional: true`, and real bands replace them by themselves. Kept in the Sheet, not the public code, so only that school's signed-in students can read them. Y9 L6's first estimate: all 104 sittings pooled, v1 and v2 lowered by their re-marks.
 5. The page picks the message with `cohortMessage` (`Y9/Python/L7_Targeted_Practice/checkers.js`). Off switches: the script property `BANDS_OFF` = 1 (bands only), `&cohort=off` on the posted link (the hub's ⚙ switch "Show students their place in the school").
 
 ## Open questions
 
-- [ ] Students' email domain: the bands only work if students sign in with an address at or under a school's domain (`grange.outwood.com`). Check one student account before L7 is taught
+- [x] Students' email domain: `student.outwood.com` for every school, so the school comes from the class ID (2026-12-03)
+- [ ] DPIA: add that a student's page sends its Classroom class ID to find their school (looked up, not stored)
 - [ ] Freeze the Y9 test (v6) so the Grange cohort reaches 60 sittings of one version; until then L7 shows everyone their strongest section
 - [ ] DPO: the DPIA now covers students seeing their band (R11, R12)
 

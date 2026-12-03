@@ -8,7 +8,7 @@ const gs = vm.createContext({});
 vm.runInContext(src + '\nthis.CONFIG = CONFIG;', gs);
 const { CONFIG, trustDomainOf, takesPart, parseRequest, checkClaims, validateRow, validateSnapshot,
   clashesWithOtherSchool, applySnapshots, percentiles, buildDistributions, isExpired,
-  percentileRank, quantile, equate, assessmentVersions, buildEquatings, buildBands, schoolOfStudent, bandsFor,
+  percentileRank, quantile, equate, assessmentVersions, buildEquatings, buildBands, schoolOfStudent, bandsFor, courseSchools, schoolOfCourse,
   applyVersionTags, cleanEstimates, withEstimates, normCdf, normInv, unitOf, classAbilities, buildGrades, gradesFor } = gs;
 // Objects made inside the sandbox have its own prototypes; compare them as plain data.
 const plain = x => JSON.parse(JSON.stringify(x));
@@ -273,6 +273,28 @@ describe("students' bands", () => {
     expect(parseRequest(ask({ version: '' }), CONFIG).error).toBe('bad version');
     expect(parseRequest(ask({ work: 'x' }), CONFIG).error).toBe('bad work');
     expect(parseRequest(ask({ idToken: undefined }), CONFIG).error).toBe('not signed in');
+    expect(parseRequest(ask({ courseId: '111' }), CONFIG).courseId).toBe('111');
+    expect(parseRequest(ask(), CONFIG).courseId).toBe('');
+    expect(parseRequest(ask({ courseId: 'x1' }), CONFIG).error).toBe('bad courseId');
+    expect(parseRequest(ask({ courseId: 111 }), CONFIG).error).toBe('bad courseId');
+  });
+  // Every school's students are @student.outwood.com (found 2026-12-03: all were refused).
+  it('lets a student account ask for bands and nothing else', () => {
+    const student = claims({ email: 's12345@student.outwood.com' });
+    expect(plain(checkClaims(student, CONFIG, NOW, 'bands'))).toEqual({ school: null, account: '1234567890' });
+    for (const schools of [CONFIG.schools, ['outwood.com']]) {
+      expect(checkClaims(student, { ...CONFIG, schools }, NOW).error).toBe('school not taking part yet');
+      expect(checkClaims(student, { ...CONFIG, schools }, NOW, 'grades').error).toBe('school not taking part yet');
+    }
+    expect(checkClaims(claims({ email: 'x@other.outwood.com' }), CONFIG, NOW, 'bands').error).toBe('school not taking part yet');
+  });
+  it("finds a student's school from their class", () => {
+    const courses = courseSchools([['school', 'courseId'], [SCHOOL, '111'], [SCHOOL, '111'], ['other.outwood.com', '222']]);
+    expect(plain(courses)).toEqual({ 111: SCHOOL, 222: 'other.outwood.com' });
+    expect(schoolOfCourse(courses, '111', CONFIG.schools)).toBe(SCHOOL);
+    expect(schoolOfCourse(courses, '222', CONFIG.schools)).toBeNull();   // not taking part
+    expect(schoolOfCourse(courses, '333', CONFIG.schools)).toBeNull();
+    expect(schoolOfCourse(courses, '', CONFIG.schools)).toBeNull();
   });
 });
 

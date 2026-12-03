@@ -16,7 +16,12 @@ const { createDeck } = require('./sz_kit.cjs');
 const R = require('./sz_slides.cjs');
 
 const OUT = process.env.DECK_OUT || path.join(__dirname, 'L7_Last_Stand_2.pptx');
-const K = createDeck({ hub: { card: 'Last Stand — Targeted Practice', year: 'Year 9', topic: 'Python' },
+const K = createDeck({ hub: { card: 'Last Stand — Targeted Practice', year: 'Year 9', topic: 'Python',
+    live: 'As the lesson starts, press Live, then Leaderboard.',
+    liveNote: '4 As the lesson starts, press Live, check the class and assignment at the top, then press Leaderboard and show it on the board (Esc closes it).',
+    extra: { t: [{ text: 'Set this to ' }, { text: '5 minutes before the lesson ends', options: { bold: true, color: 'D8A73D' } }, { text: '.' }],
+      img: 'dock.png', ratio: 372 / 52, alt: 'The Live view’s “Rescue ship docks at” time box and Set button',
+      note: 'Still in Live, type the time in "Rescue ship docks at" and press Set: 5 minutes before the lesson ends (lesson ends 10:50, set 10:45). Every signed-in page counts down the last 10 minutes, then plays the ending at that time.' } },
   title: 'Station Zero — Y9 Python Lesson 7: Last Stand',
   footerText: 'STATION ZERO  ·  Y9 PYTHON  ·  LESSON 7', station: 'L7' });
 const { P, M, HEAD, MONO, newSlide, addIcon, text, box, codePanel } = K;
@@ -232,6 +237,7 @@ K.beat('L7');   // the lights go out: the evacuation
   s.addNotes(`Show this about 10 minutes before you want the ending (about 15 minutes before the bell), only if the countdown hasn't started on its own.
 With the hub: set 🚀 Rescue ship docks at… in the Live view instead (about 5 minutes before the bell). Every signed-in page counts down its last 10 minutes and plays the ending at that time; you don't need this slide.
 Without it (students not signed in through Classroom): typing EVACUATE in the page's 📻 Enter a code box (under the stage tabs) starts the same 10-minute countdown on that computer.
+FALLBACK (don't show this): typing TOUCHDOWN in the same box plays the ending at once, whatever the docking time says. Use it if you run out of time, or if the time was set wrong.
 At zero the ship docks whatever they've done: no trap set counts as a failing trap. Leave about 2 minutes to read the ending and roll call, then log out.`);
 }
 

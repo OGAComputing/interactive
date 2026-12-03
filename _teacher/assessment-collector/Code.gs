@@ -9,7 +9,7 @@
  *   everything below, writes the rows to the Sheet and answers which snapshots it accepted.
  *
  * What students' pages ask (L7 Targeted Practice, classroom.js cohortBands):
- *   { ask: 'bands', work, version } with the student's own ID token → the scores for the top
+ *   { ask: 'bands', work, version, courseId } with the student's own ID token → the scores for the top
  *   10%, quarter and half of their school on that test, or null. The page compares the
  *   student's score with them in the browser: the score itself is never sent.
  *
@@ -28,8 +28,10 @@
  *
  *   8. Students' pages read only their own school's bands: three cut-off scores (top 10%,
  *      quarter, half) for the test and version they sat, from a cohort of at least
- *      CONFIG.minBandGroup. The school comes from the student's own ID token. Off switch for
- *      this alone: script property BANDS_OFF = 1.
+ *      CONFIG.minBandGroup. Students' addresses are the same at every school
+ *      (CONFIG.studentDomains), so their school is the one whose teacher sent scores for their
+ *      class (the Classroom class ID, looked up in Rows and not stored). Student accounts can
+ *      ask for nothing else. Off switch for this alone: script property BANDS_OFF = 1.
  *   9. Suggested grades: { ask: 'grades', work, workId } → for each version of that test, the
  *      score needed for GCSE-style grades 9..1 (from CONFIG.minGradeGroup sittings, versions
  *      of 5+), the counts behind them, the version the Versions tab gives that assignment, and
@@ -69,6 +71,9 @@ const CONFIG = {
   // Grange only. Trust roll-out, once the DPIA is signed off: ['outwood.com'], and the same in
   // SCHOOLS in hub-history.js.
   schools: ['grange.outwood.com'],
+  // Students' email domains, shared by every school in the trust: they can only ask for bands,
+  // and their school comes from their class (schoolOfCourse).
+  studentDomains: ['student.outwood.com'],
   // Smallest group a distribution is built from (DPIA R1: no figures for groups under 5).
   minGroup: 5,
   // Equating (Phase 3): an older version is converted to the current one only when each was
@@ -136,7 +141,10 @@ function parseRequest(text, config) {
   if (body.ask === 'bands') {
     if (typeof body.work !== 'string' || !TEXT_RE.work.test(body.work)) return { error: 'bad work' };
     if (typeof body.version !== 'string' || !/^[0-9]{1,3}$/.test(body.version)) return { error: 'bad version' };
-    return { ask: 'bands', idToken: idToken, work: body.work, version: body.version };
+    // Pages opened before 2026-12-03 don't send the class.
+    const courseId = body.courseId === undefined ? '' : body.courseId;
+    if (courseId !== '' && (typeof courseId !== 'string' || !TEXT_RE.courseId.test(courseId))) return { error: 'bad courseId' };
+    return { ask: 'bands', idToken: idToken, work: body.work, version: body.version, courseId: courseId };
   }
   // Several tests at once, for an overall grade: tests = [{ work, workId }, …].
   if (body.ask === 'grades' && body.tests !== undefined) {
@@ -161,8 +169,9 @@ function parseRequest(text, config) {
 }
 
 // What Google says about an ID token (its tokeninfo answer) → { school, account } or
-// { error }. nowSeconds: the time now, in seconds.
-function checkClaims(claims, config, nowSeconds) {
+// { error }. nowSeconds: the time now, in seconds. ask: what the request asks for. A student
+// account asking for bands gets school: null (its class says which school); it can't do anything else.
+function checkClaims(claims, config, nowSeconds, ask) {
   if (!claims || typeof claims !== 'object') return { error: 'token not accepted' };
   if (claims.aud !== config.clientId) return { error: 'token is for another app' };
   if (claims.iss !== 'accounts.google.com' && claims.iss !== 'https://accounts.google.com') return { error: 'token not from Google' };
@@ -170,9 +179,10 @@ function checkClaims(claims, config, nowSeconds) {
   if (claims.email_verified !== true && claims.email_verified !== 'true') return { error: 'address not verified' };
   const school = trustDomainOf(claims.email, config.trustDomain);
   if (!school) return { error: 'not a trust account' };
-  if (!takesPart(school, config.schools)) return { error: 'school not taking part yet' };
+  const student = config.studentDomains.indexOf(school) >= 0;
+  if (student ? ask !== 'bands' : !takesPart(school, config.schools)) return { error: 'school not taking part yet' };
   if (typeof claims.sub !== 'string' || !claims.sub) return { error: 'token not accepted' };
-  return { school: school, account: claims.sub };
+  return { school: student ? null : school, account: claims.sub };
 }
 
 const TEXT_RE = {
@@ -386,6 +396,20 @@ function buildBands(rows, minBandGroup, minEquate) {
 function schoolOfStudent(domain, schools) {
   return (schools || []).filter(s => domain === s || String(domain).endsWith('.' + s))
     .sort((a, b) => b.length - a.length)[0] || null;
+}
+
+// [school, courseId] pairs from the Rows tab → { courseId: school }.
+function courseSchools(pairs) {
+  const out = {};
+  pairs.forEach(p => { if (TEXT_RE.courseId.test(String(p[1]))) out[String(p[1])] = String(p[0]); });
+  return out;
+}
+
+// A student's class → its school: the one whose teacher sent scores for that class, if it takes
+// part. null for a class with no scores yet.
+function schoolOfCourse(courses, courseId, schools) {
+  const school = Object.prototype.hasOwnProperty.call(courses, courseId) ? courses[courseId] : null;
+  return takesPart(school, schools) ? school : null;
 }
 
 // The bands one student may see: their own school's, for the work and version they sat.
@@ -644,7 +668,7 @@ function receive_(text) {
   const req = parseRequest(text, CONFIG);
   if (req.error) return { ok: false, error: req.error };
 
-  const who = checkClaims(tokenInfo_(req.idToken), CONFIG, Math.floor(Date.now() / 1000));
+  const who = checkClaims(tokenInfo_(req.idToken), CONFIG, Math.floor(Date.now() / 1000), req.ask);
   if (who.error) {
     console.warn('Refused: ' + who.error);   // the reason only: no address, no token
     return { ok: false, error: who.error === 'school not taking part yet' ? who.error : 'not allowed' };
@@ -738,7 +762,7 @@ function writeSummaries_(sentRows) {
     withEstimates(buildBands(rows, CONFIG.minBandGroup, CONFIG.minEquate), readEstimates_()).map(b => BANDS_HEADER.map(k => b[k])));
   rewrite_(sheet_('Grades', GRADES_HEADER), GRADES_HEADER,
     buildGrades(rows, CONFIG).map(g => GRADES_HEADER.map(k => GRADES_JSON.indexOf(k) >= 0 ? JSON.stringify(g[k]) : g[k])));
-  CacheService.getScriptCache().removeAll(['bands', 'grades']);
+  CacheService.getScriptCache().removeAll(['bands', 'grades', 'courses']);
 }
 
 const VERSIONS_HEADER = ['workId', 'version'];
@@ -778,7 +802,20 @@ function rebuildSummaries() {
 function answerBands_(req, domain) {
   // off: pages must not show their own estimate either.
   if (PropertiesService.getScriptProperties().getProperty('BANDS_OFF') === '1') return { ok: true, bands: null, off: true };
-  return { ok: true, bands: bandsFor(readBands_(), domain, req.work, req.version) };
+  const school = domain || schoolOfCourse(readCourses_(), req.courseId, CONFIG.schools);
+  if (!school) console.warn('No bands: no scores from this student\'s class yet');
+  return { ok: true, bands: school ? bandsFor(readBands_(), school, req.work, req.version) : null };
+}
+
+// Which school each class in the Rows tab belongs to, cached for 10 minutes.
+function readCourses_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('courses');
+  if (hit) return JSON.parse(hit);
+  const sh = sheet_('Rows', FIELDS);   // FIELDS starts school, courseId
+  const courses = courseSchools(sh.getRange(1, 1, sh.getLastRow(), 2).getValues());
+  try { cache.put('courses', JSON.stringify(courses), 600); } catch (e) { /* too big to cache: read the tab each time */ }
+  return courses;
 }
 
 // The Bands tab, cached for 10 minutes (a whole class asks at the start of a lesson).

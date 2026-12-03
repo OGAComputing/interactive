@@ -1769,6 +1769,7 @@
      * they are only the data owner's estimate (too few sittings yet). null when there are none,
      * the teacher posted the page with &cohort=off, the student has no ID token, or anything
      * failed. The page compares the student's own score in the browser; the score is never sent.
+     * The class ID is sent: students' addresses don't say which school they're at.
      * Needs <meta name="classroom-id-token" content="cohort"> on the page.
      * @param {string} work     The assessment's page path, e.g. 'Y9/Python/L6_Assessment/1_Python_Assessment.html'.
      * @param {string|number} version  The version the student sat.
@@ -1787,7 +1788,7 @@
         try {
           const res = await fetch(COLLECTOR_URL, {
             method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ v: 1, ask: 'bands', idToken, work, version: String(version) }),
+            body: JSON.stringify({ v: 1, ask: 'bands', idToken, work, version: String(version), courseId }),
             redirect: 'follow', credentials: 'omit', signal: ctrl.signal,
           });
           const d = res.ok ? await res.json() : null;

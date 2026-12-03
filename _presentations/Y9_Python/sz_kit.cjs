@@ -28,6 +28,8 @@ const { isCapsLabel, caseLabel, placeTitles, uniqueTitles: uniqueTitlesIn } = re
 // hub: { card, year, topic } adds a hidden slide "Before the lesson: assign it on the hub" before the ISYS slide, with
 //   screenshots of the hub's buttons (hub/*.png, from the hub's ?demo mode). card = the lesson card's title on the hub
 //   (activities.json), e.g. { card: 'The Drone — Functions', year: 'Year 9', topic: 'Python' }.
+//   Optional, for a lesson that needs more (L7): live / liveNote reword step 4 (slide / notes), and
+//   extra: { t, img, ratio, alt, note } adds a step 5.
 // light: overrides any of the light theme's colours (L below), so a unit has its own light look.
 function createDeck({ title, footerText, author = 'Nicholas Houlton', station: startState = 'none', fonts = {}, palette = {}, light = {}, template = false, isysMax = 3, hub = null }) {
 // ── Palette ─────────────────────────────────────────────────────────────────
@@ -476,15 +478,16 @@ function setupSlide(s) {
     { t: [{ text: 'Choose your class. Leave the topic on Automatic.' }], img: 'class.png', ratio: 910 / 90,
       alt: 'The class box with a class chosen, and the topic box on “Automatic (by lesson)”' },
     { t: [{ text: `${hub.year} › ${hub.topic}: press Assign on ` }, { text: hub.card, options: { bold: true, color: P.gold } }, { text: '.' }] },
-    { t: [{ text: 'In the lesson, Live shows each student’s progress.' }], img: 'live.png', ratio: 265 / 90,
+    { t: [{ text: hub.live || 'In the lesson, Live shows each student’s progress.' }], img: 'live.png', ratio: 265 / 90,
       alt: 'The hub’s Live button and settings cog' },
+    ...(hub.extra ? [hub.extra] : []),
   ];
-  const top = 2.35, rh = 0.98, ix = 7.0, iwMax = M + 12.13 - ix;
+  const top = 2.35, rh = 3.92 / steps.length, ix = 7.0, iwMax = M + 12.13 - ix;
   steps.forEach((st, i) => {
     const y = top + i * rh;
     box(s, { x: M, y, w: 12.13, h: rh - 0.14, fill: P.panel, line: P.line, r: 0.06 });
     badge(s, i + 1, M + 0.2, y + (rh - 0.14 - 0.48) / 2, 0.48);
-    text(s, st.t, { x: M + 0.9, y, w: ix - M - 1.1, h: rh - 0.14, fontSize: 20, color: P.off, valign: 'middle' });
+    text(s, st.t, { x: M + 0.9, y, w: ix - M - 1.1, h: rh - 0.14, fontSize: steps.length > 4 ? 18 : 20, color: P.off, valign: 'middle' });
     if (st.img) {
       const ih = 0.52, iw = Math.min(ih * st.ratio, iwMax - 0.2), h = iw / st.ratio;
       s.addImage({ path: path.join(__dirname, 'hub', st.img), x: ix, y: y + (rh - 0.14 - h) / 2, w: iw, h, altText: st.alt });
@@ -492,13 +495,14 @@ function setupSlide(s) {
   });
   text(s, [{ text: 'Settings cog: tick “Attach lesson slides” to add this deck to the post.', options: { breakLine: true } },
     { text: 'Students open the activity from Google Classroom, not from the hub: only then is their score sent.' }],
-  { x: M, y: top + 4 * rh + 0.02, w: 12.13, h: 0.75, fontSize: 16, color: P.muted, valign: 'top' });
+  { x: M, y: top + 3.92 + 0.02, w: 12.13, h: 0.75, fontSize: 16, color: P.muted, valign: 'top' });
   s.addNotes([
     'BEFORE THE LESSON (hub setup):',
     `1 Open https://${HUB_URL}/ and sign in with your school Google account.`,
     '2 Choose the class. Leave the topic box on Automatic: the post goes under the unit’s topic.',
     `3 ${hub.year} tab > ${hub.topic} > "${hub.card}" > Assign to <your class>. An "Assigned!" message confirms it.`,
-    '4 In the lesson, Live shows each student’s task and score (Esc closes it).',
+    hub.liveNote || '4 In the lesson, Live shows each student’s task and score (Esc closes it).',
+    ...(hub.extra ? [`5 ${hub.extra.note}`] : []),
     'Settings cog: tick "Attach lesson slides" to add this deck to the Classroom post. Scores reach Classroom as draft grades each time you open the hub; "Sync grades now" rechecks them.',
     'Students open the activity from Google Classroom, not from the hub: only then is their score sent.',
   ].join('\n'));
