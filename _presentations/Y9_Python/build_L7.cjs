@@ -25,29 +25,30 @@ const LESSON_Q = 'What can I now fix that I got wrong last lesson?';
 const ACTIVITY = 'Last Stand — Targeted Practice';
 
 // ════════════════════════════════════════════════════════════════════════════
-//  1–2. Recap & Recall: the assessment's teaching gaps (MTP Lesson 6 sittings): calling a function
-//  (print(beep) was the common slip), what while does (if was the common slip), casting input, range().
+//  1–2. Recap & Recall: two of the assessment's gaps as multiple choice (calling a function: print(beep) was
+//  the common slip; what while does: if was), then two easy ones everyone can write (Nick, 2026-12-03: no
+//  answer given away in the question, a spot-the-error, and a missing word instead of another loop count).
 // ════════════════════════════════════════════════════════════════════════════
 const RR = [
   { pill: 'LESSON 5', q: 'Which line calls the function beep?', type: 'mcq', optsMono: true,
     opts: ['print(beep)', 'beep()', 'def beep():'], a: 'B — beep()', why: 'its name and brackets, on its own line' },
-  { pill: 'LESSON 3', q: 'Which word starts a loop that repeats while a condition is True?', type: 'mcq', optsMono: true,
+  { pill: 'LESSON 3', q: 'Which word makes code repeat?', type: 'mcq', optsMono: true,
     opts: ['if', 'def', 'while'], a: 'C — while', why: 'if checks once; def makes a function' },
-  { pill: 'LESSON 1', q: 'Make age a whole number. Fix the line.', type: 'write',
-    code: ['age = input("Age? ")'], a: 'age = int(input("Age? "))', why: 'int() turns the text into a number', aMono: true },
-  { pill: 'LESSON 4', q: 'How many times is Hi printed?', type: 'write',
-    code: ['for i in range(4):', '    print("Hi")'], a: '4', why: 'range(4) runs the loop 4 times', aMono: true },
+  { pill: 'LESSON 1', q: 'Spot the error. What is missing?', type: 'write',
+    code: ['print("Door open)'], a: 'A quote mark "', why: 'text needs one at each end' },
+  { pill: 'LESSON 4', q: 'What word is missing?', type: 'write',
+    code: ['____ i in range(4):', '    print("Hi")'], a: 'for', why: 'a for loop repeats a set number of times', aMono: true },
 ];
 R.recallStarter(K, { section: 'Recap & Recall', questions: RR, time: '4 MIN', notes: `DO NOW — 4 minutes, silent, no notes. Mini-whiteboards or books.
-These four are the gaps the assessment showed across the year group: calling a function (print(beep) was the common wrong answer), what while does (many chose if), casting input, and range().
-Q1–2 are multiple choice; Q3 is a one-line fix; Q4 needs a number.
+Q1 and Q2 are gaps the assessment showed across the year group: calling a function (print(beep) was the common wrong answer) and what while does (many chose if).
+Q1–2 are multiple choice; Q3 is the easy one, spot the missing quote mark; Q4 needs one word.
 Confidence 1–3 next to each answer.` });
 
 R.recallAnswers(K, { section: 'Recap & Recall', questions: RR, notes: `Self-mark. Hands up for "confident and wrong" on each.
 Q1: a call is the function's name and brackets: beep(). print(beep) prints something odd about the function and never runs it; def beep(): defines it.
-Q2: while repeats while its condition is True. if checks once; def makes a function.
-Q3: input() always gives text. int( ) round the whole input( ) turns it into a whole number: two closing brackets at the end.
-Q4: range(4) runs the loop 4 times, so Hi prints 4 times.` });
+Q2: while repeats its code while its condition is True. if checks once; def makes a function.
+Q3: the text starts with a quote mark but never ends with one: print("Door open"). Python stops with a SyntaxError.
+Q4: for. "i in range(4)" is the clue: it's a for loop, and it prints Hi 4 times.` });
 
 // ════════════════════════════════════════════════════════════════════════════
 //  Title, questions, how today works
