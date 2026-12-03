@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { bandOf, strongestSection, cohortMessage, ASSESSMENT_WORK, planRepairs, sectionsFromLocal, REPAIRS, evalRepair, TOPICS, evalInv, breakCode, hasBugLine, isBugFixed, PROTOCOL,
-  evalMod, MODIFY_STARTER, evalMake, evalExt, MAKE_TEST_BANK, trapState, trapNeeds, baitOf, betterDock, ending, rollCall, crewNow,
+  evalMod, MODIFY_STARTER, DOCK_STARTERS, evalMake, evalExt, MAKE_TEST_BANK, trapState, trapNeeds, baitOf, betterDock, ending, rollCall, crewNow,
   parseDock, clockPhase, mmss, panicLevel, contactMetres, isEvacuationWord, calcScore, stationState } from './checkers.js';
 import { SECTIONS } from '../L6_Assessment/checkers.js';
 import { existsSync } from 'node:fs';
@@ -349,5 +349,15 @@ describe('score', () => {
     expect(calcScore({ topics, repairs: both }).pct).toBe(60);
     expect(calcScore({ topics, repairs: both, p: 1, r: 1, i1: 1, i2: 1, m1: 1, m2: 1, make: 1 }).pct).toBe(100);
     expect(calcScore({ topics, repairs: {}, make: 1 })).toMatchObject({ done: 1, total: 11 });
+  });
+});
+
+describe('Make: the docking script’s starters', () => {
+  it('name both functions at every level, and the gaps fill in to a program that passes', () => {
+    for (const s of Object.values(DOCK_STARTERS)) { expect(s).toContain('countdown()'); expect(s).toContain('hatch()'); }
+    const gaps = ['', 'HATCH OPEN', 'hatch', 'HOLDING', 'DOCKING: NOW'];   // the first ____ is in the comment
+    const code = DOCK_STARTERS[1].replace(/____/g, () => gaps.shift());
+    const runs = [['y', 'Docking...\nDocking...\nDocking...\nHATCH OPEN\nDOCKING: NOW'], ['n', 'HOLDING\nDOCKING: NOW']].map(([i, o]) => ({ ok: true, inputs: [i], output: `Ready to dock? ${i}\n${o}\n` }));
+    expect(evalMake(code, runs, 'now').pass).toBe(true);
   });
 });

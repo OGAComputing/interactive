@@ -39,7 +39,8 @@
 # e.g.  Y8/Python/_work-in-progress.html  →  excluded
 #       Y8/_drafts/NewLesson.html          →  excluded
 # Any HTML file containing a <!-- REDIRECT --> comment (a stub left at an
-# activity's old path after it moved) is skipped too.
+# activity's old path after it moved) is skipped too, and so is one whose
+# ACTIVITY comment has a 'hidden:' line (its link still works).
 
 name: Build activity manifest
 
@@ -170,6 +171,9 @@ jobs:
 
               if meta_match:
                 fields = dict(FIELD_PATTERN.findall(meta_match.group(1)))
+                if 'hidden' in fields:
+                  print(f"  Skipping (hidden): {rel_path}")
+                  continue
                 activity = {
                   'path':       rel_path,
                   'title':      fields.get('title', filename.replace('.html', '').replace('_', ' ')),

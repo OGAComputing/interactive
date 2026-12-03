@@ -78,7 +78,7 @@ The `/new-activity` skill does all of this.
    color:  teal|amber|red|green|blue|cyan|purple|indigo
    -->
    ```
-   Keep `ACTIVITY_TITLE` in the script identical to `title:`. `color:` is required but unused: the hub colours cards by topic.
+   Keep `ACTIVITY_TITLE` in the script identical to `title:`. `color:` is required but unused: the hub colours cards by topic. An optional `hidden: <why>` line keeps a replaced page off the hub while its Classroom links still work.
 4. Replace every `FILL IN` / `TODO` placeholder; update `TASK_COUNT` to match the tasks.
 5. Add the tests (see Running and testing locally).
 6. Push to main — the workflow rebuilds `activities.json` and `meta.json`.

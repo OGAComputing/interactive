@@ -470,6 +470,16 @@ export function evalMod(step, raw, run, choice) {
   return { results, pass: true, msg: '✅ 5 bolts: one number changed, and every trap that calls seal_door() gets them.' };
 }
 
+// How much help a student's Make task gives, from their assessment %: 1 most, 3 least (no results: 2).
+export const makeLevel = pct => (pct == null ? 2 : pct < 35 ? 1 : pct < 65 ? 2 : 3);
+// The same docking script for everyone, with more or less of it already written.
+const COUNTDOWN = 'def countdown():\n    for i in range(3):\n        print("Docking...")\n\n';
+export const DOCK_STARTERS = {
+  1: '# Replace each ____\n' + COUNTDOWN + 'def hatch():\n    print("____")\n\nanswer = input("Ready to dock? ")\nif answer == "y":\n    countdown()\n    ____()\nelse:\n    print("____")\n\nprint("____")\n',
+  2: COUNTDOWN + '# Define hatch() here\n\n\n# Ask if the crew are ready\n\n# if the answer is y: call countdown(), then hatch()\n\n# else: print HOLDING\n\n# Last line: your call\n',
+  3: '# Define countdown() here\n\n\n# Define hatch() here\n\n\n# Main program\n',
+};
+
 // Make: the docking script. Asks if the crew are ready; y → a countdown function (a for loop)
 // then HATCH OPEN, anything else → HOLDING. Plus the docking call's line, last, on every run.
 export const DOCK_CHOICES = { now: 'DOCKING: NOW', hold: 'DOCKING: HOLD' };
@@ -489,8 +499,8 @@ export function evalMake(raw, runs, choice, tests = MAKE_TEST_BANK[0]) {
   results[5] = !!want && [y, n].every(ls => ls.at(-1) === want);
   const pass = results.every(Boolean);
   const msgs = [
-    'Write at least two functions with def: one for the countdown and one that prints HATCH OPEN.',
-    'Put a for loop inside your countdown function.',
+    'Define two functions: countdown() and hatch().',
+    'Put a for loop inside countdown().',
     'Ask with input() whether the crew are ready.',
     `Typing y should run the countdown (at least 3 lines) and then print HATCH OPEN. It printed: ${y.join(' / ').slice(0, 80) || 'nothing'}`,
     'Anything but y should print HOLDING, and never HATCH OPEN.',

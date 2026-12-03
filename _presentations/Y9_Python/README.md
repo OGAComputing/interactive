@@ -15,7 +15,7 @@ PowerPoint decks for the Y9 Python unit, themed for the unit's *Station Zero* su
 | `L4_For_Loops.pptx` | Lesson 4 deck (Distress Signal) |
 | `L5_Functions.pptx` | Lesson 5 deck (The Drone) |
 | `L6_Assessment.pptx` | Lesson 6 deck (Systems Check, the assessment) |
-| `L7_Last_Stand.pptx` | Lesson 7 deck (Last Stand, the SRT lesson) |
+| `L7_Last_Stand_2.pptx` | Lesson 7 deck (Last Stand, the SRT lesson). `L7_Last_Stand.pptx` is the first version's, for the class that started it |
 | `build_template.cjs` | Builds the template deck (re-reads this README for the rules slides) |
 | `build_L1.cjs` | Builds the Lesson 1 deck: copy this file to start a new lesson's deck |
 | `build_L2.cjs` | Builds the Lesson 2 deck (draws by hand: the selection flowchart, on L3's geometry, and two animated "Watch it run" models of one if / else, True then False, and a "Which line runs next?" We do on a new one) |
@@ -23,7 +23,7 @@ PowerPoint decks for the Y9 Python unit, themed for the unit's *Station Zero* su
 | `build_L4.cjs` | Builds the Lesson 4 deck (draws by hand: a beacon display where the turtle draws in step with the animated "Watch it run", the We do / You do with sketched answers, the logic-error feedback) |
 | `build_L5.cjs` | Builds the Lesson 5 deck (draws by hand: an animated "Watch it run" of a def and its call (Python learns the name, the call jumps in, then carries on), an animated I do with two functions (the bar jumps between them, an arrow for each jump in and back), a "Which line runs next?" We do on two functions, and the mid-activity stop on a loop inside a function and one function calling another) |
 | `build_L6.cjs` | Builds the Lesson 6 deck (draws by hand: how the assessment works, the task card with the seven sections in place of the P-R-I-M-M strip, two kinds of error side by side, and the breach: the cliffhanger for the whole class, MTP Decision 18) |
-| `build_L7.cjs` | Builds the Lesson 7 deck (draws by hand: how today works (repairs, containment, the ship docks), the Part 1 repairs card, a mid-activity stop on a function with a loop inside before Part 2, and the evacuation code EVACUATE as the **last slide**, for students not signed in: MTP Decision 19) |
+| `build_L7.cjs` | Builds the Lesson 7 deck (draws by hand: how today works (repairs, trap it, the ship docks), the Part 1 and Part 2 cards, a mid-activity stop on calling a function before Part 2, and the evacuation code EVACUATE as the **last slide**, for students not signed in: MTP Decision 19) |
 | `sz_slides.cjs` | The slide types ("recipes"), one function each |
 | `sz_kit.cjs` | Drawing parts: palette, layouts, code panels, terminals, variable boxes, badges |
 | `publish_to_drive.cjs` + `drive.json` | Uploads lesson decks to the "Y9 Python Unit 1" Drive folder as Google Slides (see Publishing to Drive) |
@@ -40,7 +40,7 @@ node build_L3.cjs                 → L3_While_Loops.pptx
 node build_L4.cjs                 → L4_For_Loops.pptx
 node build_L5.cjs                 → L5_Functions.pptx
 node build_L6.cjs                 → L6_Assessment.pptx
-node build_L7.cjs                 → L7_Last_Stand.pptx
+node build_L7.cjs                 → L7_Last_Stand_2.pptx
 node build_template.cjs           → Y9_Python_Deck_Template.pptx
 ```
 
@@ -143,3 +143,4 @@ Add new feedback at the bottom, dated. The **2026-11-30 · Readability** entry r
 - **2026-11-30 · Kit: setup slide, rules 1–3** — Hidden slide 1 now opens with “Before the lesson: assign it on the hub” (four steps with screenshots from the hub’s `?demo`, `hub/*.png`; `createDeck({ hub: { card, year, topic } })`), then the ISYS list. The kit draws capitals labels in sentence case at 16pt+ (names in `KEEP` keep their case), puts cover, chapter and story-so-far titles in the title placeholder (`K.coverTitle`), dashes every green outline and arrow (a turtle drawing is named `drawing` to stay solid), and ticks right answers. Say “the highlighted line”, never “the gold line”.
 - **2026-11-30 · Setup and ISYS on separate hidden slides** — The two were squeezed onto one slide. Now hidden slide 0 is “Before the lesson: assign it on the hub” (bigger steps and screenshots, plus the settings-cog and open-from-Classroom lines) and hidden slide 1 the ISYS list, for every deck built with `createDeck({ hub })` (Y9 Python L1–L6, Y8 Data Representation L1–L4). PowerPoint can't number from below 0, so Recap & Recall is now slide 2.
 - **2026-12-03 · Recap & Recall** — Read each question for its own answer ("a loop that repeats while…" gave away `while`). Keep the written ones easy: spot the error or fill in the missing word, not rewriting a line with int(). Vary the method: "how many times does the loop run?" has been asked in L4, L5 and L6, so L7 asks for the missing word.
+- **2026-12-03 · L7 rebuilt** — The first version was too hard and too big a jump (MTP Decisions 24). The new deck teaches only what the page needs: calling a function, no loop inside one.

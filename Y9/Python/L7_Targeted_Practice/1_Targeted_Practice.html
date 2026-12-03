@@ -5,6 +5,7 @@ lesson: Lesson 7
 stars:  4
 desc:   Station Zero, Chapter 7: repair the systems your assessment showed were weakest, then trap it before the rescue ship docks.
 color:  teal
+hidden: yes (replaced by 2_Last_Stand.html on 2026-12-03; one class is finishing this one from its Classroom link)
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -1886,7 +1887,7 @@ color:  teal
 <section class="stage-panel" id="stage-M2">
   <div class="stage-header">
     <div class="stage-badge badge-M2">M</div>
-    <div class="stage-header-text"><h2>Make</h2><p>Write the <strong>docking script</strong> from scratch.</p></div>
+    <div class="stage-header-text"><h2>Make</h2><p>Write the <strong>docking script</strong>.</p></div>
   </div>
   <div class="sz-choice" id="m2_choice" role="radiogroup" aria-labelledby="m2_choice_q">
     <p class="sz-choice-kicker">Your call</p>
@@ -1900,10 +1901,10 @@ color:  teal
   </div>
   <div class="section-label">What your program must do</div>
   <ul class="req-list" id="req_make">
-    <li><span>1</span><span class="req-text">At least <strong>two functions</strong>: a countdown, and one that prints <code>HATCH OPEN</code></span></li>
-    <li><span>2</span><span class="req-text">The countdown function has a <code>for</code> loop inside it</span></li>
+    <li><span>1</span><span class="req-text">Define two functions: <code>countdown()</code> and <code>hatch()</code>. <code>hatch()</code> prints <code>HATCH OPEN</code></span></li>
+    <li><span>2</span><span class="req-text"><code>countdown()</code> has a <code>for</code> loop inside it that prints <code>Docking...</code> 3 times</span></li>
     <li><span>3</span><span class="req-text">Ask if the crew are ready with <code>input()</code></span></li>
-    <li><span>4</span><span class="req-text">If the answer is <code>y</code>: call the countdown (at least 3 lines), then the hatch function</span></li>
+    <li><span>4</span><span class="req-text">If the answer is <code>y</code>: call <code>countdown()</code>, then <code>hatch()</code></span></li>
     <li><span>5</span><span class="req-text">Any other answer prints <code>HOLDING</code></span></li>
     <li><span>6</span><span class="req-text" id="req_make_choice">Make your call above, then add the line it asks for.</span></li>
   </ul>
@@ -1928,6 +1929,7 @@ else:
     <div class="checker-footer">
       <button class="btn btn-run" type="button" onclick="runEditor('m2_editor')">▶ Run code</button>
       <button class="btn btn-check" type="button" onclick="checkMake()">⚡ Check program</button>
+      <button class="btn btn-reset" type="button" onclick="resetMake()">↺ Start again</button>
       <div class="feedback hidden" id="fb_m2"></div>
     </div>
   </div>
@@ -3085,7 +3087,7 @@ else:
 */
 import { SECTIONS, TOPICS, topicById, ROOM_NAMES, REPAIRS, evalRepair, planRepairs, sectionsFromLocal, cohortMessage,
   ASSESSMENT_WORK, ASSESSMENT_TITLE, ASSESSMENT_KEY, PROTOCOL, evalInv, breakCode, hasBugLine, isBugFixed, P_KEY, R_KEY, I_KEY,
-  TRAPS, MODIFY_STARTER, evalMod, DOCK_CHOICES, MAKE_TEST_BANK, evalMake, evalExt, stationState, breachTools, trapNeeds, trapState,
+  TRAPS, MODIFY_STARTER, evalMod, DOCK_CHOICES, DOCK_STARTERS, makeLevel, MAKE_TEST_BANK, evalMake, evalExt, stationState, breachTools, trapNeeds, trapState,
   baitOf, betterDock, ending, rollCall, crewNow, parseDock, clockPhase, mmss, panicLevel, contactMetres, isEvacuationWord,
   COUNTDOWN_MIN, calcScore } from './checkers.js';
 import { summarise } from '../L6_Assessment/checkers.js';
@@ -3564,6 +3566,15 @@ function renderDockCard() {
   for (const o of document.querySelectorAll('input[name="m2_choice"]')) o.disabled = !!S.make;
   $('req_make_choice').innerHTML = d ? `The very last line, every run, prints <code>${DOCK_CHOICES[d]}</code>` : 'Make your call above, then add the line it asks for.';
   $('m2_ext').hidden = !S.make;
+  // The starter depends on the assessment score, which isn't known until the scan is over.
+  if ([undefined, MAKE_STARTER].includes(S.code.m2_editor) && $('m2_editor').value !== dockStarter()) { $('m2_editor').value = dockStarter(); refreshEditor($('m2_editor')); }
+}
+const dockStarter = () => DOCK_STARTERS[makeLevel(S.plan?.pct)];
+function resetMake() {
+  if (!confirm('Start again? This clears your program.')) return;
+  $('m2_editor').value = dockStarter();
+  $('m2_editor').dispatchEvent(new Event('input', { bubbles: true }));
+  refreshEditor($('m2_editor'));
 }
 let lastBank = -1;
 function pickTests() {
@@ -3878,7 +3889,7 @@ function wireDebrief() {
   }
 }
 
-Object.assign(window, { showStage, runEditor, checkRepair, openTopic, startPicked, breakIt, checkInvestigate, checkModify, checkMake, checkExt });
+Object.assign(window, { showStage, runEditor, checkRepair, openTopic, startPicked, breakIt, checkInvestigate, checkModify, checkMake, resetMake, checkExt });
 
 window.addEventListener('DOMContentLoaded', () => {
   // Editors

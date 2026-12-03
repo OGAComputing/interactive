@@ -9,5 +9,6 @@
 // ../lesson-slides.json under Y9/Python/<deck name>, so the hub attaches it to the lesson's Classroom post.
 
 // A deck not named after its lesson folder (L7's deck is Last Stand; its page is in L7_Targeted_Practice).
-const LESSON_FOLDER = { L7_Last_Stand: 'L7_Targeted_Practice' };
+// L7_Last_Stand is the first version's deck: it stays on Drive for the class that had it, and new posts get _2.
+const LESSON_FOLDER = { L7_Last_Stand: 'L7_Targeted_Practice', L7_Last_Stand_2: 'L7_Targeted_Practice' };
 require('../drive_publish.cjs')({ here: __dirname, folderName: (key) => key, deckName: (key) => key, lessonSlides: (key) => `Y9/Python/${LESSON_FOLDER[key] || key}` });

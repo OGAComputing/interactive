@@ -158,6 +158,8 @@ Everything in the Y8 Unit 1 plan still applies: PRIMM, reading before writing (L
 
 ## Lesson 7 — SRT: targeted practice (not PRIMM)
 
+> **Current version: `2_Last_Stand.html`, see Decisions 24.** The plan below is the first version's.
+
 *Modelled on `Y8/Python Unit 2/L6_Targeted_Practice/1_Targeted_Practice.html`.*
 
 - Reads `oga_y9py_assess_v1` (from localStorage, then from Drive via `Classroom.fetchResults` as in Y8), puts the lowest-scoring topics first and caps at **3–4 topics** (≈25 min; cut from 5–6 on 2026-10-14 so every student has time for the containment PRIMM). The manual topic picker stays as the fallback, because results only exist on the device used for the assessment or in a Classroom-linked Drive.
@@ -397,7 +399,7 @@ L2–L5 and L7 each have **one PRIMM exercise** with three choices (from 2026-10
 | 4 | `Y9/Python/L4_For_Loops/1_Distress_Signal_PRIMM.html` | Built 2026-11-05 from `1_Locked_In_PRIMM.html` (content from Y8 U2 L3) |
 | 5 | `Y9/Python/L5_Functions/1_The_Drone_PRIMM.html` | Built 2026-11-16 from `1_Distress_Signal_PRIMM.html` (content from Y8 U2 L4; named like L2–L4, not `1_Functions_PRIMM.html`) |
 | 6 | `Y9/Python/L6_Assessment/1_Python_Assessment.html` | Adapted from Y8 U2 L5 |
-| 7 | `Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html` | Built 2026-12-02: the Y8 U2 L6 routing pattern, with The Drone's story layer and a short containment PRIMM |
+| 7 | `Y9/Python/L7_Targeted_Practice/2_Last_Stand.html` | Rebuilt 2026-12-03 (Decisions 24). The first version, `1_Targeted_Practice.html`, is hidden from the hub while one class finishes it |
 
 - `shared.css` now has a `[data-year="9"][data-topic="Python"]` rule (teal, matching the Station Zero theme).
 - **L1 built (2026-10-03) as two PRIMM rounds** in `Y9/Python/L1_Python_Refresh/`. Each round has its own checker file (two activities share the folder, following the Y8 `checkers_strings.js` precedent) and its own story progress:
@@ -508,3 +510,10 @@ L2–L5 and L7 each have **one PRIMM exercise** with three choices (from 2026-10
 22. **Each crew member's state matters in the ending** (teacher's question, 2026-12-02): the roll call gives everyone their own line (what they did with their breach tool, or the fallback because they died earlier, and whether they made it). An unfinished repair never costs anyone: only the bait + trap + dock choices can.
 23. **The stakes are Earth, and the bad ending takes you** (teacher, 2026-12-02): "it must not reach Earth" is said throughout L7 (the header objective, WARDEN in the intro, a failing trap, the Predict intro, the docking call, the ending readouts and the debrief line). In the bad ending you can't simply warn the ship, because it gets aboard by taking you over (`rollCall` you.fate `taken`, not counted alive; crew readout pod 4 compromised). The roll call is a card per person with their manifest portrait: Okafor, Chen, Patel, you, and Hale, whose card says where the creature ended up (sealed in / going to Earth in a box / left behind).
 
+## Decisions (2026-12-03, after the first class started L7)
+24. **L7 rebuilt as `2_Last_Stand.html`.** In the first version students skipped to Modify / Make, the double indent (a loop inside a function) was new to most of them, and Task A → Task B was too big a jump. One class finishes the old page from its Classroom link; everyone else gets the new one.
+    - **Repairs in four small steps:** See it → Fix it → Fill the gaps → Build it (★ optional). One step on screen, each opens the next, only its own topic, and never two indents.
+    - **Four repairs: three open Trap it, the fourth is optional** (teacher, after trying a two-repair draft: "much better and clearer"). Three repairs + Trap it = 100%.
+    - **Trap it replaces the containment PRIMM:** the same three story choices, with one function call, then a short program (Make) at one of three levels from the assessment % (under 35, 35–64, 65+; no results = middle). Students were guessing which functions to define, so the task names each one and what it prints. The code CONTAIN (on the deck's Part 2 slide) opens it for anyone who hasn't finished. This replaces "unlocked from the start" in the L7 story layer rules.
+    - **The double indent is the ★ extension:** two tasks, with the Tabs each line needs shown beside the Tabs typed.
+    - **No station map in the reports:** it didn't add anything.
