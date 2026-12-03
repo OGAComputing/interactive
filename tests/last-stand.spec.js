@@ -38,6 +38,26 @@ test('the damage scan routes from the assessment saved on this computer', async 
   await expect(page.locator('#lsCohort')).toBeVisible();
 });
 
+test('the result stays in the title bar after a reload, and on screen when scrolled', async ({ page }) => {
+  await openAt(page, { assess: { ver: 6, seed: 1, pts: { e_line: 1 } } });
+  await expect(page.locator('#lsPlace')).toHaveText('Strongest: Errors');
+  await page.reload();
+  await expect(page.locator('#lsPlace')).toBeVisible();
+  await expect(page.locator('#lsPlacePin')).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await expect(page.locator('#lsPlacePin')).toBeVisible();
+  await expect(page.locator('#lsPlacePin')).toHaveText('Strongest: Errors');
+});
+
+test('the band from today is kept for a reload, unless the teacher switched bands off', async ({ page }) => {
+  const m = { kind: 'band', band: 'top10', title: 'Top 10%', text: 'x' };
+  const state = { ...planned(['while']), cohortResult: { pct: 95, sections: { errors: { earned: 3, max: 4 } } }, cohortBand: { day: new Date().toDateString(), m } };
+  await openAt(page, { state });
+  await expect(page.locator('#lsPlace')).toHaveText('Top 10%');
+  await page.goto(PATH + '?step=off&story=off&cohort=off');
+  await expect(page.locator('#lsPlace')).toHaveText('Strongest: Errors');
+});
+
 test('no results: the picker takes 2–4 topics', async ({ page }) => {
   await openAt(page);
   await expect(page.locator('#lsPicker')).toBeVisible();
