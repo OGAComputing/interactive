@@ -5,14 +5,14 @@
 //
 // Why a second version (teacher, 2026-12-03): students skipped to Modify / Make, the double indent
 // (a loop inside a function) was new to most of them, and Task A → Task B was too big a jump.
-//   • Three repairs each (a fourth is optional), four small steps: See it → Fix it → Fill the gaps → Build it (★ optional).
+//   • Three repairs each (a fourth is optional), four small steps: See it → Fix it → Fill the gaps → Build it.
 //   • Each step uses ONLY its own topic, and no required code is indented more than once.
 //   • Each step opens the next; the finale opens after three repairs, or with the teacher's code.
-//   • The double indent is taught in two ★ extensions, one Tab at a time.
+//   • Extensions come after Trap it: a harder task on each repair, then the double indent, one Tab at a time.
 
 import { printedLines, definedFunctions, calledAfterDef } from '../L6_Assessment/checkers.js';
 import { polygonsIn, describe as describeDrawing } from '../L4_For_Loops/checkers.js';
-import { TOPICS as ALL_TOPICS, REPAIRS, planRepairs } from './checkers.js';
+import { TOPICS as ALL_TOPICS, REPAIRS, planRepairs, rollCall } from './checkers.js';
 
 const words = s => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
 const lines = run => printedLines(run).map(l => l.trim()).filter(Boolean);
@@ -309,6 +309,14 @@ export const EXTENSION = {
     hint: 'DONE goes 1 Tab in, level with the word for. If it’s 2 Tabs in, it prints after every FLASH.' },
 };
 export const EXT_STEPS = ['tab1', 'tab2'];
+export const isExt = step => step === 'star' || EXT_STEPS.includes(step);
+// The Extensions part, in order: a harder task for each topic they repaired, then the two big ones,
+// which open when the harder tasks are over (and stay open if a fourth repair adds one later).
+export function extList(topics = [], steps = {}) {
+  const stars = topics.filter(t => repairOver(steps, t)).map(topic => ({ topic, step: 'star', open: true }));
+  const big = stars.every(x => stepOver(steps, x.topic, 'star')) || Object.keys(steps.ext || {}).length > 0;
+  return [...stars, ...EXT_STEPS.map((step, i) => ({ topic: 'ext', step, open: big && EXT_STEPS.slice(0, i).every(s => stepOver(steps, 'ext', s)) }))];
+}
 export const stepOf = (topic, step) => (topic === 'ext' ? EXTENSION[step] : LESSONS[topic]?.[step]) || null;
 
 // The checklist, live: [{ ok, tabs }] (tabs: where the student's line is now, for the extensions).
@@ -415,7 +423,62 @@ export function calcScore({ topics = [], steps = {}, finale = {} } = {}) {
   };
 }
 
-// ═══ 6. Hover definitions ═══
+// ═══ 6. The roll call: which of the student's decisions left each person as they are ═══
+// decisions(choices) → { okafor, chen, patel, you, hale }: { note, list: [{ good, lesson, text }] }.
+// It only explains the rules in L6's stationState and L7's ending / rollCall: keep it in step with them.
+const good = (lesson, text) => ({ good: true, lesson, text });
+const bad = (lesson, text) => ({ good: false, lesson, text });
+export function decisions(c) {
+  const rc = rollCall(c), e = rc.ending, st = e.st, holding = e.trap === 'holding';
+  const when = (test, x) => (test ? [x] : []);
+  const trap = holding ? [c.trap === 'airlock' ? good(7, 'You chose the airlock trap, and WARDEN held the seals.') : good(7, 'You trapped it in its nest, and the sensors showed it inside.')]
+    : e.trap === 'none' ? [bad(7, 'You never set a trap.')]
+    : c.trap === 'airlock' ? [bad(7, 'You chose the airlock trap, but WARDEN wasn’t holding the seals.'), ...when(c.seals === 'override', bad(3, 'You kept the airlock seals instead of giving them to WARDEN.'))]
+    : [bad(7, `You tried to seal it in its nest, but ${st.nestKnown ? 'the sensors were damaged' : 'nobody knew where the nest was'}.`)];
+  const speed = !st.shipFast ? [bad(4, 'You didn’t ask for a fast rescue, so the ship was 3 days away.')]
+    : c.signal === 'mayday' ? [good(4, 'You sent MAYDAY, so the rescue ship came fast.')]
+    : when(c.flare === 'medical', good(4, 'You sent the medical flare, so medics came fast.'));
+  const warned = !st.shipPrepared ? [bad(4, 'You didn’t warn the rescue ship about the creature.')]
+    : c.signal === 'quarantine' ? [good(4, 'You sent QUARANTINE, so the ship came ready for the creature.')]
+    : when(c.flare === 'warning', good(4, 'You sent the warning flare, so the ship came ready for the creature.'));
+  // Where the creature ended up
+  const creature = [...trap, ...(holding ? [] : e.dock === 'hold' ? [good(7, 'You kept the ship back until the creature was sealed in.')]
+    : [...when(e.tier === 'bad', bad(7, e.clock ? 'The ship docked before you made the call.' : 'You let the ship dock while the trap was failing.')), ...warned])];
+
+  // Proximity's heaters saved one pod: the other one (frozen) could be lost in L2, the saved one in L4.
+  const saved = c.shield === 'pod3' ? 'chen' : 'patel', NAME = { chen: 'Chen', patel: 'Patel' };
+  const pod = who => {
+    const me = NAME[who], s = st.crew[who], kept = when(c.shield, good(2, `You saved ${me}’s pod from the frost.`));
+    if (who !== saved) return s === 'dead'
+      ? [bad(2, `You saved ${NAME[saved]}’s pod from the frost, so ${me}’s froze.`), ...when(c.lockdown === 'sensors', bad(2, 'You locked down Sensor Ops and left the Cryo Bay open.')), ...when(c.power === 'sensors', bad(2, 'You gave the last power to the sensors, not the pods.'))]
+      : [...when(c.lockdown === 'cryo', good(2, `You locked down the Cryo Bay, with ${me} safe inside.`)), ...when(c.power === 'pods', good(2, 'You gave the last power to the cryo pods.'))];
+    if (s !== 'alive') return [bad(4, 'You held the orbit, so the pods dropped to reserve power.'), ...speed, ...(s === 'injured' ? kept : [])];
+    return [...kept, ...(!c.fuel ? [] : c.fuel === 'pods' ? [good(4, 'You kept the cryo pods powered.')] : speed)];
+  };
+  const med = c.priority === 'pod1';
+  const okafor = st.crew.okafor !== 'alive'
+    ? [c.wake === 'under' ? bad(5, 'You left Okafor in a failing pod.') : bad(5, 'You didn’t leave the drone guarding the Cryo Bay.'), bad(5, 'You didn’t send Okafor the last med kit.')]
+    : [...when(c.wake === 'awake', good(5, 'You woke Okafor before the pod failed.')), ...when(c.wake === 'awake' && c.drone === 'guard', good(5, 'You left the drone guarding the Cryo Bay.')), ...when(c.wake && med, good(5, 'You sent Okafor the last med kit.'))];
+
+  const before = { okafor, chen: pod('chen'), patel: pod('patel') }, out = {};
+  for (const p of rc.people) {
+    let list = before[p.who];
+    if (p.fate === 'saved' || p.fate === 'lost_now') {
+      list = [bad(7, 'You used the crew’s heat as the bait.'), ...trap, ...speed,
+        ...when(e.dock === 'hold', bad(7, 'You kept the ship back, so the medics couldn’t get aboard in time.')), ...when(p.fate === 'saved' && !e.clock, good(7, 'You let the ship dock at once, with its medics.'))];
+      if (p.fate === 'lost_now') list = list.filter(x => !x.good);
+    } else if (p.fate !== 'lost') list = [...list, ...(e.bait === 'crew' ? trap : when(e.bait === 'you' && !holding, good(7, 'You were the bait, so the creature didn’t hunt the crew.')))];
+    out[p.who] = { note: list.length ? '' : `None of your decisions put ${p.name} in danger.`, list };
+  }
+  const chenDied = st.crew.chen === 'dead', taken = e.tier === 'bad';
+  const hunted = e.bait === 'you' && !holding;
+  out.you = { note: !taken && chenDied ? 'Chen was the medic, and died before the breach, so nobody could treat you.' : '',
+    list: taken ? creature : [...when(hunted, bad(7, 'You made yourself the bait.')), ...(hunted ? trap : []), ...(chenDied ? before.chen : []), ...creature.filter(x => x.good)] };
+  out.hale = { note: 'Nothing you chose could have saved Hale. These decided where the creature went.', list: creature };
+  return out;
+}
+
+// ═══ 7. Hover definitions ═══
 export const GLOSSARY = [
   ['variable', 'a named box that stores a value'],
   ['indented', 'moved in from the left edge'],

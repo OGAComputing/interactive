@@ -86,7 +86,7 @@ Lesson question: each of you gets practice on the sections YOU found hardest in 
   R.banner(K, s, [{ text: 'Your choices decide the ending, ', options: { bold: true, color: P.gold } },
     { text: 'not your score.' }], 5.6, 0.85, 24);
   addIcon(s, 'info');
-  s.addNotes(`One minute. The page's three tabs are the same three parts.
+  s.addNotes(`One minute. The page's tabs are the same three parts, with Extensions before the Debrief.
 Part 1, Repairs (about 25 minutes): the page reads each student's assessment marks and gives them their three weakest topics, plus an optional fourth. Each has four steps: See it, Fix it, Fill the gaps, Build it. Each step opens the next, so nobody can skip ahead. No results on this computer (not signed in)? They pick the 3 topics they found hardest.
 Part 2, Trap it (about 10 minutes): three story choices, then a short program. It opens after three repairs, or with the code on the Part 2 slide.
 Part 3: the rescue ship docks at the time set on the hub's Live view (🚀 Rescue ship docks at…, about 5 minutes before the bell). The last 10 minutes count down on every screen; at the time, the ending plays whatever each student has done.
@@ -133,7 +133,7 @@ partCard({
   notes: `Students open "${ACTIVITY}" from Google Classroom (Y9 › Python › Lesson 7). The intro report plays first: the breach, then a card for each crew member saying who they still have and what it means.
 Each student gets their own topics, the weakest from their assessment. Every step has one short instruction; a hint appears after two wrong checks, and after four a box lets you open the next step (the usual teacher password).
 Circulate. Point stuck students at "The example you watched", beside the task.
-Finished three? Trap it opens, and repair 4 is optional. The ★ extension teaches a loop inside a function, one Tab at a time (two tasks).
+Finished three? Trap it opens, and repair 4 is optional. The extensions come after Trap it.
 The screen effects (frost, then sparks and smoke) build with time in the lesson, never with mistakes.
 At about 25 minutes, stop the class for the next slide, whatever they've finished: an unfinished repair changes nothing in the story.`,
 });
@@ -182,8 +182,8 @@ partCard({
   notes: `Everyone moves on to Trap it. Students who finished three repairs already have it open; CONTAIN opens it for the rest (they can go back to their repairs afterwards).
 Three choices: the bait (the crew's heat or your own), the trap (airlock or nest; the card shows what each one needs) and the ship (dock now or keep it back). The code is one function call, then a short program. The program has three levels, picked from each student's assessment; after three wrong checks they can ask for more help.
 The better last choice: read the report above it. If the trap is failing and the ship doesn't know about the creature, keep it back. Don't tell them that.
-Fast finishers: repair 4 and the ★ extension under Repairs, then the debrief.
-If a student reaches the ending early, it stays: the clock doesn't change it.`,
+Fast finishers: the Extensions tab opens after the radio program. It has a harder task on each topic they repaired, then a loop inside a function, one Tab at a time (two tasks).
+The ending doesn't play yet. It plays for everyone at the same time, when the ship docks, so set the docking time on the hub (or use the evacuation slide).`,
 });
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -215,6 +215,7 @@ R.plenarySlide(K, {
   notes: `Exit task on whiteboards or a sticky note, after the ending has played.
 1. Their own answer to the lesson question: the page's Debrief asks the same.
 2. def blink(): / (1 Tab) print("ON") / then blink() twice at the left edge, below the def.
+In the roll call, pointing at a person shows which of the student's decisions led to their state (green good, red bad).
 The story: "Who made it?" Take a few roll calls: different crews, different endings, all from their choices since Lesson 1.`,
 });
 

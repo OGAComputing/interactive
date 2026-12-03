@@ -512,8 +512,10 @@ L2–L5 and L7 each have **one PRIMM exercise** with three choices (from 2026-10
 
 ## Decisions (2026-12-03, after the first class started L7)
 24. **L7 rebuilt as `2_Last_Stand.html`.** In the first version students skipped to Modify / Make, the double indent (a loop inside a function) was new to most of them, and Task A → Task B was too big a jump. One class finishes the old page from its Classroom link; everyone else gets the new one.
-    - **Repairs in four small steps:** See it → Fix it → Fill the gaps → Build it (★ optional). One step on screen, each opens the next, only its own topic, and never two indents.
+    - **Repairs in four small steps:** See it → Fix it → Fill the gaps → Build it. One step on screen, each opens the next, only its own topic, and never two indents.
     - **Four repairs: three open Trap it, the fourth is optional** (teacher, after trying a two-repair draft: "much better and clearer"). Three repairs + Trap it = 100%.
     - **Trap it replaces the containment PRIMM:** the same three story choices, with one function call, then a short program (Make) at one of three levels from the assessment % (under 35, 35–64, 65+; no results = middle). Students were guessing which functions to define, so the task names each one and what it prints. The code CONTAIN (on the deck's Part 2 slide) opens it for anyone who hasn't finished. This replaces "unlocked from the start" in the L7 story layer rules.
-    - **The double indent is the ★ extension:** two tasks, with the Tabs each line needs shown beside the Tabs typed.
-    - **No station map in the reports:** it didn't add anything.
+    - **Extensions come after Trap it, in their own tab** (teacher): a harder task on each repaired topic, then the double indent (two tasks, with the Tabs each line needs shown beside the Tabs typed). The debrief is last.
+    - **The ending plays for everyone at once, when the ship docks** (teacher): finishing Trap it opens the extensions, not the ending, so a docking time (or EVACUATE) is needed for anyone to see it. This replaces "a student who already reached the ending keeps it" in Decision 20.
+    - **The roll call explains itself:** pointing at a person shows which decisions, from which lesson, left them that way (green good, red bad). `decisions()` in `checkers_last_stand.js`.
+    - **No station map in the reports, and no CONTACT distance in the header** (teacher): they didn't add anything; the frost, sparks and red pulse show things getting worse.

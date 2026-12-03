@@ -1311,7 +1311,7 @@ color:  teal
 
   /* ════════════════════════════════════════════════════════════════════
      CHAPTER 7 — LAST STAND. Repairs (targeted practice) + the containment protocol, and the
-     panic layer: frost from the edges, a slow red vignette and the CONTACT readout, rising with
+     panic layer: frost from the edges and a slow red vignette, rising with
      time in the lesson and repairs done (never with a wrong answer: MTP rule 3), then the
      evacuation countdown (klaxon bar, big red timer, a slow shake on each beat). Everything is
      still with reduced motion, and ?fx=off turns it off. No strobing: nothing flashes faster
@@ -1368,9 +1368,6 @@ color:  teal
     .fx-smoke i { animation: none; }
   }
 
-  /* CONTACT readout in the header: closes in as the panic rises. */
-  .sz-contact { font-family: var(--hud-font); font-size: 0.78rem; letter-spacing: 0.08em; color: var(--amber); white-space: nowrap; padding: 0.25rem 0.55rem; border: 1px solid rgba(245,158,11,0.45); border-radius: 6px; }
-  .sz-contact.close { color: #ff6b7d; border-color: rgba(255,107,125,0.6); }
 
   /* The evacuation: a klaxon bar along the top and a big red timer. */
   .sz-alarm { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 0.8rem; padding: 0.55rem 1rem;
@@ -1484,7 +1481,6 @@ color:  teal
   .ls-done[hidden] { display: none; }
   html[data-theme="light"] .ls-plan button, html[data-theme="light"] .ls-cohort { background: #ffffff; }
   html[data-theme="light"] .ls-plan button.on { background: linear-gradient(var(--cobalt-tint), var(--cobalt-tint)), #ffffff; }
-  html[data-theme="light"] .sz-contact { color: #f5a524; border-color: #e3c9a4; background: #0b0f14; }
   .btn-run, .ls-plain { background: var(--card-raised); color: var(--text); border-color: var(--line-strong); }
   .btn-run:hover, .ls-plain:hover { border-color: var(--cobalt-text); }
   .nu { color: #f5a524; }
@@ -1492,8 +1488,8 @@ color:  teal
 
   /* ── Second version: one small step on screen at a time ── */
   .primm-nav button { min-width: 0; }
-  .primm-nav button[data-stage="F"].active { border-bottom-color: var(--cobalt-text); }
-  .primm-nav button[data-stage="F"].active .stage-letter { background: var(--cobalt); border-color: var(--cobalt); }
+  .primm-nav button[data-stage="F"].active, .primm-nav button[data-stage="X"].active { border-bottom-color: var(--cobalt-text); }
+  .primm-nav button[data-stage="F"].active .stage-letter, .primm-nav button[data-stage="X"].active .stage-letter { background: var(--cobalt); border-color: var(--cobalt); }
   .primm-nav button.locked { opacity: 0.6; cursor: not-allowed; }
   .primm-nav button.locked .stage-name::after { content: ' 🔒'; }
   .ls-plan button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
@@ -1509,7 +1505,7 @@ color:  teal
   #stage-S.planned .ls-scan { display: none; }
   #stage-S.planned .stage-header { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
   #stage-S { padding-top: 1rem; }
-  #lsPlanBox .ls-plan button, #lsExtra button { padding: 0.5rem 0.9rem; gap: 0.1rem; }
+  #lsPlanBox .ls-plan button { padding: 0.5rem 0.9rem; gap: 0.1rem; }
   .ls-plan .status { color: var(--muted); }
   .ls-topic { border-top: 0; padding-top: 0; scroll-margin-top: 12px; }
   .radio-opt:has(input:disabled):not(.correct):not(.wrong) { opacity: 0.6; }
@@ -1557,6 +1553,16 @@ color:  teal
   .gl-tip { position: fixed; z-index: 80; max-width: 260px; padding: 0.5rem 0.75rem; border-radius: 8px; background: #0b0f14; color: #f1f5f9; border: 1px solid #64748b; font-size: 0.88rem; line-height: 1.4; visibility: hidden; pointer-events: none; }
   .gl-tip.show { visibility: visible; }
   .gl-tip b { display: block; }
+  /* The roll call: the decisions behind each person (✓ green, ✗ red) */
+  .gl-tip { z-index: 9500; }   /* above the reports */
+  .gl-tip.why { max-width: min(430px, 94vw); font-size: 0.95rem; }
+  .gl-tip.why ul { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gap: 0.3rem; }
+  .gl-tip.why li { padding-left: 0.6rem; border-left: 4px solid; }
+  .gl-tip.why li.good { color: #7dffa6; }
+  .gl-tip.why li.bad { color: #ff9aa5; }
+  .gl-tip.why p { margin: 0; }
+  .rc-card.has-why { cursor: help; }
+  .rc-card.has-why:hover, .rc-card.has-why:focus-visible { outline: 2px solid var(--crt); outline-offset: 2px; }
 </style>
 </head>
 
@@ -1578,7 +1584,6 @@ color:  teal
   <div class="sz-header-right" data-theme-toggle-slot>
     <div class="ls-place" id="lsPlace" hidden></div>
     <div class="sz-objective" id="szObjective"><b>Objective:</b> —</div>
-    <div class="sz-contact" id="szContact" aria-hidden="true">CONTACT ····· 80 M</div>
     <!-- Crew readout: filled in by the story script (STORY.crew); hover/click opens the manifest -->
     <div class="crew" id="szCrew" hidden>
       <button class="crew-btn" id="szCrewBtn" type="button" aria-expanded="false" aria-controls="szCrewPanel">
@@ -1631,7 +1636,8 @@ color:  teal
 <nav class="primm-nav" aria-label="Parts of the lesson">
   <button type="button" data-stage="S" class="active" onclick="showStage('S')"><span class="stage-letter">1</span><span class="stage-name">Repairs</span></button>
   <button type="button" data-stage="F" onclick="showStage('F')"><span class="stage-letter">2</span><span class="stage-name">Trap it</span></button>
-  <button type="button" data-stage="D" onclick="showStage('D')"><span class="stage-letter">3</span><span class="stage-name">Debrief</span></button>
+  <button type="button" data-stage="X" onclick="showStage('X')"><span class="stage-letter">3</span><span class="stage-name">Extensions</span></button>
+  <button type="button" data-stage="D" onclick="showStage('D')"><span class="stage-letter">4</span><span class="stage-name">Debrief</span></button>
 </nav>
 <!-- Codes: CONTAIN opens Trap it (the deck's Part 2 slide), EVACUATE starts the evacuation, and the teacher's password does what CONTAIN does. -->
 <div class="ls-evac"><details><summary>📻 Enter a code <small>(only when your teacher gives you one)</small></summary><label>Code <input id="evacWord" autocomplete="off" spellcheck="false"></label> <span id="codeMsg" role="status"></span></details></div>
@@ -1663,10 +1669,6 @@ color:  teal
   <div class="ls-moveon ready" id="lsMoveOn" hidden>
     <p><strong>The station can hold.</strong> Now trap the creature.</p>
     <button class="btn btn-check" type="button" onclick="showStage('F')">Trap it →</button>
-  </div>
-  <div id="lsExtraBox" hidden>
-    <div class="section-label">★ Waiting for the class? Try an extension</div>
-    <div class="ls-plan" id="lsExtra"></div>
   </div>
   <div id="lsWork"></div>
 </section>
@@ -1745,11 +1747,23 @@ color:  teal
 </section>
 
 <!-- ════════════════════════════════════════════════
-     3 — DEBRIEF (the reflection; plain questions)
+     3 — EXTENSIONS (after Trap it: a harder task on each repair, then the double indent)
+════════════════════════════════════════════════ -->
+<section class="stage-panel" id="stage-X">
+  <div class="stage-header">
+    <div class="stage-badge badge-P">3</div>
+    <div class="stage-header-text"><h2>Extensions</h2><p>First, a harder task on each topic you repaired. Then the big one: a loop inside a function.</p></div>
+  </div>
+  <div class="info-box" id="extWait"><span class="icon">📡</span><span>Your message is sent. The ending plays for everyone at the same time, when the rescue ship docks.</span></div>
+  <div class="ls-topic" id="lsExt"><ol class="st-bar" id="extBar" aria-label="Extensions"></ol></div>
+</section>
+
+<!-- ════════════════════════════════════════════════
+     4 — DEBRIEF (the reflection; plain questions)
 ════════════════════════════════════════════════ -->
 <section class="stage-panel" id="stage-D">
   <div class="stage-header">
-    <div class="stage-badge badge-P">3</div>
+    <div class="stage-badge badge-P">4</div>
     <div class="stage-header-text"><h2>Debrief</h2><p>Answer honestly: this is for you and your teacher.</p></div>
   </div>
   <div class="ls-done" id="lsEnd" hidden><h3>Station Zero · evacuated</h3><p id="lsEndText">You made it off the station. Log out before you leave.</p><button class="btn btn-reset" type="button" onclick="window.StationZero?.showMap()">Replay the last report</button></div>
@@ -1993,12 +2007,15 @@ color:  teal
     const word = p => (p.survives ? (p.fate === 'injured' ? 'Injured' : 'Alive') : 'Lost');
     const ROLE = { okafor: 'Commander', chen: 'Medic', patel: 'Pilot', you: 'Survivor', hale: 'Engineer' };
     const tier = rc.ending.tier;
+    const why = L().decisions(c);
     const card = p => ({
+      why: why[p.who],
       face: p.who, name: p.name, role: ROLE[p.who], line: p.line,
       st: p.fate === 'host' ? (tier === 'bad' ? 'dead' : 'compromised') : p.fate === 'taken' ? 'compromised' : !p.survives ? 'dead' : p.fate === 'injured' ? 'injured' : p.who === 'you' ? 'you' : 'alive',
       word: p.fate === 'host' ? ({ bad: 'Left behind', uneasy: 'Going to Earth' }[tier] || 'Sealed in') : p.fate === 'taken' ? 'Taken' : p.fate === 'lost' ? 'Died before today' : !p.survives ? 'Lost' : p.fate === 'injured' ? 'Injured' : p.fate === 'saved' ? 'Saved' : 'Alive',
     });
     return {
+      rosterTag: 'Roll call · point at a person to see which of your decisions led to this',
       roster: [...rc.people.map(card), card(rc.you), card(rc.hale)],
       log: tier === 'bad' ? `Crew alive: ${rc.alive} of 5. The rescue ship is on its way to Earth, and so is the creature: inside you.`
         : tier === 'uneasy' ? `Crew alive: ${rc.alive} of 5. The creature is going to Earth in a box. You hope it holds.`
@@ -2044,7 +2061,7 @@ color:  teal
       I1: { ...lazy(crisis), headline: 'Bait', time: '06:48', threat: true },
       M1: { ...lazy(trapBeat), headline: 'The trap', time: '07:02' },
       M2: { ...lazy(endBeat), time: '07:10', cta: 'Roll call →' },
-      RC: { ...lazy(rollBeat), headline: 'Roll call', cam: 'rollcall', time: '07:30', cta: 'Debrief →' },
+      RC: { ...lazy(rollBeat), headline: 'Roll call', cam: 'rollcall', time: '07:30', cta: 'Continue →' },
     },
   };
   /* ═══ end STORY ═══ */
@@ -2054,7 +2071,7 @@ color:  teal
   const LEVEL_SR    = { ok: 'normal', warn: 'warning', danger: 'critical' };
   const CTA = {
     intro: 'Start the repairs →', fix_1: 'Back to the repairs →', fix_2: 'Back to the repairs →', fix_3: 'Back to the repairs →', fix_4: 'Back to the repairs →',
-    I1: 'Set the trap →', M1: 'Radio the ship →', M2: 'Roll call →', RC: 'Debrief →',
+    I1: 'Set the trap →', M1: 'Radio the ship →', M2: 'Roll call →', RC: 'Continue →',
   };
   const ORDER = ['intro', 'fix_1', 'fix_2', 'fix_3', 'fix_4', 'I1', 'M1', 'M2', 'RC'];
 
@@ -2335,10 +2352,10 @@ color:  teal
     const roster = b.roster || [];
     $('szRoster').hidden = !roster.length;
     $('szRoster').innerHTML = roster.length ? `<p class="sz-prev-tag">${esc(b.rosterTag || 'Roll call')}</p>` + roster.map(m =>
-      `<div class="crew-card rc-card ${m.st}" role="group" aria-label="${esc(`${m.name}, ${m.role}: ${m.word}. ${m.line}`)}">`
+      `<div class="crew-card rc-card ${m.st}${m.why ? ' has-why" tabindex="0' : ''}" role="group" aria-label="${esc(`${m.name}, ${m.role}: ${m.word}. ${m.line}`)}">`
       + `<div class="portrait" aria-hidden="true">${FACES[m.st === 'compromised' && FACES[m.face + '_x'] ? m.face + '_x' : m.face] || ''}</div>`
       + `<div class="rc-body" aria-hidden="true"><div class="rc-head"><span class="name">${esc(m.name)}</span><span class="tag">${esc(m.role)}</span><span class="status">${esc(m.word)}</span></div>`
-      + `<p class="rc-line">${esc(m.line)}</p></div></div>`).join('') : '';
+      + `<p class="rc-line">${esc(m.line)}</p></div>${m.why ? whyHtml(m) : ''}</div>`).join('') : '';
     $('szLogFull').textContent = $('szLogTyped').textContent = b.log || '';
     const q = $('szQuote');
     q.hidden = !b.quote;
@@ -2371,6 +2388,10 @@ color:  teal
     $('szContinue').focus({ preventScroll: true });
     $('szPanel').scrollTop = 0;
   }
+
+  // The decisions behind one person in the roll call (hidden: the page's tooltip shows it)
+  const whyHtml = m => `<div class="rc-why" hidden><b>${esc(m.name)} · ${esc(m.word)}</b>${m.why.note ? `<p>${esc(m.why.note)}</p>` : ''}<ul>${m.why.list.map(w =>
+    `<li class="${w.good ? 'good' : 'bad'}">${w.good ? '✓' : '✗'} Lesson ${w.lesson}: ${esc(w.text)}</li>`).join('')}</ul></div>`;
 
   // true once the top half of el has scrolled into the report's visible area
   function onScreen(el) {
@@ -2411,7 +2432,7 @@ color:  teal
         if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) finishTyping();
         return;
       }
-      const f = [...$('szPanel').querySelectorAll('button:not([disabled])')].filter(b => !b.hidden);
+      const f = [...$('szPanel').querySelectorAll('button:not([disabled]), [tabindex="0"]')].filter(b => !b.hidden);
       const first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -2666,9 +2687,9 @@ color:  teal
 */
 import { SECTIONS, topicById, ROOM_NAMES, sectionsFromLocal, cohortMessage, ASSESSMENT_WORK, ASSESSMENT_TITLE, ASSESSMENT_KEY,
   stationState, breachTools, trapNeeds, trapState, baitOf, betterDock, ending, rollCall, crewNow, parseDock, clockPhase, mmss,
-  panicLevel, contactMetres, isEvacuationWord, COUNTDOWN_MIN, makeLevel } from './checkers.js';
+  panicLevel, isEvacuationWord, COUNTDOWN_MIN, makeLevel } from './checkers.js';
 import { TOPICS, NEEDED, planFour, toFour, STEPS, STEP_NAMES, EXT_STEPS, LESSONS, stepOf, liveLines, evalStep, hasBlank, TRAP_CODE, TRAP_FN, evalTrap,
-  makeTask, evalMake, FINALE_WORD, TEACHER_WORD, codeWord, stepOver, repairOver, calcScore, GLOSSARY, glossaryDef } from './checkers_last_stand.js';
+  isExt, extList, decisions, makeTask, evalMake, FINALE_WORD, TEACHER_WORD, codeWord, stepOver, repairOver, calcScore, GLOSSARY, glossaryDef } from './checkers_last_stand.js';
 import { summarise } from '../L6_Assessment/checkers.js';
 import { runPython, preload } from '../../../pyodide-runner.js';
 import { setupEditors, refreshEditor, runCode, replayRun, clearSyntaxHint } from '../../../code-editor.js';
@@ -2696,13 +2717,14 @@ S = { plan: null, steps: {}, at: {}, topic: null, fails: {}, watched: {}, code: 
   seed: 1 + Math.floor(Math.random() * 1e6), repairLog: [], debrief: {}, opened: null, evac: null, ...S };
 if (!S.opened || S.opened.day !== today) S.opened = { day: today, at: Date.now() };   // minutes into this lesson
 if (S.plan) S.plan.topics = toFour(S.plan.topics);   // plans saved when there were only two repairs
-for (const t of Object.keys(S.at)) if (stepOver(S.steps, t, S.at[t])) delete S.at[t];   // a reload goes to the next unfinished step
+if (S.topic === 'ext') S.topic = null;   // the extensions were under Repairs at first
+for (const t of Object.keys(S.at)) if (isExt(S.at[t]) || stepOver(S.steps, t, S.at[t])) delete S.at[t];   // a reload goes to the next unfinished step
 const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {} };
 save();
 
 // ── The story layer reads the rules from checkers.js through this ──
 window.L7 = {
-  stationState, breachTools, trapNeeds, trapState, baitOf, betterDock, ending, rollCall, crewNow,
+  stationState, breachTools, trapNeeds, trapState, baitOf, betterDock, ending, rollCall, crewNow, decisions,
   repairs: () => S.repairLog.slice(),
   planned: () => S.plan?.topics.length || 0,
 };
@@ -2720,9 +2742,9 @@ function submitScore() {
 
 // ── Navigation: each part opens the next ──
 const repairsOver = () => !!S.plan && S.plan.topics.filter(t => repairOver(S.steps, t)).length >= NEEDED;
-const isOpen = s => s === 'S' || (s === 'F' && (S.open || S.over || repairsOver())) || (s === 'D' && S.over);
+const isOpen = s => s === 'S' || (s === 'F' && (S.open || S.over || repairsOver())) || ('XD'.includes(s) && (S.over || !!S.finale.dock));
 function updateNav() {
-  const done = { S: repairsOver(), F: !!S.finale.dock, D: false };
+  const done = { S: repairsOver(), F: !!S.finale.dock, X: extList(S.plan?.topics, S.steps).every(x => stepOver(S.steps, x.topic, x.step)), D: false };
   for (const b of document.querySelectorAll('.primm-nav button')) {
     const s = b.dataset.stage;
     b.classList.toggle('active', s === S.stage);
@@ -2734,7 +2756,7 @@ function updateNav() {
 }
 function showStage(s) {
   if (!isOpen(s)) {
-    window.ActivityUI?.showToast?.(s === 'F' ? 'Finish 3 repairs first.' : 'The debrief opens after the ending.');
+    window.ActivityUI?.showToast?.(s === 'F' ? 'Finish 3 repairs first.' : s === 'X' ? 'The extensions open after Trap it.' : 'The debrief opens after Trap it.');
     return;
   }
   S.stage = s; save();
@@ -2742,6 +2764,7 @@ function showStage(s) {
   updateNav();
   if (s === 'S') renderWork();
   if (s === 'F') renderFinale();
+  if (s === 'X') renderExt();
   window.scrollTo({ top: 0 });
 }
 
@@ -2828,7 +2851,6 @@ function startPicked() {
 }
 
 // ═════════ 2. The repairs ═════════
-const stepsOf = topic => (topic === 'ext' ? EXT_STEPS : [...STEPS, 'star']);
 const overCount = topic => STEPS.filter(s => stepOver(S.steps, topic, s)).length;
 const mainOpen = i => i === 0 || repairOver(S.steps, S.plan.topics[i - 1]) || stepsStarted(S.plan.topics[i]);
 const stepsStarted = topic => Object.keys(S.steps[topic] || {}).length > 0;
@@ -2840,17 +2862,15 @@ function renderPlan() {
   $('stage-S').classList.add('planned');
   if (!S.topic) S.topic = p.topics[0];
   const card = (id, i) => {
-    const ext = id === 'ext', over = !ext && repairOver(S.steps, id), locked = !ext && !mainOpen(i);
-    const status = ext ? `${EXT_STEPS.filter(s => stepOver(S.steps, 'ext', s)).length} of 2 done` : over ? '✓ Repaired' : locked ? `🔒 After repair ${i}` : `${overCount(id)} of 4 steps`;
-    return `<button type="button" id="sys_${id}" class="${id === S.topic ? 'on ' : ''}${over ? 'fixed ' : ''}${ext || i >= NEEDED ? 'extra' : ''}" ${id === S.topic ? 'aria-current="true"' : ''} ${locked ? 'disabled' : ''} onclick="openTopic('${id}')">
-      <span class="room">${ext ? '★ Extension · 2 tasks' : i >= NEEDED ? 'Repair 4 · optional' : `Repair ${i + 1} · ${esc(ROOM_NAMES[topicById(id).room])}`}</span>
+    const over = repairOver(S.steps, id), locked = !mainOpen(i);
+    const status = over ? '✓ Repaired' : locked ? `🔒 After repair ${i}` : `${overCount(id)} of 4 steps`;
+    return `<button type="button" id="sys_${id}" class="${id === S.topic ? 'on ' : ''}${over ? 'fixed ' : ''}${i >= NEEDED ? 'extra' : ''}" ${id === S.topic ? 'aria-current="true"' : ''} ${locked ? 'disabled' : ''} onclick="openTopic('${id}')">
+      <span class="room">${i >= NEEDED ? 'Repair 4 · optional' : `Repair ${i + 1} · ${esc(ROOM_NAMES[topicById(id).room])}`}</span>
       <span class="what">${esc(nameOf(id))}</span><span class="foot"><span class="status">${status}</span></span></button>`;
   };
   $('lsPlan').innerHTML = p.topics.map(card).join('');
   const over = repairsOver();
   $('lsMoveOn').hidden = !over || !!S.finale.dock;
-  $('lsExtraBox').hidden = !over;
-  $('lsExtra').innerHTML = over ? card('ext') : '';
   renderWork();
   updateNav();
 }
@@ -2860,13 +2880,12 @@ function openTopic(id) {
   toWork();
 }
 const toWork = () => $('topic_' + S.topic)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-// A step opens when every step before it is over. ★ opens after Build it.
-const stepOpen = (topic, step) => { const all = stepsOf(topic); return all.slice(0, all.indexOf(step)).every(s => stepOver(S.steps, topic, s)); };
+// A step opens when every step before it is over.
+const stepOpen = (topic, step) => STEPS.slice(0, STEPS.indexOf(step)).every(s => stepOver(S.steps, topic, s));
 const currentStep = topic => {
   const at = S.at[topic];
   if (at && stepOpen(topic, at)) return at;
-  const need = topic === 'ext' ? EXT_STEPS : STEPS;
-  return need.find(s => !stepOver(S.steps, topic, s)) || need.at(-1);
+  return STEPS.find(s => !stepOver(S.steps, topic, s)) || STEPS.at(-1);
 };
 const labelOf = (topic, step) => stepOf(topic, step)?.name || STEP_NAMES[step];
 
@@ -2881,14 +2900,14 @@ function renderWork() {
     box.className = 'ls-topic'; box.id = 'topic_' + topic;
     box.innerHTML = `<h3 class="sr-only">${esc(nameOf(topic))}</h3><ol class="st-bar" aria-label="Steps"></ol>`;
     $('lsWork').append(box);
-    for (const s of stepsOf(topic)) if (stepOver(S.steps, topic, s)) buildStep(topic, s);
+    for (const s of STEPS) if (stepOver(S.steps, topic, s)) buildStep(topic, s);
   }
   for (const b of $('lsWork').children) b.hidden = b !== box;
   const now = currentStep(topic);
   buildStep(topic, now);
-  box.querySelector('.st-bar').innerHTML = stepsOf(topic).map((s, i) => {
+  box.querySelector('.st-bar').innerHTML = STEPS.map((s, i) => {
     const over = stepOver(S.steps, topic, s);
-    return `<li><button type="button" class="${over ? 'done' : ''}" ${s === now ? 'aria-current="step"' : ''} ${stepOpen(topic, s) ? '' : 'disabled'} onclick="openStep('${topic}','${s}')">${over ? '✓' : s === 'star' ? '★' : i + 1} ${esc(labelOf(topic, s))}</button></li>`;
+    return `<li><button type="button" class="${over ? 'done' : ''}" ${s === now ? 'aria-current="step"' : ''} ${stepOpen(topic, s) ? '' : 'disabled'} onclick="openStep('${topic}','${s}')">${over ? '✓' : i + 1} ${esc(labelOf(topic, s))}</button></li>`;
   }).join('');
   for (const el of box.querySelectorAll('.st-step')) el.hidden = el.id !== `step_${topic}_${now}`;
   const ta = $(`ed_${topic}_${now}`);
@@ -2899,6 +2918,29 @@ function openStep(topic, step) {
   S.at[topic] = step; save();
   renderWork();
   toWork();
+}
+
+// Extensions: one on screen at a time, in order (S.ext: the one in view).
+const extId = x => x.topic + '_' + x.step;
+function renderExt() {
+  $('extWait').hidden = S.over;
+  const list = extList(S.plan?.topics, S.steps), over = x => stepOver(S.steps, x.topic, x.step);
+  const now = list.find(x => x.open && extId(x) === S.ext) || list.find(x => x.open && !over(x)) || list.at(-1);
+  for (const x of list) if (x === now || over(x)) buildStep(x.topic, x.step);
+  $('extBar').innerHTML = list.map(x => `<li><button type="button" class="${over(x) ? 'done' : ''}" ${x === now ? 'aria-current="step"' : ''} ${x.open ? '' : 'disabled'} onclick="openExt('${x.topic}','${x.step}')">${over(x) ? '✓' : '★'} ${esc(x.step === 'star' ? nameOf(x.topic) : labelOf(x.topic, x.step))}</button></li>`).join('');
+  for (const el of $('lsExt').querySelectorAll('.st-step')) el.hidden = el.id !== 'step_' + extId(now);
+  refreshEditor($('ed_' + extId(now)));
+}
+function openExt(topic, step) {
+  S.ext = topic + '_' + step; save();
+  renderExt();
+  $('lsExt').scrollIntoView({ block: 'start' });
+}
+function passExt(topic, step, how) {
+  S.ext = topic + '_' + step; save();   // stay on the passed one for a moment
+  renderExt();
+  const nxt = extList(S.plan?.topics, S.steps).find(x => x.open && !stepOver(S.steps, x.topic, x.step));
+  if (nxt) setTimeout(() => { if (S.stage === 'X' && S.ext === topic + '_' + step) openExt(nxt.topic, nxt.step); }, how === 'skip' ? 0 : NEXT_MS);
 }
 
 // The options in this student's own order (seeded, so it's the same after a reload).
@@ -2943,7 +2985,7 @@ function buildStep(topic, step) {
       <div class="skip-gate" id="skip_${id}"><label for="pw_${id}">Still stuck? Ask your teacher to open the next step:</label><input type="password" id="pw_${id}" autocomplete="off" oninput="skipStep('${topic}','${step}')"></div>`;
   }
   el.insertAdjacentHTML('beforeend', `<div class="st-next" id="next_${id}" hidden></div>`);
-  $('topic_' + topic).append(el);
+  $(isExt(step) ? 'lsExt' : 'topic_' + topic).append(el);
   const ta = $('ed_' + id);
   ta.value = step === 'see' ? s.code : S.code[id] ?? s.starter;
   if (step === 'see') ta.readOnly = true;
@@ -2976,15 +3018,17 @@ function renderHelp(topic, step) {
 // Under a finished step: what comes next.
 function renderNext(topic, step) {
   const el = $(`next_${topic}_${step}`);
-  const last = topic === 'ext' ? EXT_STEPS.at(-1) : 'build';
-  if (!stepOver(S.steps, topic, step) || ![last, 'star'].includes(step)) { el.hidden = true; return; }
-  el.hidden = false;
+  el.hidden = !stepOver(S.steps, topic, step) || !['build', EXT_STEPS.at(-1)].includes(step);
+  if (el.hidden) return;
+  if (isExt(step)) {
+    el.innerHTML = `<span>✅ Extensions done: that’s the hardest indent in the unit.</span><button class="btn btn-check" type="button" onclick="showStage('D')">Debrief →</button>`;
+    return;
+  }
   // Three repairs done: Trap it is the way on, and the fourth repair is offered beside it.
   const nxt = S.plan.topics.find(t => !repairOver(S.steps, t)), ready = repairsOver();
   const go = (ready && !S.finale.dock ? `<button class="btn btn-check" type="button" onclick="showStage('F')">Trap it →</button>` : '')
     + (nxt ? `<button class="btn ${ready ? 'btn-reset' : 'btn-check'}" type="button" onclick="openTopic('${nxt}')">${ready ? 'Optional' : 'Next'} repair: ${esc(nameOf(nxt))} →</button>` : '');
-  const star = step === 'build' && !stepOver(S.steps, topic, 'star') ? `<button class="btn btn-reset" type="button" onclick="openStep('${topic}','star')">★ Try a harder one</button>` : '';
-  el.innerHTML = `<span>✅ ${topic === 'ext' ? 'Extension done: that’s the hardest indent in the unit.' : esc(nameOf(topic)) + ' repaired.'}</span>${go}${star}`;
+  el.innerHTML = `<span>✅ ${esc(nameOf(topic))} repaired.</span>${go}`;
 }
 
 // See it: the program has to be watched before the question can be answered, and again after a wrong answer.
@@ -3044,16 +3088,17 @@ async function checkStep(topic, step) {
 }
 function passStep(topic, step, feed, how = 'done') {
   if (S.steps[topic]?.[step] === 'done') return;
-  const wasOver = topic !== 'ext' && repairOver(S.steps, topic);
+  const wasOver = repairOver(S.steps, topic);
   S.steps[topic] = { ...(S.steps[topic] || {}), [step]: how };
-  S.at[topic] = step;   // stay on the passed step for a moment
+  if (!isExt(step)) S.at[topic] = step;   // stay on the passed step for a moment
   save(); submitScore();
   if (step !== 'see') { tickLines(topic, step); renderHelp(topic, step); }
   renderNext(topic, step);
-  if (topic !== 'ext' && !wasOver && repairOver(S.steps, topic)) return finishRepair(topic, feed);
-  const all = stepsOf(topic), nxt = all[all.indexOf(step) + 1];
+  if (isExt(step)) return passExt(topic, step, how);
+  if (!wasOver && repairOver(S.steps, topic)) return finishRepair(topic, feed);
+  const nxt = STEPS[STEPS.indexOf(step) + 1];
   renderPlan();
-  if (!nxt || nxt === 'star') return;
+  if (!nxt) return;
   // Then open the next one, unless they've already moved.
   setTimeout(() => { if (S.at[topic] === step && S.topic === topic) openStep(topic, nxt); }, how === 'skip' ? 0 : NEXT_MS);
 }
@@ -3104,16 +3149,18 @@ function glossify(root) {
 const glTip = Object.assign(document.createElement('div'), { className: 'gl-tip', id: 'gl-tip', role: 'tooltip' });
 document.body.append(glTip);
 function showTip(el) {
-  glTip.innerHTML = `<b>${esc(el.textContent)}</b>${esc(el.dataset.def)}`;
+  const why = el.querySelector('.rc-why');   // a person in the roll call
+  glTip.classList.toggle('why', !!why);
+  glTip.innerHTML = why ? why.innerHTML : `<b>${esc(el.textContent)}</b>${esc(el.dataset.def)}`;
   el.setAttribute('aria-describedby', 'gl-tip');
   const r = el.getBoundingClientRect(), t = glTip.getBoundingClientRect();
-  glTip.style.top = (r.bottom + 8 + t.height < innerHeight ? r.bottom + 8 : r.top - 8 - t.height) + 'px';
+  glTip.style.top = (r.bottom + 8 + t.height < innerHeight ? r.bottom + 8 : Math.max(4, r.top - 8 - t.height)) + 'px';
   glTip.style.left = Math.max(4, Math.min(r.left, innerWidth - t.width - 4)) + 'px';
   glTip.classList.add('show');
 }
 const hideTip = () => glTip.classList.remove('show');
-for (const ev of ['mouseover', 'focusin', 'click']) document.addEventListener(ev, e => { const g = e.target.closest?.('.gl'); if (g) showTip(g); });
-for (const ev of ['mouseout', 'focusout']) document.addEventListener(ev, e => { if (e.target.closest?.('.gl')) hideTip(); });
+for (const ev of ['mouseover', 'focusin', 'click']) document.addEventListener(ev, e => { const g = e.target.closest?.('.gl, .has-why'); if (g) showTip(g); });
+for (const ev of ['mouseout', 'focusout']) document.addEventListener(ev, e => { if (e.target.closest?.('.gl, .has-why')) hideTip(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
 addEventListener('scroll', hideTip, { passive: true, capture: true });
 
@@ -3140,8 +3187,7 @@ function renderFinale() {
 function confirmBait() {
   if (!S.calls.bait) return feedback($('fb_bait'), false, '⚠️ Pick one first.');
   S.finale.bait = true; save(); submitScore();
-  SZ()?.choose('bait', S.calls.bait);
-  SZ()?.beat('I1');
+  if (!S.over) { SZ()?.choose('bait', S.calls.bait); SZ()?.beat('I1'); }   // a call made after the ending doesn't change it
   renderFinale(); window.scrollTo({ top: 0 });
 }
 // Radio the ship: the program's level comes from the assessment, and drops by one if they ask for more help.
@@ -3181,15 +3227,18 @@ async function checkCall(k, tests, evaluate) {
   if (k === 'dock' && !res.pass) { S.fails[dockKey()] = (S.fails[dockKey()] || 0) + 1; save(); tickMake(); }
   if (!res.pass || S.finale[k]) return false;
   S.finale[k] = true; save(); submitScore();
-  SZ()?.choose(k, S.calls[k]);
+  if (!S.over) SZ()?.choose(k, S.calls[k]);
   return true;
 }
 async function checkTrap() {
-  if (await checkCall('trap', [[]], (raw, runs) => evalTrap(raw, runs[0], S.calls.trap))) SZ()?.beat('M1', { onClose: () => { renderFinale(); window.scrollTo({ top: 0 }); } });
+  if (await checkCall('trap', [[]], (raw, runs) => evalTrap(raw, runs[0], S.calls.trap))) {
+    const next = () => { renderFinale(); window.scrollTo({ top: 0 }); };
+    if (S.over) next(); else SZ()?.beat('M1', { onClose: next });
+  }
 }
 async function checkDock() {
   if (!(await checkCall('dock', makeTask(S.level, S.calls.dock).tests, (raw, runs) => evalMake(S.level, S.calls.dock, raw, runs)))) return;
-  playEnding();
+  setTimeout(() => { if (S.stage === 'F') showStage('X'); }, NEXT_MS);   // the ending waits for the ship
 }
 function resetFinale(k) {
   const ta = $(k + '_editor');
@@ -3198,7 +3247,7 @@ function resetFinale(k) {
   refreshEditor(ta);
 }
 
-// ═════════ The ending (the last call, or the evacuation clock) ═════════
+// ═════════ The ending: for everyone at once, when the ship docks (the evacuation clock) ═════════
 function playEnding() {
   S.over = true; save();
   SZ()?.beat('M2', { onClose: () => SZ()?.beat('RC', { onClose: () => { showEnd(); if (S.plan) renderPlan(); showStage('D'); } }) });
@@ -3269,7 +3318,7 @@ function forceEnding() {
   if (ended) return;
   ended = true;
   const seen = (() => { try { return JSON.parse(localStorage.getItem('sz_story_' + location.pathname) || '[]'); } catch (e) { return []; } })();
-  if (seen.includes('M2')) return;   // they already reached their ending
+  if (seen.includes('M2')) return;   // they've had their ending
   if (!S.finale.dock) { SZ()?.choose('dock', 'now'); SZ()?.choose('dockby', 'clock'); }
   playEnding();
 }
@@ -3458,9 +3507,6 @@ function updateFx(phase = clockPhase(dockAt).phase) {
   document.body.classList.toggle('fx-off', FX_OFF);
   document.body.classList.toggle('fx-red', lvl >= 0.5);
   document.body.classList.toggle('fx-count', phase === 'countdown');
-  const m = contactMetres(lvl);
-  const el = $('szContact');
-  if (el) { el.textContent = `CONTACT ····· ${m} M`; el.classList.toggle('close', m <= 30); }
 }
 function tick() {
   const { phase, msLeft } = clockPhase(dockAt);
@@ -3481,7 +3527,7 @@ function wireDebrief() {
   }
 }
 
-Object.assign(window, { showStage, runEditor, openTopic, openStep, startPicked, watchIt, answerSee, checkStep, resetStep, skipStep, confirmBait, checkTrap, checkDock, resetFinale, easierMake });
+Object.assign(window, { showStage, runEditor, openTopic, openStep, openExt, startPicked, watchIt, answerSee, checkStep, resetStep, skipStep, confirmBait, checkTrap, checkDock, resetFinale, easierMake });
 
 window.addEventListener('DOMContentLoaded', () => {
   $('trap_editor').value = S.code.trap ?? TRAP_CODE;

@@ -31,11 +31,10 @@ test('the scan gives four repairs; the later ones, Trap it and the debrief start
   for (const i of [1, 2, 3]) await expect(page.locator('#lsPlan button').nth(i)).toBeDisabled();
   await expect(page.locator('#lsPlan button').nth(3)).toContainText('optional');
   await expect(page.locator('#lsCohort')).toBeVisible();
-  for (const s of ['F', 'D']) {
+  for (const s of ['F', 'X', 'D']) {
     await page.click(`.primm-nav button[data-stage="${s}"]`, { force: true });
     await expect(page.locator('#stage-S')).toHaveClass(/active/);
   }
-  await expect(page.locator('#lsExtraBox')).toBeHidden();
 });
 
 test('no results: the picker takes exactly 3 topics', async ({ page }) => {
@@ -84,7 +83,7 @@ test('one repair: each step opens the next, a wrong answer means watching again,
   await expect(page.locator('#step_while_fill')).toBeVisible();
 });
 
-test('the third repair opens Trap it, the optional fourth and the extensions, which show each line’s Tabs', async ({ page }) => {
+test('the third repair opens Trap it and the optional fourth', async ({ page }) => {
   await openAt(page, { state: planned({ steps: { while: DONE, functions: DONE, range: { see: 'done', fix: 'done', fill: 'done' } }, topic: 'range', repairLog: ['airlock', 'drone'] }) });
   await setCode(page, 'ed_range_build', 'for i in range(5):\n    print("HELP")\nprint("Message sent")\n');
   await expect(page.locator('#ln_range_build li.ok')).toHaveCount(3);
@@ -93,13 +92,21 @@ test('the third repair opens Trap it, the optional fourth and the extensions, wh
   await expect(page.locator('.primm-nav button[data-stage="F"]')).not.toHaveClass(/locked/);
   await expect(page.locator('#next_range_build')).toContainText('Optional repair');
   await expect(page.locator('#sys_turtle')).toBeEnabled();
-  await page.click('#sys_ext');
+});
+
+test('extensions: a harder task on each repair, then the big ones, which show each line’s Tabs', async ({ page }) => {
+  await openAt(page, { state: planned({ steps: { while: DONE, functions: { ...DONE, star: 'done' } }, over: true, stage: 'X', finale: { bait: true, trap: true, dock: true } }) });
+  await expect(page.locator('#extBar button')).toHaveCount(4);
+  await expect(page.locator('#extBar button').nth(2)).toBeDisabled();
+  await setCode(page, 'ed_while_star', MODEL.while[3]);
+  await check(page, 'while_star');
+  await expect(page.locator('#step_ext_tab1')).toBeVisible({ timeout: 20000 });   // opens by itself
   await expect(page.locator('#step_ext_tab1 .tab-row')).toHaveCount(5);
   await setCode(page, 'ed_ext_tab1', 'def beep():\n    for i in range(3):\n    print("BEEP")\n\nbeep()\n');
   await expect(page.locator('#ln_ext_tab1 li').nth(2)).toContainText('2 Tabs in · yours: 1 Tab in');
 });
 
-test('Trap it: the teacher’s code opens it; three calls lead to the ending and the debrief', async ({ page }) => {
+test('Trap it: the teacher’s code opens it; three calls lead to the extensions, and the ending waits for the ship', async ({ page }) => {
   await openAt(page, { state: planned() });
   await page.click('.ls-evac summary');
   await page.fill('#evacWord', 'Contain');
@@ -129,6 +136,12 @@ test('Trap it: the teacher’s code opens it; three calls lead to the ending and
   await setCode(page, 'dock_editor', 'def radio():\n    print("DOCK NOW")\n\nradio()\n');
   await expect(page.locator('#dock_lines li.ok')).toHaveCount(2);
   await page.click('#fin_dock button:has-text("Check")');
+  await expect(page.locator('#stage-X')).toHaveClass(/active/, { timeout: 20000 });
+  await expect(page.locator('#extWait')).toBeVisible();
+  expect((await saved(page)).over).toBe(false);
+  // the ship docks: everyone's ending, with the calls they made
+  await page.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.evac = Date.now() - 1000; s.evacBy = 'word'; localStorage.setItem(k, JSON.stringify(s)); }, KEY);
+  await page.reload();
   await expect(page.locator('#stage-D')).toHaveClass(/active/, { timeout: 20000 });
   await expect(page.locator('#lsEnd')).toContainText('Crew alive: 4 of 5');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sz_choices')))).toMatchObject({ bait: 'you', trap: 'airlock', dock: 'now' });
@@ -138,6 +151,17 @@ test('at the docking time the ending plays, however far they got', async ({ page
   await openAt(page, { state: planned({ evac: Date.now() - 1000 }) });
   await expect(page.locator('#stage-D')).toHaveClass(/active/, { timeout: 10000 });
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sz_choices')))).toMatchObject({ dock: 'now', dockby: 'clock' });
+});
+
+test('the roll call: pointing at a person shows the decisions behind their state', async ({ page }) => {
+  await openAt(page, { state: planned(), choices: { shield: 'pod5', lockdown: 'sensors', power: 'sensors', bait: 'you', trap: 'airlock', dock: 'now', _at: {} }, extra: '' });
+  await page.evaluate(() => { window.StationZero.beat('RC'); });
+  const chen = page.locator('#szRoster .rc-card').nth(1);
+  await expect(chen).toContainText('Died before today');
+  await chen.hover();
+  await expect(page.locator('#gl-tip')).toHaveClass(/show/);
+  await expect(page.locator('#gl-tip li.bad').first()).toContainText('Lesson 2');
+  if (process.env.SHOT) { await page.waitForTimeout(9000); await page.mouse.click(5, 5); await page.locator('#szRoster .rc-card').nth(3).hover(); await page.screenshot({ path: process.env.SHOT }); }
 });
 
 test('the teacher can open the next step for a stuck student', async ({ page }) => {
@@ -177,10 +201,12 @@ const EXT = { tab1: 'def beep():\n    for i in range(3):\n        print("BEEP")\
 test('every step’s starter fails and its model answer passes, in real Python', async ({ page }) => {
   test.setTimeout(240000);
   const topics = Object.keys(MODEL);
-  await openAt(page, { state: planned({ steps: { ...Object.fromEntries(topics.map(t => [t, DONE])), ext: { tab1: 'done' } } }, topics) });
+  await openAt(page, { state: planned({ steps: { ...Object.fromEntries(topics.map(t => [t, DONE])), ext: { tab1: 'skip' } }, over: true }, topics) });
   const jobs = [...topics.flatMap(t => ['fix', 'fill', 'build', 'star'].map((k, i) => [t, k, MODEL[t][i]])), ...Object.entries(EXT).map(([k, c]) => ['ext', k, c])];
   for (const [t, k, code] of jobs) {
-    await page.evaluate(([a, b]) => { window.openTopic(a); window.openStep(a, b); }, [t, k]);
+    await page.evaluate(([a, b]) => {
+      if (b === 'star' || a === 'ext') { window.showStage('X'); window.openExt(a, b); } else { window.showStage('S'); window.openTopic(a); window.openStep(a, b); }
+    }, [t, k]);
     const id = `${t}_${k}`;
     await check(page, id);
     await expect(page.locator('#fb_' + id), id + ' starter').toHaveClass(/fail/, { timeout: 20000 });
@@ -196,5 +222,5 @@ test('the last program matches the assessment score, and passes in real Python',
   await setCode(page, 'dock_editor', 'def radio():\n    print("STAY BACK")\n\ndef lights():\n    print("LIGHTS ON")\n\non = input("Radio on? ")\nif on == "y":\n    radio()\n    lights()\nelse:\n    print("NO SIGNAL")\n');
   await expect(page.locator('#dock_lines li.ok')).toHaveCount(5);
   await page.click('#fin_dock button:has-text("Check")');
-  await expect(page.locator('#stage-D')).toHaveClass(/active/, { timeout: 20000 });
+  await expect(page.locator('#stage-X')).toHaveClass(/active/, { timeout: 20000 });
 });

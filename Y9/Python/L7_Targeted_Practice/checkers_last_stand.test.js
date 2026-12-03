@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { planFour, toFour, NEEDED, TOPICS, LESSONS, EXTENSION, STEPS, evalStep, liveLines, tabsOf, hasBlank, evalTrap, TRAP_CODE, makeTask, evalMake,
+import { planFour, toFour, extList, decisions, NEEDED, TOPICS, LESSONS, EXTENSION, STEPS, evalStep, liveLines, tabsOf, hasBlank, evalTrap, TRAP_CODE, makeTask, evalMake,
   calcScore, repairOver, GLOSSARY, glossaryDef, FINALE_WORD, TEACHER_WORD, codeWord } from './checkers_last_stand.js';
 import { SECTIONS } from '../L6_Assessment/checkers.js';
-import { isEvacuationWord, makeLevel } from './checkers.js';
+import { isEvacuationWord, makeLevel, rollCall } from './checkers.js';
 
 const run = (out, inputs = [], extra = {}) => ({ ok: true, output: [].concat(out).join('\n') + '\n', inputs, ...extra });
 const sections = (over = {}) => ({
@@ -90,6 +90,49 @@ describe('checking a step', () => {
     expect(liveLines('functions', 'build', 'def alarm():\n    print("RED ALERT")\nalarm()\n').map(x => x.ok)).toEqual([true, true, true, false]);
     expect(liveLines('functions', 'build', '# def alarm():\n').some(x => x.ok)).toBe(false);
   });
+});
+
+describe('the roll call: the decisions behind each person', () => {
+  const KEYS = { shield: ['pod3', 'pod5'], lockdown: ['cryo', 'sensors'], power: ['sensors', 'pods'], seals: ['warden', 'override'], fuel: ['orbit', 'pods'], signal: ['mayday', 'quarantine'],
+    flare: ['warning', 'medical'], wake: ['awake', 'under'], drone: ['scout', 'guard'], priority: ['pod1', 'camera'], bait: ['crew', 'you'], trap: ['airlock', 'maintenance'], dock: ['now', 'hold'] };
+  const everyPath = function* (keys = Object.keys(KEYS), c = {}) {
+    if (!keys.length) { yield c; return; }
+    for (const v of KEYS[keys[0]]) yield* everyPath(keys.slice(1), { ...c, [keys[0]]: v });
+  };
+  it('on every path: a bad end has a bad decision and no good one, and a good end has no bad one', () => {
+    const wrong = new Set();
+    for (const c of everyPath()) {
+      const rc = rollCall(c), d = decisions(c);
+      for (const p of [...rc.people, rc.you]) {
+        const g = d[p.who].list.some(x => x.good), b = d[p.who].list.some(x => !x.good);
+        const good = !p.survives ? b && !g : ['injured', 'saved'].includes(p.fate) ? b : g && !b;
+        if (!good) wrong.add([p.who, p.fate, rc.ending.tier, JSON.stringify(d[p.who].list)].join(' '));
+      }
+    }
+    expect([...wrong].slice(0, 8)).toEqual([]);
+  });
+  it('says what happened, and blames nothing the student never chose', () => {
+    const d = decisions({ shield: 'pod5', lockdown: 'sensors', power: 'sensors', trap: 'airlock', dock: 'now', bait: 'you' });
+    expect(d.chen.list[0]).toMatchObject({ good: false, lesson: 2 });
+    expect(d.you.note).toMatch(/Chen was the medic/);
+    const none = decisions({ dock: 'now', dockby: 'clock' });
+    for (const who of ['okafor', 'chen', 'patel']) expect(none[who]).toMatchObject({ list: [], note: expect.stringMatching(/None of your/) });
+  });
+});
+
+describe('the order of the extensions', () => {
+  const R = { see: 'done', fix: 'done', fill: 'skip', build: 'done' };
+  const open = (t, s) => extList(t, s).filter(x => x.open).map(x => x.topic + '_' + x.step);
+  it('a harder task for each repaired topic, then the two big ones, one after the other', () => {
+    const t = ['while', 'range', 'turtle'], S = R2 => ({ while: R, range: { ...R, ...R2 }, turtle: { see: 'done' } });
+    expect(extList(t, S({})).map(x => x.topic + '_' + x.step)).toEqual(['while_star', 'range_star', 'ext_tab1', 'ext_tab2']);
+    expect(open(t, S({}))).toEqual(['while_star', 'range_star']);
+    const done = { ...S({ star: 'skip' }), while: { ...R, star: 'done' } };
+    expect(open(t, done)).toEqual(['while_star', 'range_star', 'ext_tab1']);
+    // a repair finished later adds its task without locking what was open
+    expect(open(t, { ...done, turtle: R, ext: { tab1: 'done' } })).toEqual(['while_star', 'range_star', 'turtle_star', 'ext_tab1', 'ext_tab2']);
+  });
+  it('no repairs finished: straight to the big ones', () => expect(open(undefined, {})).toEqual(['ext_tab1']));
 });
 
 describe('the ★ extensions: the double indent', () => {
