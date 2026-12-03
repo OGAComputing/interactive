@@ -1639,7 +1639,7 @@ color:  teal
   <button type="button" data-stage="X" onclick="showStage('X')"><span class="stage-letter">3</span><span class="stage-name">Extensions</span></button>
   <button type="button" data-stage="D" onclick="showStage('D')"><span class="stage-letter">4</span><span class="stage-name">Debrief</span></button>
 </nav>
-<!-- Codes: CONTAIN opens Trap it (the deck's Part 2 slide), EVACUATE starts the evacuation, and the teacher's password does what CONTAIN does. -->
+<!-- Codes: CONTAIN opens Trap it (the deck's Part 2 slide), EVACUATE starts the evacuation, TOUCHDOWN plays the ending at once, and the teacher's password does what CONTAIN does. -->
 <div class="ls-evac"><details><summary>📻 Enter a code <small>(only when your teacher gives you one)</small></summary><label>Code <input id="evacWord" autocomplete="off" spellcheck="false"></label> <span id="codeMsg" role="status"></span></details></div>
 
 <!-- ════════════════════════════════════════════════
@@ -1711,7 +1711,7 @@ color:  teal
         <div class="checker-footer">
           <button class="btn btn-run" type="button" onclick="runEditor('trap_editor')">▶ Run code</button>
           <button class="btn btn-check" type="button" onclick="checkTrap()">⚡ Check</button>
-          <button class="btn btn-reset" type="button" onclick="resetFinale('trap')">↺ Start again</button>
+          <button class="btn btn-reset" type="button" onclick="resetFinale('trap')">↺ Reset to original code</button>
           <div class="feedback hidden" id="fb_trap" role="status"></div>
         </div>
       </div>
@@ -1737,7 +1737,7 @@ color:  teal
         <div class="checker-footer">
           <button class="btn btn-run" type="button" onclick="runEditor('dock_editor')">▶ Run code</button>
           <button class="btn btn-check" type="button" onclick="checkDock()">⚡ Check</button>
-          <button class="btn btn-reset" type="button" onclick="resetFinale('dock')">↺ Start again</button>
+          <button class="btn btn-reset" type="button" onclick="resetFinale('dock')">↺ Reset to original code</button>
           <button class="btn btn-reset" type="button" id="dock_easier" onclick="easierMake()" hidden>Give me more help</button>
           <div class="feedback hidden" id="fb_dock" role="status"></div>
         </div>
@@ -2665,7 +2665,16 @@ color:  teal
     next(0);
   }
 
-  window.StationZero = { beat, start, showMap, choose, preview, choices: () => ({ ...choices }) };
+  // Make reports unseen again, so they can play again (the docking time was set too early, then
+  // corrected). False while a report is on screen: try again later.
+  function forget(keys) {
+    if (showing) return false;
+    seen = seen.filter(k => !keys.includes(k));
+    save(); refreshCrew();
+    return true;
+  }
+
+  window.StationZero = { beat, start, showMap, choose, forget, preview, choices: () => ({ ...choices }) };
 })();
 </script>
 
@@ -2689,7 +2698,7 @@ import { SECTIONS, topicById, ROOM_NAMES, sectionsFromLocal, cohortMessage, ASSE
   stationState, breachTools, trapNeeds, trapState, baitOf, betterDock, ending, rollCall, crewNow, parseDock, clockPhase, mmss,
   panicLevel, isEvacuationWord, COUNTDOWN_MIN, makeLevel } from './checkers.js';
 import { TOPICS, NEEDED, planFour, toFour, STEPS, STEP_NAMES, EXT_STEPS, LESSONS, stepOf, liveLines, evalStep, hasBlank, TRAP_CODE, TRAP_FN, evalTrap,
-  isExt, extList, decisions, makeTask, evalMake, FINALE_WORD, TEACHER_WORD, codeWord, stepOver, repairOver, calcScore, GLOSSARY, glossaryDef } from './checkers_last_stand.js';
+  isExt, extList, decisions, makeTask, evalMake, FINALE_WORD, ENDING_WORD, TEACHER_WORD, codeWord, stepOver, repairOver, calcScore, GLOSSARY, glossaryDef } from './checkers_last_stand.js';
 import { summarise } from '../L6_Assessment/checkers.js';
 import { runPython, preload } from '../../../pyodide-runner.js';
 import { setupEditors, refreshEditor, runCode, replayRun, clearSyntaxHint } from '../../../code-editor.js';
@@ -2976,12 +2985,12 @@ function buildStep(topic, step) {
       <div class="mcq-fb" id="qfb_${topic}" role="status"></div></div>`;
   } else {
     const list = s.lines ? `<ul class="st-lines" id="ln_${id}">${lineItems(s.lines, topic === 'ext')}</ul>` : '';
-    const eg = ['fill', 'build'].includes(step) && topic !== 'errors' ? `<div class="st-eg"><h4>The example you watched</h4><pre>${esc(LESSONS[topic].see.code.trim())}</pre></div>` : '';
+    const eg = ['fix', 'fill', 'build'].includes(step) ? `<div class="st-eg"><h4>The example you watched</h4><pre>${esc((LESSONS[topic].see.eg || LESSONS[topic].see.code).trim())}</pre></div>` : '';
     el.innerHTML = `<div class="st-card"><p class="st-task">${s.task}</p>${topic === 'ext' ? TAB_GUIDE : ''}${list || eg ? `<div class="st-help${list && eg ? '' : ' one'}">${list}${eg}</div>` : ''}
         ${s.hint ? `<div class="hint-box" id="hint_${id}" hidden>💡 ${esc(s.hint)}</div>` : ''}</div>
       ${editor(`<button class="btn btn-run" type="button" onclick="runEditor('ed_${id}')">▶ Run code</button>
         <button class="btn btn-check" type="button" onclick="checkStep('${topic}','${step}')">⚡ Check</button>
-        <button class="btn btn-reset" type="button" onclick="resetStep('${topic}','${step}')">↺ Start again</button>`)}
+        <button class="btn btn-reset" type="button" onclick="resetStep('${topic}','${step}')">↺ Reset to original code</button>`)}
       <div class="skip-gate" id="skip_${id}"><label for="pw_${id}">Still stuck? Ask your teacher to open the next step:</label><input type="password" id="pw_${id}" autocomplete="off" oninput="skipStep('${topic}','${step}')"></div>`;
   }
   el.insertAdjacentHTML('beforeend', `<div class="st-next" id="next_${id}" hidden></div>`);
@@ -3297,8 +3306,18 @@ let dockAt = S.evac ? new Date(S.evac) : null;   // from the hub (the assignment
 let ended = false;
 function onCourseWork(cw) {
   const d = parseDock(cw?.description);
-  if (d) { dockAt = d; S.evac = +d; save(); }
+  if (d) { dockAt = d; S.evac = +d; save(); if (S.over && !S.endedByWord && ['waiting', 'countdown'].includes(clockPhase(d).phase)) undoEnding(); }
   else if (S.evacBy !== 'word') { dockAt = null; S.evac = null; save(); }   // the teacher cleared it
+}
+// The ending has played, but the teacher has now set a later time: the first one was a mistake.
+// Their work and calls stay; the ending plays again at the new time.
+function undoEnding() {
+  if (!SZ()?.forget?.(['M2', 'RC'])) return;   // a report is on screen: the next check tries again
+  S.over = false; ended = false; save();
+  if (SZ().choices().dockby === 'clock') SZ().choose('dockby', 'none');
+  $('lsEnd').hidden = true;
+  if (S.plan) renderPlan();
+  showStage(isOpen(S.stage) ? S.stage : 'S');
 }
 function enterCode(e) {
   const word = codeWord(e.target.value), done = msg => { e.target.value = ''; $('codeMsg').textContent = '✅ ' + msg; };
@@ -3306,6 +3325,13 @@ function enterCode(e) {
     S.open = true; save(); updateNav();
     done('Trap it is open.');
     if (S.stage === 'S') showStage('F');
+  } else if (word === ENDING_WORD) {
+    if (!SZ()?.forget?.(['M2', 'RC'])) return;
+    ended = S.endedByWord = true;   // the docking time can't undo this one
+    if (!S.finale.dock) { SZ().choose('dock', 'now'); SZ().choose('dockby', 'clock'); }
+    done('The ship has docked.');
+    playEnding();
+    tick();
   } else if (isEvacuationWord(word)) {
     if (dockAt && clockPhase(dockAt).phase !== 'none') return;
     dockAt = new Date(Date.now() + COUNTDOWN_MIN * 60000);
@@ -3510,7 +3536,7 @@ function updateFx(phase = clockPhase(dockAt).phase) {
 }
 function tick() {
   const { phase, msLeft } = clockPhase(dockAt);
-  const counting = phase === 'countdown';
+  const counting = phase === 'countdown' && !S.over;
   $('szAlarm').hidden = !counting; $('szTimer').hidden = !counting;
   if (counting) { $('szAlarmTime').textContent = mmss(msLeft); $('szTimerTime').textContent = mmss(msLeft); }
   if (phase === 'docked') forceEnding();

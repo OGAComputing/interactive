@@ -12,7 +12,7 @@
 // The score NEVER changes the story (MTP rule 1 for L7): which topics a student repairs depends
 // on their assessment, but the ending and the roll call come only from their choices.
 
-import { SECTIONS, stationState, breachTools, BREACH_PROBLEMS, normalise, printedLines, definedFunctions, calledAfterDef } from '../L6_Assessment/checkers.js';
+import { SECTIONS, stationState, breachTools, BREACH_PROBLEMS, normalise, printedLines, definedFunctions, calledAfterDef, loose } from '../L6_Assessment/checkers.js';
 import { polygonsIn, describe as describeDrawing } from '../L4_For_Loops/checkers.js';
 
 export { SECTIONS, stationState, breachTools, BREACH_PROBLEMS };
@@ -140,9 +140,9 @@ export function sectionsFromLocal(saved, summarise) {
 // ═════════════════════════════════════════════════════════════════════════════
 
 const lines = run => printedLines(run).map(l => l.trim());
-const words = s => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
+const words = loose;   // printed text: capitals, spaces and punctuation are forgiven, as in the assessment
 const count = (raw, re) => (normalise(raw).match(re) || []).length;
-const countLines = (ls, re) => ls.filter(l => re.test(l)).length;
+const countLines = (ls, re) => ls.filter(l => re.test(l) || re.test(l.replace(/[^\w\s]+/g, '').trim())).length;   // "PING!" counts as PING
 const hasFor = raw => /^\s*for\s+\w+\s+in\s+range\s*\(/m.test(normalise(raw));
 const hasWhile = raw => /^\s*while\b/m.test(normalise(raw));
 const hasInput = raw => /\binput\s*\(/.test(normalise(raw));
@@ -220,7 +220,7 @@ export const REPAIRS = {
       check(raw, runs) {
         const l = lines(runs[0]).join(' ');
         if (!/\bstr\s*\(/.test(normalise(raw))) return no('Put str( ) round oxygen where it is joined with +.');
-        if (words(l) !== 'oxygen: 72%') return no(`It printed ${l || 'nothing'}. It should print Oxygen: 72%`);
+        if (words(l) !== words('Oxygen: 72%')) return no(`It printed ${l || 'nothing'}. It should print Oxygen: 72%`);
         return ok('str(oxygen) turns the number into text, so + can join it.');
       },
     },
@@ -230,8 +230,8 @@ export const REPAIRS = {
       check(raw, runs) {
         const [a, b] = runs.map(lines);
         if (!hasIntInput(raw)) return no('Ask with input(), and turn the answer into a number with int(), so you can times it by 60.');
-        if (!a.some(l => words(l) === 'air left: 180 minutes')) return no(`${said(runs[0])}it should print Air left: 180 minutes. It printed: ${a.join(' / ').slice(0, 60) || 'nothing'}`);
-        if (!b.some(l => words(l) === 'air left: 120 minutes')) return no('With 2 typed it should print Air left: 120 minutes');
+        if (!a.some(l => words(l) === words('Air left: 180 minutes'))) return no(`${said(runs[0])}it should print Air left: 180 minutes. It printed: ${a.join(' / ').slice(0, 60) || 'nothing'}`);
+        if (!b.some(l => words(l) === words('Air left: 120 minutes'))) return no('With 2 typed it should print Air left: 120 minutes');
         return ok('A number calculated, then joined into a sentence.');
       },
     },
@@ -274,7 +274,7 @@ export const REPAIRS = {
       check(raw, runs) {
         for (const run of runs) {
           const got = lines(run), wrong = run.inputs.length - 1;
-          if (countLines(got, /access denied/i) !== wrong || got.at(-1)?.toLowerCase() !== 'airlock open')
+          if (countLines(got, /access denied/i) !== wrong || words(got.at(-1) || '') !== words('Airlock open'))
             return no(`${said(run)}it should print ACCESS DENIED ${wrong} time${wrong === 1 ? '' : 's'}, then Airlock open. Inside the loop, ask for the code again.`);
         }
         return ok('Asking again inside the loop gives the condition a chance to become False.');
@@ -456,7 +456,7 @@ export function evalMod(step, raw, run, choice) {
     if (!t) return { results: [false, false], pass: false, msg: '⚠️ Make your call above first.' };
     const other = TRAPS[choice === 'airlock' ? 'maintenance' : 'airlock'];
     const called = got.some(l => l === t.line);
-    const bolts = countLines(got, /^bolt locked$/i) === 3 && got.some(l => /^door sealed$/i.test(l));
+    const bolts = countLines(got, /^bolt locked$/i) === 3 && countLines(got, /^door sealed$/i) > 0;
     const results = [called && !got.includes(other.line), bolts];
     if (!called) return { results, pass: false, msg: `❌ ${t.line} didn’t print. Add ${t.fn}() at the bottom, not indented.` };
     if (got.includes(other.line)) return { results, pass: false, msg: '❌ Both traps ran. Call only the one you chose.' };

@@ -10,11 +10,11 @@
 //   • Each step opens the next; the finale opens after three repairs, or with the teacher's code.
 //   • Extensions come after Trap it: a harder task on each repair, then the double indent, one Tab at a time.
 
-import { printedLines, definedFunctions, calledAfterDef } from '../L6_Assessment/checkers.js';
+import { printedLines, definedFunctions, calledAfterDef, loose } from '../L6_Assessment/checkers.js';
 import { polygonsIn, describe as describeDrawing } from '../L4_For_Loops/checkers.js';
 import { TOPICS as ALL_TOPICS, REPAIRS, planRepairs, rollCall } from './checkers.js';
 
-const words = s => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
+const words = loose;   // printed text: capitals, spaces and punctuation are forgiven, as in the assessment
 const lines = run => printedLines(run).map(l => l.trim()).filter(Boolean);
 const ok = msg => ({ pass: true, msg: '✅ ' + msg });
 const no = msg => ({ pass: false, msg: '❌ ' + msg });
@@ -48,7 +48,9 @@ export function planFour(sections) {
 }
 
 // ═══ 2. The steps ═════════════════════════════════════════════════════════════
-// see:   code to watch (inputs are typed for the student), then one question (a = the right option)
+// see:   code to watch (inputs are typed for the student), then one question (a = the right option).
+//        It stays on screen as the example in Fix, Fill and Build (eg: show this instead), so it must
+//        never be the answer to any of them.
 // fix / fill / build / star: { task, starter, tests, want(inputs) → printed lines, must?, lines?, hint, ok }
 //   lines: the checklist, ticked live as a guide; at: how many Tabs in that line goes
 //   must:  [[test(raw), message]] keeps the practice on the topic
@@ -66,7 +68,7 @@ const oldStar = id => ({ starter: REPAIRS[id].B.starter, tests: REPAIRS[id].B.te
 
 export const LESSONS = {
   errors: {
-    see: { code: 'score = 5\nprint(scroe)\n', inputs: [], crash: true,
+    see: { code: 'score = 5\nprint(scroe)\n', eg: 'score = 5\nprint(score)   # was spelled scroe\n', inputs: [], crash: true,
       q: 'Read the <strong>last line</strong> of the error. What is wrong?',
       opts: ['score is spelled wrong on line 2', 'The number 5 needs quote marks', 'print needs a capital letter P at the start', 'Line 1 should go below line 2'], a: 0,
       why: 'The last line says what is wrong, and the line number says where.' },
@@ -165,10 +167,10 @@ export const LESSONS = {
   },
 
   while: {
-    see: { code: 'code = input("Code: ")\nwhile code != "4271":\n    print("ACCESS DENIED")\n    code = input("Code: ")\nprint("Airlock open")\n', inputs: ['1111', '2222', '4271'],
-      q: 'How many times did it print <strong>ACCESS DENIED</strong>?',
+    see: { code: 'key = input("Which key? ")\nwhile key != "blue":\n    print("Locked")\n    key = input("Which key? ")\nprint("Door open")\n', inputs: ['green', 'black', 'blue'],
+      q: 'How many times did it print <strong>Locked</strong>?',
       opts: ['Never', 'Once', 'Twice', 'Three times'], a: 2,
-      why: 'Two wrong codes, so the loop ran twice. The third code was right, so it stopped.' },
+      why: 'Two wrong keys, so the loop ran twice. The third key was right, so it stopped.' },
     fix: { task: 'After a wrong code, this never asks again, so it never stops. Under <strong>line 3</strong>, add a line that asks for the code again: <strong>the same as line 1, but one Tab in</strong>.',
       starter: 'code = input("Code: ")\nwhile code != "4271":\n    print("ACCESS DENIED")\nprint("Airlock open")\n',
       tests: [['1111', '4271'], ['4271'], ['0000', '9999', '4271']], want: i => [...i.slice(1).map(() => 'ACCESS DENIED'), 'Airlock open'], must: [usesWhile],
@@ -342,7 +344,7 @@ function judge(s, raw, runs) {
   for (const run of runs) {
     const got = lines(run), want = s.want(run.inputs || []);
     if (got.length !== want.length || got.some((l, i) => words(l) !== words(want[i])))
-      return no(`${typed(run)} printed: ${list(got)}. It should print: ${list(want)}.`);
+      return no(`${typed(run)} printed: ${list(got)} → It should print: ${list(want)}`);   // no full stop: students copied it
   }
   return ok(s.ok);
 }
@@ -404,6 +406,7 @@ export const evalMake = (level, choice, raw, runs) => (RADIO_LINE[choice] ? judg
 
 // The word on the deck's Part 2 slide: it opens the finale for a student who hasn't finished.
 export const FINALE_WORD = 'contain';
+export const ENDING_WORD = 'touchdown';   // plays the ending at once, whatever the clock says (the teacher's fallback: in the deck's notes, never on a slide)
 export const TEACHER_WORD = 'outwood';   // the PRIMM pages' skip password
 export const codeWord = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
 

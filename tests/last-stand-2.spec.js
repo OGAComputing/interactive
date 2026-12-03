@@ -54,7 +54,7 @@ test('one repair: each step opens the next, a wrong answer means watching again,
   const opt = v => page.locator(`input[name="see_while"][value="${v}"]`);
   await expect(opt(2)).toBeDisabled();
   await page.click('#step_while_see button:has-text("Watch")');
-  await expect(page.locator('#step_while_see .output-content')).toContainText('Airlock open');
+  await expect(page.locator('#step_while_see .output-content')).toContainText('Door open');
   await opt(0).check();
   await expect(page.locator('#qfb_while')).toHaveClass(/fail/);
   await expect(opt(2)).toBeDisabled();
@@ -66,6 +66,12 @@ test('one repair: each step opens the next, a wrong answer means watching again,
   await expect(page.locator('#step_while_fix')).toBeVisible();
   await expect(page.locator('#step_while_see')).toBeHidden();
   await expect(page.locator('#hint_while_fix')).toBeHidden();
+  // the program they watched stays on screen, and the reset button puts the original code back
+  await expect(page.locator('#step_while_fix .st-eg pre')).toContainText('while key != "blue"');
+  const original = await page.locator('#ed_while_fix').inputValue();
+  await setCode(page, 'ed_while_fix', 'oops');
+  await page.click('#step_while_fix button:has-text("Reset to original code")');
+  await expect(page.locator('#ed_while_fix')).toHaveValue(original);
   for (let i = 0; i < 2; i++) {
     await check(page, 'while_fix');
     await expect(page.locator('#fb_while_fix')).toHaveClass(/fail/, { timeout: 20000 });
@@ -151,6 +157,40 @@ test('at the docking time the ending plays, however far they got', async ({ page
   await openAt(page, { state: planned({ evac: Date.now() - 1000 }) });
   await expect(page.locator('#stage-D')).toHaveClass(/active/, { timeout: 10000 });
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sz_choices')))).toMatchObject({ dock: 'now', dockby: 'clock' });
+});
+
+test('a docking time set too early, then corrected: the ending is undone and plays again at the new time', async ({ page }) => {
+  // classroom.js, with the hub's docking time handed to the page by the test
+  await page.route('**/classroom.js', async route => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: await res.text() + ';window.Classroom.watchCourseWork = cb => { window.__cw = cb; return () => {}; };' });
+  });
+  await openAt(page, { state: planned({ evac: Date.now() - 1000 }) });
+  await expect(page.locator('#lsEnd')).toBeVisible({ timeout: 10000 });
+  const setDock = mins => page.evaluate(m => {
+    const d = new Date(Date.now() + m * 60000), p = n => String(n).padStart(2, '0');
+    window.__cw({ description: `⏱ Station Zero: the rescue ship docks at ${p(d.getHours())}:${p(d.getMinutes())} on ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.` });
+  }, mins);
+  await setDock(5);
+  await expect(page.locator('#szTimer')).toBeVisible();
+  await expect(page.locator('#stage-S')).toHaveClass(/active/);
+  await expect(page.locator('#lsEnd')).toBeHidden();
+  expect((await saved(page)).over).toBe(false);
+  await setDock(-1);
+  await expect(page.locator('#lsEnd')).toBeVisible({ timeout: 10000 });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sz_choices')))).toMatchObject({ dock: 'now', dockby: 'clock' });
+});
+
+test('TOUCHDOWN plays the ending at once, even after it has played and with a later docking time set', async ({ page }) => {
+  await openAt(page, { state: planned({ evac: Date.now() + 5 * 60000 }) });
+  await expect(page.locator('#szTimer')).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('sz_story_' + location.pathname, '["intro","M2","RC"]'));
+  await page.reload();
+  await page.click('.ls-evac summary');
+  await page.fill('#evacWord', 'Touchdown');
+  await expect(page.locator('#lsEnd')).toBeVisible();
+  await expect(page.locator('#stage-D')).toHaveClass(/active/);
+  await expect(page.locator('#szTimer')).toBeHidden();
 });
 
 test('the roll call: pointing at a person shows the decisions behind their state', async ({ page }) => {

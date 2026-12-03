@@ -75,6 +75,15 @@ describe('checking a step', () => {
     expect(evalStep('while', 'build', build, runs).pass).toBe(true);
     expect(evalStep('while', 'build', build.replaceAll('wire =', 'w =').replace('while wire', 'while w'), runs).pass).toBe(true);
   });
+  it('forgives capitals, spaces and punctuation in what is printed, but not a wrong number', () => {
+    const fill = 'word = input("Password: ")\nwhile word != "comet":\n    print("Wrong!")\n    word = input("Password: ")\nprint("Welcome back.")\n';
+    const out = (wrong, last) => [run(['Password: mars', wrong, 'Password: comet', last], ['mars', 'comet'])];
+    for (const last of ['Welcome back.', 'welcome back!', 'Welcomeback']) expect(evalStep('while', 'fill', fill, out('Wrong!', last)).pass, last).toBe(true);
+    expect(evalStep('while', 'fill', fill, out('Wrong', 'Goodbye')).pass).toBe(false);
+    expect(evalStep('while', 'fill', fill, out('Wrong', 'Goodbye')).msg).toMatch(/Welcome back$/);   // the message adds no full stop of its own
+    const cast = n => evalStep('cast', 'build', 'b = int(input("Boxes? "))\nprint(b * 10)\n', [run(['Boxes? 3', n], ['3'])]).pass;
+    expect([cast('30'), cast('3.0'), cast('3 0')]).toEqual([true, false, false]);
+  });
   it('says what it printed and what it should print', () => {
     const r = evalStep('while', 'build', build, [run(['Which wire? red', 'Hello'], ['red'])]);
     expect(r).toMatchObject({ pass: false });
