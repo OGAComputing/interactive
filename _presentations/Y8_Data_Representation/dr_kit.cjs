@@ -70,6 +70,7 @@ module.exports = function drKit(K, S, { activity }) {
 
   // You do: three questions on mini-whiteboards; reveal adds the answer and its working.
   // qSize: font size of the questions (44 by default; smaller for a whole sum)
+  // bannerY, bannerH: move the banner up to leave room for something under it (L5's ASCII table)
   function youDoSlide(o) {
     const s = K.newSlide('SZ_DARK', o.section, o.title || (o.reveal ? 'Answers' : 'Your turn'));
     const cw = 3.84, gx = 0.3;
@@ -83,7 +84,7 @@ module.exports = function drKit(K, S, { activity }) {
         K.text(s, it.why, { x: x + 0.2, y: 3.7, w: cw - 0.4, h: 0.6, fontSize: 18, color: P.muted, align: 'center', valign: 'middle' });
       }
     });
-    S.banner(K, s, o.reveal ? o.takeaway : [{ text: 'On your board: ', options: { bold: true, color: P.gold } }, { text: o.prompt }], 4.85, 1.1, 24);
+    S.banner(K, s, o.reveal ? o.takeaway : [{ text: 'On your board: ', options: { bold: true, color: P.gold } }, { text: o.prompt }], o.bannerY || 4.85, o.bannerH || 1.1, 24);
     if (!o.reveal) { K.timer(s, o.time || '3 MIN'); S.modeChip(K, s, 'YOU DO', true); }
     K.addIcon(s, o.reveal ? 'feedback' : 'practice');
     s.addNotes(o.notes);

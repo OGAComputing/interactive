@@ -192,3 +192,13 @@ test('picture to binary (2 bits, required): the picture builds as the binary is 
   await expect(page.locator('#pix-typed .px').first()).toHaveText(q.grid[0][0]);
   await expect(page.locator('#pix-typed .px.empty')).toHaveCount(14);
 });
+
+test('the first step sends a score, so the student joins the leaderboard; a reload after a last step still finishes the task', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => { window.__grades = []; window.Classroom.submitGrade = async pct => { window.__grades.push(pct); }; });
+  await fillLadder(page, 0);
+  await expect(page.locator('#msg-0')).toHaveClass(/good/);
+  expect(await page.evaluate(() => window.__grades)).toEqual([3]);
+  await patch(page, s => { s.ld[1] = { step: 4, retry: 0 }; });
+  await expect(page.locator('#lock-2')).toBeHidden();
+});

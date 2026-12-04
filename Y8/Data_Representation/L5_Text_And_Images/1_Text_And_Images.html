@@ -704,6 +704,11 @@ function loadState() {
 }
 
 const state = loadState();
+// Reloaded just after a task's last step, before it was marked done: finish it now, or the next task stays locked.
+for (const i of LADDER_TASKS) if (!state.completed[i] && state.ld[i].step >= STEP_COUNT[i]) {
+  state.completed[i] = true;
+  if (!state.passed.includes(i)) state.passed.push(i);
+}
 function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
 
 function logAnswer(i, line) {
@@ -1115,7 +1120,10 @@ function checkLadder(i) {
         $('feedback-' + i).className = 'feedback correct';
         markDone(i);
       }, reduceMotion ? 300 : 1500);
-    } else setTimeout(() => renderLadder(i), reduceMotion ? 600 : 2000);
+    } else {
+      if (!ext) submitScore();
+      setTimeout(() => renderLadder(i), reduceMotion ? 600 : 2000);
+    }
     return;
   }
 
@@ -1466,8 +1474,11 @@ function labAction(act, k) {
 }
 
 // ═══════════════ SCORING AND COMPLETION ═══════════════
+// A task part-way through earns a share for each step passed, so students join the hub's leaderboard after their
+// first step, not their first whole task (Nick, 2026-12-04).
+const taskShare = i => (state.completed[i] ? 1 : state.ld[i] ? Math.min(state.ld[i].step / STEP_COUNT[i], 1) : 0);
 function calcScore() {
-  const done     = state.completed.filter(Boolean).length;
+  const done     = state.completed.reduce((sum, _, i) => sum + taskShare(i), 0);
   const mastered = state.completed.filter((c, i) => c && state.firstAttempt[i]).length;
   return Math.round((done / TASK_COUNT * 80) + (mastered / TASK_COUNT * 20));
 }

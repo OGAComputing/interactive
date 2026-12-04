@@ -219,18 +219,29 @@ S.questionsSlide(K, { section: 'Intro', topic: TOPIC, lesson: LESSON,
     + 'Click 2: the 1s are under 64 and 16, so 64 + 16 = 80. Click 3: part of the ASCII table. Ask: which letter is 80? '
     + 'Click 4: P. On the page the whole table is there for them, and the first step lights up the 1s.');
 }
+// Three easy capitals with the ASCII table on the slide (Nick, 2026-12-04).
 const TEXT_YOU = [
-  { q: '01000011', a: '67 → C', why: '64 + 2 + 1 = 67' },
-  { q: '01001110', a: '78 → N', why: '64 + 8 + 4 + 2 = 78' },
-  { q: '01100001', a: '97 → a', why: '64 + 32 + 1: a small a' },
+  { q: '01000001', a: '65 → A', why: '64 + 1 = 65' },
+  { q: '01000100', a: '68 → D', why: '64 + 4 = 68' },
+  { q: '01000101', a: '69 → E', why: '64 + 4 + 1 = 69' },
 ];
-youDoSlide({ section: 'Text', items: TEXT_YOU, qSize: 38, time: '3 MIN',
-  prompt: 'write the number, then the character. A is 65, B is 66 … and a is 97.',
-  notes: 'Boards, one card at a time or all three. Headings over the bits first. Card 3 is a small letter: '
-    + 'counting on from a = 97. Watch for anyone writing a capital A.' });
-youDoSlide({ section: 'Text', title: 'Your turn — answers', items: TEXT_YOU, qSize: 38, reveal: true,
-  takeaway: [{ text: 'Capitals matter: ', options: { bold: true, color: P.gold } }, { text: 'A is 65, a is 97.' }],
-  notes: 'Card 3: 97 is a small a. The page marks a wrong case as a reminder, not a wrong answer, and gives another go.' });
+// The capital letters, A to Z, in two rows of 13.
+function capitalsTable(s) {
+  const cw = 0.88, gx = 0.0575;
+  for (let k = 0; k < 26; k++) {
+    const x = M + (k % 13) * (cw + gx), y = 5.55 + Math.floor(k / 13) * 0.66;
+    K.box(s, { x, y, w: cw, h: 0.58, fill: P.panel, line: P.line, r: 0.05 });
+    K.text(s, [{ text: String.fromCharCode(65 + k), options: { bold: true, color: P.off, fontSize: 20 } },
+      { text: ' ' + (65 + k), options: { color: P.muted, fontSize: 18 } }], { x, y, w: cw, h: 0.58, fontFace: MONO, align: 'center', valign: 'middle' });
+  }
+}
+capitalsTable(youDoSlide({ section: 'Text', items: TEXT_YOU, qSize: 38, time: '3 MIN', bannerY: 4.62, bannerH: 0.75,
+  prompt: 'add up the headings, then find the letter in the table.',
+  notes: 'Boards, one card at a time or all three. Headings over the bits first: 128 64 32 16 8 4 2 1. Every capital letter starts with 64. '
+    + 'The ASCII table is on the slide.' }));
+capitalsTable(youDoSlide({ section: 'Text', title: 'Your turn — answers', items: TEXT_YOU, qSize: 38, reveal: true, bannerY: 4.62, bannerH: 0.75,
+  takeaway: [{ text: 'Add the headings, ', options: { bold: true, color: P.gold } }, { text: 'then look the number up.' }],
+  notes: 'A, D, E. On the page they start with capitals too; small letters come in at step 3, where the case matters.' }));
 taskSlide({ section: 'Text', time: '8 MIN',
   tasks: [[1, 'Text in binary', 'turn ASCII codes back into characters, then a whole word']],
   note: 'Got one wrong? The same question comes back: fix the empty boxes.',
@@ -293,36 +304,51 @@ const LOLLY = ['0110', '0220', '0220', '0330'];
 // on a whiteboard). Each answer is a letter or one row of codes.
 // 1 · Which picture do these codes make? A letter. The wrong pictures are the usual mistakes: rows read bottom to top,
 //     and the key's colours swapped.
-const L_ROWS = ['1000', '1000', '1000', '1111'];
-const PICK = [
-  { label: 'A', rows: [...L_ROWS].reverse(), why: 'Rows read bottom to top' },
-  { label: 'B', rows: L_ROWS.map((r) => [...r].map((d) => 1 - d).join('')), why: 'Colours swapped' },
-  { label: 'C', rows: L_ROWS, ok: true, why: '✓ Top row first, 1 is navy' },
+//     Three of them (Nick, 2026-12-04: he liked the first): 1 bit, then two with 2 bits. None are on the page.
+const flipRows = (rows) => [...rows].reverse();
+const mirror = (rows) => rows.map((r) => [...r].reverse().join(''));
+const swap = (rows, a, b) => rows.map((r) => [...r].map((d) => (d === a ? b : d === b ? a : d)).join(''));
+const SHAPE_L = ['1000', '1000', '1000', '1111'], FLAG = ['3111', '3222', '3000', '3000'], DUCK = ['0012', '0010', '1110', '3333'];
+const WHICH = [
+  { rows: SHAPE_L, depth: 1, cols: 'YN', answer: 'C', opts: [
+    [flipRows(SHAPE_L), 'Rows read bottom to top'], [swap(SHAPE_L, '0', '1'), 'Colours swapped'], [SHAPE_L, 'Top row first, 1 is navy']],
+    ask: 'One bit per pixel, so two colours: 0 yellow, 1 navy.',
+    tell: 'C. A is upside down: someone read the bottom row first. B has the colours swapped: someone read the key the wrong way round.' },
+  { rows: FLAG, depth: 2, cols: 'WRYN', answer: 'B', opts: [
+    [flipRows(FLAG), 'Rows read bottom to top'], [FLAG, 'Every code matches'], [swap(FLAG, '1', '2'), '01 and 10 swapped']],
+    ask: 'Two bits per pixel now, so four colours. Tip: check the top row first, then the second.',
+    tell: 'B, a flag. A is upside down. C mixed up 01 and 10: the order of the bits matters.' },
+  { rows: DUCK, depth: 2, cols: 'WYOB', answer: 'A', opts: [
+    [DUCK, 'Every code matches'], [mirror(DUCK), 'Rows read right to left'], [swap(DUCK, '1', '2'), '01 and 10 swapped']],
+    ask: 'Two bits again. All three look alike, so read the top row carefully: 00 00 01 10.',
+    tell: 'A, a duck on water. B is back to front: the rows were read right to left. C mixed up 01 and 10, so the beak and the duck changed colour.' },
 ];
-for (const reveal of [false, true]) {
-  const s = K.newSlide('SZ_DARK', 'Pixels', reveal ? 'Which picture? — answers' : 'Which picture?');
-  const cell = 0.6;
-  K.text(s, 'Codes', { x: M, y: 1.35, w: 3, h: 0.4, fontSize: 18, bold: true, color: P.gold, valign: 'middle' });
+WHICH.forEach((w, n) => [false, true].forEach((reveal) => {
+  const s = K.newSlide('SZ_DARK', 'Pixels', `Which picture? ${n + 1} of ${WHICH.length}${reveal ? ' — answer' : ''}`);
+  const cell = 0.6, pc = 0.62;
+  label(s, 'Codes', M);
   emptyGrid(s, 4, M, 1.8, cell);
-  codeGrid(s, toCodes(L_ROWS, 1), { x: M, y: 1.8, cell, size: 22 });
-  colourKey(s, [['0', 'Y'], ['1', 'N']], M, 4.8, { rh: 0.5 });
-  const pc = 0.62;
-  PICK.forEach((o, k) => {
-    const x = 4.35 + k * 2.85, y = 1.8;
-    K.text(s, o.label, { x, y: y - 0.62, w: 4 * pc, h: 0.45, fontFace: MONO, fontSize: 26, bold: true, color: P.off, align: 'center', valign: 'middle' });
-    picture(s, toColours(o.rows, 'YN'), { x, y, cell: pc, size: 14 });
-    if (reveal && o.ok) s.addShape(K.pres.shapes.ROUNDED_RECTANGLE, { x: x - 0.12, y: y - 0.12, w: 4 * pc + 0.24, h: 4 * pc + 0.24,
+  codeGrid(s, toCodes(w.rows, w.depth), { x: M, y: 1.8, cell, size: w.depth === 1 ? 22 : 20 });
+  // The key under the codes, two colours to a column.
+  const key = [...w.cols].map((c, v) => [v.toString(2).padStart(w.depth, '0'), c]);
+  colourKey(s, key.slice(0, 2), M, 4.95, { rh: 0.45 });
+  if (key.length > 2) colourKey(s, key.slice(2), M + 2.75, 4.95, { rh: 0.45, label: '' });
+  w.opts.forEach(([rows, why], k) => {
+    const x = 4.35 + k * 2.85, y = 1.8, letter = 'ABC'[k], ok = letter === w.answer;
+    K.text(s, letter, { x, y: y - 0.62, w: 4 * pc, h: 0.45, fontFace: MONO, fontSize: 26, bold: true, color: P.off, align: 'center', valign: 'middle' });
+    picture(s, toColours(rows, w.cols), { x, y, cell: pc, size: 14 });
+    if (!reveal) return;
+    if (ok) s.addShape(K.pres.shapes.ROUNDED_RECTANGLE, { x: x - 0.12, y: y - 0.12, w: 4 * pc + 0.24, h: 4 * pc + 0.24,
       fill: { type: 'none' }, line: { color: P.ok, width: 4 }, rectRadius: 0.08 });
-    if (reveal) K.text(s, o.ok ? o.why : '✗ ' + o.why, { x: x - 0.25, y: y + 4 * pc + 0.2, w: 4 * pc + 0.5, h: 0.5, fontSize: 18, bold: !!o.ok,
-      color: o.ok ? P.ok : P.muted, align: 'center', valign: 'middle' });
+    K.text(s, (ok ? '✓ ' : '✗ ') + why, { x: x - 0.25, y: y + 4 * pc + 0.2, w: 4 * pc + 0.5, h: 0.4, fontSize: 18, bold: ok,
+      color: ok ? P.ok : P.muted, align: 'center', valign: 'middle' });
   });
   S.banner(K, s, reveal ? [{ text: 'Read the codes like a book: ', options: { bold: true, color: P.gold } }, { text: 'top row first, left to right.' }]
-    : [{ text: 'On your board: ', options: { bold: true, color: P.gold } }, { text: 'which picture do the codes make? Write A, B or C.' }], 5.95, 0.8, 22);
+    : [{ text: 'On your board: ', options: { bold: true, color: P.gold } }, { text: 'which picture do the codes make? Write A, B or C.' }], 6.0, 0.75, 22);
   if (!reveal) { K.timer(s, '1 MIN'); S.modeChip(K, s, 'YOU DO', true); }
   K.addIcon(s, reveal ? 'feedback' : 'practice');
-  s.addNotes(reveal ? 'C. A is the picture upside down: someone read the bottom row first. B has the colours swapped: someone read the key '
-    + 'the wrong way round. Ask who wrote A or B and why.' : 'Boards up together on 3, 2, 1. One bit per pixel, so two colours: 0 yellow, 1 navy.');
-}
+  s.addNotes(reveal ? w.tell + ' Ask anyone who chose a wrong one what they did.' : 'Boards up together on 3, 2, 1. ' + w.ask);
+}));
 // 2 · Picture to binary: write the codes for two rows (a row is 4 codes of 2 bits, easy to write with one pen).
 const BURGER = ['1221', '0303', '3333', '2222'];
 const BURGER_KEY = [['00', 'G'], ['01', 'W'], ['10', 'O'], ['11', 'R']];
