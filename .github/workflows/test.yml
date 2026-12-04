@@ -86,6 +86,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
+      actions: read   # to list this run's artifacts (the wait below)
       pages: write
       id-token: write
     environment:
@@ -103,6 +104,11 @@ jobs:
         with:
           ref: main
 
+      # Not for the public site, and no page uses them: the decks are on Google Drive.
+      # Only this runner's copy is deleted; both folders stay in the repo.
+      - name: Leave out the slides and Knowledge Base
+        run: rm -rf _presentations "Knowledge Base"
+
       - uses: actions/configure-pages@v6
 
       # Name the artifact per attempt: a re-run keeps the earlier attempt's
@@ -112,6 +118,21 @@ jobs:
         with:
           path: '.'
           name: github-pages-${{ github.run_attempt }}
+
+      # deploy-pages looks the artifact up once, under a second after the upload, and
+      # fails ("No artifacts named github-pages-1") if GitHub hasn't listed it yet.
+      - name: Wait for GitHub to list the artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts
+          NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          for i in $(seq 30); do
+            found=$(gh api "$RUN_URL?name=$NAME" --jq .total_count || echo 0)
+            if [ "$found" = 1 ]; then echo "Listed after $i checks"; break; fi
+            sleep 2
+          done
+          sleep 5   # for GitHub's other servers to catch up
 
       - uses: actions/deploy-pages@v5
         id: deployment
