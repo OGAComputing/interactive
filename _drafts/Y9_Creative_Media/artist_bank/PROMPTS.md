@@ -21,6 +21,7 @@ with instruments should say "plain guitars with blank headstocks", "completely p
 - Trainers come out with brand-style swooshes and ankle patches unless the prompt says "plain unbranded shoes, no swooshes, badges or patches".
 - **Shorter prompts work better.** Prompts over ~1,000 characters often froze the Gemini tab while typing; the short versions typed cleanly and passed first time.
 - The school account has a **daily image limit**: about 25 requests (including failed ones) in one session. Spread the bank over two days.
+- **Feet must be in frame (Nick, 2026-12-04):** the stage floor shows in front of the crowd, so a cut-out with no feet doesn't work.
 - Some stage images come with a thin white border; crop it in Photoshop.
 
 ## Style: studio (paste at the start of every studio prompt)
@@ -28,8 +29,8 @@ with instruments should say "plain guitars with blank headstocks", "completely p
 > Photoreal music promo photograph, portrait orientation 3:4. Shot in a photo studio against a
 > plain seamless paper backdrop in one flat colour that contrasts with the clothes and hair, with
 > nothing else in the background. Soft, even studio lighting with a clear edge between the people
-> and the backdrop. Every person fully in frame from head to at least the knees, with space above
-> the heads. All performers are adults aged 18 to 30, fully clothed, outfits with no logos, brand
+> and the backdrop. Every person fully in frame from hair to the soles of their shoes, with a strip of
+> empty floor below the feet and space above the heads. All performers are adults aged 18 to 30, fully clothed, outfits with no logos, brand
 > names or printed words. Natural hands with five fingers. The people are made up and must not look
 > like any real celebrity or musician. No text, watermarks or lettering anywhere. The backdrop fills
 > the whole frame edge to edge and curves under their feet as the floor: no lights, stands, walls or
@@ -113,8 +114,8 @@ with instruments should say "plain guitars with blank headstocks", "completely p
 ## 8. Amara Sol — R&B / soul singer (track: hip-hop)
 ### studio → `AI_AmaraSol_studio.jpg`
 > A young woman R&B and soul singer, mid 20s, natural curly hair, a long cream satin coat over a
-> gold top, holding a vintage silver microphone, calm and soulful expression. Backdrop: deep
-> burgundy.
+> gold top, dark trousers and plain gold ankle boots, holding one small vintage silver microphone in
+> her hand (no microphone stand, no cable), calm and soulful expression. Backdrop: deep burgundy.
 ### stage → `AI_AmaraSol_stage.jpg`
 > An intimate theatre stage with deep red curtains, one vintage silver microphone on a stand in a warm gold spotlight at the centre.
 

@@ -68,8 +68,8 @@ Reject it and generate again if any of these are true:
   suggestive poses, rude gestures, anything that looks like a gang sign, or alcohol, smoking or vaping
   in view. Ordinary pop styling (crop tops, short shorts, short skirts) is fine: don't reject it, and
   don't add "modest" to prompts.
-- **Studio only:** the backdrop isn't one plain colour, or a head, hand or instrument is cut off by
-  the edge (Select Subject needs the whole outline).
+- **Studio only:** the backdrop isn't one plain colour, or a head, hand, foot or instrument is cut off
+  by the edge (Select Subject needs the whole outline, and the feet show on the stage).
 - **Stage only:** anyone is standing on the stage (crowd hands at the bottom are fine), or there is
   no clear open space at the centre for a student to place their cut-out artist.
 - Landscape instead of portrait.
