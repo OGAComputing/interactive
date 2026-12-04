@@ -88,17 +88,27 @@ export function buildRows(files, now = Date.now()) {
     // the page's live task field ("5/5"); a page that doesn't send one is only done at 100%.
     const [got, of] = (r.task.match(/^(\d+)\s*\/\s*(\d+)$/) || []).slice(1).map(Number);
     r.perfect = r.score === 100;
-    r.done = r.perfect || (of > 0 && got >= of);
+    const finished = r.perfect || (of > 0 && got >= of);
+    // Playing = on the end-of-lesson game, which unlocks once every task is done. So a page that has
+    // a game score but sends no task field is finished too.
+    r.playing = r.board > 0 && (finished || !of);
+    r.done = finished || r.playing;
     r.idle = !r.done && now - r.modified > IDLE_MS;
   });
   return rows.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// Best first on a game's board: highest wins, except a time (boardUnit 'ms'), where lowest wins.
+const byBoard = (a, b) => (a.boardUnit === 'ms' ? 1 : -1) * (a.board - b.board) || a.modified - b.modified;
+
 // "Needs help first": unfinished before finished, then lowest score, then longest since a save.
+// Students on the end-of-lesson game come last, as its leaderboard: best first, one board after another.
 export function sortRows(rows, order) {
   const copy = [...rows];
   if (order === 'help') {
-    copy.sort((a, b) => (a.done - b.done) || ((a.score ?? -1) - (b.score ?? -1)) || (a.modified - b.modified));
+    copy.sort((a, b) => (a.done - b.done) || (a.playing - b.playing)
+      || (a.playing ? a.boardLabel.localeCompare(b.boardLabel) || byBoard(a, b) : 0)
+      || ((a.score ?? -1) - (b.score ?? -1)) || (a.modified - b.modified));
   } else {
     copy.sort((a, b) => a.name.localeCompare(b.name));
   }
@@ -106,7 +116,6 @@ export function sortRows(rows, order) {
 }
 
 // { label: [{ rank, short, board, unit }] }, best first; equal scores share a rank (1, 2, 2, 4).
-// Highest wins, except a time (boardUnit 'ms'), where lowest wins.
 export function leaderboards(rows, size = BOARD_SIZE) {
   const boards = {};
   for (const r of rows) {
@@ -115,8 +124,7 @@ export function leaderboards(rows, size = BOARD_SIZE) {
   }
   for (const label of Object.keys(boards)) {
     const unit = boards[label][0].boardUnit;
-    const dir = unit === 'ms' ? 1 : -1;
-    const sorted = boards[label].sort((a, b) => dir * (a.board - b.board) || a.modified - b.modified);
+    const sorted = boards[label].sort(byBoard);
     let rank = 0;
     boards[label] = sorted.slice(0, size).map((r, i) => {
       if (i === 0 || r.board !== sorted[i - 1].board) rank = i + 1;
@@ -449,8 +457,11 @@ export function initLive(deps) {
   }
 
   // Students the teacher has hidden appear nowhere here: only in the Hidden list (renderHiddenPop).
+  // Once a student is on the end-of-lesson game, its score takes the place of their progress bar,
+  // with their place if they're on the leaderboard; their % moves up beside their name.
   function renderProgress() {
     const rows = sortRows(withoutHidden(state.rows, state.hidden), state.order);
+    const boards = leaderboards(rows);
     if (!rows.length) {
       return `<p class="live-empty">No saves yet. Students appear here once they are signed in and save their first score.</p>`;
     }
@@ -458,14 +469,19 @@ export function initLive(deps) {
     return `<div class="live-grid">${rows.map(r => {
       const pct = r.score ?? 0;
       const status = r.perfect ? '<span class="live-chip perfect" title="Gold on every task">★ 100% perfect</span>'
-        : r.done ? '<span class="live-chip done" title="Every task done">✓ Done</span>'
+        : r.done ? `<span class="live-chip done" title="Every task done">✓ ${r.playing && r.score != null ? pct + '%' : 'Done'}</span>`
         : r.idle ? '<span class="live-chip idle" title="No task finished in the last 10 minutes">No save 10 min</span>' : '';
       const hide = `<button type="button" class="live-hide" data-hide="${esc(r.who)}" data-name="${esc(r.name)}"
           aria-label="Hide ${esc(r.name)} from the Live view" title="Hide from the Live view and leaderboards">${ICON_EYE}</button>`;
+      const rank = r.playing && boards[r.boardLabel].find(e => e.who === r.who)?.rank;
+      const body = r.playing
+        ? `<div class="live-game"><span class="live-pts">${formatBoard(r.board, r.boardUnit)}</span>${rank ? `<span class="live-place" aria-label="${ordinal(rank)}">${rank <= 3 ? MEDALS[rank - 1] : ordinal(rank)}</span>` : ''}</div>
+        <div class="live-meta"><span>${esc(r.boardLabel)}</span><span>${ago(now - r.modified)}</span></div>`
+        : `<div class="live-bar" role="img" aria-label="${pct}%"><span style="width:${pct}%"></span></div>
+        <div class="live-meta"><span>${r.score == null ? '–' : pct + '%'}${r.task ? ` · Task ${esc(r.task)}` : ''}</span><span>${ago(now - r.modified)}</span></div>`;
       return `<div class="live-card${r.done ? ' is-done' : ''}${r.perfect ? ' is-perfect' : ''}${r.idle ? ' is-idle' : ''}" title="${esc(r.name)}">
         <div class="live-card-top"><span class="live-name">${esc(r.short)}</span><span class="live-card-tags">${status}${hide}</span></div>
-        <div class="live-bar" role="img" aria-label="${pct}%"><span style="width:${pct}%"></span></div>
-        <div class="live-meta"><span>${r.score == null ? '–' : pct + '%'}${r.task ? ` · Task ${esc(r.task)}` : ''}</span><span>${ago(now - r.modified)}</span></div>
+        ${body}
       </div>`;
     }).join('')}</div>`;
   }

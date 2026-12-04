@@ -110,6 +110,26 @@ describe('sortRows', () => {
   });
 });
 
+describe('students on the end-of-lesson game', () => {
+  const game = (score, task, board, label = 'Hex Rush X7') => ({ ogaScore: String(score), ...(task && { ogaLtask: task }), ogaLboard: String(board), ogaLboardLabel: label });
+  it('are playing once every task is done, or when the page sends no task field', () => {
+    const playing = props => { const [r] = buildRows([file('a', 'A B', 60, props)], NOW); return [r.playing, r.done, r.idle]; };
+    expect(playing(game(98, '6/6', 900))).toEqual([true, true, false]);
+    expect(playing(game(98, '', 900))).toEqual([true, true, false]);
+    expect(playing(game(60, '4/6', 900))).toEqual([false, false, true]);
+    expect(playing(game(98, '6/6', 0))).toEqual([false, true, false]);
+  });
+  it('come last in "needs help first", best game score first', () => {
+    const rows = buildRows([
+      file('a', 'Amy Ash', 1, game(100, '6/6', 500)),
+      file('b', 'Bea Bond', 1, game(90, '6/6', 2000)),
+      file('c', 'Cal Cox', 1, { ogaScore: '100', ogaLtask: '6/6' }),
+      file('d', 'Dev Dee', 1, { ogaScore: '30', ogaLtask: '2/6' }),
+    ], NOW);
+    expect(sortRows(rows, 'help').map(r => r.short)).toEqual(['Dev D.', 'Cal C.', 'Bea B.', 'Amy A.']);
+  });
+});
+
 describe('leaderboards', () => {
   const rows = buildRows([
     file('a', 'Amy Ash', 1, { ogaLboard: '900', ogaLboardLabel: 'Carry Rush X7' }),

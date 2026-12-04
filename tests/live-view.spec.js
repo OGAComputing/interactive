@@ -135,6 +135,11 @@ test.describe('Hub Live panel', () => {
     await expect(page.locator('.live-card').nth(1)).toContainText('60% · Task 3/5');
     await expect(page.locator('.live-card').nth(2).locator('.live-chip.done')).toHaveText('✓ Done');
     await expect(page.locator('.live-card').last().locator('.live-chip.perfect')).toHaveText('★ 100% perfect');
+    // Amelia has finished and is on the game: her game score replaces the bar. Ben still has tasks left.
+    await expect(page.locator('.live-card').last().locator('.live-game')).toContainText('2,400');
+    await expect(page.locator('.live-card').last()).toContainText('Carry Rush X7');
+    await expect(page.locator('.live-card').last().locator('.live-bar')).toHaveCount(0);
+    await expect(page.locator('.live-game')).toHaveCount(1);
     await expect(panel).not.toContainText('Zed');
 
     await page.locator('#live-tab-board').click();
