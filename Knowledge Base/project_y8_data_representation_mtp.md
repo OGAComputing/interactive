@@ -31,7 +31,7 @@ L1–L3 are about **doing** the conversions and the addition. Teach the method w
   | carry | L2 | The one new word in the addition method |
   | hexadecimal | L3 | Binary → hex works by splitting the bits into groups of 4 ("nibble" is not used, see L3) |
   | AND, OR, NOT, truth table | L4 | Needed to name and complete the gates' tables |
-  | ASCII, pixel, bit depth, byte | L5 | Byte's first real use: 1 byte per colour channel |
+  | ASCII, pixel, bit depth | L5 | Needed to name how text and images are stored |
   | sample, sample rate | L6 | Bit depth comes back from L5, now for sound |
 
 - **No keyword that only restates an everyday word** (e.g. "conversion", "addition").
@@ -142,20 +142,22 @@ step where adding the 0s is the task.
 
 ## Lesson 5 — Representing text and images
 **Lesson question:** How can we represent text and images in binary?
-**Keywords:** ASCII, pixel, bit depth, byte
+**Keywords:** ASCII, pixel, bit depth
+
+*Decision (Nick, 2026-12-04, L5 build): "byte" is not used in this lesson, on the page or the deck. The class hasn't been taught it; say "8-bit code".*
 
 ### Declarative
 - ASCII gives every character its own binary code.
 - An image is made of pixels, and each pixel's colour is stored as a binary code.
 - Bit depth is the number of bits per pixel. Each extra bit doubles the number of colours.
-- A byte is 8 bits. A full-colour pixel uses one byte each for red, green and blue, so 3 bytes, usually written as hex.
+- A full-colour pixel has three 8-bit codes, one each for red, green and blue, usually written as hex.
 - Higher bit depth means better quality and a bigger file. More pixels also means a bigger file.
 
 ### Procedural
 - Decode text from ASCII: convert each 8-bit code to denary, then look the character up in the ASCII table.
 - Draw an image from a grid of binary pixel codes and a colour key, and encode an image the other way.
 - Work out how many colours a bit depth gives (double for each bit).
-- Turn a pixel's red, green and blue bytes into a hex colour code.
+- Turn a pixel's red, green and blue codes into a hex colour code.
 - Predict how bit depth and pixel count affect quality and file size, and explain why.
 
 ---
@@ -182,7 +184,7 @@ step where adding the 0s is the task.
 **Lesson question:** How can I improve my understanding of Data Representation?
 
 ### Declarative
-- No new content. Retrieval of the unit keywords: binary, denary, bit, carry, hexadecimal, AND, OR, NOT, truth table, ASCII, pixel, bit depth, byte, sample, sample rate.
+- No new content. Retrieval of the unit keywords: binary, denary, bit, carry, hexadecimal, AND, OR, NOT, truth table, ASCII, pixel, bit depth, sample, sample rate.
 
 ### Procedural
 - Use every procedure from L1–L6 independently under timed conditions.

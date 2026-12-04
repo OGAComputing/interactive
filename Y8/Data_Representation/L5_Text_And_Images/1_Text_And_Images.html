@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ACTIVITY
+title:  Representing Text and Images
+type:   Practice
+stars:  2
+desc:   Decode ASCII, then flip the bits of pixels and watch the picture change: colours, bit depth, hex colour codes and file size.
+color:  indigo
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Representing Text and Images — Year 8</title>
+
+<link rel="stylesheet" href="../../../shared.css">
+
+<style>
+  /* ── Activity header ─────────────────────────────────── */
+
+  .header {
+    background: var(--surface);
+    padding: 18px 28px 14px;
+    border-bottom: 4px solid var(--accent);
+  }
+  .header-title { font-family: var(--font-head); font-size: 1.5rem; font-weight: 700; color: var(--text-inv); }
+  .header-sub { font-size: 0.85rem; color: var(--accent-light); margin-top: 3px; }
+  .header-q { font-size: 0.9rem; color: #fff; margin-top: 6px; }
+  .progress-row { display: flex; gap: 6px; margin-top: 10px; align-items: center; }
+  .pdot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--surface-dim); border: 2px solid #3a5a7a;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .pdot.correct { background: var(--green);  border-color: var(--green); }
+  .pdot.gold    { background: var(--gold);   border-color: var(--gold);  }
+
+  /* ── Glow overlay (green = green tier, gold = gold tier) ── */
+
+  #glow-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; opacity: 0;
+    transition: opacity 1.8s ease;
+  }
+  #glow-overlay.gold  { background: radial-gradient(ellipse at 50% 55%, rgba(251,191,36,.24) 0%, transparent 65%); }
+  #glow-overlay.green { background: radial-gradient(ellipse at 50% 55%, rgba(16,185,129,.20) 0%, transparent 65%); }
+  #glow-overlay.show  { opacity: 1; }
+
+  /* ── Tab bar (underline style — Year 8 standard) ─────── */
+
+  .tab-bar {
+    display: flex; background: var(--surface-mid); padding: 0 20px; gap: 2px;
+    overflow-x: auto; border-bottom: 1px solid #2a4060;
+  }
+  .tab {
+    padding: 10px 16px 9px; border: none; background: transparent; color: #B8CCE0;
+    font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    border-bottom: 3px solid transparent; transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap; user-select: none;
+  }
+  .tab:hover  { color: var(--accent-light); }
+  .tab.active { color: var(--text-inv); border-bottom-color: var(--accent); }
+  .tab.done   { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab .lock  { font-size: .8em; margin-left: 4px; }
+
+  /* ── Panels ──────────────────────────────────────────── */
+
+  .panel { display: none; position: relative; z-index: 1; padding: 28px 20px 48px; max-width: 920px; margin: 0 auto; }
+  .panel.active { display: block; animation: ac-fade-in .2s ease; }
+
+  .task-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .task-badge {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; color: var(--text-inv);
+    background: var(--accent); flex-shrink: 0;
+  }
+  .task-title { font-family: var(--font-head); font-size: 1.25rem; font-weight: 700; color: var(--surface); }
+
+  .goal {
+    display: flex; align-items: flex-start; gap: 8px; background: #fff;
+    border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 0 6px 6px 0;
+    font-size: 0.95rem; font-weight: 600; color: var(--surface); margin-bottom: 18px;
+  }
+
+  details.method { background: #fff; border: 1.5px solid #D5E3F0; border-radius: 10px; padding: 10px 16px; margin-bottom: 18px; }
+  details.method summary { cursor: pointer; font-weight: 700; color: var(--accent-dark); }
+  details.method ol, details.method ul { margin: 8px 0 2px 22px; line-height: 1.6; }
+  details.method p { margin: 8px 0 2px; line-height: 1.5; }
+  .mono { font-family: var(--font-mono); font-weight: 700; color: var(--surface); }
+  .keyword { background: #EEF0FF; border-radius: 8px; padding: 8px 12px; margin-top: 10px; }
+
+  .feedback { min-height: 1.4em; font-size: 0.92rem; font-weight: 600; margin-top: 10px; }
+  .feedback.correct { color: var(--green-dark); }
+  .feedback.wrong   { color: var(--red); animation: ac-shake 0.35s ease; }
+
+  .q-card {
+    border: 2px solid #D5E3F0; border-radius: 12px; padding: 18px; margin: 10px 0; background: #fff;
+    transition: border-color .25s, background .25s;
+  }
+  .q-card > h3 { font-family: var(--font-head); font-size: 1.1rem; color: var(--surface); margin-bottom: 14px; line-height: 1.5; }
+  .q-card.is-wrong { border-color: var(--red);   background: var(--red-bg); }
+  .q-card.is-right { border-color: var(--green); background: var(--green-bg); animation: success-pulse 0.8s ease forwards; }
+  @keyframes success-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    40%  { box-shadow: 0 0 0 8px rgba(16,185,129,.45); }
+    70%  { box-shadow: 0 0 0 14px rgba(16,185,129,.18); }
+    100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .q-card.is-right { animation: none; } }
+
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .ev { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: 0; top: 0; }
+
+  .step-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .85rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .pips { display: flex; gap: 5px; }
+  .pip { width: 22px; height: 8px; border-radius: 4px; background: #D5E3F0; }
+  .pip.on  { background: var(--green); }
+  .pip.now { background: var(--accent); }
+  .help { font-size: .95rem; color: var(--text); background: #EEF0FF; border-radius: 8px; padding: 9px 14px; margin-bottom: 6px; }
+  .tap-note { font-size: .85rem; color: var(--muted); margin: -4px 0 10px; }
+  .rule { display: inline-block; margin: 0 0 12px; padding: 6px 14px; border-radius: 8px; background: #EEF0FF; border: 1.5px solid var(--accent); font-weight: 700; color: var(--accent-dark); }
+
+  .is-right.drop { border-color: var(--green) !important; background: var(--green-bg) !important; }
+  .is-wrong.drop { border-color: var(--red) !important;   background: var(--red-bg) !important; }
+
+  /* ── Truth tables ────────────────────────────────────── */
+
+  table.tt { border-collapse: separate; border-spacing: 0; margin: 6px 0 4px; font-family: var(--font-mono); }
+  table.tt th, table.tt td { padding: 5px 12px; text-align: center; border-bottom: 1px solid #E2EAF3; }
+  table.tt th { font-family: var(--font-body); font-size: .85rem; color: var(--muted); font-weight: 700; border-bottom: 2px solid #B9CCE0; }
+  table.tt td { font-size: 1.1rem; font-weight: 700; color: var(--surface); }
+  table.tt .sep { border-left: 2px solid #B9CCE0; }
+  table.tt th.outh { color: var(--accent-dark); }
+  table.tt tr.is-right td { background: var(--green-bg); }
+  table.tt tr.is-wrong td { background: var(--red-bg); }
+  table.tt td.given { color: var(--accent-dark); }
+
+  /* ── Drag and drop: chips in a tray, boxes to drop them in ── */
+
+  .palette {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    background: #F3F6FB; border: 1.5px dashed #B9CCE0; border-radius: 12px; padding: 10px 12px; margin: 4px 0 12px;
+  }
+  .palette .pl { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-right: 4px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 6px 14px;
+    border-radius: 10px; border: 2px solid var(--accent); background: #fff; color: var(--surface);
+    font: 700 1rem var(--font-mono); cursor: grab; touch-action: none; user-select: none;
+    box-shadow: 0 2px 0 #C7D2FE; transition: transform .15s ease-out, box-shadow .15s, background .15s;
+  }
+  .chip:hover { background: #F4F6FF; }
+  .chip:active { transform: scale(.97); }
+  .chip.picked { background: var(--accent); color: #fff; box-shadow: 0 0 0 4px var(--accent-light); }
+  .chip:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 2px; }
+  .chip.input { border-color: var(--on-dark); box-shadow: 0 2px 0 #BAE6FD; }
+
+  .drop {
+    min-height: 44px; min-width: 60px; padding: 4px 12px; border-radius: 10px; cursor: pointer;
+    border: 2px dashed #8FA9C4; background: #fff; color: var(--muted); touch-action: manipulation;
+    font: 700 1rem var(--font-mono); transition: border-color .15s, background .15s, box-shadow .15s;
+  }
+  .drop.filled { border-style: solid; border-color: var(--accent); color: var(--surface); }
+  .drop.can-drop { border-color: var(--accent); background: #EEF0FF; box-shadow: 0 0 0 3px var(--accent-light); }
+  .drop.hover { background: #E0E7FF; }
+  .drop:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 2px; }
+  .drop.word-gap { min-width: 72px; margin: 0 4px; vertical-align: middle; }
+  .drag-ghost { position: fixed; z-index: 80; pointer-events: none; transform: translate(-50%, -50%) scale(1.06); opacity: .92; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+  body.dragging, body.dragging * { cursor: grabbing !important; }
+
+  /* ── Text: ASCII ─────────────────────────────────────── */
+
+  .asc { border: 1.5px solid #D5E3F0; border-radius: 10px; background: #F8FAFD; padding: 8px 10px; margin: 0 0 14px; }
+  .asc .pl, .lbl { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .asc-row { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 5px; }
+  .asc-row span { display: inline-flex; flex-direction: column; align-items: center; min-width: 27px; padding: 2px 1px; border-radius: 5px; background: #fff; border: 1px solid #E2EAF3; font-size: .78rem; color: var(--text); }
+  .asc-row b { font: 700 1rem var(--font-mono); color: var(--accent-dark); }
+  .dec { border: 1.5px solid #D5E3F0; border-radius: 10px; padding: 10px 12px; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: flex-end; }
+  .dec table { border-collapse: collapse; }
+  .dec th { font-size: .8rem; color: var(--muted); padding: 0 6px; min-width: 34px; }
+  .dec td { font: 700 1.25rem var(--font-mono); color: var(--surface); text-align: center; border: 1px solid #D5E3F0; padding: 3px 6px; background: #fff; }
+  .dec th.on { color: var(--accent-dark); }
+  .dec td.on { background: #E0E7FF; border-color: var(--accent); color: var(--accent-dark); }
+  .bstr { margin-top: 12px; padding: 8px 12px; border-radius: 10px; background: #F3F6FB; }
+  .bstr code { display: block; margin-top: 4px; font: 700 1.1rem var(--font-mono); letter-spacing: .05em; color: var(--surface); word-break: break-all; }
+  .bstr code i { font-style: normal; border-radius: 3px; transition: background .4s; }
+  .bstr code i.chg { background: var(--accent-light); }
+  @media (prefers-reduced-motion: reduce) { .bstr code i { transition: none; } }
+  .worked { border-left: 4px solid var(--accent); background: #F4F6FF; border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 0 0 14px; }
+  .worked ol { margin: 6px 0 0 22px; line-height: 1.7; }
+  .bits-big { font: 700 1.5rem var(--font-mono); letter-spacing: .1em; color: var(--accent-dark); }
+  .fld { display: inline-flex; flex-direction: column; gap: 3px; font: 700 .85rem var(--font-body); color: var(--muted); }
+  table.tt td.word { font: 600 1rem var(--font-body); text-align: left; }
+  .dec .nm { width: 54px; font-weight: 700; color: var(--surface); padding-bottom: 8px; }
+  .fld .num-in { width: 84px; }
+  .fld .num-in.ch { width: 60px; text-transform: none; text-align: center; }
+  .fld .num-in.b { width: 190px; letter-spacing: .06em; }
+
+  /* ── Pictures ────────────────────────────────────────── */
+
+  .play { display: flex; flex-wrap: wrap; gap: 16px 34px; align-items: flex-start; margin: 6px 0; }
+  .pic { display: inline-grid; grid-template-columns: repeat(var(--n), var(--px, 38px)); border: 2px solid var(--surface); width: max-content; margin-top: 5px; }
+  .px {
+    height: var(--px, 38px); width: var(--px, 38px); border: 1px solid rgba(15,35,60,.22); padding: 0; border-radius: 0;
+    display: flex; align-items: center; justify-content: center; font: 700 .8rem var(--font-mono); background: #fff; color: #334155;
+    transition: background .15s;
+  }
+  .px.dark { color: #fff; }
+  button.px { cursor: pointer; touch-action: none; }
+  .px.empty { background: repeating-linear-gradient(45deg, #fff 0 5px, #E8EEF6 5px 10px); }
+  button.px:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 1; }
+  .px.is-wrong { box-shadow: inset 0 0 0 4px var(--red), inset 0 0 0 6px #fff; }
+  .rows { display: grid; gap: 0; margin-top: 7px; }
+  .bitrow { display: flex; gap: 9px; height: var(--px, 38px); align-items: center; }
+  .bitrow .grp { display: inline-flex; }
+  .codes-row { font: 700 1.15rem var(--font-mono); color: var(--accent-dark); height: var(--px, 38px); display: flex; align-items: center; gap: 12px; }
+  .flip {
+    width: 31px; height: 32px; padding: 0; border: 2px solid #8FA9C4; background: #fff; color: var(--surface); cursor: pointer;
+    font: 700 1.1rem var(--font-mono); touch-action: manipulation; transition: background .12s;
+  }
+  .flip:first-child { border-radius: 7px 0 0 7px; } .flip:last-child { border-radius: 0 7px 7px 0; } .flip:only-child { border-radius: 7px; }
+  .flip + .flip { margin-left: -2px; }
+  .flip.one { background: var(--accent); border-color: var(--accent-dark); color: #fff; }
+  .flip:hover { border-color: var(--accent-dark); }
+  .flip:focus-visible { outline: 3px solid var(--accent-light); z-index: 1; }
+  .ckey { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: #F3F6FB; list-style: none; }
+  .ckey li { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--text); }
+  .ckey b { font: 700 1.05rem var(--font-mono); color: var(--accent-dark); }
+  .sw { width: 26px; height: 26px; border-radius: 5px; border: 1.5px solid #64748B; display: inline-flex; align-items: center; justify-content: center; font: 700 .78rem var(--font-mono); }
+  .sw.dark { color: #fff; }
+  .brush { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 4px 12px 4px 6px; border: 2px solid #B9CCE0; border-radius: 10px; background: #fff; font: 600 .95rem var(--font-body); color: var(--surface); cursor: pointer; }
+  .brush.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+
+  /* ── Bit depth and file size: one scene, drawn at any setting ── */
+
+  canvas.scene { width: 220px; height: 220px; image-rendering: pixelated; border: 2px solid var(--surface); border-radius: 4px; display: block; }
+  canvas.scene.sm { width: 130px; height: 130px; }
+  .strip { display: flex; flex-wrap: wrap; gap: 3px; max-width: 300px; margin: 6px 0 12px; }
+  .strip i { width: 32px; height: 32px; border: 1px solid #64748B; border-radius: 4px; }
+  .slide { display: block; font-weight: 700; color: var(--surface); margin: 4px 0 12px; }
+  .slide input { display: block; width: 260px; max-width: 100%; height: 30px; accent-color: var(--accent); cursor: pointer; }
+  .size-bar { height: 16px; width: 260px; max-width: 100%; border-radius: 8px; background: #D5E3F0; overflow: hidden; margin: 5px 0; }
+  .size-bar div { height: 100%; min-width: 3px; background: var(--accent); transition: width .2s; }
+  .order-row { display: flex; flex-wrap: wrap; gap: 14px; }
+  .order-row > div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .9rem; font-weight: 600; border: 1.5px solid #D5E3F0; border-radius: 12px; padding: 10px; background: #F8FAFD; }
+  .why-text { font-size: 1.08rem; line-height: 2.7; font-weight: 600; color: var(--surface); }
+  .why-text .drop { margin: 0 4px; }
+  @media (prefers-reduced-motion: reduce) { .px, .size-bar div { transition: none; } }
+
+  /* ── Colour bytes ────────────────────────────────────── */
+
+  .byte-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 6px 8px; border-radius: 8px; border: 2px solid transparent; }
+  .byte-row.is-wrong { border-color: var(--red); background: var(--red-bg); }
+  .byte-row.is-right { border-color: var(--green); background: var(--green-bg); }
+  .byte-row .nm { width: 54px; font-weight: 700; color: var(--surface); }
+  .byte-row .flip + .flip { margin-left: -2px; }
+  .byte-row .val { font-family: var(--font-mono); font-weight: 700; min-width: 3ch; }
+  .bigpx { width: 130px; height: 130px; border: 3px solid var(--surface); border-radius: 8px; margin-top: 5px; }
+  .hexread { font: 700 1.15rem var(--font-mono); color: var(--surface); margin-top: 6px; }
+
+  /* ── Pixel Lab (free play) ───────────────────────────── */
+
+  .lab-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; align-items: center; }
+  .lab-tools .ac-btn.on { box-shadow: 0 0 0 3px var(--accent-light); }
+  .lab-in { display: block; height: 38px; width: 350px; max-width: 100%; border: 1px solid #B9CCE0; padding: 0 8px; font: 700 1.05rem var(--font-mono); color: var(--surface); background: #fff; }
+  .lab-in:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); position: relative; }
+  .lab-try { margin: 14px 0 0 20px; line-height: 1.7; }
+
+  /* ── Checkpoint chains ───────────────────────────────── */
+
+  .cp-bar { height: 10px; background: #D5E3F0; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+  .cp-bar div { height: 100%; background: var(--accent); transition: width .3s; }
+  .cp-q { font-family: var(--font-head); font-size: 1.2rem; font-weight: 700; color: var(--surface); margin: 6px 0 14px; line-height: 1.4; }
+  .cp-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .cp-opts { grid-template-columns: 1fr; } }
+  .cp-opt {
+    padding: 13px 14px; border-radius: 10px; cursor: pointer; text-align: left;
+    background: #fff; border: 2px solid #D5E3F0; color: var(--surface);
+    font-family: var(--font-body); font-size: 1rem; font-weight: 600; transition: border-color .15s, background .15s;
+  }
+  .cp-opt:hover:not(:disabled) { border-color: var(--accent); background: #F4F6FF; }
+  .cp-opt:disabled { cursor: default; }
+  .cp-opt.right { border-color: var(--green); background: var(--green-bg); }
+  .cp-opt.wrong { border-color: var(--red);   background: var(--red-bg); }
+  .cp-msg { min-height: 1.4em; margin-top: 12px; font-weight: 700; font-size: .98rem; }
+  .cp-msg.good { color: var(--green-dark); }
+  .cp-msg.bad  { color: var(--red); }
+  .cp-msg .why { display: block; font-weight: 400; color: var(--text); margin-top: 4px; }
+  .cp-done, .lock-card { text-align: center; padding: 26px 16px; border-radius: 12px; font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; }
+  .cp-done { background: var(--green-bg); border: 2px solid var(--green); color: var(--green-dark); }
+  .cp-done .big { display: block; font-size: 2.4rem; margin-bottom: 6px; }
+  .lock-card { background: #fff; border: 2px dashed #B9CCE0; color: var(--muted); }
+  .lock-card p { font-family: var(--font-body); font-weight: 400; font-size: .95rem; margin-top: 6px; color: var(--text); }
+
+  /* ── Pixel Rush (extension game) ─────────────────────── */
+
+  .best-chip { display: none; margin-left: 10px; padding: 3px 12px; border-radius: 999px; background: var(--gold); color: #1a1a1a; font-family: var(--font-head); font-weight: 700; font-size: .85rem; }
+  .best-chip.show { display: inline-block; }
+  .rush { border: 2px solid var(--gold); border-radius: 14px; padding: 22px; color: #fff; background: radial-gradient(ellipse at top, rgba(251,191,36,.16), transparent 60%), var(--surface); }
+  .rush h2 { font-family: var(--font-head); color: var(--gold); letter-spacing: 3px; font-size: 1.3rem; margin-bottom: 8px; }
+  .rush p { line-height: 1.5; }
+  .rush .muted { color: #B8CCE0; }
+  .rush-screen { display: none; }
+  .rush-screen.on { display: block; animation: ac-fade-in .25s; }
+  .rush-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 16px; }
+  .rush-stat { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); border-radius: 8px; padding: 8px 10px; text-align: center; }
+  .rush-stat .v { font: 700 1.25rem var(--font-head); }
+  .rush-stat .k { font-size: .68rem; color: #B8CCE0; text-transform: uppercase; letter-spacing: .08em; }
+  .rush-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  .rush-mode { border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 14px; background: rgba(255,255,255,.04); }
+  .rush-mode h3 { font-size: 1rem; margin-bottom: 4px; }
+  .rush-mode p { font-size: .86rem; color: #B8CCE0; margin-bottom: 10px; }
+  .rush-mode input { padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.3); background: #0d1b2e; color: #fff; font: 700 1rem var(--font-mono); text-transform: uppercase; letter-spacing: 2px; width: 130px; }
+  .rush-sub { font-family: var(--font-head); font-weight: 700; margin: 6px 0 8px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { border: 1px solid rgba(255,255,255,.25); border-radius: 20px; padding: 5px 11px; font-size: .8rem; color: #B8CCE0; opacity: .55; }
+  .badge.got { opacity: 1; color: #fff; border-color: var(--gold); background: rgba(251,191,36,.15); }
+  .badge.new { animation: ac-pulse-gold 1.2s 2; }
+  .rush-rules { font-size: .8rem; color: #B8CCE0; margin-top: 14px; }
+  .rush-path { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; font-size: .8rem; }
+  .rush-path span { border: 1px solid rgba(255,255,255,.25); border-radius: 6px; padding: 3px 8px; color: #D5E3F0; }
+
+  .hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--font-head); margin-bottom: 12px; }
+  .hud .score { font-size: 1.6rem; color: var(--gold); font-weight: 700; }
+  .hud .mult { padding: 3px 10px; border-radius: 12px; background: rgba(255,255,255,.12); }
+  .hud .mult.hot { background: var(--gold); color: #111; animation: ac-pulse-gold 1s infinite; }
+  .hud .lvl { font-size: .75rem; letter-spacing: 2px; padding: 3px 10px; border-radius: 12px; border: 1px solid #B8CCE0; color: #B8CCE0; }
+  .hud .lives { font-size: 1.15rem; letter-spacing: 3px; }
+  .hud .hud-best { font-size: .8rem; color: #B8CCE0; }
+  .rush-card { background: #fff; color: var(--surface); border-radius: 12px; padding: 16px 18px; }
+  .rush-ask { font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
+  .rush-show { font: 700 2.2rem var(--font-mono); letter-spacing: .08em; color: var(--accent-dark); margin: 4px 0 12px; }
+  .rush-show.lg { font-size: 1.5rem; letter-spacing: .02em; }
+  .rush-show .rush-expr { font-size: 1.3rem; margin-bottom: 4px; }
+  .rush-show table.tt { letter-spacing: 0; }
+  .rush-show table.tt td { font-size: 1rem; padding: 2px 12px; }
+  .rush-sum { display: inline-grid; justify-items: end; line-height: 1.25; }
+  .rush-sum > span:last-child { border-bottom: 3px solid currentColor; padding-bottom: 2px; }
+  .rush-sum i { font-style: normal; margin-right: .5em; }
+  .num-in {
+    height: 44px; padding: 0 10px; border: 2px solid #B9CCE0; border-radius: 8px; background: #fff;
+    font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; color: var(--surface); text-transform: uppercase;
+  }
+  .num-in.wide { width: 220px; letter-spacing: .08em; }
+  .num-in:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+  .is-right.num-in { border-color: var(--green); background: var(--green-bg); }
+  .is-wrong.num-in { border-color: var(--red);   background: var(--red-bg); }
+  .answer-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 600; margin-top: 8px; }
+  .tbar { height: 8px; border-radius: 4px; background: #D5E3F0; overflow: hidden; margin-bottom: 12px; }
+  .tbar > div { height: 100%; width: 100%; background: var(--gold); }
+  .tbar > div.low { background: var(--red); }
+  .verdict { min-height: 3.2em; margin-top: 12px; font-weight: 600; line-height: 1.5; }
+  .verdict .pts { font-family: var(--font-head); color: var(--gold); }
+  .verdict .why { display: block; font-weight: 400; color: #D5E3F0; font-size: .9rem; }
+  .final { text-align: center; }
+  .final .big { font: 700 3rem var(--font-head); color: var(--gold); }
+  .final .rank { font-size: 1.2rem; font-weight: 700; margin: 4px 0; }
+  .final .pb { color: var(--accent-light); font-weight: 700; min-height: 1.4em; }
+  .ladder { list-style: none; margin: 14px auto; max-width: 340px; text-align: left; font-size: .85rem; }
+  .ladder li { display: flex; justify-content: space-between; padding: 4px 10px; border-radius: 6px; color: #B8CCE0; }
+  .ladder li.me { background: rgba(251,191,36,.18); color: #fff; font-weight: 700; }
+  .missed { text-align: left; max-width: 640px; margin: 10px auto; font-size: .86rem; }
+  .missed li { margin: 6px 0 6px 18px; line-height: 1.45; }
+
+  @media (max-width: 560px) {
+    .panel { padding: 20px 12px 40px; }
+    .q-card { padding: 14px 10px; }
+    table.tt th, table.tt td { padding: 4px 7px; }
+    .rush { padding: 14px 10px; }
+    .rush-stats { grid-template-columns: 1fr 1fr; }
+    .rush-modes { grid-template-columns: 1fr; }
+    .rush-show { font-size: 1.6rem; }
+    .num-in.wide { width: 170px; }
+  }
+
+
+  /* ── Hover definitions: dotted words show their meaning on hover, focus or tap ── */
+  .gl { border-bottom: 2px dotted currentColor; cursor: help; }
+  .gl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .gl-tip { position: fixed; z-index: 60; pointer-events: none; max-width: min(300px, 90vw); background: var(--surface); color: var(--text-inv);
+    border-left: 5px solid var(--accent); border-radius: 6px; padding: 8px 12px; font: 400 .92rem/1.4 var(--font-body);
+    box-shadow: 0 6px 18px rgba(0,0,0,.25); opacity: 0; transition: opacity .12s ease-out; }
+  .gl-tip b { display: block; color: var(--accent-light); font-weight: 700; }
+  .gl-tip.show { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .gl-tip { transition: none; } }
+</style>
+</head>
+
+<body>
+
+<div id="done-banner" class="ac-banner gold">
+  🏆 All tasks complete: you can store text and images in binary!
+</div>
+<div id="glow-overlay"></div>
+
+<div class="header">
+  <div class="header-title">Representing Text and Images</div>
+  <div class="header-sub">Year 8 · Data Representation · Lesson 5<span class="best-chip" id="best-chip" title="Your best Pixel Rush score"></span></div>
+  <div class="header-q">❓ How can we represent text and images in binary?</div>
+  <div class="progress-row" id="progress-row">
+    <span class="pdot" id="dot-0"></span>
+    <span class="pdot" id="dot-1"></span>
+    <span class="pdot" id="dot-2"></span>
+    <span class="pdot" id="dot-3"></span>
+    <span class="pdot" id="dot-4"></span>
+    <span class="pdot" id="dot-5"></span>
+  </div>
+</div>
+
+<div class="tab-bar" id="tab-bar">
+  <button class="tab active" data-idx="0">1 · Text</button>
+  <button class="tab" data-idx="1">2 · Play with pixels</button>
+  <button class="tab" data-idx="2">3 · Bit depth<span class="lock" id="lock-2">🔒</span></button>
+  <button class="tab" data-idx="3">4 · Full colour<span class="lock" id="lock-3">🔒</span></button>
+  <button class="tab" data-idx="4">5 · Quality or size?<span class="lock" id="lock-4">🔒</span></button>
+  <button class="tab" data-idx="5">6 · Plenary<span class="lock" id="lock-5">🔒</span></button>
+  <button class="tab" data-idx="6">🎮 Pixel Rush<span class="lock" id="lock-6">🔒</span></button>
+  <button class="tab" data-idx="7" id="tab-lab" hidden>🎨 Pixel Lab</button>
+</div>
+
+<!-- ── Task 1 ───────────────────────────────────────────── -->
+<div class="panel active" id="panel-0">
+  <div class="task-header">
+    <div class="task-badge">1</div>
+    <div class="task-title">Text in binary</div>
+  </div>
+  <div class="goal">🎯 Turn ASCII codes back into text: binary to denary, then look the number up.</div>
+  <details class="method" id="method-0" open>
+    <summary>How a computer stores text</summary>
+    <ol>
+      <li>Every character has its own 8-bit code, called its ASCII code.</li>
+      <li>Turn the code into denary: write <span class="mono">128 64 32 16 8 4 2 1</span> along the top and add up the headings with a 1 under them. It's Lesson 1's method, with 8 headings.</li>
+      <li>Find that number in the ASCII table.</li>
+      <li><strong>Capitals matter.</strong> A capital and a small letter have different codes: <span class="mono">A</span> is 65, <span class="mono">a</span> is 97.</li>
+    </ol>
+    <p class="keyword"><strong>ASCII</strong>: codes for every character.</p>
+  </details>
+  <div id="area-0"></div>
+  <div class="feedback" id="feedback-0"></div>
+  <div class="row"><button class="ac-btn-secondary" id="reset-0" data-action="reset" data-task="0" style="display:none;font-size:0.8rem;">&#8634; Try for Gold</button></div>
+  <input type="text" class="ev" id="ev-0" readonly tabindex="-1" data-title="Task 1 Text in binary: answers">
+</div>
+
+<!-- ── Task 2 ───────────────────────────────────────────── -->
+<div class="panel" id="panel-1">
+  <div class="task-header">
+    <div class="task-badge">2</div>
+    <div class="task-title">Play with pixels</div>
+  </div>
+  <div class="goal">🎯 Change the binary and watch the picture change. Then read the binary and draw the picture yourself.</div>
+  <details class="method" id="method-1" open>
+    <summary>How a computer stores a picture</summary>
+    <ul>
+      <li>A picture is made of tiny squares called pixels.</li>
+      <li>Each pixel has a binary code for its colour. The key shows which code is which colour.</li>
+      <li>Change the code and you change the colour.</li>
+    </ul>
+    <p class="keyword"><strong>Pixel</strong>: a tiny square of colour.</p>
+  </details>
+  <div id="area-1"></div>
+  <div class="feedback" id="feedback-1"></div>
+  <div class="row"><button class="ac-btn-secondary" id="reset-1" data-action="reset" data-task="1" style="display:none;font-size:0.8rem;">&#8634; Try for Gold</button></div>
+  <input type="text" class="ev" id="ev-1" readonly tabindex="-1" data-title="Task 2 Play with pixels: answers">
+</div>
+
+<!-- ── Task 3 ───────────────────────────────────────────── -->
+<div class="panel" id="panel-2">
+  <div class="task-header">
+    <div class="task-badge">3</div>
+    <div class="task-title">Bit depth</div>
+  </div>
+  <div class="goal">🎯 Find out how many colours you get from each bit depth.</div>
+  <details class="method" id="method-2" open>
+    <summary>Bit depth</summary>
+    <ul>
+      <li>With 1 bit for each pixel there are two codes, <span class="mono">0</span> and <span class="mono">1</span>, so two colours.</li>
+      <li>Every extra bit <strong>doubles</strong> the number of colours.</li>
+    </ul>
+    <p class="keyword"><strong>Bit depth</strong>: bits per pixel, the number of bits each pixel uses.</p>
+  </details>
+  <div id="area-2"></div>
+  <div class="feedback" id="feedback-2"></div>
+  <div class="row"><button class="ac-btn-secondary" id="reset-2" data-action="reset" data-task="2" style="display:none;font-size:0.8rem;">&#8634; Try for Gold</button></div>
+  <input type="text" class="ev" id="ev-2" readonly tabindex="-1" data-title="Task 3 Bit depth: answers">
+</div>
+
+<!-- ── Task 4 ───────────────────────────────────────────── -->
+<div class="panel" id="panel-3">
+  <div class="task-header">
+    <div class="task-badge">4</div>
+    <div class="task-title">Full colour</div>
+  </div>
+  <div class="goal">🎯 Mix any colour from red, green and blue light, then write it as a hex colour code.</div>
+  <details class="method" id="method-3" open>
+    <summary>Full colour</summary>
+    <ul>
+      <li>A full-colour pixel has three 8-bit codes: one for red, one for green and one for blue.</li>
+      <li><span class="mono">00000000</span> is off, <span class="mono">11111111</span> is fully on.</li>
+      <li>We write each code as two hex digits: split it into two groups of 4 bits. <span class="mono">11111111</span> is <span class="mono">FF</span>.</li>
+    </ul>
+  </details>
+  <div id="area-3"></div>
+  <div class="feedback" id="feedback-3"></div>
+  <div class="row"><button class="ac-btn-secondary" id="reset-3" data-action="reset" data-task="3" style="display:none;font-size:0.8rem;">&#8634; Try for Gold</button></div>
+  <input type="text" class="ev" id="ev-3" readonly tabindex="-1" data-title="Task 4 Full colour: answers">
+</div>
+
+<!-- ── Task 5 ───────────────────────────────────────────── -->
+<div class="panel" id="panel-4">
+  <div class="task-header">
+    <div class="task-badge">5</div>
+    <div class="task-title">Quality or size?</div>
+  </div>
+  <div class="goal">🎯 Work out what pixels and bit depth do to the quality of a picture and the size of its file, and explain why.</div>
+  <details class="method" id="method-4" open>
+    <summary>File size</summary>
+    <ul>
+      <li>Every pixel needs its own binary code.</li>
+      <li>So the file size depends on how many pixels there are, and how many bits each one uses.</li>
+    </ul>
+  </details>
+  <div id="area-4"></div>
+  <div class="feedback" id="feedback-4"></div>
+  <div class="row"><button class="ac-btn-secondary" id="reset-4" data-action="reset" data-task="4" style="display:none;font-size:0.8rem;">&#8634; Try for Gold</button></div>
+  <input type="text" class="ev" id="ev-4" readonly tabindex="-1" data-title="Task 5 Quality or size?: answers">
+</div>
+
+<!-- ── Task 6 ───────────────────────────────────────────── -->
+<div class="panel" id="panel-5">
+  <div class="task-header">
+    <div class="task-badge">6</div>
+    <div class="task-title">Plenary</div>
+  </div>
+  <div class="goal">🎯 5 in a row: the big ideas, a letter to decode and a bit depth. One wrong answer starts you again.</div>
+  <div id="area-5"></div>
+  <div class="feedback" id="feedback-5"></div>
+  <div class="row"><button class="ac-btn-secondary" id="reset-5" data-action="reset" data-task="5" style="display:none;font-size:0.8rem;">&#8634; Try for Gold</button></div>
+  <input type="text" class="ev" id="ev-5" readonly tabindex="-1" data-title="Task 6 Plenary: answers">
+</div>
+
+<!-- ── Extension: Pixel Lab (free play, not scored) ─────── -->
+<div class="panel" id="panel-7">
+  <div class="task-header">
+    <div class="task-badge">🎨</div>
+    <div class="task-title">Pixel Lab</div>
+  </div>
+  <div id="lab-area"></div>
+  <input type="text" class="ev" id="ev-lab" readonly tabindex="-1" data-title="Pixel Lab (extension): my picture in binary">
+</div>
+
+<!-- ── Extension: Pixel Rush (not scored) ───────────────── -->
+<div class="panel" id="panel-6">
+  <div class="task-header">
+    <div class="task-badge">🎮</div>
+    <div class="task-title">Pixel Rush</div>
+  </div>
+  <div id="rush-lock"></div>
+  <div class="rush" id="rush">
+    <div class="rush-screen on" id="rush-menu">
+      <h2>⚡ PIXEL RUSH</h2>
+      <p>Text and image questions are coming at you, then the rest of the unit joins in. Type each answer before the timer runs out. Build a streak to multiply your score. Three wrong and you're out.</p>
+      <div class="rush-path" aria-label="How a run builds up">
+        <span>1 · Text and images</span><span>2 · + Logic gates</span><span>3 · + Hex</span><span>4 · + Binary adding</span><span>5 · + Binary ↔ denary</span><span>6 · Everything, 8 bits</span>
+      </div>
+      <div class="rush-stats">
+        <div class="rush-stat"><div class="v" id="rush-best">0</div><div class="k">Solo best</div></div>
+        <div class="rush-stat"><div class="v" id="rush-rank">Trainee</div><div class="k">Rank</div></div>
+        <div class="rush-stat"><div class="v" id="rush-streak">0</div><div class="k">Best streak</div></div>
+        <div class="rush-stat"><div class="v" id="rush-runs">0</div><div class="k">Runs played</div></div>
+      </div>
+      <div class="rush-modes">
+        <div class="rush-mode">
+          <h3>🎲 Solo run</h3>
+          <p>New questions every time. Climb the ranks and beat your personal best.</p>
+          <button type="button" class="ac-btn" data-rush="solo">Start solo run</button>
+        </div>
+        <div class="rush-mode">
+          <h3>🏆 Class challenge</h3>
+          <p>Type the code on the board. Everyone with the same code gets the <b>same questions in the same order</b>, so it's a fair race for the top score.</p>
+          <input id="rush-code" maxlength="8" placeholder="CODE" aria-label="Class challenge code" autocomplete="off">
+          <button type="button" class="ac-btn" data-rush="challenge">Start challenge</button>
+          <p class="muted" id="rush-code-best" style="margin-top:8px;font-size:.8rem"></p>
+        </div>
+      </div>
+      <div class="rush-sub">🏅 Badges</div>
+      <div class="badges" id="rush-badges"></div>
+      <p class="rush-rules">Scoring: a right answer scores the level's points plus a speed bonus (the faster, the more), × your streak (×2 at 3 in a row, ×3 at 6, ×4 at 10). For three sums, type the three answers in order (like <b>101</b>). For a table, type the output for each row, top to bottom. At Level 6 it speeds up. <b>Enter</b> checks.</p>
+    </div>
+
+    <div class="rush-screen" id="rush-game">
+      <div class="hud">
+        <div class="score" id="hud-score">0</div>
+        <div class="mult" id="hud-mult">×1</div>
+        <div class="muted">Question <b id="hud-q">1</b> · Streak <b id="hud-streak">0</b></div>
+        <div class="lvl" id="hud-lvl">LEVEL 1</div>
+        <div class="lives" id="hud-lives">❤️❤️❤️</div>
+        <div class="hud-best" id="hud-best"></div>
+      </div>
+      <div class="rush-card">
+        <div class="tbar"><div id="tbar"></div></div>
+        <div class="rush-ask" id="rush-ask"></div>
+        <div class="rush-show" id="rush-show"></div>
+        <div class="answer-line">
+          <input class="num-in wide" id="rush-in" autocomplete="off" aria-label="Your answer" data-title="Pixel Rush answer">
+          <button type="button" class="ac-btn" id="rush-go">Go ⏎</button>
+        </div>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </div>
+
+    <div class="rush-screen" id="rush-over">
+      <div class="final">
+        <div class="muted" id="over-mode">SOLO RUN</div>
+        <div class="big" id="over-score">0</div>
+        <div class="rank" id="over-rank"></div>
+        <div class="pb" id="over-pb"></div>
+        <div class="rush-stats">
+          <div class="rush-stat"><div class="v" id="over-qs">0</div><div class="k">Questions</div></div>
+          <div class="rush-stat"><div class="v" id="over-acc">0%</div><div class="k">Right</div></div>
+          <div class="rush-stat"><div class="v" id="over-streak">0</div><div class="k">Longest streak</div></div>
+          <div class="rush-stat"><div class="v" id="over-next">—</div><div class="k">To next rank</div></div>
+        </div>
+        <div class="badges" id="over-badges" style="justify-content:center"></div>
+        <ol class="ladder" id="over-ladder"></ol>
+        <div id="over-missed"></div>
+        <div class="row" style="justify-content:center">
+          <button type="button" class="ac-btn" data-rush="again">↻ Play again</button>
+          <button type="button" class="ac-btn ac-btn-secondary" data-rush="menu">Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <input type="text" class="ev" id="ev-rush" readonly tabindex="-1" data-title="Pixel Rush (extension game): best scores">
+</div>
+
+<div class="ac-toast" id="toast"></div>
+
+<script src="../../../error-reporter.js"></script>
+<script src="../../../activity-ui.js"></script>
+<script src="../../../classroom.js"></script>
+
+<script type="module">
+import {
+  TASK_COUNT, PAL, colour, isDark, colFor, rowCodes, flippedCode, fileBits, CHANNELS, byteFromBits, hexCode,
+  LAB_PIXELS, LAB_DEPTHS, toDenary, toBinary,
+  STEP_COUNT, LADDERS, isExtStep, fixHint, caseSlips, ladderQuestion, checkLadder as markLadder, shapeHint, workingFor, cooldownSeconds,
+  PLENARY_LENGTH, drawPlenary, plenaryQuestion, optionOrder,
+  gateColumn, itemShown, itemAnswer, itemWorking, itemRows, checkTyped, formatHint, textType,
+  gameQuestion, gameLevel, gamePoints, multiplier, GAME_LIVES, RANKS, rankFor,
+  GAME_BADGES, runBadges, cleanCode, seededRandom, shuffled,
+  GLOSSARY, glossaryDef, NO_GLOSS,
+} from './checkers.js';
+
+// ── Activity identity ──────────────────────────────────
+const STORAGE_KEY    = 'y8_datarep_l5_text_images';
+const ACTIVITY_TITLE = 'Representing Text and Images';   // must match <!-- ACTIVITY title: --> above
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const CHAIN = 5;                          // the plenary
+const LADDER_TASKS = [0, 1, 2, 3, 4];
+const RUSH_TAB = 6, LAB_TAB = 7;
+// Text and pixels are open from the start; the rest go in order.
+// Pixel Lab is an optional extra: its tab stays hidden (no lock, nothing points to it) until one Pixel Rush run is done.
+const UNLOCKED_BY = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5 };
+const labOpen = () => rush.runs > 0;
+
+// ── State (saved on every change) ──────────────────────
+const LAB_START = ['00111100', '01000010', '10100101', '10000001', '10100101', '10011001', '01000010', '00111100'];
+function blankState() {
+  return {
+    seed: Math.random().toString(36).slice(2, 10),   // per-student questions and order
+    tab: 0,
+    completed:    new Array(TASK_COUNT).fill(false),
+    firstAttempt: new Array(TASK_COUNT).fill(true),
+    passed: [],
+    cp: { attempt: 0, pos: 0 },
+    ld: Object.fromEntries(LADDER_TASKS.map(i => [i, { step: 0, retry: 0 }])),
+    draft: Object.fromEntries(LADDER_TASKS.map(i => [i, {}])),
+    chainDraft: {},
+    wait: {},
+    wrongRun: {},
+    log: Object.fromEntries([...LADDER_TASKS, CHAIN].map(i => [i, []])),
+    lab: { d: 1, px: LAB_START.join('').split('').map(Number) },
+  };
+}
+
+function loadState() {
+  const b = blankState();
+  let s;
+  try { s = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
+  if (!s || typeof s !== 'object') return b;
+  const merge = (def, got) => Object.fromEntries(Object.entries(def).map(([k, v]) => [k, { ...v, ...got?.[k] }]));
+  return {
+    ...b, ...s,
+    completed:    b.completed.map((_, i) => !!s.completed?.[i]),
+    firstAttempt: b.firstAttempt.map((_, i) => s.firstAttempt?.[i] ?? true),
+    passed: Array.isArray(s.passed) ? s.passed : [],
+    cp: { ...b.cp, ...s.cp },
+    ld: merge(b.ld, s.ld),
+    draft: merge(b.draft, s.draft),
+    log: Object.fromEntries(Object.keys(b.log).map(k => [k, Array.isArray(s.log?.[k]) ? s.log[k] : []])),
+  };
+}
+
+const state = loadState();
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+function logAnswer(i, line) {
+  state.log[i].push(line);
+  if (state.log[i].length > 16) state.log[i].shift();
+  $('ev-' + i).value = state.log[i].join(' | ');
+}
+
+// ── Tabs ───────────────────────────────────────────────
+function showTab(idx) {
+  if (idx !== RUSH_TAB && game && !game.over) rushMenu();
+  state.tab = idx;
+  clearPick();
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', +t.dataset.idx === idx));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + idx));
+  save();
+}
+$('tab-bar').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (tab) showTab(+tab.dataset.idx);
+});
+
+function isLocked(i) {
+  const need = UNLOCKED_BY[i];
+  return need !== undefined && !state.completed[need] && !state.passed.includes(need);
+}
+function renderLocks() {
+  for (const i of Object.keys(UNLOCKED_BY)) $('lock-' + i).style.display = isLocked(+i) ? '' : 'none';
+  $('tab-lab').hidden = !labOpen();
+}
+const LOCK_TEXT = {
+  2: ['Pass Task 2 first', 'Bit depth is about the codes pixels use, so play with the pixels first.'],
+  3: ['Pass Task 3 first', 'Full colour uses lots of bits for each pixel, so finish bit depth first.'],
+  4: ['Pass Task 4 first', 'Finish mixing colours first.'],
+  5: ['Pass Task 5 first', 'Finish quality and file size first. Then you are ready for the plenary.'],
+  6: ['Pass the plenary first', 'Finish all 6 tasks to unlock Pixel Rush, then race the class for the top score.'],
+};
+const lockHtml = i => `<div class="lock-card">🔒 ${LOCK_TEXT[i][0]}<p>${LOCK_TEXT[i][1]}</p></div>`;
+
+function doneHtml(i, what) {
+  return `<div class="cp-done"><span class="big">${state.firstAttempt[i] ? '🥇' : '🎉'}</span>
+    ${what}${state.firstAttempt[i] ? ', first time' : ''}!</div>`;
+}
+
+// After a wrong answer: show the working and hold the button for 5, 10 then 15 s (wrong answers in a row).
+const waitLeft = i => Math.max(0, Math.ceil(((state.wait[i]?.until || 0) - Date.now()) / 1000));
+
+function msgBad(i, text, why, label) {
+  state.wrongRun[i] = (state.wrongRun[i] || 0) + 1;
+  state.wait[i] = { until: Date.now() + cooldownSeconds(state.wrongRun[i]) * 1000, text, why, label };
+  save();
+  showWait(i);
+}
+
+function showWait(i) {
+  const w = state.wait[i];
+  const box = $('msg-' + i);
+  box.className = 'cp-msg bad';
+  box.innerHTML = `${esc(w.text)}<span class="why">${esc(w.why)}</span>
+    <button type="button" class="ac-btn ac-btn-secondary" disabled style="margin-top:10px">Read the working…</button>`;
+  const btn = box.querySelector('button');
+  const tick = () => {
+    if (!btn.isConnected) return;
+    const left = waitLeft(i);
+    if (left > 0) { btn.textContent = `Read the working… ${left}`; setTimeout(tick, 250); }
+    else { btn.disabled = false; btn.textContent = w.label; btn.focus(); }
+  };
+  tick();
+  btn.onclick = () => {
+    delete state.wait[i];
+    save();
+    i === CHAIN ? renderChain() : renderLadder(i);
+  };
+}
+
+function renderWaiting(i) {
+  if (!state.wait[i]) return false;
+  if (!waitLeft(i)) { delete state.wait[i]; save(); return false; }
+  $('area-' + i).innerHTML = `<div class="cp-msg" id="msg-${i}" role="status"></div>`;
+  showWait(i);
+  return true;
+}
+
+// ═══════════════ DRAWING: TABLES, CHIPS, BOXES ═══════════════
+// cols: [{ head, cls, cell(rowIndex, row) }]
+function tableHtml(heads, rows, cols) {
+  const th = heads.map(h => `<th>${h}</th>`).join('') + cols.map((c, k) => `<th class="${k === 0 ? 'sep ' : ''}${c.cls || ''}">${c.head}</th>`).join('');
+  const body = rows.map((r, k) => `<tr data-row="${k}">${r.map(v => `<td>${v}</td>`).join('')}${cols.map((c, j) =>
+    `<td class="${j === 0 ? 'sep ' : ''}${c.tdCls || ''}">${c.cell(k, r)}</td>`).join('')}</tr>`).join('');
+  return `<table class="tt"><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+const chip = (i, kind, value) =>
+  `<button type="button" class="chip" data-chip="${esc(value)}" data-kind="${kind}" data-task="${i}">${esc(value)}</button>`;
+function palette(i, kind, values, label) {
+  return `<div class="palette" data-task="${i}"><span class="pl">${label}</span>${values.map(v => chip(i, kind, v)).join('')}</div>`;
+}
+const mixed = (i, values) => shuffled(values, seededRandom(`${state.seed}|palette|${i}|${values.join()}`));
+const dropBtn = (i, key, accept, v, label) => `<button type="button" class="drop ${v ? 'filled' : ''}" data-drop="${key}"
+  data-accept="${accept}" data-task="${i}" data-part="${key}" aria-label="${esc(label)}: ${v || 'empty'}">${v ? esc(v) : '?'}</button>`;
+
+// A typed box: what it holds is saved in the draft as txt[key].
+const box = (i, key, d, label, cls = '', max = 5, mode = 'numeric') => `<label class="fld">${label}
+  <input class="num-in ${cls}" data-txt="${key}" data-task="${i}" data-part="${key}" maxlength="${max}" inputmode="${mode}"
+    autocomplete="off" autocapitalize="off" spellcheck="false" data-title="${esc(label)}" value="${esc(d.txt[key] ?? '')}"></label>`;
+
+// ═══════════════ DRAWING: PICTURES ═══════════════
+const swatch = id => `<span class="sw ${isDark(id) ? 'dark' : ''}" style="background:${colour(id).hex}">${id}</span>`;
+const pixel = (id, part = '') => `<span class="px ${isDark(id) ? 'dark' : ''}" style="background:${colour(id).hex}" ${part ? `data-part="${part}"` : ''}>${id}</span>`;
+const picture = (grid, part, label) => `<div class="pic" style="--n:${grid[0].length}" role="img" aria-label="${label}">${grid.map((r, y) =>
+  r.map((c, x) => pixel(c, part ? `p${y}_${x}` : '')).join('')).join('')}</div>`;
+const keyHtml = q => `<ul class="ckey" aria-label="Colour key">${q.colkey.map(k => `<li><b>${k.code}</b>${swatch(k.col)}${colour(k.col).name}</li>`).join('')}</ul>`;
+function setPixel(el, id) {
+  el.textContent = id;
+  el.style.background = colour(id).hex;
+  el.classList.toggle('dark', isDark(id));
+  el.classList.remove('is-wrong', 'is-right', 'empty');
+}
+
+// One scene (a sunset over hills) drawn with n × n pixels and 2^depth colours.
+const RAMP = [[20, 24, 72], [94, 42, 132], [214, 63, 96], [250, 140, 60], [255, 238, 150]];
+function rampColour(v) {
+  const p = v * (RAMP.length - 1), k = Math.min(Math.floor(p), RAMP.length - 2);
+  return RAMP[k].map((c, j) => Math.round(c + (RAMP[k + 1][j] - c) * (p - k)));
+}
+function sceneAt(x, y) {
+  const far = 0.66 + 0.06 * Math.sin(x * 9), near = 0.82 + 0.07 * Math.sin(x * 5 + 2);
+  if (y > near) return 0;
+  if (y > far) return 0.28;
+  if (Math.hypot(x - 0.62, y - 0.42) < 0.17) return 1;
+  return 0.42 + 0.48 * (y / 0.7);
+}
+const sceneColours = depth => Array.from({ length: 2 ** depth }, (_, k) => `rgb(${rampColour(k / (2 ** depth - 1)).join()})`);
+function drawScene(cv) {
+  const n = +cv.dataset.n, top = 2 ** +cv.dataset.depth - 1;
+  cv.width = cv.height = n;
+  const ctx = cv.getContext('2d');
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    ctx.fillStyle = `rgb(${rampColour(Math.round(sceneAt((x + .5) / n, (y + .5) / n) * top) / top).join()})`;
+    ctx.fillRect(x, y, 1, 1);
+  }
+}
+const scene = (s, cls = '') => `<canvas class="scene ${cls}" data-n="${s.n}" data-depth="${s.depth}" role="img"
+  aria-label="A sunset drawn with ${s.n} by ${s.n} pixels and ${2 ** s.depth} colours"></canvas>`;
+
+// ═══════════════ LADDERS (Tasks 1–5) ═══════════════
+const busy = {};
+const keeps = i => !!LADDERS[i][state.ld[i].step]?.keep;
+// A passed task takes no more input, except on its ★ extension step.
+const doneWith = i => state.completed[i] && !(state.ld[i] && isExtStep(i, state.ld[i].step));
+function ladderQ(i) {
+  const s = state.ld[i];
+  return ladderQuestion(i, s.step, state.seed + (s.again || ''), keeps(i) ? (s.round || 0) : s.retry);
+}
+function draftFor(i) {
+  const s = state.ld[i];
+  const key = `${s.step}|${keeps(i) ? 'r' + (s.round || 0) : s.retry}|${s.again || 0}`;
+  if (state.draft[i].key !== key) state.draft[i] = { key, txt: {}, slots: {}, bits: {}, px: {}, brush: '', depth: 1, set: { n: 16, depth: 2 } };
+  return state.draft[i];
+}
+
+function stepHead(i, step) {
+  if (isExtStep(i, step)) return '<div class="step-head"><span class="ext">★ Extension: you have passed this task. Try this one if you have time.</span></div>';
+  const n = STEP_COUNT[i];
+  const pips = Array.from({ length: n }, (_, k) => `<span class="pip ${k < step ? 'on' : ''} ${k === step ? 'now' : ''}"></span>`).join('');
+  return `<div class="step-head"><span>Step ${step + 1} of ${n}</span><span class="pips" aria-hidden="true">${pips}</span></div>`;
+}
+
+const OTHER_CHARS = [...'!?0123456789'];
+const ascRow = chars => `<div class="asc-row">${chars.map(c => `<span><b>${c}</b>${c.charCodeAt(0)}</span>`).join('')}</div>`;
+const letters = from => Array.from({ length: 26 }, (_, k) => String.fromCharCode(from + k));
+const asciiTable = all => `<div class="asc"><span class="pl">ASCII table</span>${ascRow(letters(65))}${all ? ascRow(letters(97)) + ascRow(OTHER_CHARS) : ''}</div>`;
+
+const HEADS8 = [128, 64, 32, 16, 8, 4, 2, 1];
+// A worked example on the guided step: A, the first capital letter.
+const WORKED = `<div class="worked"><b>Example: what letter is 01000001?</b><ol>
+  <li>Write the headings over the bits: the 1s are under <b>64</b> and <b>1</b>.</li>
+  <li>Add those headings: 64 + 1 = <b>65</b>.</li>
+  <li>Find 65 in the ASCII table: it is <b>A</b>.</li></ol></div>`;
+function asciiBody(q, d, i) {
+  return (q.guide ? WORKED : '') + asciiTable(!q.upper) + q.chars.map((_, k) => {
+    const bits = [...q.codes[k]];
+    const on = b => (q.guide && b === '1' ? ' class="on"' : '');
+    const shown = q.heads
+      ? `<table><tr>${HEADS8.map((h, j) => `<th${on(bits[j])}>${h}</th>`).join('')}</tr><tr>${bits.map(b => `<td${on(b)}>${b}</td>`).join('')}</tr></table>`
+      : `<span class="bits-big">${q.codes[k]}</span>`;
+    const sum = q.guide ? HEADS8.filter((_, j) => bits[j] === '1').join(' + ') + ' =' : 'Denary';
+    return `<div class="dec">${shown}${box(i, 'n' + k, d, sum, '', 3)}${box(i, 'c' + k, d, q.upper ? 'Letter' : 'Character (capitals matter)', 'ch', 1, 'text')}</div>`;
+  }).join('');
+}
+function encodeBody(q, d, i) {
+  return asciiTable(false) + q.chars.map((ch, k) => `<div class="dec"><span class="bits-big">${esc(ch)}</span>
+    ${box(i, 'n' + k, d, 'Denary', '', 3)}${box(i, 'b' + k, d, '8-bit code', 'b', 9)}</div>`).join('');
+}
+
+const flipBtn = (i, k, v, label) => `<button type="button" class="flip ${v === '1' ? 'one' : ''}" data-action="flip" data-task="${i}" data-k="${k}" aria-label="${label}: ${v}">${v}</button>`;
+// The whole picture as one binary string: each pixel's bits in order, a gap between rows.
+const flipString = (q, d) => q.grid.map((r, y) => r.map((_, x) =>
+  [...flippedCode(q, d, y, x)].map((b, k) => `<i data-b="${y}_${x}_${k}">${b}</i>`).join('')).join('')).join(' ');
+function flipBody(q, d, i) {
+  const live = q.grid.map((r, y) => r.map((_, x) => colFor(q, flippedCode(q, d, y, x))));
+  const rows = q.grid.map((r, y) => `<div class="bitrow">${r.map((_, x) => `<span class="grp">${Array.from({ length: q.depth }, (_, b) =>
+    flipBtn(i, `${y}_${x}_${b}`, d.bits[`${y}_${x}_${b}`] || '0', `Row ${y + 1}, pixel ${x + 1}${q.depth > 1 ? `, bit ${b + 1}` : ''}`)).join('')}</span>`).join('')}</div>`).join('');
+  return `${keyHtml(q)}<div class="play">
+    <div><span class="lbl">Binary: tap to flip</span><div class="rows">${rows}</div></div>
+    <div><span class="lbl">Your picture</span><br>${picture(live, true, 'Your picture')}</div>
+    <div><span class="lbl">Target</span><br>${picture(q.grid, false, 'Target picture')}</div></div>
+    <div class="bstr"><span class="lbl">Your picture's binary, row by row</span><code id="flip-str" aria-live="polite">${flipString(q, d)}</code></div>`;
+}
+function paintBody(q, d, i) {
+  const brushes = q.colkey.map(k => `<button type="button" class="brush ${d.brush === k.col ? 'on' : ''}" data-action="brush" data-task="${i}" data-k="${k.col}"
+    aria-pressed="${d.brush === k.col}">${swatch(k.col)}${colour(k.col).name}</button>`).join('');
+  const cells = q.grid.map((r, y) => r.map((_, x) => {
+    const c = d.px[`${y}_${x}`];
+    return `<button type="button" class="px ${c ? (isDark(c) ? 'dark' : '') : 'empty'}" ${c ? `style="background:${colour(c).hex}"` : ''} data-px="${y}_${x}" data-task="${i}"
+      data-part="p${y}_${x}" aria-label="Row ${y + 1}, pixel ${x + 1}">${c || ''}</button>`;
+  }).join('')).join('');
+  return `${keyHtml(q)}<div class="palette"><span class="pl">Pick a colour</span>${brushes}</div>
+    <div class="play"><div><span class="lbl">Binary</span><div class="rows">${rowCodes(q).map(r => `<div class="codes-row">${r.map(c => `<span>${c}</span>`).join('')}</div>`).join('')}</div></div>
+    <div><span class="lbl">Your picture</span><br><div class="pic" style="--n:${q.grid[0].length}">${cells}</div></div></div>`;
+}
+// The picture the student's typed binary makes so far: a pixel stays empty until all its bits are typed.
+function typedPicture(q, d) {
+  const n = q.grid[0].length;
+  const cells = q.grid.map((_, y) => {
+    const bits = String(d.txt['r' + y] ?? '').replace(/[^01]/g, '');
+    return Array.from({ length: n }, (_, x) => {
+      const col = colFor(q, bits.slice(x * q.depth, (x + 1) * q.depth));
+      return col ? pixel(col) : '<span class="px empty"></span>';
+    }).join('');
+  }).join('');
+  return `<div class="pic" style="--n:${n}" role="img" aria-label="The picture your binary makes">${cells}</div>`;
+}
+function pixcodeBody(q, d, i) {
+  return `${keyHtml(q)}<div class="play"><div><span class="lbl">Copy this picture</span><br>${picture(q.grid, false, 'Picture to turn into binary')}</div>
+    <div>${q.grid.map((r, y) => box(i, 'r' + y, d, `Row ${y + 1} (${r.length} pixels × ${q.depth} bits)`, 'b', 20)).join('<br>')}</div>
+    <div><span class="lbl">Your binary's picture</span><br><div id="pix-typed">${typedPicture(q, d)}</div></div></div>`;
+}
+
+function depthplayBody(q, d, i) {
+  return `<div class="play"><div>
+      <label class="slide">Bit depth: <span id="dp-val">${d.depth}</span>
+        <input type="range" min="1" max="4" step="1" value="${d.depth}" data-slide="depth" data-task="${i}" aria-label="Bit depth"></label>
+      <span class="lbl">Colours you can use</span><div class="strip" id="dp-strip">${sceneColours(d.depth).map(c => `<i style="background:${c}"></i>`).join('')}</div>
+      <div id="dp-pic">${scene({ n: 32, depth: d.depth })}</div></div>
+    <table class="tt"><thead><tr><th>Bit depth</th><th class="sep outh">How many colours?</th></tr></thead><tbody>
+      ${q.depths.map(x => `<tr><td>${x}</td><td class="sep">${box(i, 'd' + x, d, x === 5 ? 'Use the pattern' : '', '', 3)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+const coloursBody = (q, d, i) => q.depths.map((x, k) => `<div class="dec"><span class="bits-big">${x} bits</span>${box(i, 'c' + k, d, 'How many colours?', '', 4)}</div>`).join('');
+const codesBody = (q, d, i) => `<p class="bits-big">${q.codes.join(' &nbsp;')}</p>
+  <div class="row">${box(i, 'dep', d, 'Bit depth', '', 3)}${box(i, 'col', d, 'How many colours can it have?', '', 4)}</div>`;
+
+const rgbOf = bytes => `rgb(${bytes.join()})`;
+function mixBody(q, d, i) {
+  const vals = CHANNELS.map((_, c) => toDenary(byteFromBits(d, c)));
+  const rows = CHANNELS.map((name, c) => `<div class="byte-row" data-part="b${c}"><span class="nm">${name}</span><span class="grp">${Array.from({ length: 8 }, (_, b) =>
+    flipBtn(i, `${c}_${b}`, d.bits[`${c}_${b}`] || '0', `${name}, bit ${b + 1}`)).join('')}</span><span class="val" id="mix-v${c}">${vals[c]}</span></div>`).join('');
+  return `<div class="play"><div><span class="lbl">Binary: tap to flip</span>${rows}</div>
+    <div><span class="lbl">Your pixel</span><div class="bigpx" id="mix-px" style="background:${rgbOf(vals)}"></div><div class="hexread" id="mix-hex">#${hexCode(vals)}</div></div>
+    <div><span class="lbl">Target: ${q.target.name}</span><div class="bigpx" style="background:${rgbOf(q.target.rgb.map(v => v * 255))}"></div></div></div>`;
+}
+// Hex support (Lesson 3 was a while ago): every byte is shown split into its two groups of 4 bits, with a
+// 0–15 → hex strip; the guided step adds a worked example and 8 4 2 1 over each group.
+const HEX_STRIP = `<div class="asc"><span class="pl">Hex digits</span><div class="asc-row">${Array.from({ length: 16 }, (_, n) =>
+  `<span><b>${n.toString(16).toUpperCase()}</b>${n}</span>`).join('')}</div></div>`;
+const HEX_WORKED = `<div class="worked"><b>Example: what is 10101111 in hex?</b><ol>
+  <li>Split it into two groups of 4 bits: <b>1010</b> and <b>1111</b>.</li>
+  <li>Use 8 4 2 1 on each group: 1010 = 8 + 2 = <b>10</b>, and 1111 = 8 + 4 + 2 + 1 = <b>15</b>.</li>
+  <li>Turn each number into one hex digit: 10 is <b>A</b>, 15 is <b>F</b>. So the hex is <b>AF</b>.</li></ol></div>`;
+const nibbleTable = bits => `<table><tr>${[8, 4, 2, 1].map(h => `<th>${h}</th>`).join('')}</tr><tr>${[...bits].map(b => `<td>${b}</td>`).join('')}</tr></table>`;
+function rgbBody(q, d, i) {
+  const shown = (b, k) => {
+    const bits = toBinary(b, 8);
+    return q.guide && q.ask.includes(k)
+      ? `<span style="display:inline-flex;gap:14px">${nibbleTable(bits.slice(0, 4))}${nibbleTable(bits.slice(4))}</span>`
+      : `<span class="bits-big">${bits.slice(0, 4)} ${bits.slice(4)}</span>`;
+  };
+  return `${q.guide ? HEX_WORKED : ''}${HEX_STRIP}<div class="play"><div>${q.bytes.map((b, k) => `<div class="dec"><span class="nm">${CHANNELS[k]}</span>${shown(b, k)}
+    ${q.ask.includes(k) ? box(i, 'h' + k, d, 'Hex (2 digits)', 'ch', 2, 'text') : `<span class="fld">Hex<span class="bits-big">${hexCode([b])}</span></span>`}</div>`).join('')}</div>
+    <div><span class="lbl">The colour of your code</span><div class="bigpx" id="rgb-px" style="background:${typedColour(q, d)}"></div></div></div>`;
+}
+// The colour the student's hex makes so far; a byte not typed yet counts as 00.
+function typedColour(q, d) {
+  return rgbOf(q.bytes.map((b, k) => (!q.ask.includes(k) ? b : /^[0-9a-f]{2}$/i.test(d.txt['h' + k] || '') ? parseInt(d.txt['h' + k], 16) : 0)));
+}
+
+const settingText = s => `${s.n} × ${s.n} pixels<br>${s.depth} bit${s.depth > 1 ? 's' : ''} per pixel`;
+const MAX_BITS = fileBits({ n: LAB_PIXELS.at(-1), depth: LAB_DEPTHS.at(-1) });
+const readout = s => `<div><b>File size: ${fileBits(s).toLocaleString('en-GB')} bits</b></div><div class="size-bar"><div style="width:${fileBits(s) / MAX_BITS * 100}%"></div></div>
+  <div>${s.n} × ${s.n} pixels, ${s.depth} bit${s.depth > 1 ? 's' : ''} each (${2 ** s.depth} colours)</div>`;
+function effectBody(q, d, i) {
+  const s = d.set;
+  return `<div class="play"><div id="fx-pic">${scene(s)}</div><div>
+      <label class="slide">Pixels<input type="range" min="0" max="${LAB_PIXELS.length - 1}" value="${LAB_PIXELS.indexOf(s.n)}" data-slide="n" data-task="${i}" aria-label="Number of pixels"></label>
+      <label class="slide">Bit depth<input type="range" min="0" max="${LAB_DEPTHS.length - 1}" value="${LAB_DEPTHS.indexOf(s.depth)}" data-slide="bits" data-task="${i}" aria-label="Bits per pixel"></label>
+      <div id="fx-read" aria-live="polite">${readout(s)}</div></div></div>
+    ${palette(i, 'quality', mixed(i, ['Better', 'Worse']), 'Quality')}${palette(i, 'size', mixed(i, ['Bigger', 'Smaller']), 'File size')}
+    <table class="tt"><thead><tr><th>Change</th><th class="sep">Quality</th><th>File size</th></tr></thead><tbody>${q.rows.map((r, k) =>
+      `<tr><td class="word">${r.text}</td><td class="sep">${dropBtn(i, 'q' + k, 'quality', d.slots['q' + k], `${r.text}: quality`)}</td>
+      <td>${dropBtn(i, 'f' + k, 'size', d.slots['f' + k], `${r.text}: file size`)}</td></tr>`).join('')}</tbody></table>`;
+}
+const orderBody = (q, d, i) => palette(i, 'order', mixed(i, ['Smallest', 'Middle', 'Biggest']), 'File size')
+  + `<div class="order-row">${q.items.map((s, k) => `<div>${scene(s, 'sm')}<span style="text-align:center">${settingText(s)}</span>${dropBtn(i, 's' + k, 'order', d.slots['s' + k], `File ${k + 1}`)}</div>`).join('')}</div>`;
+function whyBody(q, d, i) {
+  let k = 0;
+  return palette(i, 'word', q.chips, 'Words') + `<p class="why-text">${esc(q.why.text).replace(/___/g, () => { const b = dropBtn(i, 's' + k, 'word', d.slots['s' + k], `Gap ${k + 1}`); k++; return b; })}</p>`;
+}
+
+const BODY = { ascii: asciiBody, encode: encodeBody, flip: flipBody, paint: paintBody, pixcode: pixcodeBody, depthplay: depthplayBody,
+  colours: coloursBody, codes: codesBody, mix: mixBody, rgb: rgbBody, effect: effectBody, order: orderBody, why: whyBody };
+const PROMPT = {
+  ascii: 'Turn the binary into text.', encode: 'Turn the text into binary.',
+  flip: 'Flip the bits to match the target.', paint: 'Draw the picture from its binary.', pixcode: 'Turn the picture into binary.',
+  depthplay: 'How many colours does each bit depth give?', colours: 'How many colours can each picture have?', codes: 'Work out the bit depth from the codes.',
+  mix: 'Make the pixel match the target.', rgb: 'Write the colour as a hex code.',
+  effect: 'What does each change do?', order: 'Put the files in order of size.', why: 'Explain why.',
+};
+const DRAGS = ['effect', 'order', 'why'];
+
+function renderLadder(i, focusSel) {
+  const area = $('area-' + i);
+  if (isLocked(i)) { area.innerHTML = lockHtml(i); return; }
+  const s = state.ld[i];
+  if (doneWith(i)) {
+    area.innerHTML = doneHtml(i, `All ${STEP_COUNT[i]} steps done`)
+      + (LADDERS[i].some(st => st.ext) ? '<p class="help">★ Extension done. Brilliant!</p>' : '');
+    return;
+  }
+  if (renderWaiting(i)) return;
+  const q = ladderQ(i);
+  const d = draftFor(i);
+  const m = $('method-' + i);
+  if (m && q.fold && m.dataset.closedFor !== String(s.step)) { m.open = false; m.dataset.closedFor = String(s.step); }
+  area.innerHTML = `${state.completed[i] ? doneHtml(i, `All ${STEP_COUNT[i]} steps done`) : ''}${stepHead(i, s.step)}
+    <p class="help">${esc(q.help)}</p>
+    <div class="q-card" id="qc-${i}" data-key="${esc(q.key)}" data-kind="${q.kind}" data-step="${s.step}">
+      <h3>${PROMPT[q.kind]}</h3>${DRAGS.includes(q.kind) ? '<p class="tap-note">Drag from the tray, or tap one and then tap a box. Tap a filled box to empty it.</p>' : ''}
+      ${BODY[q.kind](q, d, i)}
+    </div>
+    <div class="row"><button type="button" class="ac-btn" id="check-${i}" data-action="ladder-check" data-task="${i}">Check</button></div>
+    <div class="cp-msg" id="msg-${i}" role="status"></div>`;
+  busy[i] = false;
+  area.querySelectorAll('canvas.scene').forEach(drawScene);
+  glossify(area.querySelector('.help'));
+  paintPick();
+  if (focusSel) area.querySelector(focusSel)?.focus();
+}
+
+function answerText(q, d) {
+  if (q.kind === 'flip') return q.grid.map((r, y) => r.map((_, x) => flippedCode(q, d, y, x)).join(' ')).join(' / ');
+  if (q.kind === 'paint') return q.grid.map((r, y) => r.map((_, x) => d.px[`${y}_${x}`]).join('')).join(' / ');
+  if (q.kind === 'mix') return `${q.target.name}: #${hexCode(CHANNELS.map((_, c) => toDenary(byteFromBits(d, c))))}`;
+  return [...Object.keys(q.want).map(k => d.txt[k]), ...Object.keys(q.slots || {}).map(k => d.slots[k])].join(', ');
+}
+
+function highlightParts(i, results) {
+  const card = $('qc-' + i);
+  for (const [part, ok] of Object.entries(results)) {
+    const el = card.querySelector(`[data-part="${part}"]`);
+    if (el) { el.classList.toggle('is-right', ok); el.classList.toggle('is-wrong', !ok); }
+  }
+  const all = Object.values(results).every(Boolean);
+  card.classList.toggle('is-right', all);
+  card.classList.toggle('is-wrong', !all);
+}
+
+function checkLadder(i) {
+  if (busy[i] || isLocked(i) || doneWith(i)) return;
+  const ext = isExtStep(i, state.ld[i].step);
+  if (window.Classroom?.verifyAuth() === false) return;
+  clearPick();
+  const q = ladderQ(i);
+  const d = draftFor(i);
+  const msg = $('msg-' + i);
+  const hint = shapeHint(q, d);
+  if (hint) {
+    msg.className = 'cp-msg bad';
+    msg.textContent = hint;
+    caseSlips(q, d).forEach(k => $('qc-' + i).querySelector(`[data-txt="${k}"]`)?.classList.add('is-wrong'));
+    return;
+  }
+  busy[i] = true;
+  const { ok, results } = markLadder(q, d);
+  highlightParts(i, results);
+  $('check-' + i).disabled = true;
+  $('qc-' + i).querySelectorAll('button, input').forEach(el => { el.disabled = true; });
+  const s = state.ld[i];
+
+  if (ok) {
+    logAnswer(i, `Step ${s.step + 1}: ${answerText(q, d)} ✓`);
+    window.ActivityUI?.miniCelebration($('qc-' + i));
+    msg.className = 'cp-msg good';
+    msg.innerHTML = `✓ Correct.<span class="why">${esc(workingFor(q))}</span>`;
+    state.wrongRun[i] = 0;
+    // Fixed after a wrong answer: one more like it, to show it wasn't just changing the red boxes.
+    if (q.prove && s.fixed && !s.proving && !ext) {
+      Object.assign(s, { round: (s.round || 0) + 1, retry: 0, fixed: false, proving: true });
+      save();
+      msg.innerHTML += '<span class="why"><b>Now one more like it.</b></span>';
+      setTimeout(() => renderLadder(i), reduceMotion ? 600 : 2600);
+      return;
+    }
+    s.step++;
+    Object.assign(s, { retry: 0, round: 0, fixed: false, proving: false });
+    save();
+    if (!ext && s.step >= STEP_COUNT[i]) {
+      setTimeout(() => {
+        $('feedback-' + i).textContent = state.firstAttempt[i] ? '🥇 Every step right first time!' : '✅ All steps done.';
+        $('feedback-' + i).className = 'feedback correct';
+        markDone(i);
+      }, reduceMotion ? 300 : 1500);
+    } else setTimeout(() => renderLadder(i), reduceMotion ? 600 : 2000);
+    return;
+  }
+
+  logAnswer(i, `Step ${s.step + 1}: ${answerText(q, d)} ✗`);
+  if (!ext) state.firstAttempt[i] = false;
+  s.retry++;
+  if (q.keep) {
+    // Same question back: right answers kept, wrong boxes and pixels emptied. Flipped bits stay as they are.
+    s.fixed = true;
+    for (const [k, good] of Object.entries(results)) if (!good) { delete d.txt[k]; delete d.slots[k]; delete d.px[k.slice(1)]; }
+    save();
+    msgBad(i, '✗ Not quite: the parts in red are wrong.', fixHint(q), '↻ Fix the red parts');
+    return;
+  }
+  save();
+  msgBad(i, '✗ Not quite. Here is the working:', workingFor(q), '↻ Try another one');
+}
+
+// ── Playing with the binary: every flip changes the picture straight away ──
+function flipBit(i, k) {
+  if (busy[i] || doneWith(i)) return;
+  const q = ladderQ(i), d = draftFor(i), card = $('qc-' + i);
+  const v = d.bits[k] = d.bits[k] === '1' ? '0' : '1';
+  save();
+  const btn = card.querySelector(`[data-action="flip"][data-k="${k}"]`);
+  btn.textContent = v;
+  btn.classList.toggle('one', v === '1');
+  btn.setAttribute('aria-label', btn.getAttribute('aria-label').replace(/: [01]$/, `: ${v}`));
+  card.classList.remove('is-wrong');
+  $('msg-' + i).textContent = '';
+  if (q.kind === 'flip') {
+    const [y, x] = k.split('_');
+    setPixel(card.querySelector(`[data-part="p${y}_${x}"]`), colFor(q, flippedCode(q, d, y, x)));
+    const bit = $('flip-str').querySelector(`[data-b="${k}"]`);
+    bit.textContent = v;
+    bit.classList.add('chg');
+    setTimeout(() => bit.classList.remove('chg'), 900);
+  } else {
+    const vals = CHANNELS.map((_, c) => toDenary(byteFromBits(d, c)));
+    $('mix-px').style.background = rgbOf(vals);
+    $('mix-hex').textContent = '#' + hexCode(vals);
+    vals.forEach((n, c) => { $('mix-v' + c).textContent = n; });
+    card.querySelector(`[data-part="b${k[0]}"]`).classList.remove('is-wrong', 'is-right');
+  }
+}
+
+function pickBrush(i, col) {
+  draftFor(i).brush = col;
+  save();
+  $('qc-' + i).querySelectorAll('.brush').forEach(b => { const on = b.dataset.k === col; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+function paintPixel(el) {
+  const i = +el.dataset.task;
+  if (busy[i] || doneWith(i) || el.disabled) return;
+  const d = draftFor(i);
+  if (!d.brush) { window.ActivityUI?.showToast('Pick a colour first'); return; }
+  if (d.px[el.dataset.px] === d.brush) return;
+  d.px[el.dataset.px] = d.brush;
+  save();
+  setPixel(el, d.brush);
+}
+// Press and drag to paint several pixels; a click (or Enter) paints one.
+let painting = false;
+document.addEventListener('pointerdown', e => {
+  const p = e.target.closest('[data-px]');
+  if (!p || e.button > 0) return;
+  painting = true;
+  paintPixel(p);
+});
+document.addEventListener('pointermove', e => {
+  if (!painting) return;
+  const p = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-px]');
+  if (p) paintPixel(p);
+});
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => { painting = false; });
+
+function slide(el) {
+  const i = +el.dataset.task, d = draftFor(i), v = +el.value;
+  if (el.dataset.slide === 'depth') {
+    d.depth = v;
+    $('dp-val').textContent = v;
+    $('dp-strip').innerHTML = sceneColours(v).map(c => `<i style="background:${c}"></i>`).join('');
+    $('dp-pic').innerHTML = scene({ n: 32, depth: v });
+  } else {
+    if (el.dataset.slide === 'n') d.set.n = LAB_PIXELS[v]; else d.set.depth = LAB_DEPTHS[v];
+    $('fx-pic').innerHTML = scene(d.set);
+    $('fx-read').innerHTML = readout(d.set);
+  }
+  $('qc-' + i).querySelectorAll('canvas.scene').forEach(drawScene);
+  save();
+}
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.slide) return slide(el);
+  if (el.dataset.lab) return labType(el);
+  if (!el.dataset.txt) return;
+  const i = +el.dataset.task, d = i === CHAIN ? chainDraft() : draftFor(i);
+  d.txt[el.dataset.txt] = el.value;
+  save();
+  el.classList.remove('is-wrong', 'is-right');
+  $('qc-' + i).classList.remove('is-wrong');
+  $('msg-' + i).textContent = '';
+  if (i !== CHAIN && $('qc-' + i).dataset.kind === 'rgb') $('rgb-px').style.background = typedColour(ladderQ(i), d);
+  if (i !== CHAIN && $('qc-' + i).dataset.kind === 'pixcode') $('pix-typed').innerHTML = typedPicture(ladderQ(i), d);
+});
+
+// ═══════════════ DRAG AND DROP ═══════════════
+// Three ways to place a chip: drag it onto a box; tap (or Enter on) it and then tap the box; or Esc to put it back.
+// Tapping a filled box with nothing picked empties it.
+let pick = null;   // { task, kind, value }
+
+function paintPick() {
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('picked',
+    !!pick && +c.dataset.task === pick.task && c.dataset.chip === pick.value && c.dataset.kind === pick.kind));
+  document.querySelectorAll('.drop').forEach(t => t.classList.toggle('can-drop',
+    !!pick && +t.dataset.task === pick.task && t.dataset.accept === pick.kind && !t.disabled));
+}
+function clearPick() { pick = null; paintPick(); }
+
+function place(i, key, value) {
+  if (busy[i] || doneWith(i)) return;
+  draftFor(i).slots[key] = value;
+  save();
+  clearPick();
+  renderLadder(i, `[data-drop="${key}"]`);
+}
+
+function emptySlot(i, key) {
+  if (busy[i] || doneWith(i)) return;
+  delete draftFor(i).slots[key];
+  save();
+  renderLadder(i, `[data-drop="${key}"]`);
+}
+
+function clickChip(el) {
+  const p = { task: +el.dataset.task, kind: el.dataset.kind, value: el.dataset.chip };
+  pick = pick && pick.task === p.task && pick.kind === p.kind && pick.value === p.value ? null : p;
+  paintPick();
+}
+
+function clickDrop(el) {
+  const i = +el.dataset.task, key = el.dataset.drop;
+  if (pick && pick.task === i && pick.kind === el.dataset.accept) return place(i, key, pick.value, pick.kind);
+  if (el.classList.contains('filled')) return emptySlot(i, key);
+  window.ActivityUI?.showToast('Tap something in the tray first, then tap this box');
+}
+
+// Dragging: a short move turns a press into a drag, so a tap still picks the chip.
+let drag = null, swallowClick = false;
+document.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.chip');
+  swallowClick = false;   // a new press: only the click that ends a drag is swallowed
+  if (!c || c.disabled || e.button > 0) return;
+  drag = { chip: c, x: e.clientX, y: e.clientY, ghost: null, over: null, id: e.pointerId };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.ghost) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    drag.ghost = drag.chip.cloneNode(true);
+    drag.ghost.classList.add('drag-ghost');
+    drag.ghost.removeAttribute('data-chip');
+    document.body.appendChild(drag.ghost);
+    document.body.classList.add('dragging');
+    pick = { task: +drag.chip.dataset.task, kind: drag.chip.dataset.kind, value: drag.chip.dataset.chip };
+    paintPick();
+  }
+  e.preventDefault();
+  // Near the top or bottom of the window, scroll, so a box just off screen can still be reached.
+  if (e.clientY > innerHeight - 50) scrollBy(0, 14);
+  else if (e.clientY < 50) scrollBy(0, -14);
+  drag.ghost.style.left = e.clientX + 'px';
+  drag.ghost.style.top = e.clientY + 'px';
+  const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('.drop.can-drop');
+  if (drag.over !== t) { drag.over?.classList.remove('hover'); t?.classList.add('hover'); drag.over = t; }
+}, { passive: false });
+function endDrag(e, cancelled) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  drag = null;
+  if (!d.ghost) return;   // a tap: the click event picks the chip
+  d.ghost.remove();
+  document.body.classList.remove('dragging');
+  d.over?.classList.remove('hover');
+  swallowClick = true;
+  setTimeout(() => { swallowClick = false; }, 60);
+  if (!cancelled && d.over && pick) place(+d.over.dataset.task, d.over.dataset.drop, pick.value, pick.kind);
+  else clearPick();
+}
+document.addEventListener('pointerup', e => endDrag(e, false));
+document.addEventListener('pointercancel', e => endDrag(e, true));
+
+// ═══════════════ PLENARY (Task 6) ═══════════════
+// 5 in a row, one at a time. A wrong answer is saved straight away as a restart (so refreshing doesn't
+// dodge it), shows why, then starts again with a new draw.
+const chainItems = () => drawPlenary(state.seed, state.cp.attempt);
+
+function chainDraft() {
+  const key = `${state.cp.attempt}|${state.cp.pos}`;
+  if (state.chainDraft.key !== key) state.chainDraft = { key, txt: {} };
+  return state.chainDraft;
+}
+
+function renderChain() {
+  const i = CHAIN, area = $('area-' + i);
+  if (isLocked(i)) { area.innerHTML = lockHtml(i); return; }
+  if (state.completed[i]) { area.innerHTML = doneHtml(i, `${PLENARY_LENGTH} in a row`); return; }
+  if (renderWaiting(i)) return;
+  const s = state.cp;
+  const item = chainItems()[s.pos];
+  let body;
+  if (item.type === 'mcq') {
+    const q = plenaryQuestion(item.id);
+    body = `<p class="cp-q">${esc(q.q)}</p>
+      <div class="cp-opts">${optionOrder(q, state.seed, s.attempt).map(k =>
+        `<button type="button" class="cp-opt" data-action="chain-mcq" data-task="${i}" data-k="${k}">${esc(q.opts.find(o => o[0] === k)[1])}</button>`).join('')}</div>`;
+  } else {
+    const ask = item.type === 'txt' ? 'Which letter is this ASCII code?' : `A picture has a bit depth of ${item.n}. How many colours can it have?`;
+    body = `<p class="cp-q">${ask}</p>${item.type === 'txt' ? `${asciiTable(false)}<p class="bits-big">${itemShown(item)}</p>` : ''}
+      <div class="row">${box(i, 'a', chainDraft(), 'Your answer', '', 4, item.type === 'txt' ? 'text' : 'numeric')}
+      <button type="button" class="ac-btn" id="check-${i}" data-action="chain-typed" data-task="${i}">Check</button></div>`;
+  }
+  area.innerHTML = `<div class="step-head"><span>Question ${s.pos + 1} of ${PLENARY_LENGTH}</span><span>${s.pos} / ${PLENARY_LENGTH} right</span></div>
+    <div class="cp-bar"><div style="width:${s.pos / PLENARY_LENGTH * 100}%"></div></div>
+    <div class="q-card" id="qc-${i}" data-type="${item.type}" data-id="${item.id ?? ''}">
+      <h3>Question ${s.pos + 1}</h3>${body}
+    </div>
+    <div class="cp-msg" id="msg-${i}" role="status"></div>`;
+  busy[i] = false;
+  glossify(area.querySelector('.q-card'));
+}
+
+function chainRight(why) {
+  const i = CHAIN, s = state.cp, msg = $('msg-' + i);
+  $('qc-' + i).classList.add('is-right');
+  msg.className = 'cp-msg good';
+  msg.innerHTML = `✓ Correct.<span class="why">${esc(why)}</span>`;
+  state.wrongRun[i] = 0;
+  s.pos++;
+  save();
+  if (s.pos >= PLENARY_LENGTH) {
+    setTimeout(() => {
+      $('feedback-' + i).textContent = state.firstAttempt[i] ? `🥇 ${PLENARY_LENGTH} in a row, first time!` : `✅ ${PLENARY_LENGTH} in a row: passed.`;
+      $('feedback-' + i).className = 'feedback correct';
+      markDone(i);
+    }, reduceMotion ? 300 : 1200);
+  } else setTimeout(renderChain, reduceMotion ? 600 : 1500);
+}
+
+function chainWrong(why) {
+  const i = CHAIN;
+  $('qc-' + i).classList.add('is-wrong');
+  state.firstAttempt[i] = false;
+  state.cp.attempt++;
+  state.cp.pos = 0;
+  state.chainDraft = {};
+  save();
+  msgBad(i, '✗ Not quite. Back to question 1 with new questions.', why, '↺ Start again from question 1');
+}
+
+function answerMcq(k) {
+  const i = CHAIN;
+  if (busy[i] || doneWith(i)) return;
+  if (window.Classroom?.verifyAuth() === false) return;
+  busy[i] = true;
+  const q = plenaryQuestion(chainItems()[state.cp.pos].id);
+  const card = $('qc-' + i);
+  card.querySelectorAll('.cp-opt').forEach(b => { b.disabled = true; });
+  const chosen = q.opts.find(o => o[0] === k)[1];
+  card.querySelector(`[data-k="${k}"]`).classList.add(k === q.a ? 'right' : 'wrong');
+  card.querySelector(`[data-k="${q.a}"]`).classList.add('right');
+  logAnswer(i, `${q.q} ${chosen} ${k === q.a ? '✓' : '✗'}`);
+  k === q.a ? chainRight(q.why) : chainWrong(q.why);
+}
+
+function answerTyped() {
+  const i = CHAIN;
+  if (busy[i] || doneWith(i)) return;
+  if (window.Classroom?.verifyAuth() === false) return;
+  const item = chainItems()[state.cp.pos], text = chainDraft().txt.a;
+  const verdict = checkTyped(item, text);
+  if (verdict === 'format') { $('msg-' + i).className = 'cp-msg bad'; $('msg-' + i).textContent = formatHint(item); return; }
+  busy[i] = true;
+  const ok = verdict === 'ok', card = $('qc-' + i);
+  card.querySelectorAll('button, input').forEach(b => { b.disabled = true; });
+  card.querySelector('.num-in').classList.add(ok ? 'is-right' : 'is-wrong');
+  logAnswer(i, `${itemShown(item)}: ${text} ${ok ? '✓' : '✗'}`);
+  ok ? chainRight(itemWorking(item)) : chainWrong(itemWorking(item));
+}
+
+// ═══════════════ PIXEL LAB (free play, not scored) ═══════════════
+// An 8 × 8 picture and its binary: typing binary changes the picture, tapping a pixel changes the binary.
+const labRow = y => state.lab.px.slice(y * 8, y * 8 + 8).map(v => toBinary(v, state.lab.d)).join(' ');
+function labSave() {
+  save();
+  $('ev-lab').value = [0, 1, 2, 3, 4, 5, 6, 7].map(labRow).join(' / ');
+  $('lab-size').textContent = `File size: 64 pixels × ${state.lab.d} bit${state.lab.d > 1 ? 's' : ''} = ${64 * state.lab.d} bits`;
+}
+function renderLab() {
+  const area = $('lab-area');
+  if (!labOpen()) { area.innerHTML = ''; return; }
+  const { d, px } = state.lab;
+  area.innerHTML = `<div class="goal"><span>🎨 Change any 0 or 1 and watch the picture change. Or tap a pixel and watch its binary change.</span></div>
+    <div class="q-card"><h3>My picture</h3>
+    <div class="lab-tools"><span class="lbl">Bits per pixel</span>${[1, 2, 3].map(n => `<button type="button" class="ac-btn ${n === d ? 'on' : 'ac-btn-secondary'}" data-action="lab-depth" data-k="${n}" aria-pressed="${n === d}">${n}</button>`).join('')}
+      <button type="button" class="ac-btn ac-btn-secondary" data-action="lab-flip">Flip every bit</button>
+      <button type="button" class="ac-btn ac-btn-secondary" data-action="lab-random">Random bits</button>
+      <button type="button" class="ac-btn ac-btn-secondary" data-action="lab-clear">All 0s</button></div>
+    <ul class="ckey">${PAL.slice(0, 2 ** d).map((c, v) => `<li><b>${toBinary(v, d)}</b>${swatch(c.id)}${c.name}</li>`).join('')}</ul>
+    <div class="play"><div><span class="lbl">Binary</span><div class="rows">${[0, 1, 2, 3, 4, 5, 6, 7].map(y =>
+      `<input class="lab-in" data-lab="${y}" value="${labRow(y)}" maxlength="${8 * d + 9}" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Binary for row ${y + 1}" data-title="Row ${y + 1}">`).join('')}</div></div>
+      <div><span class="lbl">Picture</span><br><div class="pic" style="--n:8">${px.map((v, k) => `<button type="button" class="px ${isDark(PAL[v].id) ? 'dark' : ''}" style="background:${PAL[v].hex}"
+        data-action="lab-px" data-k="${k}" aria-label="Row ${(k >> 3) + 1}, pixel ${k % 8 + 1}">${PAL[v].id}</button>`).join('')}</div>
+        <p class="hexread" id="lab-size"></p></div></div>
+    <ul class="lab-try"><li>Make your first initial using only the binary boxes.</li><li>Go from 1 bit to 3 bits per pixel. What happens to the file size?</li>
+      <li>Read your binary out to a partner. Can they draw your picture?</li></ul></div>`;
+  labSave();
+}
+const labPixel = k => $('lab-area').querySelector(`[data-action="lab-px"][data-k="${k}"]`);
+function labType(el) {
+  const y = +el.dataset.lab, { d, px } = state.lab;
+  const bits = el.value.replace(/[^01]/g, '');
+  for (let x = 0; x < 8; x++) {
+    const code = bits.slice(x * d, x * d + d);
+    if (code.length < d) break;
+    px[y * 8 + x] = parseInt(code, 2);
+    setPixel(labPixel(y * 8 + x), PAL[px[y * 8 + x]].id);
+  }
+  labSave();
+}
+// Leaving a box tidies it: every bit shown, in groups.
+document.addEventListener('focusout', e => { if (e.target.dataset?.lab) e.target.value = labRow(+e.target.dataset.lab); });
+function labAction(act, k) {
+  const lab = state.lab, top = 2 ** lab.d - 1;
+  if (act === 'lab-px') {
+    lab.px[k] = (lab.px[k] + 1) % (top + 1);
+    setPixel(labPixel(k), PAL[lab.px[k]].id);
+    $('lab-area').querySelector(`[data-lab="${k >> 3}"]`).value = labRow(k >> 3);
+    return labSave();
+  }
+  // A colour that the new bit depth has no code for drops to one it has.
+  if (act === 'lab-depth') { lab.d = k; lab.px = lab.px.map(v => Math.min(v, 2 ** k - 1)); }
+  if (act === 'lab-flip') lab.px = lab.px.map(v => top - v);
+  if (act === 'lab-random') lab.px = lab.px.map(() => Math.floor(Math.random() * (top + 1)));
+  if (act === 'lab-clear') lab.px = lab.px.map(() => 0);
+  renderLab();
+}
+
+// ═══════════════ SCORING AND COMPLETION ═══════════════
+function calcScore() {
+  const done     = state.completed.filter(Boolean).length;
+  const mastered = state.completed.filter((c, i) => c && state.firstAttempt[i]).length;
+  return Math.round((done / TASK_COUNT * 80) + (mastered / TASK_COUNT * 20));
+}
+
+function submitScore() {
+  const pct = calcScore();
+  window.ActivityUI?.setScore(pct);
+  window.Classroom?.setLive?.({ task: `${state.completed.filter(Boolean).length}/${TASK_COUNT}` }, ACTIVITY_TITLE);
+  window.Classroom?.submitGrade(pct, ACTIVITY_TITLE);
+}
+
+function showDone(i) {
+  const isGold = state.firstAttempt[i];
+  $('dot-' + i).className = 'pdot ' + (isGold ? 'gold' : 'correct');
+  document.querySelector(`.tab[data-idx="${i}"]`).classList.add('done');
+  showResets();
+}
+
+// "Try for Gold" only appears once every task is done (Nick, 2026-11-27: stuck students went back for gold
+// instead of moving on).
+function showResets() {
+  const all = state.completed.every(Boolean);
+  state.completed.forEach((c, k) => { $('reset-' + k).style.display = all && c && !state.firstAttempt[k] ? '' : 'none'; });
+}
+
+function markDone(i) {
+  if (state.completed[i]) return;
+  state.completed[i] = true;
+  if (!state.passed.includes(i)) state.passed.push(i);
+  showDone(i);
+  save();
+  submitScore();
+  renderAll();
+  if (state.completed.every(Boolean)) allComplete();
+}
+
+function resetTask(i) {
+  state.completed[i] = false;
+  state.firstAttempt[i] = true;
+  delete state.wait[i];
+  state.wrongRun[i] = 0;
+  if (i === CHAIN) { state.cp.attempt++; state.cp.pos = 0; state.chainDraft = {}; }
+  else { const s = state.ld[i]; Object.assign(s, { step: 0, retry: s.retry + 1, round: 0, fixed: false, proving: false, again: (s.again || 0) + 1 }); }
+  $('dot-' + i).className = 'pdot';
+  document.querySelector(`.tab[data-idx="${i}"]`).classList.remove('done');
+  $('feedback-' + i).textContent = '';
+  $('feedback-' + i).className = 'feedback';
+  $('reset-' + i).style.display = 'none';
+  const m = $('method-' + i);
+  if (m) { m.open = true; delete m.dataset.closedFor; }
+  $('done-banner').classList.remove('show', 'gold', 'green');
+  $('glow-overlay').classList.remove('show', 'gold', 'green');
+  window.ActivityUI?.resetCelebration();
+  save();
+  renderAll();
+  submitScore();
+}
+
+function showAllDone() {
+  const tier = state.firstAttempt.every(Boolean) ? 'gold' : 'green';
+  $('done-banner').classList.add('show', tier);
+  $('glow-overlay').classList.add(tier, 'show');
+}
+
+function allComplete() {
+  showAllDone();
+  window.ActivityUI?.launchCelebration({ percent: calcScore() });
+}
+
+// ═══════════════ PIXEL RUSH (extension game, not scored) ═══════════════
+// Saved apart from the lesson, so "Try for Gold" never wipes a high score.
+const RUSH_KEY = 'y8_datarep_l5_pixel_rush';
+const rush = { best: 0, bestStreak: 0, runs: 0, codes: {}, badges: {}, lastCode: '' };
+try { Object.assign(rush, JSON.parse(localStorage.getItem(RUSH_KEY)) || {}); } catch (e) {}
+const rushSave = () => { try { localStorage.setItem(RUSH_KEY, JSON.stringify(rush)); } catch (e) {} };
+
+let game = null;
+const fmt = n => n.toLocaleString('en-GB');
+const ASK = {
+  txt:   'Which letter is this ASCII code?',
+  dep:   'How many colours can this picture have?',
+  cod:   'These are pixel codes. How many colours can the picture have?',
+  rgb3:  'Write this colour (red, green, blue) as a hex code:',
+  trio:  'Work out each one. Type the 3 answers in order:',
+  trio2: 'Work out each one (brackets first). Type the 3 answers in order:',
+  col:   'Type the output for each row, top to bottom:',
+  name:  'Which gate makes this table? Type AND, OR or NOT:',
+  nib2h: 'Turn these 4 bits into one hex digit:',
+  h2nib: 'Turn this hex digit into 4 bits:',
+  b2h:   'Convert to hex:',
+  h2b:   'Convert to binary (8 bits):',
+  add4:  'Add these binary numbers:',
+  add8:  'Add these binary numbers:',
+  b2d4:  'Convert to denary:',
+  b2d8:  'Convert to denary:',
+  d2b4:  'Convert to binary (4 bits):',
+  d2b8:  'Convert to binary (8 bits):',
+};
+
+
+function showQuestion(q) {
+  const el = $('rush-show');
+  el.classList.toggle('lg', q.type.startsWith('trio') || q.type === 'rgb3');
+  if (q.type.startsWith('add')) {
+    const [a, b] = itemShown(q).split(' + ');
+    el.innerHTML = `<span class="rush-sum"><span>${a}</span><span><i>+</i>${b}</span></span>`;
+    return;
+  }
+  if (q.type === 'txt') { el.innerHTML = `${itemShown(q)}<div style="letter-spacing:0">${asciiTable(false)}</div>`; return; }
+  const rows = itemRows(q);
+  if (!rows) { el.textContent = itemShown(q); return; }
+  const given = q.type === 'name' ? gateColumn(q.g) : null;
+  el.innerHTML = `<div class="rush-expr">${given ? 'Q = ? gate' : `Q = ${esc(itemShown(q))}`}</div>`
+    + tableHtml(rows[0].length === 1 ? ['A'] : ['A', 'B'], rows, [{ head: 'Q', cls: 'outh', cell: k => (given ? given[k] : '?') }]);
+}
+
+function rushShow(id) { document.querySelectorAll('.rush-screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function rushStop() { if (game) { cancelAnimationFrame(game.raf); clearTimeout(game.next); game.over = true; } }
+
+function renderBestChip() {
+  const code = rush.lastCode;
+  const best = code ? rush.codes[code] || 0 : rush.best;
+  const chip = $('best-chip');
+  chip.classList.toggle('show', rush.runs > 0);
+  chip.textContent = code ? `🏆 Pixel Rush ${code}: ${fmt(best)}` : `🏆 Pixel Rush best: ${fmt(best)}`;
+  const codes = Object.entries(rush.codes).map(([c, s]) => `${c} ${fmt(s)}`).join(', ');
+  $('ev-rush').value = rush.runs
+    ? `Solo best ${fmt(rush.best)} (${rankFor(rush.best)}), best streak ${rush.bestStreak}, ${rush.runs} runs${codes ? `. Class challenges: ${codes}` : ''}`
+    : '';
+}
+
+function badgeHtml(fresh = []) {
+  return GAME_BADGES.map(([id, name, how]) =>
+    `<span class="badge ${rush.badges[id] ? 'got' : ''} ${fresh.includes(id) ? 'new' : ''}" title="${esc(how)}">${name}</span>`).join('');
+}
+
+function rushMenu() {
+  rushStop();
+  $('rush-best').textContent = fmt(rush.best);
+  $('rush-rank').textContent = rankFor(rush.best);
+  $('rush-streak').textContent = rush.bestStreak;
+  $('rush-runs').textContent = rush.runs;
+  $('rush-badges').innerHTML = badgeHtml();
+  const codes = Object.entries(rush.codes);
+  $('rush-code-best').textContent = codes.length ? 'Your challenge bests: ' + codes.slice(-3).map(([c, s]) => `${c} ${fmt(s)}`).join(' · ') : '';
+  if (rush.lastCode && !$('rush-code').value) $('rush-code').value = rush.lastCode;
+  rushShow('rush-menu');
+}
+
+function renderRush() {
+  const locked = isLocked(RUSH_TAB);
+  $('rush-lock').innerHTML = locked ? lockHtml(RUSH_TAB) : '';
+  $('rush').style.display = locked ? 'none' : '';
+  if (locked) rushStop();
+  else if (!game || game.over) rushMenu();
+  renderBestChip();
+}
+
+function rushStart(code) {
+  rushStop();
+  game = {
+    code, seed: code || Math.random().toString(36).slice(2, 10),
+    i: 0, score: 0, lives: GAME_LIVES, streak: 0, maxStreak: 0, right: 0, fast: 0, perfect: true,
+    missed: [], locked: false, over: false, raf: 0, next: 0,
+  };
+  rush.lastCode = code;
+  rushSave();
+  rushShow('rush-game');
+  rushNext();
+}
+
+function rushHud() {
+  $('hud-score').textContent = fmt(game.score);
+  const m = multiplier(game.streak);
+  $('hud-mult').textContent = '×' + m;
+  $('hud-mult').classList.toggle('hot', m >= 2);
+  $('hud-q').textContent = game.i + 1;
+  $('hud-streak').textContent = game.streak;
+  $('hud-lvl').textContent = gameLevel(game.i).name.toUpperCase();
+  $('hud-lives').textContent = '❤️'.repeat(game.lives) + '🖤'.repeat(GAME_LIVES - game.lives);
+  const best = game.code ? rush.codes[game.code] || 0 : rush.best;
+  $('hud-best').textContent = `Best: ${fmt(best)}`;
+}
+
+function rushNext() {
+  const q = game.q = gameQuestion(game.seed, game.i);
+  game.limit = q.time;
+  game.locked = false;
+  const lvl = gameLevel(game.i);
+  if (game.i === lvl.from && lvl.intro) window.ActivityUI?.showToast('⬆ ' + lvl.intro);
+  $('rush-ask').textContent = ASK[q.type];
+  showQuestion(q);
+  const input = $('rush-in');
+  input.value = '';
+  input.disabled = false;
+  input.classList.remove('is-right', 'is-wrong');
+  input.maxLength = itemAnswer(q).length + (q.type.startsWith('add') ? 3 : 4);
+  input.inputMode = textType(q.type) ? 'text' : 'numeric';
+  $('rush-go').disabled = false;
+  input.focus();
+  $('verdict').innerHTML = '';
+  rushHud();
+  game.start = performance.now();
+  const bar = $('tbar');
+  const tick = () => {
+    if (game.over || game.locked) return;
+    const left = game.limit - (performance.now() - game.start) / 1000;
+    bar.style.width = Math.max(0, left / game.limit * 100) + '%';
+    bar.classList.toggle('low', left < 5);
+    if (left <= 0) { rushAnswer(true); return; }
+    game.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+function rushAnswer(timedOut = false) {
+  if (!game || game.locked || game.over) return;
+  const q = game.q;
+  const input = $('rush-in');
+  const verdict = timedOut ? 'wrong' : checkTyped(q, input.value);
+  if (verdict === 'format') { $('verdict').innerHTML = `<span class="why">${esc(formatHint(q))}</span>`; return; }
+  game.locked = true;
+  cancelAnimationFrame(game.raf);
+  input.disabled = true;
+  $('rush-go').disabled = true;
+  const used = (performance.now() - game.start) / 1000;
+  const v = $('verdict');
+  if (verdict === 'ok') {
+    game.streak++;
+    game.right++;
+    game.maxStreak = Math.max(game.maxStreak, game.streak);
+    if (used < 5) game.fast++;
+    const pts = gamePoints(game.i, game.limit - used, game.limit, game.streak);
+    game.score += pts;
+    rushLive(game.code, game.score);
+    input.classList.add('is-right');
+    v.innerHTML = `✅ Right! <span class="pts">+${fmt(pts)}</span>`;
+  } else {
+    game.streak = 0;
+    game.lives--;
+    if (game.i < 20) game.perfect = false;
+    game.missed.push(q);
+    input.classList.add('is-wrong');
+    v.innerHTML = `${timedOut ? '⏱ Too slow!' : '💥 Not quite.'} You lose a life. The answer is <b>${esc(itemAnswer(q))}</b>.
+      <span class="why">${esc(itemWorking(q))}</span>`;
+  }
+  rushHud();
+  game.next = setTimeout(() => {
+    if (game.lives <= 0) return rushOver();
+    game.i++;
+    rushNext();
+  }, verdict === 'ok' ? (reduceMotion ? 500 : 900) : 4500);
+}
+
+// The hub's Live view ranks each board separately: solo runs on one, each class challenge code on its own.
+function rushLive(code, score = 0) {
+  window.Classroom?.setLive?.({
+    board: Math.max(score, code ? rush.codes[code] || 0 : rush.best),
+    boardLabel: code ? `Pixel Rush ${code}` : 'Pixel Rush',
+  }, ACTIVITY_TITLE);
+}
+
+function rushOver() {
+  rushStop();
+  const g = game;
+  const played = g.i + 1;
+  const earned = runBadges({ played, maxStreak: g.maxStreak, fast: g.fast, perfect: g.perfect, score: g.score });
+  const fresh = Object.keys(earned).filter(k => earned[k] && !rush.badges[k]);
+  fresh.forEach(k => { rush.badges[k] = true; });
+  rush.runs++;
+  rush.bestStreak = Math.max(rush.bestStreak, g.maxStreak);
+  let pb;
+  if (g.code) {
+    const prev = rush.codes[g.code] || 0;
+    if (g.score > prev) { rush.codes[g.code] = g.score; pb = prev ? `🏆 New best on challenge ${g.code}!` : `Challenge ${g.code}: score recorded`; }
+    else pb = `Your best on ${g.code}: ${fmt(prev)}`;
+  } else if (g.score > rush.best) {
+    pb = rush.best ? '🏆 New personal best!' : 'First score recorded!';
+    rush.best = g.score;
+  } else pb = `Personal best: ${fmt(rush.best)}`;
+  rushSave();
+  renderBestChip();
+  rushLive(g.code);
+  if (rush.runs === 1) { renderLocks(); renderLab(); }   // the first run opens Pixel Lab
+
+  $('over-mode').textContent = g.code ? `CLASS CHALLENGE · ${g.code}` : 'SOLO RUN';
+  $('over-score').textContent = fmt(g.score);
+  $('over-rank').textContent = rankFor(g.score);
+  $('over-pb').textContent = pb;
+  $('over-qs').textContent = played;
+  $('over-acc').textContent = Math.round(g.right / played * 100) + '%';
+  $('over-streak').textContent = g.maxStreak;
+  const next = RANKS.find(([min]) => min > g.score);
+  $('over-next').textContent = next ? fmt(next[0] - g.score) : 'MAX';
+  $('over-badges').innerHTML = badgeHtml(fresh);
+  const mine = rankFor(g.score);
+  $('over-ladder').innerHTML = RANKS.slice().reverse().map(([min, name]) =>
+    `<li class="${name === mine ? 'me' : ''}"><span>${name}</span><span>${fmt(min)}+</span></li>`).join('');
+  $('over-missed').innerHTML = g.missed.length
+    ? `<div class="rush-sub">📚 Learn from the ones you missed</div><ul class="missed">${g.missed.slice(-4).map(q =>
+        `<li><b>${esc(itemShown(q))} → ${esc(itemAnswer(q))}</b><br><span class="muted">${esc(itemWorking(q))}</span></li>`).join('')}</ul>`
+    : '';
+  rushShow('rush-over');
+  if (fresh.length) window.ActivityUI?.showToast('🏅 New badge: ' + fresh.map(k => GAME_BADGES.find(b => b[0] === k)[1]).join(', '));
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-rush]');
+  if (!b) return;
+  const act = b.dataset.rush;
+  if (act === 'solo') rushStart('');
+  if (act === 'challenge') {
+    const code = cleanCode($('rush-code').value);
+    if (!code) { window.ActivityUI?.showToast('Type the challenge code from the board first'); return; }
+    rushStart(code);
+  }
+  if (act === 'again') rushStart(game?.code || '');
+  if (act === 'menu') rushMenu();
+});
+$('rush-go').addEventListener('click', () => rushAnswer());
+$('rush-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); rushAnswer(); } });
+$('rush-in').addEventListener('input', () => { $('verdict').innerHTML = ''; });
+$('rush-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('rush').querySelector('[data-rush="challenge"]').click(); });
+
+// ═══════════════ HOVER DEFINITIONS ═══════════════
+// Words from GLOSSARY get a dotted underline and show their meaning on hover, focus or tap: once per word in each
+// goal, help line or question. Never in the method boxes, the pictures, tables, trays or Pixel Rush (it's timed),
+// nor on a question that tests what a word means (NO_GLOSS).
+const GL_RE = new RegExp(`\\b(?:${GLOSSARY.map(g => g[0]).join('|')})\\b`, 'gi');
+const GL_SKIP = '.method, table, .palette, .drop, .rush, .cp-msg, .lock-card, .step-head, .gl, input, .ev, .asc, .play, .fld';
+function glossify(root) {
+  if (glAnchor && !glAnchor.isConnected) hideTip();
+  if (!root || root.closest(GL_SKIP)) return;
+  const card = root.matches('.q-card[data-id]') ? root : root.querySelector('.q-card[data-id]');
+  if (card && NO_GLOSS.includes(card.dataset.id)) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT,
+    { acceptNode: n => (n.parentElement.closest(GL_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  const seen = new Set();
+  for (const n of nodes) {
+    const hits = [...n.data.matchAll(GL_RE)].filter(m => {
+      const def = glossaryDef(m[0]);
+      if (seen.has(def)) return false;
+      seen.add(def);
+      return true;
+    });
+    if (!hits.length) continue;
+    const focusable = !n.parentElement.closest('button');
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    for (const m of hits) {
+      frag.append(n.data.slice(last, m.index));
+      const s = Object.assign(document.createElement('span'), { className: 'gl', textContent: m[0] });
+      s.dataset.def = glossaryDef(m[0]);
+      if (focusable) s.tabIndex = 0;
+      frag.append(s);
+      last = m.index + m[0].length;
+    }
+    frag.append(n.data.slice(last));
+    n.replaceWith(frag);
+  }
+}
+const glTip = Object.assign(document.createElement('div'), { className: 'gl-tip', id: 'gl-tip', role: 'tooltip' });
+let glAnchor = null;
+function showTip(el) {
+  glTip.innerHTML = `<b>${esc(el.textContent)}</b>${esc(el.dataset.def)}`;
+  if (!glTip.isConnected) document.body.appendChild(glTip);
+  el.setAttribute('aria-describedby', 'gl-tip');
+  glAnchor = el;
+  placeTip();
+  glTip.classList.add('show');
+}
+function placeTip() {
+  const r = glAnchor.getBoundingClientRect(), t = glTip.getBoundingClientRect(), gap = 8;
+  if (r.bottom < 0 || r.top > innerHeight) return hideTip();
+  const below = r.bottom + gap + t.height < innerHeight;
+  glTip.style.top = (below ? r.bottom + gap : Math.max(4, r.top - gap - t.height)) + 'px';
+  glTip.style.left = Math.max(4, Math.min(r.left, innerWidth - t.width - 4)) + 'px';
+}
+function hideTip() { glTip.classList.remove('show'); glAnchor = null; }
+for (const ev of ['mouseover', 'focusin']) document.addEventListener(ev, e => { const g = e.target.closest?.('.gl'); if (g) showTip(g); });
+for (const ev of ['mouseout', 'focusout']) document.addEventListener(ev, e => { if (e.target.closest?.('.gl')) hideTip(); });
+addEventListener('scroll', () => { if (glAnchor) placeTip(); }, { passive: true, capture: true });
+
+// ═══════════════ EVENTS ═══════════════
+document.addEventListener('click', e => {
+  if (swallowClick) return;
+  const c = e.target.closest('.chip');
+  if (c) { clickChip(c); return; }
+  const dr = e.target.closest('.drop');
+  if (dr) { clickDrop(dr); return; }
+  const p = e.target.closest('[data-px]');
+  if (p) { paintPixel(p); return; }   // keyboard; a pointer has already painted it
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const i = +btn.dataset.task;
+  const act = btn.dataset.action;
+  if (act === 'ladder-check') checkLadder(i);
+  if (act === 'flip')         flipBit(i, btn.dataset.k);
+  if (act === 'brush')        pickBrush(i, btn.dataset.k);
+  if (act === 'chain-mcq')    answerMcq(btn.dataset.k);
+  if (act === 'chain-typed')  answerTyped();
+  if (act === 'reset')        resetTask(i);
+  if (act.startsWith('lab-')) labAction(act, +btn.dataset.k);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { hideTip(); if (pick) clearPick(); }
+  if (e.key === 'Enter' && e.target.dataset?.txt) +e.target.dataset.task === CHAIN ? answerTyped() : checkLadder(+e.target.dataset.task);
+});
+
+// ═══════════════ START UP ═══════════════
+function renderAll() {
+  renderLocks();
+  renderChain();
+  for (const i of LADDER_TASKS) renderLadder(i);
+  renderLab();
+  renderRush();
+  showResets();
+}
+
+renderAll();
+document.querySelectorAll('.goal').forEach(g => {
+  const text = document.createElement('span');
+  text.append(...g.childNodes);
+  g.append(text);
+  glossify(text);
+});
+
+for (let i = 0; i < TASK_COUNT; i++) {
+  $('ev-' + i).value = state.log[i].join(' | ');
+  if (!state.completed[i]) continue;
+  showDone(i);
+  $('feedback-' + i).textContent = '✅ Done!';
+  $('feedback-' + i).className = 'feedback correct';
+}
+if (state.completed.every(Boolean)) showAllDone();
+window.ActivityUI?.setScore(calcScore());
+showTab(+state.tab === LAB_TAB && !labOpen() ? 0 : Math.min(Math.max(+state.tab || 0, 0), LAB_TAB));
+save();
+</script>
+</body>
+</html>
