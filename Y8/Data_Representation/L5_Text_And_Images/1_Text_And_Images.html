@@ -186,6 +186,10 @@ color:  indigo
   .bstr code i.chg { background: var(--accent-light); }
   @media (prefers-reduced-motion: reduce) { .bstr code i { transition: none; } }
   .worked { border-left: 4px solid var(--accent); background: #F4F6FF; border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 0 0 14px; }
+  /* one pixel's code in its own box (Nick, 2026-12-04: it wasn't clear each group of bits is one pixel) */
+  .pxc { display: inline-flex; flex-direction: column; align-items: center; border: 2.5px solid var(--accent); border-radius: 8px; overflow: hidden; background: #fff; margin: 4px 8px 4px 0; vertical-align: middle; }
+  .pxc small { align-self: stretch; text-align: center; background: var(--accent); color: #fff; font: 700 .75rem var(--font-body); letter-spacing: 0; padding: 2px 8px; }
+  .pxc b { font: 700 1.5rem var(--font-mono); letter-spacing: .1em; color: var(--accent-dark); padding: 4px 12px; }
   .worked ol { margin: 6px 0 0 22px; line-height: 1.7; }
   .bits-big { font: 700 1.5rem var(--font-mono); letter-spacing: .1em; color: var(--accent-dark); }
   .fld { display: inline-flex; flex-direction: column; gap: 3px; font: 700 .85rem var(--font-body); color: var(--muted); }
@@ -473,6 +477,7 @@ color:  indigo
     <summary>Bit depth</summary>
     <ul>
       <li>With 1 bit for each pixel there are two codes, <span class="mono">0</span> and <span class="mono">1</span>, so two colours.</li>
+      <li>With 2 bits for each pixel there are four codes, <span class="mono">00 01 10 11</span>, so four colours.</li>
       <li>Every extra bit <strong>doubles</strong> the number of colours.</li>
     </ul>
     <p class="keyword"><strong>Bit depth</strong>: bits per pixel, the number of bits each pixel uses.</p>
@@ -955,11 +960,17 @@ function depthplayBody(q, d, i) {
       <span class="lbl">Colours you can use</span><div class="strip" id="dp-strip">${sceneColours(d.depth).map(c => `<i style="background:${c}"></i>`).join('')}</div>
       <div id="dp-pic">${scene({ n: 32, depth: d.depth })}</div></div>
     <table class="tt"><thead><tr><th>Bit depth</th><th class="sep outh">How many colours?</th></tr></thead><tbody>
-      ${q.depths.map(x => `<tr><td>${x}</td><td class="sep">${box(i, 'd' + x, d, x === 5 ? 'Use the pattern' : '', '', 3)}</td></tr>`).join('')}</tbody></table></div>`;
+      ${q.depths.map(x => `<tr><td>${x} bit${x > 1 ? 's' : ''} per pixel</td><td class="sep">${box(i, 'd' + x, d, x === 5 ? 'Use the pattern' : '', '', 3)}</td></tr>`).join('')}</tbody></table></div>`;
 }
-const coloursBody = (q, d, i) => q.depths.map((x, k) => `<div class="dec"><span class="bits-big">${x} bits</span>${box(i, 'c' + k, d, 'How many colours?', '', 4)}</div>`).join('');
-const codesBody = (q, d, i) => `<p class="bits-big">${q.codes.join(' &nbsp;')}</p>
-  <div class="row">${box(i, 'dep', d, 'Bit depth', '', 3)}${box(i, 'col', d, 'How many colours can it have?', '', 4)}</div>`;
+// One box for each pixel's code, and the example both steps start with.
+const pxCode = (code, name = '1 pixel') => `<span class="pxc"><small>${name}</small><b>${code}</b></span>`;
+const DEPTH_WORKED = `<div class="worked"><b>Example: 2 bits per pixel</b>
+  <div>${['00', '01', '10', '11'].map(c => pxCode(c)).join('')}</div>
+  A pixel can have 4 different codes, so there are 4 colours. <b>2 bits per pixel = 4 colours.</b><br>
+  Every extra bit doubles the number of colours.</div>`;
+const coloursBody = (q, d, i) => DEPTH_WORKED + q.depths.map((x, k) => `<div class="dec">${pxCode('10110'.slice(0, x))}<span class="bits-big" style="letter-spacing:0">${x} bits per pixel</span>${box(i, 'c' + k, d, 'How many colours?', '', 4)}</div>`).join('');
+const codesBody = (q, d, i) => `${DEPTH_WORKED}<p>${q.codes.map((c, k) => pxCode(c, 'Pixel ' + (k + 1))).join('')}</p>
+  <div class="row">${box(i, 'dep', d, 'Bit depth (bits in one pixel)', '', 3)}${box(i, 'col', d, 'How many colours can it have?', '', 4)}</div>`;
 
 const rgbOf = bytes => `rgb(${bytes.join()})`;
 function mixBody(q, d, i) {
@@ -1589,6 +1600,7 @@ function showQuestion(q) {
   }
   if (q.type === 'txt') { el.innerHTML = `${itemShown(q)}<div style="letter-spacing:0">${asciiTable(false)}</div>`; return; }
   const rows = itemRows(q);
+  if (q.type === 'cod') { el.innerHTML = q.codes.map(c => pxCode(c)).join(''); return; }
   if (!rows) { el.textContent = itemShown(q); return; }
   const given = q.type === 'name' ? gateColumn(q.g) : null;
   el.innerHTML = `<div class="rush-expr">${given ? 'Q = ? gate' : `Q = ${esc(itemShown(q))}`}</div>`

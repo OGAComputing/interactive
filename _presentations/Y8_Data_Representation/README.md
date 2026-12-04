@@ -42,6 +42,7 @@ Build each deck's recall questions with `recallQuestions([...])` from `dr_kit.cj
 
 ## Feedback
 
+- **2026-12-04 · L5 bit depth: one box = one pixel** — It wasn't clear that each group of bits is one pixel. Every pixel code is now in its own box (page, Pixel Rush and slides), and the questions start from an example: 2 bits per pixel = 4 colours.
 - **2026-12-04 · L5 text You do: easy capitals, with the table** — The three codes are now A, D and E (all capitals, two or three 1s each), and the ASCII table for A–Z is on the question and answers slides.
 - **2026-12-04 · Whiteboards: nothing to draw** — Students only have a black pen, so a You do that asks them to draw and shade a grid is unrealistic. L5's "Draw it" became "Which picture?" (codes → pick A, B or C; the wrong pictures are rows read bottom to top and colours swapped) and "Write the codes" (picture → the codes for two rows). Whiteboard answers are a letter, a number or one short line of bits.
 - **2026-12-04 · L5 "From a code to a letter" built up step by step** — With the headings, the bits, the ASCII table and the three-step strip all on screen from the start, the slide was overwhelming. It now opens on the 8-bit code alone; click 1 adds the headings, click 2 lights the 1s and the sum, click 3 the part of the ASCII table, click 4 rings the letter. Each strip step appears on the click that does it, not before. Do the same for any worked example with several parts: start with the question only.

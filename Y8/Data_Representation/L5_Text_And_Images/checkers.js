@@ -135,8 +135,8 @@ export const LADDERS = {
   ],
   2: [
     { kind: 'depthplay', keep: true, help: 'Move the slider and count the colours each bit depth gives. The slider stops at 4 bits, so use the pattern for 5.' },
-    { kind: 'colours', keep: true, prove: true, fold: true, help: 'Start at 1 bit = 2 colours, then double for every extra bit.' },
-    { kind: 'codes', fold: true, help: 'These are the codes for some pixels in a row. Count the bits in one code first.' },
+    { kind: 'colours', keep: true, prove: true, fold: true, help: 'Look at the example, then keep doubling: every extra bit for each pixel doubles the colours.' },
+    { kind: 'codes', fold: true, help: 'Each box is one pixel. Count the bits in one box: that is the bit depth. Then work out the colours.' },
   ],
   3: [
     { kind: 'mix', set: 'one', keep: true, help: 'One pixel has three 8-bit codes: red, green and blue light. 11111111 is fully on, 00000000 is off. Flip bits and watch the pixel.' },

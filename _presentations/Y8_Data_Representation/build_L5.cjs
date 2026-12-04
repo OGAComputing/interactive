@@ -92,6 +92,11 @@ function colourKey(s, key, x, y, { rh = 0.62, label = 'Key' } = {}) {
     K.text(s, PAL[c].name, { x: x + 0.8 + rh, y: yy, w: 1.5, h: rh - 0.1, fontSize: 20, color: P.off, valign: 'middle' });
   });
 }
+// One pixel's code in a box.
+function codeBox(s, code, x, y, w, h, size) {
+  K.box(s, { x, y, w, h, fill: P.code, line: P.gold, lw: 2, r: 0.05 });
+  K.text(s, code, { x, y, w, h, fontFace: MONO, fontSize: size, bold: true, color: P.off, align: 'center', valign: 'middle' });
+}
 // A picture's rows of digits ('0110') → codes of `depth` bits, and → PAL letters through a key.
 const toCodes = (rows, depth) => rows.map((r) => [...r].map((d) => (+d).toString(2).padStart(depth, '0')));
 const toColours = (rows, cols) => rows.map((r) => [...r].map((d) => cols[+d]).join(''));
@@ -386,14 +391,15 @@ taskSlide({ section: 'Pixels', time: '10 MIN',
 {
   const s = K.newSlide('SZ_DARK', 'Bit depth', 'More bits, more colours');
   const ys = [2.0, 2.95, 3.9];
-  [['Bit depth', M], ['Codes', M + 2.1], ['Colours', 10.75]].forEach(([h, x]) => K.text(s, h, { x, y: 1.5, w: 2.4, h: 0.4,
+  [['Bits per pixel', M], ['Codes one pixel can have', M + 2.1], ['Colours', 10.75]].forEach(([h, x]) => K.text(s, h, { x, y: 1.5, w: x === M ? 2 : 4, h: 0.4,
     fontSize: 18, bold: true, color: P.gold, valign: 'middle' }));
   [1, 2, 3].forEach((b, k) => {
     const draw = () => {
       K.box(s, { x: M, y: ys[k], w: 12.13, h: 0.8, fill: P.panel, line: P.line, r: 0.06 });
       K.text(s, `${b} bit${b > 1 ? 's' : ''}`, { x: M + 0.2, y: ys[k], w: 1.8, h: 0.8, fontSize: 24, bold: true, color: P.off, valign: 'middle' });
-      const codes = Array.from({ length: 2 ** b }, (_, v) => v.toString(2).padStart(b, '0')).join(' ');
-      K.text(s, codes, { x: M + 2.1, y: ys[k], w: 8.0, h: 0.8, fontFace: MONO, fontSize: 26, bold: true, color: P.off, valign: 'middle' });
+      // A box round each code: one box is one pixel (Nick, 2026-12-04).
+      const cw = 0.2 * b + 0.24;
+      for (let v = 0; v < 2 ** b; v++) codeBox(s, v.toString(2).padStart(b, '0'), M + 2.1 + v * (cw + 0.1), ys[k] + 0.12, cw, 0.56, 24);
       K.text(s, String(2 ** b), { x: 10.75, y: ys[k], w: 0.9, h: 0.8, fontFace: MONO, fontSize: 30, bold: true, color: P.gold, valign: 'middle' });
       if (k) K.text(s, '×2', { x: 11.75, y: ys[k], w: 0.9, h: 0.8, fontSize: 20, bold: true, color: P.muted, valign: 'middle' });
     };
@@ -408,17 +414,23 @@ taskSlide({ section: 'Pixels', time: '10 MIN',
     + 'Each extra bit doubles them: the codes so far with a 0 in front, then all of them again with a 1 in front. '
     + 'Click 3: the keyword and the rule. So 4 bits gives 16, 5 bits 32.');
 }
+// Card 3 is one pixel's code, in a box labelled as a pixel (drawn by onePixel).
 const DEPTH_YOU = [
-  { q: '4 bits', a: '16 colours', why: '2 → 4 → 8 → 16' },
-  { q: '5 bits', a: '32 colours', why: 'Double 16' },
-  { q: '0110', a: '4 bits', why: 'Count the bits in one code' },
+  { q: '3 bits\nper pixel', a: '8 colours', why: '2 → 4 → 8' },
+  { q: '4 bits\nper pixel', a: '16 colours', why: '2 → 4 → 8 → 16' },
+  { q: ' ', a: '5 bits', why: 'Count the bits in the box' },
 ];
-youDoSlide({ section: 'Bit depth', items: DEPTH_YOU, qSize: 40, time: '2 MIN',
-  prompt: 'cards 1 and 2: how many colours? Card 3 is one pixel\'s code: what is the bit depth?',
-  notes: 'Boards. Card 3 turns it round: count the bits in the code. Some will write 6 (reading 0110 as a number): bit depth counts bits.' });
-youDoSlide({ section: 'Bit depth', title: 'Your turn — answers', items: DEPTH_YOU, qSize: 40, reveal: true,
-  takeaway: [{ text: 'Start at 1 bit = 2 colours, ', options: { bold: true, color: P.gold } }, { text: 'then double for every extra bit.' }],
-  notes: 'Anyone with 10 for card 2 added 2 each time: it doubles. The page asks up to 5 bits.' });
+function onePixel(s) {
+  const x = M + 2 * 4.14;
+  K.text(s, 'One pixel', { x, y: 1.85, w: 3.84, h: 0.45, fontSize: 20, bold: true, color: P.off, align: 'center', valign: 'middle' });
+  codeBox(s, '01101', x + 0.97, 2.35, 1.9, 0.68, 32);
+}
+onePixel(youDoSlide({ section: 'Bit depth', items: DEPTH_YOU, qSize: 28, time: '2 MIN',
+  prompt: '2 bits per pixel = 4 colours. How many colours for cards 1 and 2? What is the bit depth of card 3?',
+  notes: 'Boards. Card 3 turns it round: count the bits in the code. Some will write 13 (reading 01101 as a number): bit depth counts bits. The example on the banner is the starting point: double it for each extra bit.' }));
+onePixel(youDoSlide({ section: 'Bit depth', title: 'Your turn — answers', items: DEPTH_YOU, qSize: 28, reveal: true,
+  takeaway: [{ text: '2 bits per pixel = 4 colours. ', options: { bold: true, color: P.gold } }, { text: 'Then double for every extra bit.' }],
+  notes: 'Anyone with 6 for card 1 added 2 each time: it doubles. The page asks up to 5 bits.' }));
 taskSlide({ section: 'Bit depth', time: '6 MIN',
   tasks: [[3, 'Bit depth', 'move the slider and count the colours, then work out more']],
   notes: 'Task 3. Step 1: the slider changes the sunset\'s bit depth, 1 to 4 bits; they count the colours. Step 2: how many colours '
