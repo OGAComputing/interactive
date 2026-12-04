@@ -605,4 +605,4 @@ async function addReveals(buf) {
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
 }
 
-module.exports = { createDeck, P, HEAD, BODY, QUOTE };
+module.exports = { createDeck, P, HEAD, BODY, QUOTE, addReveals, imageSize };

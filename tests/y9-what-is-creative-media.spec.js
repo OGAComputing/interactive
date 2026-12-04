@@ -1,0 +1,126 @@
+import { test, expect } from '@playwright/test';
+import { PRODUCTS, REVEALS, CHOICES, HOTSPOTS, UNLOCK, ARTIST_KEY } from '../Y9/Creative_Media/L1_What_Is_Creative_Media/checkers.js';
+
+const URL = '/Y9/Creative_Media/L1_What_Is_Creative_Media/1_What_Is_Creative_Media.html';
+const bin = Object.fromEntries(PRODUCTS.map(p => [p.id, p.bin]));
+
+async function unlock(page, idx) {
+  await page.locator(`.tab[data-idx="${idx}"]`).click();
+  await page.locator(`#panel-${idx} .unlock-word`).fill(UNLOCK[2]);
+  await page.locator(`#panel-${idx} .unlock-form button`).click();
+  await expect(page.locator(`#panel-${idx} .lockbox`)).toHaveCount(0);
+}
+
+test('opens on the warm-up with the sectors defined, the Y9 theme and the Creative Media accent; Part 2 opens with its word', async ({ page }) => {
+  await page.goto(URL);
+  await expect(page.locator('#panel-6')).toBeVisible();
+  await expect(page.locator('#panel-6 .key div')).toHaveCount(3);
+  await expect(page.locator('body')).toHaveAttribute('data-year', '9');
+  await expect(page.locator('body')).toHaveAttribute('data-topic', 'Creative_Media');
+  expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--accent').trim().toLowerCase())).toBe('#f472b6');
+  for (const i of [3, 4, 5, 8]) await expect(page.locator(`.tab[data-idx="${i}"]`)).toHaveClass(/locked/);
+  await page.locator('.tab[data-idx="3"]').click();
+  await expect(page.locator('#panel-3 .lockbox [data-goto="7"]')).toBeVisible();   // wait on the Part 1 ★
+  await unlock(page, 3);
+  await expect(page.locator('.tab.locked')).toHaveCount(0);
+});
+
+test('Task 1: the 16 cards are dealt one at a time; a right sort goes gold', async ({ page }) => {
+  await page.goto(URL);
+  await page.locator('.tab[data-idx="0"]').click();
+  const panel = page.locator('#panel-0');
+  await expect(panel.locator('.deal-count')).toHaveText('Card 1 of 16');
+  for (let n = 0; n < PRODUCTS.length; n++) {
+    const top = panel.locator('.tray .chip').first();
+    const id = await top.getAttribute('data-qw');
+    await top.click();
+    await panel.locator(`.bin[data-bin="${bin[id]}"]`).click();
+  }
+  await page.locator('#check-0').click();
+  await expect(page.locator('#feedback-0')).toHaveText(/first time/);
+  await expect(page.locator('.tab[data-idx="0"]')).toHaveClass(/gold/);
+});
+
+test('Task 2: a wrong guess shows the next clue and starts the cooldown; right guesses solve every round', async ({ page }) => {
+  await page.goto(URL);
+  await page.locator('.tab[data-idx="1"]').click();
+  const box = page.locator('#panel-1 .reveal-game');
+  // First round: guess wrong once.
+  const firstId = await box.locator('.round').getAttribute('data-qw');
+  const first = REVEALS.jobs.rounds.find(r => r.id === firstId);
+  const wrong = REVEALS.jobs.opts.find(o => o[0] !== first.a)[0];
+  await box.locator(`.guess[data-guess="${wrong}"]`).click();
+  await expect(box.locator('.clues li')).toHaveCount(2);
+  await expect(page.locator('#feedback-1')).toHaveClass(/wrong/);
+  await expect(box.locator(`.guess[data-guess="${first.a}"]`)).toBeDisabled();
+  // Skip the cooldown (it survives a reload, so clear it in storage), then solve every round.
+  await page.evaluate(() => {
+    const k = 'y9cm_l1_what_is_creative_media', s = JSON.parse(localStorage.getItem(k));
+    s.coolUntil = {}; localStorage.setItem(k, JSON.stringify(s));
+  });
+  await page.reload();
+  await page.locator('.tab[data-idx="1"]').click();
+  for (let n = 0; n < REVEALS.jobs.rounds.length; n++) {
+    const id = await box.locator('.round').getAttribute('data-qw');
+    await box.locator(`.guess[data-guess="${REVEALS.jobs.rounds.find(r => r.id === id).a}"]`).click();
+  }
+  await expect(page.locator('.tab[data-idx="1"]')).toHaveClass(/done/);
+  await expect(box.locator('.file')).toHaveCount(REVEALS.jobs.rounds.length);
+});
+
+test('Task 3: an unfinished artist says what is missing; "Can\'t decide?" fills it; it is saved for the whole unit', async ({ page }) => {
+  await page.goto(URL);
+  await page.locator('.tab[data-idx="2"]').click();
+  await page.locator('#art-name').fill('Midnight Static');
+  await page.locator('#check-2').click();
+  await expect(page.locator('#feedback-2')).toHaveText(/genre/);
+  await expect(page.locator('#panel-2 [data-qw="a_name"]')).toHaveClass(/is-correct/);
+  await expect(page.locator('#panel-2 [data-qw="a_genre"]')).toHaveClass(/is-wrong/);
+
+  // Own choices: genre, three moods (a fourth is refused), a photo.
+  await page.locator('.pill', { hasText: 'Rock' }).click();
+  for (const m of ['dark', 'wild', 'retro', 'calm']) await page.locator(`.mood[data-mood="${m}"]`).click();
+  await expect(page.locator('#art-moods')).toHaveValue('dark, wild, retro');
+  await page.locator('.photo input[value="statichearts"]').check({ force: true });
+  await page.locator('#check-2').click();
+  await expect(page.locator('.tab[data-idx="2"]')).toHaveClass(/done/);
+  const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), ARTIST_KEY);
+  expect(saved).toMatchObject({ v: 1, name: 'Midnight Static', genre: 'rock', moods: ['dark', 'wild', 'retro'], photo: 'statichearts' });
+
+  // "Can't decide?" swaps in a bank artist, and Task 5 names that artist's photo.
+  await page.locator('#art-suggest').click();
+  const picked = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), ARTIST_KEY);
+  expect(picked.from).toBe(picked.photo);
+  await expect(page.locator('.preview-art b')).toHaveText(picked.name);
+  await unlock(page, 4);
+  await expect(page.locator('#assets')).toContainText(`AI_`);
+  await expect(page.locator('#assets')).toContainText(picked.name);
+
+  // A reload keeps it.
+  await page.reload();
+  await page.locator('.tab[data-idx="2"]').click();
+  await expect(page.locator('#art-name')).toHaveValue(picked.name);
+});
+
+test('Task 4: pins placed on the right parts of the Photoshop drawing go gold', async ({ page }) => {
+  await page.goto(URL);
+  await unlock(page, 3);
+  const pic = HOTSPOTS.ps.pics[0], stage = page.locator('#panel-3 .hs-stage');
+  await expect(stage.locator('img[src^="data:image/svg+xml"]')).toBeVisible();
+  for (const f of pic.finds) {
+    await page.locator(`#panel-3 .hs-find[data-find="${f.id}"]`).click();
+    const [x, y, w, h] = pic.zones[f.ok[0]].box, b = await stage.boundingBox();
+    await stage.click({ position: { x: b.width * (x + w / 2) / 100, y: b.height * (y + h / 2) / 100 } });
+  }
+  await page.locator('#check-3').click();
+  await expect(page.locator('#feedback-3')).toHaveText(/first time/);
+});
+
+test('Task 5: the step card is there, and the fix-it answers go green', async ({ page }) => {
+  await page.goto(URL);
+  await unlock(page, 4);
+  await expect(page.locator('#panel-4 .steps li.sg')).toHaveCount(7);
+  for (const [id, c] of Object.entries(CHOICES.fixit)) await page.locator(`input[name="${id}"][value="${c.a}"]`).check();
+  await page.locator('#check-4').click();
+  await expect(page.locator('#panel-4 .q.is-correct')).toHaveCount(Object.keys(CHOICES.fixit).length);
+});
