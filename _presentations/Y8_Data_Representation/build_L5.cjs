@@ -425,7 +425,9 @@ taskSlide({ section: 'Bit depth', time: '6 MIN',
     + 'On the page they flip the bits and watch the pixel change.');
 }
 {
+  // Hex is a ★ extension (Nick, 2026-12-04: the lesson was too long), so its three slides are hidden, there if wanted.
   const s = K.newSlide('SZ_DARK', 'Full colour', 'A colour as hex');
+  s.hidden = !process.env.DECK_SHOW_HIDDEN;
   K.text(s, [{ text: 'Red ', options: { color: P.muted, fontFace: 'Lato', fontSize: 22 } }, { text: '1111 1111     ' },
     { text: 'Green ', options: { color: P.muted, fontFace: 'Lato', fontSize: 22 } }, { text: '1010 0101', options: { color: P.gold } }, { text: '     ' },
     { text: 'Blue ', options: { color: P.muted, fontFace: 'Lato', fontSize: 22 } }, { text: '0000 0000' }],
@@ -457,17 +459,18 @@ const HEX_YOU = [
   { q: '0011 1100', a: '3C', why: '2 + 1 = 3, 8 + 4 = 12 → C' },
   { q: '1100 1011', a: 'CB', why: '12 → C, 8 + 2 + 1 = 11 → B' },
 ];
-youDoSlide({ section: 'Full colour', items: HEX_YOU, qSize: 38, time: '3 MIN',
+const hexYou = youDoSlide({ section: 'Full colour', items: HEX_YOU, qSize: 38, time: '3 MIN',
   prompt: 'turn each code into two hex digits. Use 8 4 2 1 on each group.',
   notes: 'Boards. 10 is A, 11 B, 12 C, 13 D, 14 E, 15 F: write them on the board if the class needs them.' });
-youDoSlide({ section: 'Full colour', title: 'Your turn — answers', items: HEX_YOU, qSize: 38, reveal: true,
+const hexAnswers = youDoSlide({ section: 'Full colour', title: 'Your turn — answers', items: HEX_YOU, qSize: 38, reveal: true,
   takeaway: [{ text: '8 bits, two hex digits: ', options: { bold: true, color: P.gold } }, { text: 'one for each group of 4.' }],
   notes: 'Anyone with 315 or 1112 for cards 2 and 3 wrote the denary numbers: each group becomes ONE hex digit.' });
-taskSlide({ section: 'Full colour', time: '12 MIN',
-  tasks: [[4, 'Full colour', 'mix red, green and blue light, then write the colour in hex']],
-  note: 'The first hex step shows a worked example and splits the code for you.',
-  notes: 'Task 4. Steps 1–2: flip bits to mix a target colour (close enough counts). Step 3: one code to hex, split under 8 4 2 1, '
-    + 'with a worked example. Step 4: all three codes. The ★ extension uses any codes.' });
+hexYou.hidden = hexAnswers.hidden = !process.env.DECK_SHOW_HIDDEN;
+taskSlide({ section: 'Full colour', time: '5 MIN',
+  tasks: [[4, 'Full colour', 'mix colours from red, green and blue light']],
+  note: '★ Extension: write your colours in hex. The first one has a worked example.',
+  notes: 'Task 4. Steps 1–2: flip bits to mix a target colour (close enough counts). Then the task is passed. The ★ extensions are hex: one code first, split under 8 4 2 1, '
+    + 'with a worked example. then all three. The three hidden slides before this one teach it if you want them.' });
 
 // 25–28 · Quality or size? (Tasks 5 and 6)
 {

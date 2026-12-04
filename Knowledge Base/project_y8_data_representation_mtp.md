@@ -144,7 +144,7 @@ step where adding the 0s is the task.
 **Lesson question:** How can we represent text and images in binary?
 **Keywords:** ASCII, pixel, bit depth
 
-*Decision (Nick, 2026-12-04, L5 build): "byte" is not used in this lesson, on the page or the deck. The class hasn't been taught it; say "8-bit code".*
+*Decision (Nick, 2026-12-04, L5 build): "byte" is not used in this lesson, on the page or the deck. The class hasn't been taught it; say "8-bit code". Hex colour codes are a ★ extension, to fit the hour.*
 
 ### Declarative
 - ASCII gives every character its own binary code.

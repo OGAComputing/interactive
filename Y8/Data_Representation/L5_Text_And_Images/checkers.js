@@ -5,7 +5,7 @@
 //   0  Text in binary       ASCII: 8-bit code → denary → character (★ character → 8-bit code)
 //   1  Play with pixels     flip bits and watch the picture change, then draw a picture from its codes (★ encode one)
 //   2  Bit depth            try bit depths on a picture and count the colours, then work them out by doubling
-//   3  Full colour          flip the bits of a pixel's red, green and blue codes, then write it as a hex colour code
+//   3  Full colour          flip the bits of a pixel's red, green and blue codes, (★ write it as a hex colour code)
 //   4  Quality or size?     change pixels and bit depth, see quality and file size, then explain why
 //   5  Plenary              5 in a row
 // Pixel Lab (free play) and Pixel Rush (game) are extensions, not scored. Pixel Rush starts with this lesson only,
@@ -141,8 +141,8 @@ export const LADDERS = {
   3: [
     { kind: 'mix', set: 'one', keep: true, help: 'One pixel has three 8-bit codes: red, green and blue light. 11111111 is fully on, 00000000 is off. Flip bits and watch the pixel.' },
     { kind: 'mix', set: 'two', keep: true, help: 'Mix two colours of light. Try flipping the bit on the far left of a code, then the one on the far right. Which changes the colour more?' },
-    { kind: 'rgb', given: 2, guide: true, help: 'Follow the example. Two codes are done. The last one is split into two groups of 4 bits for you: use 8 4 2 1 on each group, then turn each number into a hex digit.' },
-    { kind: 'rgb', given: 0, keep: true, prove: true, fold: true, help: 'Now all three codes. Each one is split into two groups of 4 bits: use 8 4 2 1 on each group, and the hex digits table for 10 to 15.' },
+    { kind: 'rgb', given: 2, guide: true, ext: true, help: 'Follow the example. Two codes are done. The last one is split into two groups of 4 bits for you: use 8 4 2 1 on each group, then turn each number into a hex digit.' },
+    { kind: 'rgb', given: 0, keep: true, fold: true, ext: true, help: 'Now all three codes. Each one is split into two groups of 4 bits: use 8 4 2 1 on each group, and the hex digits table for 10 to 15.' },
     { kind: 'rgb', given: 0, hard: true, keep: true, ext: true, help: 'The same, with any codes.' },
   ],
   4: [
