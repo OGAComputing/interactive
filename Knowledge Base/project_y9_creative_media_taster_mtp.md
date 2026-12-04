@@ -215,3 +215,7 @@ Settled 2026-12-02: Photoshop and Premiere Pro are both **2024** on the Y9 PCs; 
 - 2026-12-02: The artist bank's stage shots are empty stages; students composite their cut-out artist onto them in L4 (Nick, after a test where Gemini drew a different band on stage).
 - 2026-12-02: The L5 score split is quiz 40%, checker 40%, look mark 20% (Nick).
 - 2026-12-02: The performer photos are an **AI-generated bank of ten made-up artists**, made by the teacher before the unit and approved image by image (Nick). See "The artist bank".
+- 2026-12-04: L1 deck. Sectors are taught through one franchise in all three: Spider-Man (Across the Spider-Verse film, Spider-Gwen comic, Marvel's Spider-Man 2 game). Not Minecraft: it would start a media unit on a computing footing (Nick). The hinge is "you watch a YouTuber play it" (A), not a TV-remote quiz nobody uses.
+- 2026-12-04: L1 Recap & Recall draws on media students use every day (Spotify cover, a filter, a .jpg, a single), not Y8 Premiere or pixels, which they would struggle with; no Ctrl + S question, since they work in Google Docs (Nick).
+- 2026-12-04: Deck headings are Montserrat (Trebuchet MS looked dated); body stays Lato (Nick). The SOUR questions offer words to choose from ("moody, dreamy or sad") so students new to media aren't stuck.
+- 2026-12-04: Software step cards get "▶ Watch it" walkthroughs: a drawn Photoshop window where a cursor does each step group, built in the page (Nick: short GIF-like clips help alongside the live demo). Trial in L1; if it works, do the same for Premiere in L2–L3.

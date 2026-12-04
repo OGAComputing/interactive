@@ -124,3 +124,23 @@ test('Task 5: the step card is there, and the fix-it answers go green', async ({
   await page.locator('#check-4').click();
   await expect(page.locator('#panel-4 .q.is-correct')).toHaveCount(Object.keys(CHOICES.fixit).length);
 });
+
+test('Task 5: "Watch it" plays each step group under its heading, steps through, and closes', async ({ page }) => {
+  await page.goto(URL);
+  await unlock(page, 4);
+  await expect(page.locator('#panel-4 .watch')).toHaveCount(6);
+  const blend = page.locator('#panel-4 .watch[data-clip="blend"]');
+  await blend.click();
+  const player = page.locator('#panel-4 li.anim');
+  await expect(player).toHaveCount(1);
+  await expect(page.locator('#panel-4 li.sg:has([data-clip="blend"]) + li.anim')).toHaveCount(1);   // right under its heading
+  await expect(player.locator('.doc img.masked')).toHaveCount(1);                                   // starts from the cut-out
+  await player.locator('[data-do="play"]').click();   // reduced motion (the test default): it waits for Play
+  await expect(player.locator('.ps-cap p')).toContainText('Step 6', { timeout: 5000 });
+  await player.locator('[data-do="play"]').click();   // pause
+  for (let i = 0; i < 12; i++) await player.locator('[data-do="next"]').click();
+  await expect(player.locator('.ps-cap p')).toContainText('double exposure');
+  await expect(page.locator('#panel-4 .steps li.now')).toContainText('Create Clipping Mask');
+  await blend.click();
+  await expect(player).toHaveCount(0);
+});

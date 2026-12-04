@@ -18,16 +18,17 @@ const K = createDeck({ lesson: 1, title: 'Lesson 1: What Is Creative Media?', se
   'Timings: recap 4 min, sectors to the brief 9, Part 1 tasks 10, cover and demo 8, Part 2 tasks 26, sharing and exit 3.',
 ] });
 
-// ── Recap & Recall: every answer is used today ──
+// ── Recap & Recall: the first lesson of a new subject, so it recalls what students already do with media on their
+// phones, not school work (Nick, 2026-12-04: the Year 8 Premiere and pixel questions were too hard). Every answer is used today.
 const RECALL = [
-  { tag: 'Premiere, Year 8', q: 'In Premiere you line up your clips, left to right, along the bottom. What is that strip called?', options: ['Toolbar', 'Timeline', 'Taskbar', 'Desktop'], a: 1 },
-  { tag: 'Images', q: 'Zoom right into a photo and you see tiny coloured squares. What is one of them called?', options: ['A pixel', 'A byte', 'A frame', 'An icon'], a: 0 },
+  { tag: 'Music apps', q: 'On Spotify, every new song has a square picture beside it. What is that picture called?', options: ['The banner', 'The cover', 'The icon', 'The logo'], a: 1 },
+  { tag: 'Your phone', q: 'On Snapchat or TikTok, what changes all the colours of your photo in one tap?', options: ['A sticker', 'A caption', 'A filter', 'A hashtag'], a: 2 },
   { tag: 'Files', q: 'Which of these files is a picture?', options: ['song.mp3', 'film.mp4', 'essay.docx', 'dog.jpg'], a: 3 },
-  { tag: 'Shortcuts, Year 7', q: 'You have worked for ten minutes. Which keys keep your work safe?', options: ['Ctrl + C', 'Ctrl + Z', 'Ctrl + S', 'Ctrl + P'], a: 2 },
+  { tag: 'Music', q: 'An artist puts out one new song on its own, before the album. What is it called?', options: ['A single', 'A remix', 'A playlist', 'A podcast'], a: 0 },
 ];
 K.recall({ questions: RECALL,
-  notes: 'Pixels set the canvas size today, a JPG is what they hand in, and Ctrl + S saves their cover. Every question can be guessed, so everyone writes four letters.' });
-K.recall({ questions: RECALL, answers: true, notes: 'Tick or fix. Ask: why does Ctrl + S matter most when the software is new?' });
+  notes: 'Nothing to recall from earlier lessons yet, so these come from media students use every day. Every answer is used today: they make a cover for their artist\'s first single, a Color Lookup works like a filter, and a JPG is what they hand in. Everyone writes four letters.' });
+K.recall({ questions: RECALL, answers: true, notes: 'Tick or fix. Ask: what does a filter change? (The colours, and so the mood.) Today you will do the same in Photoshop, on the cover for your artist\'s first single.' });
 
 K.cover({ line: 'What Is Creative Media?', standfirst: 'By the end of today you will have made a single cover like this one.',
   img: 'ex_mood1.jpg', alt: 'A single cover: a rapper with a city at night showing inside his jacket, under the word KAIRO', credit: `Kairo: ${AI}`,
@@ -37,17 +38,26 @@ K.questions({ topic: 'How do media teams get people to notice something new?', l
   notes: 'The topic question runs through the whole unit: students launch a new music artist. Today\'s question comes back in the exit ticket.' });
 
 // ── Part 1: sectors, jobs, the course, the artist ──
-const sSector = K.columns({ title: 'Media has three sectors', lead: 'A sector is part of an industry. To find it, ask: what do you do with the product?',
-  cols: [{ head: 'Audio / moving image', points: ['You watch it or listen to it.', 'A podcast, a cartoon'] },
-    { head: 'Print', points: ['You look at it on paper.', 'A leaflet, a book cover'] },
-    { head: 'Interactive', points: ['You make choices and it reacts.', 'A quiz app, a website'] }],
-  notes: 'One click per sector. Ask for one more example of each before moving on. Keep off the products on the hub page: students sort those themselves.' });
+// One story in all three sectors (Nick, 2026-12-04: real examples; Spider-Man, not Minecraft, which felt like a
+// computing lesson). None of these is in the hub page's sort, which students do themselves.
+const sSector = K.columns({ title: 'Media has three sectors', lead: 'A sector is part of an industry. Ask: what do you do with it?',
+  cols: [{ head: 'Audio / moving image', img: 'spiderverse_film.jpg', alt: 'A still from Spider-Man: Across the Spider-Verse: Miles and Gwen in front of a pink sky full of Spider-People',
+    points: ['Across the Spider-Verse, a film', 'You watch or listen to it.'] },
+  { head: 'Print', img: 'spider_gwen_comic.jpg', alt: 'The cover of the comic Spider-Gwen issue 1: Gwen in a white suit against a pink city',
+    points: ['Spider-Gwen, a comic', 'You read it on paper.'] },
+  { head: 'Interactive', img: 'spiderman2_game.jpg', alt: "Marvel's Spider-Man 2, the PlayStation game: Spider-Man above New York",
+    points: ['Spider-Man 2, a game', 'You make choices; it reacts.'] }],
+  credit: 'Sony Pictures Animation (film, TMDB)  ·  Marvel Comics (comic)  ·  Insomniac Games / PlayStation (game)',
+  notes: `One click per sector. Say: Spider-Man is in all three. Before the first click ask: who has seen a Spider-Verse film, read a comic, played a Spider-Man game? Hands up for each.
+The Spider-Verse films look like moving comic books: artists drew over every frame. Gwen in the film started in this comic.
+Same character, three products, three sectors: the sector depends on what the audience does, not the name on it.
+Ask for one more example of each before moving on (a podcast, a magazine, an app). Keep off the products on the hub page: students sort those themselves.` });
 K.isys(sSector, { term: 'Sector', fact: 'part of an industry', check: 'What do we call part of an industry?', reverse: 'What is a sector?',
   say: 'A sector is part of an industry. Media has three.' });
 
-K.hinge({ title: 'Which sector?', question: 'You answer a quiz on your TV with the remote, and it tells you your score.',
-  options: ['Audio / moving image', 'Print', 'Interactive'], answer: 'C',
-  notes: 'Whiteboards: one letter. Answer C: you make choices and it reacts. Anyone who says A is going by the TV, not by what the audience does. Ask: what if you only watched someone else play? (Then it is A.)' });
+K.hinge({ title: 'Which sector?', question: 'You watch a YouTuber play Spider-Man 2. You don\'t touch the game. Which sector is the video?',
+  options: ['Audio / moving image', 'Print', 'Interactive'], answer: 'A',
+  notes: 'Whiteboards: one letter. Answer A: you only watch it. Anyone who says C is going by the game, not by what they do. Ask: what if you pick up the controller and play? (Then it is C.) And the Spider-Verse poster at the bus stop? (B: print.)' });
 
 K.columns({ title: 'Somebody is paid to make it', lead: 'Each sector needs different people.',
   cols: [{ head: 'Audio / moving image', points: ['Video editor: cuts the film', 'Animator: makes characters move', 'Sound engineer: looks after the sound'] },
@@ -78,8 +88,12 @@ K.task({ title: 'Part 1: sort, match, create', mins: 10,
 K.look({ title: 'What does this cover make you feel?', img: 'deck_sour.jpg',
   alt: 'SOUR album cover: Olivia Rodrigo, arms folded, with stickers on her face and tongue, on a plain purple background',
   credit: 'Olivia Rodrigo, SOUR (2021), Geffen Records',
-  points: [['One person', 'What does her face tell you?'], ['One colour', 'Why plain purple?'], ['One word', 'Can you find the title?']],
-  notes: 'The model cover. One click per question; pairs talk for 20 seconds each. The title is in stickers on her tongue. Take away: one person, one colour, one word, one clear mood. Show the cover only: the album has an Explicit label, so don\'t play it.' });
+  points: [['One person', 'Is she happy, bored or fed up?'], ['One colour', 'Purple can feel moody, dreamy or sad. Which fits?'], ['One word', 'The title is hidden. Can you find it?']],
+  notes: `The model cover. One click per question; pairs talk for 20 seconds each. Each question offers words, so nobody is stuck for one.
+1. Fed up, sulky, a bit "whatever": arms folded, no smile.
+2. Moody (or sad): purple feels moody and a bit bruised, like her face. Then ask: why PLAIN? Nothing else to look at, so your eyes go straight to her. Colours carry moods: red = angry or love, blue = sad or calm, yellow = happy, black = serious. They'll pick their own colour for their cover.
+3. The title is in stickers on her tongue.
+Take away: one person, one colour, one word, one clear mood. Show the cover only: the album has an Explicit label, so don't play it.` });
 
 K.pictures({ title: 'One photo + one texture = a cover', lead: 'This look is a double exposure: two photos in one.',
   pics: [{ img: 'ex_photo.jpg', alt: 'A rapper in a green jacket on an orange background', cap: 'A photo' },

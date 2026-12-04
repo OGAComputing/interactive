@@ -1,7 +1,9 @@
 // Y9 Creative Media taster: the "Tour Ticket" slide kit. Blush background, plum ink, hot pink and coral, rounded tickets
 // with a perforated stub, and an equaliser along the bottom edge. Its own look: not Station Zero (Y9 Python), not the Y10
 // Front Page, not Y8's blue. Follows ppt-guidelines.md §9 (slide order, pillar icons, ≥ 18 pt, 4.5:1) and §10 (ISYS).
-// Trebuchet MS and Lato are both on this PC and in Google Slides, so the deck looks the same in either.
+// Montserrat (headings: the geometric sans of gig posters and streaming apps, wide and open, not narrow) and Lato (body)
+// are Google fonts, so Slides shows them as built (Nick, 2026-12-04: Trebuchet MS looked dated). On this PC Montserrat
+// is installed for the current user only, like Y10's install_fonts.ps1, so renders show the real font.
 //
 //   const K = require('./cm_kit.cjs').createDeck({ lesson: 1, title: 'Lesson 1: What Is Creative Media?', setup: [...] });
 //   K.recall({ … }); K.cover({ … }); …; K.write('L1_….pptx');      // one recipe per slide; build_L1.cjs uses them all
@@ -16,7 +18,7 @@ const pptxgen = require(path.join(root, 'pptxgenjs'));
 
 const P = { bg: 'FCEEF3', card: 'FFF9FB', ink: '2B1036', muted: '5E4568', pink: 'F472B6', pinkText: 'A3125F', coral: 'FF9B6A',
   line: 'B0709A', ok: '166534', dark: '2B1036', onDark: 'FFF1F7', pinkLt: 'FBCFE8' };
-const HEAD = 'Trebuchet MS', BODY = 'Lato';
+const HEAD = 'Montserrat', BODY = 'Lato';
 const W = 13.333, M = 0.6, CW = W - 2 * M;
 const ICON = { clarity: ['ClarityOfLearningIntentions', 'Clarity of learning intentions'], info: ['NewInformation', 'New information'],
   practice: ['DeliberatePractice', 'Deliberate practice'], recall: ['RecapAndRecall', 'Recap and recall'], feedback: ['Feedback', 'Feedback'] };
@@ -123,19 +125,23 @@ function createDeck({ lesson, title, setup = [], author = 'Nicholas Houlton' }) 
     text(s, lq, { x: b.x + 0.1, y: b.y + 0.75, w: b.w - 0.2, h: 2.1, fontFace: HEAD, fontSize: 36, bold: true, valign: 'middle' });
     return done(s, 'clarity', notes);
   }
-  // 2–3 columns: [{ head, points: [text, …] }], one column per click. foot = a dark band on the last click.
-  function columns({ title: t, lead, cols, foot: f, pillar = 'info', reveal = true, notes }) {
+  // 2–3 columns: [{ head, points: [text, …], img?, alt? }], one column per click. foot = a dark band on the last click.
+  // A column with img shows the picture (whole, never cropped) under its heading; credit = one small line under the cards.
+  function columns({ title: t, lead, cols, foot: f, credit, pillar = 'info', reveal = true, notes }) {
     const s = slide('CM', 'Content', t);
-    text(s, lead, { x: M, y: 1.45, w: 11, h: 0.75, fontSize: 22, valign: 'middle' });
-    const gap = 0.3, w = (CW - gap * (cols.length - 1)) / cols.length, y = 2.4, h = f ? 3.35 : 4.2;
+    const pics = cols.some((c) => c.img), ih = pics ? 1.6 : 0;
+    text(s, lead, { x: M, y: 1.45, w: pics ? CW : 11, h: pics ? 0.55 : 0.75, fontSize: 22, valign: 'middle' });
+    const gap = 0.3, w = (CW - gap * (cols.length - 1)) / cols.length, y = pics ? 2.15 : 2.4, h = f ? 3.35 : credit ? 6.42 - y : 4.2;
     cols.forEach((c, i) => {
       const x = M + i * (w + gap), n = reveal ? i + 1 : 0;
       card(s, { x, y, w, h, n });
       card(s, { x, y, w, h: 0.95, fill: tone(i), line: tone(i), n });
       text(s, c.head, { x: x + 0.25, y, w: w - 0.5, h: 0.95, fontFace: HEAD, fontSize: 24, bold: true, valign: 'middle', ...at(n) });
-      text(s, c.points.map((p, k) => ({ text: p, options: { breakLine: k < c.points.length - 1, paraSpaceAfter: 12 } })),
-        { x: x + 0.25, y: y + 1.15, w: w - 0.5, h: h - 1.25, fontSize: f ? 20 : 22, ...at(n) });
+      if (c.img) pic(s, c.img, c.alt, { x: x + 0.2, y: y + 1.1, w: w - 0.4, h: ih }, n);
+      text(s, c.points.map((p, k) => ({ text: p, options: { breakLine: k < c.points.length - 1, paraSpaceAfter: pics ? 6 : 12, bold: pics && !k } })),
+        { x: x + 0.25, y: y + 1.15 + (ih && ih + 0.15), w: w - 0.5, h: h - 1.25 - (ih && ih + 0.15), fontSize: f || pics ? 20 : 22, ...at(n) });
     });
+    if (credit) text(s, credit, { x: M, y: y + h + 0.08, w: CW, h: 0.32, fontSize: 16, color: P.muted, align: 'center', valign: 'middle' });
     if (f) {
       const n = reveal ? cols.length + 1 : 0;
       card(s, { x: M, y: 5.95, w: CW, h: 0.85, fill: P.dark, line: P.dark, n });
