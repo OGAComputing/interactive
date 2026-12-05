@@ -1,9 +1,9 @@
 import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  TASKS, TASK_COUNT, SORTS, CHOICES, WRITING, REVEALS, HOTSPOTS, PRODUCTS, SECTORS, SNAP, JOBS, ARTISTS, GENRES, MOOD_BANK,
-  ARTIST_KEY, markSort, markChoices, markWriting, markReveal, markHotspot, allCorrect, calcScore, coreDone, sortBlocker,
-  tooManyWrong, hotspotDataProblems, zoneAt, GLOSSARY, glossaryDef, UNLOCK, unlockedBy, partOf, seededRandom,
+  TASKS, TASK_COUNT, SORTS, CHOICES, WRITING, REVEALS, PRODUCTS, SECTORS, SNAP, JOBS, ARTISTS, GENRES, MOOD_BANK,
+  ARTIST_KEY, markSort, markChoices, markWriting, markReveal, allCorrect, calcScore, coreDone, sortBlocker,
+  tooManyWrong, GLOSSARY, glossaryDef, UNLOCK, unlockedBy, partOf, seededRandom,
   suggestArtist, cleanMoods, artistProblem, artistAnswers,
 } from './checkers.js';
 
@@ -20,8 +20,8 @@ describe('page identity and tabs', () => {
     expect(html).toContain('title:  What Is Creative Media?');
     expect(html).toContain("const ACTIVITY_TITLE = 'What Is Creative Media?';");
     expect(html).toContain("const STORAGE_KEY    = 'y9cm_l1_what_is_creative_media';");
-    expect(html).toMatch(/class="tab support active" data-idx="6"/);
-    expect(html).toMatch(/class="panel active" id="panel-6"/);
+    expect(html).toMatch(/class="tab support active" data-idx="5"/);
+    expect(html).toMatch(/class="panel active" id="panel-5"/);
     for (let i = 0; i < TASK_COUNT; i++) {
       expect(html, `tab ${i}`).toContain(`data-idx="${i}"`);
       expect(html, `panel ${i}`).toContain(`id="panel-${i}"`);
@@ -38,7 +38,7 @@ describe('page identity and tabs', () => {
   test('every image is inlined, or still waiting on the pending list', () => {
     const used = new Set([
       ...PRODUCTS.map(p => p.img), ...Object.values(CHOICES).flatMap(Object.values).filter(c => c.img).map(c => c.img),
-      ...HOTSPOTS.ps.pics.map(p => p.img), ...ARTISTS.map(a => 'art_' + a.id),
+      ...ARTISTS.map(a => 'art_' + a.id),
     ]);
     for (const k of used) {
       if (PENDING_IMAGES.has(k)) continue;
@@ -47,25 +47,23 @@ describe('page identity and tabs', () => {
     for (const k of PENDING_IMAGES) expect(used.has(k), `${k} is pending but not used`).toBe(true);
     expect(html.length).toBeLessThan(1_000_000);
   });
-
-  test('the Photoshop drawing is inlined (it needs no approval: it was drawn for the lesson)', () => {
-    expect(PENDING_IMAGES.has('pswindow')).toBe(false);
-    expect(html).toMatch(/'pswindow': 'data:image\/svg\+xml;base64,/);
-  });
 });
 
 describe('parts', () => {
-  test('Part 2 opens with its word (any case), the teacher word opens everything, and both parts have a challenge', () => {
-    expect(unlockedBy('ENCORE')).toBe(2);
-    expect(unlockedBy(' encore ')).toBe(2);
-    expect(unlockedBy('outwood')).toBe(2);
+  test('each part opens with its word (any case), the teacher word opens everything, and the artist is a part of its own', () => {
+    expect(UNLOCK).toEqual({ 2: 'signed', 3: 'encore' });
+    expect(unlockedBy('SIGNED')).toBe(2);
+    expect(unlockedBy('ENCORE')).toBe(3);
+    expect(unlockedBy(' encore ')).toBe(3);
+    expect(unlockedBy('outwood')).toBe(3);
     expect(unlockedBy('photoshop')).toBe(0);
-    const inPart = p => TASKS.map((t, i) => i).filter(i => partOf(i) === p);
-    expect(inPart(1).some(i => TASKS[i].level === 'challenge')).toBe(true);
-    expect(inPart(2).some(i => TASKS[i].level === 'challenge')).toBe(true);
-    // Photoshop is demonstrated before Part 2, so no Photoshop task is in Part 1.
-    for (const i of inPart(1)) expect(['ps', 'fixit', 'moods', 'third']).not.toContain(TASKS[i].key);
-    expect(UNLOCK[2]).toBe('encore');
+    const inPart = p => TASKS.map((t, i) => i).filter(i => partOf(i) === p).map(i => TASKS[i].key);
+    // Part 1 ends with a ★ challenge, which every later lock box links to while students wait.
+    expect(inPart(1)).toContain('tricky');
+    expect(inPart(2)).toEqual(['artist']);
+    expect(inPart(3).some(k => TASKS.find(t => t.key === k).level === 'challenge')).toBe(true);
+    // Photoshop is demonstrated before Part 3, so no Photoshop task is earlier.
+    for (const k of [...inPart(1), ...inPart(2)]) expect(['fixit', 'moods', 'third']).not.toContain(k);
   });
 });
 
@@ -119,6 +117,11 @@ describe('Task 2: who made it?', () => {
       expect(PRODUCTS.some(p => p.img === r.img), r.id).toBe(true);
       expect(r.note, r.id).toBeTruthy();
     }
+  });
+
+  test('clues come on a timer, faster than the 10 s a wrong guess costs', () => {
+    expect(game.auto).toBeGreaterThan(0);
+    expect(game.auto).toBeLessThan(10);
   });
 
   test('no clue names the job it describes', () => {
@@ -189,45 +192,7 @@ describe('Task 3: the artist', () => {
     expect(suggestArtist(seededRandom('abc|artist'), 3)).toEqual(suggestArtist(seededRandom('abc|artist'), 13));
   });
 });
-
-describe('Task 4: find it in Photoshop', () => {
-  const pic = HOTSPOTS.ps.pics[0];
-
-  test('the zones fit the picture and every find has a right zone', () => {
-    expect(hotspotDataProblems(HOTSPOTS.ps)).toEqual([]);
-    expect(pic.finds.length).toBeGreaterThanOrEqual(3);
-  });
-
-  test('a click in the middle of every zone lands in that zone', () => {
-    for (const [id, z] of Object.entries(pic.zones)) {
-      const [x, y, w, h] = z.box;
-      expect(zoneAt(pic, x + w / 2, y + h / 2), id).toBe(id);
-    }
-  });
-
-  test('the Layer menu counts for the mask and the adjustment layer (it has both), never for Type or Export', () => {
-    const ok = id => pic.finds.find(f => f.id === id).ok;
-    expect(ok('p_mask')).toContain('layer');
-    expect(ok('p_adjust')).toContain('layer');
-    expect(ok('p_type')).toEqual(['type']);
-    expect(ok('p_export')).toEqual(['file']);
-  });
-
-  test('pins in the right zones pass; a pin on the canvas fails', () => {
-    const right = Object.fromEntries(pic.finds.map(f => [f.id, f.ok[0]]));
-    expect(allCorrect(markHotspot('ps', right))).toBe(true);
-    expect(markHotspot('ps', { ...right, p_blend: 'canvas' }).p_blend).toBe(false);
-  });
-
-  test('the drawing has the zones where checkers.js says (the SVG source is 1200 × 750)', () => {
-    const svg = readFileSync(new URL('../../../_presentations/Y9_Creative_Media/photoshop_window.svg', import.meta.url), 'utf8');
-    expect(svg).toContain('viewBox="0 0 1200 750"');
-    expect(svg).toMatch(/<text x="280" y="20">Select<\/text>/);
-    expect(svg).toMatch(/<text x="46" y="20">File<\/text>/);
-  });
-});
-
-describe('Task 5 and the tricky cases: questions', () => {
+describe('Task 4 and the tricky cases: questions', () => {
   const all = Object.values(CHOICES).flatMap(Object.values);
 
   test('every answer is one of its options, and right answers pass', () => {
@@ -269,7 +234,7 @@ describe('scoring', () => {
     expect(coreDone(done)).toBe(true);
     expect(calcScore(done, first)).toBe(100);
     expect(calcScore(done, TASKS.map(() => false))).toBe(80);
-    expect(core).toHaveLength(6);
+    expect(core).toHaveLength(5);
   });
 });
 

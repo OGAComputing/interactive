@@ -1269,8 +1269,8 @@ color:  teal
     background-image: linear-gradient(#d3dbe3 0.7rem, transparent 0.7rem, transparent 1.7rem);
   }
 
-  /* The header switch (theme-toggle.js puts it in .sz-header-right, where the Station map
-     button used to be). The header stays a dark console in both modes, so the switch is a
+  /* The header switch (theme-toggle.js puts it in .sz-title-row; it replaced the Station map
+     button). The header stays a dark console in both modes, so the switch is a
      console key: phosphor on black when off, lit up like Continue when on. These selectors
      out-rank theme-toggle.js's own button styles. */
   html[data-theme] .site-header .theme-toggle {
@@ -1284,6 +1284,13 @@ color:  teal
   html[data-theme="light"] .site-header .theme-toggle { background: var(--crt); color: #021006; border-color: var(--crt); text-shadow: none; }
   html[data-theme="light"] .site-header .theme-toggle:hover { background: #8dffb0; border-color: #8dffb0; }
   html[data-theme="light"] .site-header .theme-toggle svg { filter: none; }
+  /* It sits on the title line, beside "Station Zero", where there is room to spare. In the right-hand group it took
+     180 px from the chapter line, which wrapped and made the header taller at school-PC widths (Nick, 2026-12-05). */
+  .sz-title-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  html[data-theme] .site-header .theme-toggle { min-height: 0; height: 28px; margin-block: -4px; padding: 0 0.6rem; font-size: 0.7rem; }
+  @media (max-width: 1365px) {   /* narrower still: the icon and track only; the words stay for screen readers */
+    html[data-theme] .site-header .theme-toggle .theme-toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
 
 </style>
 </head>
@@ -1313,11 +1320,11 @@ color:  teal
   </div>
 
   <div class="header-text">
-    <h1>Station Zero</h1>
+    <div class="sz-title-row" data-theme-toggle-slot><h1>Station Zero</h1></div>
     <p id="szChapterLine">Chapter · Python Programming · Year 9</p>
   </div>
 
-  <div class="sz-header-right" data-theme-toggle-slot>
+  <div class="sz-header-right">
     <div class="sz-objective" id="szObjective"><b>Objective:</b> —</div>
     <!-- Crew readout: filled in by the story script (STORY.crew); hover/click opens the manifest -->
     <div class="crew" id="szCrew" hidden>

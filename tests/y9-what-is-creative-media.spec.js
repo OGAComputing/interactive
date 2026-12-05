@@ -1,28 +1,35 @@
 import { test, expect } from '@playwright/test';
-import { PRODUCTS, REVEALS, CHOICES, HOTSPOTS, UNLOCK, ARTIST_KEY } from '../Y9/Creative_Media/L1_What_Is_Creative_Media/checkers.js';
+import { PRODUCTS, REVEALS, CHOICES, UNLOCK, ARTIST_KEY } from '../Y9/Creative_Media/L1_What_Is_Creative_Media/checkers.js';
 
 const URL = '/Y9/Creative_Media/L1_What_Is_Creative_Media/1_What_Is_Creative_Media.html';
 const bin = Object.fromEntries(PRODUCTS.map(p => [p.id, p.bin]));
 
-async function unlock(page, idx) {
+async function unlock(page, idx, word = UNLOCK[3]) {
   await page.locator(`.tab[data-idx="${idx}"]`).click();
-  await page.locator(`#panel-${idx} .unlock-word`).fill(UNLOCK[2]);
+  await page.locator(`#panel-${idx} .unlock-word`).fill(word);
   await page.locator(`#panel-${idx} .unlock-form button`).click();
   await expect(page.locator(`#panel-${idx} .lockbox`)).toHaveCount(0);
 }
 
-test('opens on the warm-up with the sectors defined, the Y9 theme and the Creative Media accent; Part 2 opens with its word', async ({ page }) => {
+test('opens on the warm-up with the sectors defined, the Y9 theme and the Creative Media accent; Parts 2 and 3 open with their words', async ({ page }) => {
   await page.goto(URL);
-  await expect(page.locator('#panel-6')).toBeVisible();
-  await expect(page.locator('#panel-6 .key div')).toHaveCount(3);
+  await expect(page.locator('#panel-5')).toBeVisible();
+  await expect(page.locator('#panel-5 .key div')).toHaveCount(3);
   await expect(page.locator('body')).toHaveAttribute('data-year', '9');
   await expect(page.locator('body')).toHaveAttribute('data-topic', 'Creative_Media');
   expect(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--accent').trim().toLowerCase())).toBe('#f472b6');
-  for (const i of [3, 4, 5, 8]) await expect(page.locator(`.tab[data-idx="${i}"]`)).toHaveClass(/locked/);
-  await page.locator('.tab[data-idx="3"]').click();
-  await expect(page.locator('#panel-3 .lockbox [data-goto="7"]')).toBeVisible();   // wait on the Part 1 ★
+  for (const i of [2, 3, 4, 7]) await expect(page.locator(`.tab[data-idx="${i}"]`)).toHaveClass(/locked/);
+  await page.locator('.tab[data-idx="2"]').click();
+  await expect(page.locator('#panel-2 .lockbox [data-goto="6"]')).toBeVisible();   // wait on the Part 1 ★
+  await unlock(page, 2, UNLOCK[2]);                                                   // the artist part on its own
+  for (const i of [3, 4, 7]) await expect(page.locator(`.tab[data-idx="${i}"]`)).toHaveClass(/locked/);
   await unlock(page, 3);
   await expect(page.locator('.tab.locked')).toHaveCount(0);
+  // Light mode, as in Station Zero: the switch sits in the masthead and is remembered.
+  await page.locator('.masthead .theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
 test('Task 1: the 16 cards are dealt one at a time; a right sort goes gold', async ({ page }) => {
@@ -41,17 +48,24 @@ test('Task 1: the 16 cards are dealt one at a time; a right sort goes gold', asy
   await expect(page.locator('.tab[data-idx="0"]')).toHaveClass(/gold/);
 });
 
-test('Task 2: a wrong guess shows the next clue and starts the cooldown; right guesses solve every round', async ({ page }) => {
+test('Task 2: the next clue comes on a timer; a wrong guess starts the cooldown but shows no extra clue; right guesses solve every round', async ({ page }) => {
   await page.goto(URL);
   await page.locator('.tab[data-idx="1"]').click();
   const box = page.locator('#panel-1 .reveal-game');
-  // First round: guess wrong once.
+  // The picture sits in a fixed frame beside the clues; clicking it shows it bigger.
+  await box.locator('.round .frame').click();
+  await expect(page.locator('#zoom-dlg img')).toBeVisible();
+  await page.locator('#zoom-dlg .close').click();
+  // First round: one clue and the countdown to the next.
+  await expect(box.locator('.clues li')).toHaveCount(1);
+  await expect(box.locator('.clue-next')).toHaveText(/Clue 2 in \d s/);
+  // Guess wrong once.
   const firstId = await box.locator('.round').getAttribute('data-qw');
   const first = REVEALS.jobs.rounds.find(r => r.id === firstId);
   const wrong = REVEALS.jobs.opts.find(o => o[0] !== first.a)[0];
   await box.locator(`.guess[data-guess="${wrong}"]`).click();
-  await expect(box.locator('.clues li')).toHaveCount(2);
   await expect(page.locator('#feedback-1')).toHaveClass(/wrong/);
+  await expect(box.locator('.clues li')).toHaveCount(1);
   await expect(box.locator(`.guess[data-guess="${first.a}"]`)).toBeDisabled();
   // Skip the cooldown (it survives a reload, so clear it in storage), then solve every round.
   await page.evaluate(() => {
@@ -70,7 +84,8 @@ test('Task 2: a wrong guess shows the next clue and starts the cooldown; right g
 
 test('Task 3: an unfinished artist says what is missing; "Can\'t decide?" fills it; it is saved for the whole unit', async ({ page }) => {
   await page.goto(URL);
-  await page.locator('.tab[data-idx="2"]').click();
+  await unlock(page, 2, UNLOCK[2]);
+  await expect(page.locator('#panel-2 .ai-note')).toHaveCount(1);   // the AI notice once, above the photos
   await page.locator('#art-name').fill('Midnight Static');
   await page.locator('#check-2').click();
   await expect(page.locator('#feedback-2')).toHaveText(/genre/);
@@ -87,12 +102,12 @@ test('Task 3: an unfinished artist says what is missing; "Can\'t decide?" fills 
   const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), ARTIST_KEY);
   expect(saved).toMatchObject({ v: 1, name: 'Midnight Static', genre: 'rock', moods: ['dark', 'wild', 'retro'], photo: 'statichearts' });
 
-  // "Can't decide?" swaps in a bank artist, and Task 5 names that artist's photo.
+  // "Can't decide?" swaps in a bank artist, and Task 4 names that artist's photo.
   await page.locator('#art-suggest').click();
   const picked = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), ARTIST_KEY);
   expect(picked.from).toBe(picked.photo);
   await expect(page.locator('.preview-art b')).toHaveText(picked.name);
-  await unlock(page, 4);
+  await unlock(page, 3);
   await expect(page.locator('#assets')).toContainText(`AI_`);
   await expect(page.locator('#assets')).toContainText(picked.name);
 
@@ -102,45 +117,31 @@ test('Task 3: an unfinished artist says what is missing; "Can\'t decide?" fills 
   await expect(page.locator('#art-name')).toHaveValue(picked.name);
 });
 
-test('Task 4: pins placed on the right parts of the Photoshop drawing go gold', async ({ page }) => {
+test('Task 4: the step card is there, and the fix-it answers go green', async ({ page }) => {
   await page.goto(URL);
   await unlock(page, 3);
-  const pic = HOTSPOTS.ps.pics[0], stage = page.locator('#panel-3 .hs-stage');
-  await expect(stage.locator('img[src^="data:image/svg+xml"]')).toBeVisible();
-  for (const f of pic.finds) {
-    await page.locator(`#panel-3 .hs-find[data-find="${f.id}"]`).click();
-    const [x, y, w, h] = pic.zones[f.ok[0]].box, b = await stage.boundingBox();
-    await stage.click({ position: { x: b.width * (x + w / 2) / 100, y: b.height * (y + h / 2) / 100 } });
-  }
-  await page.locator('#check-3').click();
-  await expect(page.locator('#feedback-3')).toHaveText(/first time/);
-});
-
-test('Task 5: the step card is there, and the fix-it answers go green', async ({ page }) => {
-  await page.goto(URL);
-  await unlock(page, 4);
-  await expect(page.locator('#panel-4 .steps li.sg')).toHaveCount(7);
+  await expect(page.locator('#panel-3 .steps li.sg')).toHaveCount(7);
   for (const [id, c] of Object.entries(CHOICES.fixit)) await page.locator(`input[name="${id}"][value="${c.a}"]`).check();
-  await page.locator('#check-4').click();
-  await expect(page.locator('#panel-4 .q.is-correct')).toHaveCount(Object.keys(CHOICES.fixit).length);
+  await page.locator('#check-3').click();
+  await expect(page.locator('#panel-3 .q.is-correct')).toHaveCount(Object.keys(CHOICES.fixit).length);
 });
 
-test('Task 5: "Watch it" plays each step group under its heading, steps through, and closes', async ({ page }) => {
+test('Task 4: "Watch it" plays each step group under its heading, steps through, and closes', async ({ page }) => {
   await page.goto(URL);
-  await unlock(page, 4);
-  await expect(page.locator('#panel-4 .watch')).toHaveCount(6);
-  const blend = page.locator('#panel-4 .watch[data-clip="blend"]');
+  await unlock(page, 3);
+  await expect(page.locator('#panel-3 .watch')).toHaveCount(6);
+  const blend = page.locator('#panel-3 .watch[data-clip="blend"]');
   await blend.click();
-  const player = page.locator('#panel-4 li.anim');
+  const player = page.locator('#panel-3 li.anim');
   await expect(player).toHaveCount(1);
-  await expect(page.locator('#panel-4 li.sg:has([data-clip="blend"]) + li.anim')).toHaveCount(1);   // right under its heading
+  await expect(page.locator('#panel-3 li.sg:has([data-clip="blend"]) + li.anim')).toHaveCount(1);   // right under its heading
   await expect(player.locator('.doc img.masked')).toHaveCount(1);                                   // starts from the cut-out
   await player.locator('[data-do="play"]').click();   // reduced motion (the test default): it waits for Play
   await expect(player.locator('.ps-cap p')).toContainText('Step 6', { timeout: 5000 });
   await player.locator('[data-do="play"]').click();   // pause
   for (let i = 0; i < 12; i++) await player.locator('[data-do="next"]').click();
   await expect(player.locator('.ps-cap p')).toContainText('double exposure');
-  await expect(page.locator('#panel-4 .steps li.now')).toContainText('Create Clipping Mask');
+  await expect(page.locator('#panel-3 .steps li.now')).toContainText('Create Clipping Mask');
   await blend.click();
   await expect(player).toHaveCount(0);
 });

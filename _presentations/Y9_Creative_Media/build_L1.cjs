@@ -14,8 +14,8 @@ const K = createDeck({ lesson: 1, title: 'Lesson 1: What Is Creative Media?', se
   'Assign "What Is Creative Media?" from the hub, so scores and evidence come back to Classroom.',
   'Check students can open the asset folder: Artists (10 photos) and Textures (city, forest, smoke, neon).',
   'Open Photoshop 2024 before the lesson: the first start is slow. Have Kairo\'s photo and the city texture ready for the demo.',
-  'The unlock word for Part 2 is ENCORE. Show it after the demo, and tell it to anyone who was absent.',
-  'Timings: recap 4 min, sectors to the brief 9, Part 1 tasks 10, cover and demo 8, Part 2 tasks 26, sharing and exit 3.',
+  'Unlock words: SIGNED opens Part 2 (create your artist), after the artist slide; ENCORE opens Part 3 (Photoshop), after the demo. ENCORE opens Part 2 as well, so tell it to anyone who was absent.',
+  'Timings: recap 4 min, sectors and jobs 8, Part 1 tasks 8, the artist 8, cover and demo 8, Part 3 tasks 21, sharing and exit 3.',
 ] });
 
 // ── Recap & Recall: the first lesson of a new subject, so it recalls what students already do with media on their
@@ -37,7 +37,7 @@ K.cover({ line: 'What Is Creative Media?', standfirst: 'By the end of today you 
 K.questions({ topic: 'How do media teams get people to notice something new?', lesson: LESSON,
   notes: 'The topic question runs through the whole unit: students launch a new music artist. Today\'s question comes back in the exit ticket.' });
 
-// ── Part 1: sectors, jobs, the course, the artist ──
+// ── Part 1: sectors, jobs, the course ──
 // One story in all three sectors (Nick, 2026-12-04: real examples; Spider-Man, not Minecraft, which felt like a
 // computing lesson). None of these is in the hub page's sort, which students do themselves.
 const sSector = K.columns({ title: 'Media has three sectors', lead: 'A sector is part of an industry. Ask: what do you do with it?',
@@ -74,17 +74,24 @@ K.columns({ title: 'You could take this in Year 10', lead: 'BTEC Tech Award in C
 
 const ART = [['LUMINA', 'LUMI.NA'], ['VANTA7', 'VANTA7'], ['NovaRae', 'Nova Rae'], ['Kairo', 'Kairo'], ['StaticHearts', 'The Static Hearts'],
   ['PaperSatellites', 'Paper Satellites'], ['Duskwave', 'DUSKWAVE'], ['AmaraSol', 'Amara Sol'], ['TobiAde', 'Tobi Ade'], ['HarbourPine', 'Harbour & Pine']];
+K.task({ title: 'Part 1: sort and match', mins: 8,
+  steps: [['Warm-up', 'New to sectors? Start here.'], ['Task 1', 'Sort 16 products into their sectors.'],
+    ['Task 2', 'Read the clues. Whose job is it?']],
+  extra: '★ Finished? Do Tricky cases while you wait for Part 2.',
+  notes: 'Open the page from the Classroom assignment. A wrong check costs 10 seconds, so reading beats guessing.' });
+
+// ── Part 2: the artist, a part of its own: students spend a long time on it (Nick, 2026-12-05) ──
 K.artists({ title: 'Your job: launch a new artist', lead: 'A record label has signed someone new. You are their media team.', label: `Every one of these: ${AI}`,
   list: ART.map(([f, name]) => ({ img: `deck_${f}.jpg`, name })),
   notes: 'Say it out loud: every photo here is AI-generated, not a real artist. Students make up their own artist (name, genre, three mood words) and borrow the closest photo. "Can\'t decide?" on the page suggests one of these ten.' });
 
-K.task({ title: 'Part 1: sort, match, create', mins: 10,
-  steps: [['Warm-up', 'New to sectors? Start here.'], ['Task 1', 'Sort 16 products into their sectors.'],
-    ['Task 2', 'Read the clues. Whose job is it?'], ['Task 3', 'Create your artist. Three minutes!']],
-  extra: '★ Finished? Do Tricky cases while you wait for Part 2.',
-  notes: 'Open the page from the Classroom assignment. A wrong check costs 10 seconds, so reading beats guessing. With 4 minutes left, send everyone to Task 3, even if Task 2 isn\'t finished: Part 2 uses their artist.' });
+K.task({ title: 'Part 2: create your artist', mins: 8, unlock: 'SIGNED',
+  steps: [['Name', 'Give your artist a name and a genre.'], ['Moods', 'Pick three mood words for their music.'],
+    ['Photo', 'Pick the photo closest to your artist.']],
+  extra: 'Save it! Your artist stays with you all unit.',
+  notes: 'Task 3 on the page. Everyone needs a saved artist before Part 3: their photo is the one they cut out. "Can\'t decide?" suggests one. With 2 minutes left, check every screen has the artist saved. Anyone who finished Task 2 late can go back to it after saving.' });
 
-// ── Part 2: the cover ──
+// ── Part 3: the cover ──
 K.look({ title: 'What does this cover make you feel?', img: 'deck_sour.jpg',
   alt: 'SOUR album cover: Olivia Rodrigo, arms folded, with stickers on her face and tongue, on a plain purple background',
   credit: 'Olivia Rodrigo, SOUR (2021), Geffen Records',
@@ -120,7 +127,7 @@ Set-up: File > New, 2000 x 2000 pixels. File > Save As, Single_Mood1.psd.
 CUT OUT: File > Place Embedded, Kairo's photo, drag the corners until he fills the square, Enter. Select > Subject. Add a layer mask (bottom of the Layers panel).
 BLEND: File > Place Embedded, the city, drag it until it covers him, Enter. Blend mode Normal > Screen. Layer > Create Clipping Mask (Alt + Ctrl + G).
 WORDS AND GRADE: Type tool, his name. New fill or adjustment layer > Color Lookup. Properties > 3DLUT File: try Moonlight, then Crisp_Warm.
-Say the group names aloud as you go: they are the headings on the step card in Task 5.` });
+Say the group names aloud as you go: they are the headings on the step card in Task 4.` });
 
 const sExport = K.columns({ title: 'Save it, then export it', lead: 'Two files, two jobs.',
   cols: [{ head: 'Save: a PSD', points: ['Keeps every layer, so you can change it later.', 'Opens in Photoshop.'] },
@@ -133,8 +140,8 @@ K.hinge({ title: 'Fix the mask', question: 'Your layer mask has hidden your arti
   options: ['Start again: the hand is gone', 'Paint white on the mask', 'Paint black on the mask'], answer: 'B',
   notes: 'Whiteboards: one letter. Answer B: white shows. A thinks a mask deletes; C has black and white the wrong way round. If many say A or C, go back to the layer mask slide before the task.' });
 
-K.task({ title: 'Part 2: make your cover', mins: 26, unlock: 'ENCORE',
-  steps: [['Task 4', 'Find the tools in Photoshop.'], ['Task 5', 'Follow the steps. Make your cover.'], ['Task 6', 'Upload both moods and explain them.']],
+K.task({ title: 'Part 3: make your cover', mins: 21, unlock: 'ENCORE',
+  steps: [['Task 4', 'Follow the steps. Make your cover.'], ['Task 5', 'Upload both moods and explain them.']],
   extra: '★ Finished? Make a third mood.',
   notes: 'Everyone should see their double exposure within 10 minutes of opening Photoshop. If not, stop and show Screen and the clipping mask again. The "Stuck? Fix it" questions under the steps cover the likely problems. Give a 5-minute warning to export.' });
 

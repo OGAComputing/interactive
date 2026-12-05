@@ -19,18 +19,18 @@
 // Optional extra tabs take level: 'support' (a Warm-up for students who need a way in) or
 // 'challenge' (an extension). They don't count towards the score; put them at the END of this
 // list so the core tasks keep indexes 0, 1, 2…, and give their tabs class="tab support|challenge".
-// Part 1 (after the sectors and jobs teaching): sort, reveal, create the artist. Part 2 (after the live Photoshop
-// demo): find it in Photoshop, make the cover, hand in the two moods. Kinds never repeat in two core tabs in a row.
+// Part 1 (after the sectors and jobs teaching): sort, reveal. Part 2 (after the artist slide): create the artist, a part
+// of its own because students spend a long time on it (Nick, 2026-12-05). Part 3 (after the live Photoshop demo): make
+// the cover, hand in the two moods. Kinds never repeat in two core tabs in a row.
 export const TASKS = [
   { key: 'sectors', kind: 'sort' },                                       // 0 · Task 1
   { key: 'jobs', kind: 'reveal' },                                        // 1 · Task 2
-  { key: 'artist', kind: 'write' },                                       // 2 · Task 3 (custom form: PAGE block)
-  { key: 'ps', kind: 'hotspot', part: 2 },                                // 3 · Task 4
-  { key: 'fixit', kind: 'choice', part: 2 },                              // 4 · Task 5 (beside the step card)
-  { key: 'moods', kind: 'write', part: 2 },                               // 5 · Task 6
-  { key: 'snap', kind: 'sort', level: 'support' },                        // 6 · Warm-up
-  { key: 'tricky', kind: 'choice', level: 'challenge' },                  // 7 · ★ Tricky cases (part 1)
-  { key: 'third', kind: 'write', level: 'challenge', part: 2 },           // 8 · ★ Third mood (part 2)
+  { key: 'artist', kind: 'write', part: 2 },                              // 2 · Task 3 (custom form: PAGE block)
+  { key: 'fixit', kind: 'choice', part: 3 },                              // 3 · Task 4 (beside the step card)
+  { key: 'moods', kind: 'write', part: 3 },                               // 4 · Task 5
+  { key: 'snap', kind: 'sort', level: 'support' },                        // 5 · Warm-up
+  { key: 'tricky', kind: 'choice', level: 'challenge' },                  // 6 · ★ Tricky cases (part 1)
+  { key: 'third', kind: 'write', level: 'challenge', part: 3 },           // 7 · ★ Third mood (part 3)
 ];
 export const TASK_COUNT = TASKS.length;
 
@@ -40,7 +40,7 @@ export const TASK_COUNT = TASKS.length;
 // Every part except the last should end with an optional ★ challenge (level: 'challenge'), so students who
 // finish early have work on what has been taught while they wait: the lock box links to it.
 // TEACHER_WORD (or teacher mode in classroom.js) opens every part.
-export const UNLOCK = { 2: 'encore' };
+export const UNLOCK = { 2: 'signed', 3: 'encore' };
 export const TEACHER_WORD = 'outwood';
 export const partOf = i => TASKS[i]?.part || 1;
 // The highest part this word opens (0 if none). Case, spaces and punctuation don't matter.
@@ -58,7 +58,7 @@ export function unlockedBy(word) {
 // Keep the options a similar length: the right answer must not be the longest.
 const SECTOR_OPTS = [['ami', 'Audio / moving image'], ['print', 'Print'], ['int', 'Interactive']];
 export const CHOICES = {
-  // Task 5: one problem per step of the double exposure. Students answer while they work in Photoshop.
+  // Task 4: one problem per step of the double exposure. Students answer while they work in Photoshop.
   fixit: {
     f_mask: { q: 'You clicked Select › Subject and your artist has a dotted line round them. How do you hide the background without deleting it?',
       a: 'mask', opts: [['mask', 'Click Add a layer mask in Layers'], ['del', 'Press Delete to rub the background out'],
@@ -165,7 +165,7 @@ export const WRITING = {
 // One localStorage key for the whole unit (written into the MTP): L2–L4 pages and the PSD checker read the artist's name
 // and genre from it. { v: 1, name, genre, moods: [3 words], photo: ARTISTS id, from: ARTISTS id when suggested }
 export const ARTIST_KEY = 'oga_y9cm_artist';
-export const GENRES = [['pop', 'Pop'], ['hiphop', 'Hip-hop'], ['rock', 'Rock'], ['electronic', 'Electronic']];
+export const GENRES = [['pop', 'Pop'], ['hiphop', 'Hip-hop'], ['rock', 'Rock'], ['electronic', 'Electronic'], ['indie', 'Indie']];
 export const MOOD_BANK = ['bright', 'dark', 'dreamy', 'fierce', 'playful', 'moody', 'calm', 'wild', 'hopeful', 'mysterious',
   'warm', 'cool', 'electric', 'rebellious', 'sad', 'retro'];
 // The ten made-up artists of the AI artist bank (MTP table): the "can't decide" choices, and the photos everyone picks from.
@@ -235,6 +235,7 @@ const round = (id, pid, a, clues, note) => ({ id, a, clues, note, label: product
 export const REVEALS = {
   jobs: {
     showFirst: true,
+    auto: 7,   // a new clue every 7 s (Nick, 2026-12-05), under the 10 s a wrong guess costs, so waiting beats a wild guess
     prompt: 'Whose job is this?',
     opts: JOBS,
     rounds: [
@@ -368,52 +369,7 @@ export const PILOTS = {};
 // catches a find whose answer isn't a zone and a box off the picture. Markup: <div class="hotspot"
 // data-hotspot="t2"></div> with the usual check, reset and feedback. Built for 4.1 (iconography on a poster).
 // Use for: iconography, anchorage, a layout's parts, a camera shot's framing, a game or app screen's parts.
-// Task 4: find your way round Photoshop 2024 before opening it. The picture is a drawing of the window
-// (_presentations/Y9_Creative_Media/photoshop_window.svg, 1200 × 750): every box is its coordinates in percent.
-const px = (x, y, w, h) => [+(x / 12).toFixed(2), +(y / 7.5).toFixed(2), +(w / 12).toFixed(2), +(h / 7.5).toFixed(2)];
-const menu = (x, w, label) => ({ box: px(x, 0, w, 30), label: `The ${label} menu` });
-const tool = (y, label, h = 32) => ({ box: px(0, y, 46, h), label: `The ${label} tool` });
-const button = (x, label, w = 30) => ({ box: px(x, 716, w, 34), label });
-export const HOTSPOTS = {
-  ps: {
-    pics: [{
-      id: 'window', img: 'pswindow', label: 'Photoshop 2024: find these before you open it',
-      alt: 'A drawing of the Photoshop 2024 window: menus along the top, tools down the left, a square cover in the middle, the Layers panel on the right.',
-      credit: 'A drawing of the Photoshop 2024 window, made for this lesson. Your screen will look like this.',
-      zones: {
-        file: menu(40, 42, 'File'), edit: menu(84, 42, 'Edit'), image: menu(128, 50, 'Image'), layer: menu(180, 50, 'Layer'),
-        typemenu: menu(232, 44, 'Type'), select: menu(278, 52, 'Select'), filter: menu(332, 48, 'Filter'),
-        view: menu(410, 44, 'View'), plugins: menu(456, 60, 'Plugins'), window: menu(518, 62, 'Window'), help: menu(582, 40, 'Help'),
-        options: { box: px(0, 30, 860, 36), label: 'The options bar' },
-        move: tool(74, 'Move'), marquee: tool(108, 'Rectangular Marquee'), lasso: tool(144, 'Lasso'), objsel: tool(180, 'Object Selection'),
-        crop: tool(214, 'Crop'), eyedropper: tool(252, 'Eyedropper'), heal: tool(288, 'Spot Healing Brush'), brush: tool(322, 'Brush'),
-        clone: tool(360, 'Clone Stamp'), eraser: tool(398, 'Eraser'), gradient: tool(432, 'Gradient'), dodge: tool(468, 'Dodge'),
-        pen: tool(504, 'Pen'), type: tool(542, 'Type'), path: tool(578, 'Path Selection'), shape: tool(616, 'Rectangle'),
-        hand: tool(660, 'Hand'), zoom: tool(694, 'Zoom'),
-        tab: { box: px(46, 66, 814, 28), label: 'The document tab (the file name)' },
-        canvas: { box: px(232, 140, 460, 460), label: 'The canvas (your cover)' },
-        props: { box: px(862, 66, 338, 236), label: 'The Properties panel' },
-        blend: { box: px(872, 370, 150, 26), label: 'The blend mode menu (Normal)' },
-        opacity: { box: px(1030, 368, 160, 30), label: 'Opacity' },
-        lock: { box: px(870, 404, 330, 24), label: 'Lock and Fill' },
-        city: { box: px(862, 434, 338, 54), label: 'The City layer' },
-        portrait: { box: px(862, 488, 338, 54), label: 'The Portrait layer' },
-        bg: { box: px(862, 542, 338, 54), label: 'The Background layer' },
-        link: button(930, 'Link layers'), fx: button(962, 'Add a layer style (fx)', 28),
-        mask: button(1002, 'Add a layer mask', 34), adjust: button(1042, 'New fill or adjustment layer', 28),
-        group: button(1078, 'New group'), newlayer: button(1112, 'New layer'), trash: button(1148, 'Delete layer'),
-      },
-      finds: [
-        { id: 'p_select', q: 'The menu with Subject in it, to cut your artist out', ok: ['select', 'objsel'] },
-        { id: 'p_mask', q: 'The button that adds a layer mask', ok: ['mask', 'layer'] },
-        { id: 'p_blend', q: 'Where you change the blend mode to Screen', ok: ['blend'] },
-        { id: 'p_adjust', q: 'The button for a new adjustment layer (Color Lookup)', ok: ['adjust', 'layer'] },
-        { id: 'p_type', q: 'The tool for your headline', ok: ['type'] },
-        { id: 'p_export', q: 'The menu with Export As in it', ok: ['file'] },
-      ],
-    }],
-  },
-};
+export const HOTSPOTS = {};
 
 // ── Order (kind 'order'): put cards into a running order, marked position by position ──
 // { taskKey: { lists: [{ id, title?, img?, alt?, credit?, ends: [top label, bottom label], keep?: true, shown?,
