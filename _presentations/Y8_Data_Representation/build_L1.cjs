@@ -19,7 +19,7 @@ const K = createDeck({
   // Data Representation look: deep indigo with a sky-blue accent (the activity pages' indigo), not charcoal and gold.
   // The kit calls its accent "gold" and its background "charcoal"; here they are sky blue and indigo.
   palette: {
-    charcoal: '1E1B4B', deep: '17153B', panel: '2E2A6E', code: '15133A', line: '453F95',
+    charcoal: '1E1B4B', deep: '17153B', panel: '2E2A6E', teacherBox: '2E2A6E', code: '15133A', line: '453F95',
     gold: '38BDF8', off: 'F5F5FF', muted: 'B8B5E6', dim: '8B87C9', ok: '4ADE80', red: 'FB7185',
     ink: '1E1B4B', paper: 'EEF2FF', card: 'FFFFFF', cardLine: 'C7D2FE', inkMuted: '4B4891',
     pillBg: 'E0E7FF', pillInk: '3730A3', paperDim: '6B68A8', hlBg: '2A2766', outBg: '100E2E', lt2: 'E0E7FF',

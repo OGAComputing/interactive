@@ -43,6 +43,8 @@ const P = {
   red: 'FF6B6B', ok: '7FD99A',
   ink: '1E1E24', paper: 'F5F5F3', card: 'FFFFFF', cardLine: 'D6D5D0', inkMuted: '55555F',
   pillBg: 'EDE6D3', pillInk: '7A5A12', paperDim: '8A8A93', hlBg: '2B2618', outBg: '0A0A0D', lt2: 'E9E8E4',
+  // The hidden teacher slides' boxes: lighter than panel, with a gold edge, so they show on a projector (Nick, 2026-12-05).
+  teacherBox: '34343F',
   ...palette,
 };
 const HEAD = fonts.head || 'Cambria', BODY = fonts.body || 'Calibri', MONO = fonts.mono || 'Consolas';
@@ -452,7 +454,7 @@ const ISYS = isysLib(pres, {
     const rh = Math.min(1.6, avail / Math.max(1, phrases.length)), hh = four ? 0.4 : 0.5;
     phrases.forEach((m, i) => {
       const y = top + i * rh;
-      box(s, { x: M, y, w: 12.13, h: rh - 0.12, fill: P.panel, line: P.line, r: 0.06 });
+      box(s, { x: M, y, w: 12.13, h: rh - 0.12, fill: P.teacherBox, line: P.gold, lw: 1.5, r: 0.06 });
       text(s, [{ text: m.term, options: { color: P.gold, bold: true } }, { text: '  …  ' + m.fact, options: { color: P.off, bold: true } },
         { text: `     slide ${m.n}`, options: { color: P.dim, fontSize: four ? 14 : 16 } }],
       { x: M + 0.25, y: y + 0.08, w: 11.6, h: hh, fontSize: four ? 20 : 24, valign: 'middle' });
@@ -485,7 +487,7 @@ function setupSlide(s) {
   const top = 2.35, rh = 3.92 / steps.length, ix = 7.0, iwMax = M + 12.13 - ix;
   steps.forEach((st, i) => {
     const y = top + i * rh;
-    box(s, { x: M, y, w: 12.13, h: rh - 0.14, fill: P.panel, line: P.line, r: 0.06 });
+    box(s, { x: M, y, w: 12.13, h: rh - 0.14, fill: P.teacherBox, line: P.gold, lw: 1.5, r: 0.06 });
     badge(s, i + 1, M + 0.2, y + (rh - 0.14 - 0.48) / 2, 0.48);
     text(s, st.t, { x: M + 0.9, y, w: ix - M - 1.1, h: rh - 0.14, fontSize: steps.length > 4 ? 18 : 20, color: P.off, valign: 'middle' });
     if (st.img) {

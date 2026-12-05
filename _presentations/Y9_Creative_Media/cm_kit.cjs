@@ -81,10 +81,11 @@ function createDeck({ lesson, title, setup = [], author = 'Nicholas Houlton' }) 
   }
   const setupSlide = slide('CM_COVER', 'Teacher (hidden)');
   teacherHead(setupSlide, 'Before the lesson');
+  // Each step on its own ticket (the light card keeps the text readable on the dark slide).
   const sh = Math.min(1.1, 5.0 / Math.max(1, setup.length));
   setup.forEach((t, i) => {
-    text(setupSlide, String(i + 1), { x: M, y: 2.0 + i * sh, w: 0.5, h: 0.5, fontFace: HEAD, fontSize: 26, bold: true, color: P.pink });
-    text(setupSlide, t, { x: M + 0.6, y: 2.06 + i * sh, w: CW - 0.6, h: sh - 0.1, fontSize: 19, color: P.onDark });
+    const b = ticket(setupSlide, { x: M, y: 1.95 + i * sh, w: CW, h: sh - 0.15, stub: String(i + 1), stubW: 0.75, size: 26, fill: tone(i) });
+    text(setupSlide, t, { x: b.x, y: b.y, w: b.w, h: b.h, fontSize: 19, valign: 'middle' });
   });
   setupSlide.addNotes('BEFORE THE LESSON\n' + setup.map((t, i) => `${i + 1}. ${t}`).join('\n'));
   const teacherSlide = slide('CM_COVER', 'Teacher (hidden)');
@@ -238,10 +239,12 @@ function createDeck({ lesson, title, setup = [], author = 'Nicholas Houlton' }) 
     teacher(s, phrases) {
       teacherHead(s, 'ISYS: I say, you say');
       phrases.forEach((m, i) => {
-        const y = 2.0 + i * 1.65;
-        text(s, `${m.term}  …  ${m.fact}     (slide ${m.n})`, { x: M, y, w: CW, h: 0.5, fontSize: 24, bold: true, color: P.pinkLt });
+        const y = 1.95 + i * 1.68;
+        card(s, { x: M, y, w: CW, h: 1.55 });
+        text(s, [{ text: m.term, options: { color: P.pinkText } }, { text: `  …  ${m.fact}` }, { text: `     slide ${m.n}`, options: { bold: false, fontSize: 16, color: P.muted } }],
+          { x: M + 0.25, y: y + 0.08, w: CW - 0.5, h: 0.5, fontSize: 24, bold: true, valign: 'middle' });
         text(s, [{ text: `Say: "${m.say}"`, options: { breakLine: true } }, { text: `Check: "${m.check}" → ${m.term}`, options: { breakLine: true } },
-          { text: `Reverse: "${m.reverse}" → ${m.fact}` }], { x: M, y: y + 0.5, w: CW, h: 1.0, fontSize: 16, color: P.onDark });
+          { text: `Reverse: "${m.reverse}" → ${m.fact}` }], { x: M + 0.25, y: y + 0.58, w: CW - 0.5, h: 0.9, fontSize: 16 });
       });
     },
   });
