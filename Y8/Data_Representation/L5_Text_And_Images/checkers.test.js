@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   TASK_COUNT, PAL, PICTURES, colFor, codeFor, rowCodes, flippedCode, fileBits, MIXES, byteFromBits, hexCode,
-  LADDERS, STEP_COUNT, isExtStep, caseSlips, ladderQuestion, checkLadder, shapeHint, fixHint, workingFor, cooldownSeconds,
+  LADDERS, STEP_COUNT, isExtStep, caseSlips, ladderQuestion, checkLadder, shapeHint, fixHint, timesTwoSlip, workingFor, cooldownSeconds,
   PLENARY_POOL, PLENARY_LENGTH, drawPlenary, optionOrder,
   itemAnswer, itemShown, itemWorking, checkTyped, formatHint, isNew, toHex,
   GAME_LEVELS, TYPE_TIME, gameQuestion, gameLevel, runBadges, GAME_BADGES, cleanCode,
@@ -82,6 +82,29 @@ describe('pictures', () => {
     for (const seed of SEEDS) for (const s of [0, 1]) expect(checkLadder(ladderQuestion(1, s, seed), {}).ok).toBe(false);
   });
   it('file size is pixels × bits', () => expect(fileBits({ n: 8, depth: 2 })).toBe(128));
+});
+
+describe('bit depth', () => {
+  const step = LADDERS[2].findIndex(s => s.kind === 'colours');
+  it('asks three depths in order, so each row doubles the one above', () => {
+    for (const seed of SEEDS) {
+      const q = ladderQuestion(2, step, seed);
+      expect(q.depths).toHaveLength(3);
+      expect([...q.depths].sort((a, b) => a - b)).toEqual(q.depths);
+    }
+  });
+  it('spots bits × 2 and names it, without giving the answer', () => {
+    const q = { kind: 'colours', depths: [3, 4, 5] };
+    expect(timesTwoSlip(q, { txt: { c0: '6', c1: '16', c2: '32' } })).toBe(3);
+    expect(timesTwoSlip(q, { txt: { c0: '8', c1: '16', c2: '10' } })).toBe(5);
+    expect(timesTwoSlip(q, { txt: { c0: '9', c1: '8' } })).toBe(4);
+    expect(timesTwoSlip(q, { txt: { c0: '8', c1: '16', c2: '32' } })).toBe(0);
+    expect(timesTwoSlip({ kind: 'colours', depths: [2, 3, 4] }, { txt: { c0: '4' } })).toBe(0);
+    const hint = fixHint(q, { txt: { c0: '6' } });
+    expect(hint).toContain('3 × 2');
+    expect(hint).not.toMatch(/8/);
+    expect(fixHint(q, { txt: {} })).not.toContain('× 2 =');
+  });
 });
 
 describe('colour bytes', () => {

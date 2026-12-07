@@ -134,8 +134,8 @@ export const LADDERS = {
     { kind: 'pixcode', set: 'four', depth: 2, keep: true, prove: true, fold: true, help: 'Now turn a picture into binary. Each pixel has 2 bits: find its colour in the key and type its code. Your picture builds as you type.' },
   ],
   2: [
-    { kind: 'depthplay', keep: true, help: 'Move the slider and count the colours each bit depth gives. The slider stops at 4 bits, so use the pattern for 5.' },
-    { kind: 'colours', keep: true, prove: true, fold: true, help: 'Look at the example, then keep doubling: every extra bit for each pixel doubles the colours.' },
+    { kind: 'depthplay', keep: true, help: 'Move the slider to each of its 4 stops (or tap 1, 2, 3, 4) and count the colours in the strip. It stops at 4 bits, so use the pattern for 5.' },
+    { kind: 'colours', keep: true, prove: true, fold: true, help: 'Go down the ladder. Each row has one more bit than the row above, so it has double the colours of the row above.' },
     { kind: 'codes', fold: true, help: 'Each box is one pixel. Count the bits in one box: that is the bit depth. Then work out the colours.' },
   ],
   3: [
@@ -215,7 +215,8 @@ function makeQuestion(task, step, s, rnd) {
     return { ...base, depths: [1, 2, 3, 4, 5], want, key: 'depthplay' };
   }
   if (s.kind === 'colours') {
-    const depths = shuffled([2, 3, 4, 5], rnd).slice(0, 3);
+    // In order, so each row doubles the one above it (the step's ladder); which row is given varies.
+    const depths = shuffled([2, 3, 4, 5], rnd).slice(0, 3).sort((a, b) => a - b);
     depths.forEach((d, k) => { want['c' + k] = [String(2 ** d), 'num']; });
     return { ...base, depths, want, key: depths.join() };
   }
@@ -321,8 +322,16 @@ export function shapeHint(q, d) {
   return '';
 }
 
+// The usual bit-depth mistake: bits × 2 (3 bits → 6) instead of doubling the colours each time.
+export function timesTwoSlip(q, d) {
+  if (q.kind !== 'colours') return 0;
+  return q.depths.find((x, k) => x > 2 && clean(d?.txt?.['c' + k], 'num') === String(x * 2)) || 0;
+}
+
 // How to fix a question that comes back. Never the answer.
-export function fixHint(q) {
+export function fixHint(q, d) {
+  const x = timesTwoSlip(q, d);
+  if (x) return `Careful: ${x} bits is not ${x} × 2 = ${x * 2} colours. Find the row above, then double its colours. Do that for each row.`;
   return {
     ascii: 'Add up the headings with a 1 under them (128 64 32 16 8 4 2 1), then find that number in the ASCII table.',
     encode: 'Find the number in the ASCII table, then start at 128: does it fit? Write 1 and take it away, or write 0.',
@@ -330,7 +339,7 @@ export function fixHint(q) {
     paint: 'The wrong pixels are empty again. Read each code and find it in the key.',
     pixcode: 'Go along the row one pixel at a time: find its colour in the key and write its 2 bits. Check your picture against the one you are copying.',
     depthplay: 'Count the colours in the strip again. For 5 bits, double the 4-bit answer.',
-    colours: '1 bit = 2 colours. Double for every extra bit: 2, 4, 8, 16…',
+    colours: 'Find the row above the red box and double its colours. One more bit = double the colours.',
     mix: `11111111 turns a colour fully on and 00000000 turns it off.${q.target?.tip ? ` Mix ${q.target.tip}.` : ''}`,
     rgb: 'Split each code into two groups of 4 bits. Use 8 4 2 1 on each group, then turn 10–15 into A–F.',
     effect: 'Change one slider at a time. What happened to the picture, and what happened to the file size?',

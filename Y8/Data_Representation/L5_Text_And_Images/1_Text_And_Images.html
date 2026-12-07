@@ -242,6 +242,22 @@ color:  indigo
   .strip i { width: 32px; height: 32px; border: 1px solid #64748B; border-radius: 4px; }
   .slide { display: block; font-weight: 700; color: var(--surface); margin: 4px 0 12px; }
   .slide input { display: block; width: 260px; max-width: 100%; height: 30px; accent-color: var(--accent); cursor: pointer; }
+  /* the bit-depth slider's four stops, labelled under it (students weren't dragging it far enough) */
+  .stops { display: flex; justify-content: space-between; width: 260px; max-width: 100%; padding: 0 3px; margin: -4px 0 12px; }
+  .stops button { width: 34px; padding: 2px 0; border: 2px solid #B9CCE0; border-radius: 7px; background: #fff; font: 700 .9rem var(--font-mono); color: var(--surface); cursor: pointer; }
+  .stops button.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .stops button:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 2px; }
+  table.tt tr.now td { background: #EEF0FF; }
+  /* the doubling ladder: 1 bit at the top, one more bit on each row down */
+  .lad { max-width: 560px; margin: 4px 0; }
+  .lad-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; border: 1.5px solid #D5E3F0; border-radius: 10px; padding: 6px 12px; background: #fff; }
+  .lad-row .nm { width: 128px; font-weight: 700; color: var(--surface); }
+  .lad-row .pxc { margin: 0; min-width: 150px; }
+  .lad-row .pxc b { display: flex; gap: 4px; padding: 6px 10px; }
+  .lad-row .bit { width: 16px; height: 22px; border: 2px solid var(--accent); border-radius: 3px; background: #EEF0FF; }
+  .lad-row .given { font: 700 1.15rem var(--font-body); color: var(--accent-dark); }
+  .lad-row .fld { flex-direction: row; align-items: center; gap: 8px; }
+  .lad-step { margin: 0 0 0 46px; padding: 3px 0; font: 700 .9rem var(--font-body); color: var(--accent-dark); }
   .size-bar { height: 16px; width: 260px; max-width: 100%; border-radius: 8px; background: #D5E3F0; overflow: hidden; margin: 5px 0; }
   .size-bar div { height: 100%; min-width: 3px; background: var(--accent); transition: width .2s; }
   .order-row { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -957,18 +973,29 @@ function depthplayBody(q, d, i) {
   return `<div class="play"><div>
       <label class="slide">Bit depth: <span id="dp-val">${d.depth}</span>
         <input type="range" min="1" max="4" step="1" value="${d.depth}" data-slide="depth" data-task="${i}" aria-label="Bit depth"></label>
+      <div class="stops">${[1, 2, 3, 4].map(x => `<button type="button" data-action="depth-stop" data-k="${x}" data-task="${i}" class="${x === d.depth ? 'on' : ''}"
+        aria-label="${x} bit${x > 1 ? 's' : ''} per pixel">${x}</button>`).join('')}</div>
       <span class="lbl">Colours you can use</span><div class="strip" id="dp-strip">${sceneColours(d.depth).map(c => `<i style="background:${c}"></i>`).join('')}</div>
       <div id="dp-pic">${scene({ n: 32, depth: d.depth })}</div></div>
     <table class="tt"><thead><tr><th>Bit depth</th><th class="sep outh">How many colours?</th></tr></thead><tbody>
-      ${q.depths.map(x => `<tr><td>${x} bit${x > 1 ? 's' : ''} per pixel</td><td class="sep">${box(i, 'd' + x, d, x === 5 ? 'Use the pattern' : '', '', 3)}</td></tr>`).join('')}</tbody></table></div>`;
+      ${q.depths.map(x => `<tr data-depth="${x}" class="${x === d.depth ? 'now' : ''}"><td>${x} bit${x > 1 ? 's' : ''} per pixel</td><td class="sep">${box(i, 'd' + x, d, x === 5 ? 'Use the pattern' : '', '', 3)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 // One box for each pixel's code, and the example both steps start with.
 const pxCode = (code, name = '1 pixel') => `<span class="pxc"><small>${name}</small><b>${code}</b></span>`;
-const DEPTH_WORKED = `<div class="worked"><b>Example: 2 bits per pixel</b>
-  <div>${['00', '01', '10', '11'].map(c => pxCode(c)).join('')}</div>
-  A pixel can have 4 different codes, so there are 4 colours. <b>2 bits per pixel = 4 colours.</b><br>
-  Every extra bit doubles the number of colours.</div>`;
-const coloursBody = (q, d, i) => DEPTH_WORKED + q.depths.map((x, k) => `<div class="dec">${pxCode('10110'.slice(0, x))}<span class="bits-big" style="letter-spacing:0">${x} bits per pixel</span>${box(i, 'c' + k, d, 'How many colours?', '', 4)}</div>`).join('');
+// Why an extra bit doubles: every old code comes back twice, once with 0 in front and once with 1 in front.
+// (2 bits = 4 colours alone also fits "bits × 2", which is how students got 3 bits = 6.)
+const DEPTH_WORKED = `<div class="worked"><b>Example: from 1 bit to 2 bits per pixel</b>
+  <div>1 bit: ${['0', '1'].map(c => pxCode(c)).join('')} 2 codes, so 2 colours.</div>
+  <div>Add a bit. Every code can now start with 0 or with 1:
+    ${['00', '01'].map(c => pxCode(c)).join('')} ${['10', '11'].map(c => pxCode(c)).join('')} 4 codes, so 4 colours.</div>
+  <b>One more bit = double the colours.</b> Don't times the bits by 2: each new bit doubles the colours you had.</div>`;
+// Rows 1 to 5 bits, each one more bit than the row above; 1 bit and the depth not asked are filled in.
+const coloursBody = (q, d, i) => DEPTH_WORKED + `<div class="lad">${[1, 2, 3, 4, 5].map(x => {
+  const k = q.depths.indexOf(x);
+  const bits = `<span class="pxc"><small>1 pixel</small><b>${'<i class="bit"></i>'.repeat(x)}</b></span>`;
+  return `${x > 1 ? '<div class="lad-step">↓ one more bit: × 2</div>' : ''}<div class="lad-row"><span class="nm">${x} bit${x > 1 ? 's' : ''} per pixel</span>${bits}${
+    k < 0 ? `<span class="given">${2 ** x} colours</span>` : box(i, 'c' + k, d, 'Colours:', '', 4)}</div>`;
+}).join('')}</div>`;
 const codesBody = (q, d, i) => `${DEPTH_WORKED}<p>${q.codes.map((c, k) => pxCode(c, 'Pixel ' + (k + 1))).join('')}</p>
   <div class="row">${box(i, 'dep', d, 'Bit depth (bits in one pixel)', '', 3)}${box(i, 'col', d, 'How many colours can it have?', '', 4)}</div>`;
 
@@ -1144,9 +1171,10 @@ function checkLadder(i) {
   if (q.keep) {
     // Same question back: right answers kept, wrong boxes and pixels emptied. Flipped bits stay as they are.
     s.fixed = true;
+    const hint = fixHint(q, d);
     for (const [k, good] of Object.entries(results)) if (!good) { delete d.txt[k]; delete d.slots[k]; delete d.px[k.slice(1)]; }
     save();
-    msgBad(i, '✗ Not quite: the parts in red are wrong.', fixHint(q), '↻ Fix the red parts');
+    msgBad(i, '✗ Not quite: the parts in red are wrong.', hint, '↻ Fix the red parts');
     return;
   }
   save();
@@ -1216,6 +1244,8 @@ function slide(el) {
   if (el.dataset.slide === 'depth') {
     d.depth = v;
     $('dp-val').textContent = v;
+    $('qc-' + i).querySelectorAll('[data-action="depth-stop"]').forEach(b => b.classList.toggle('on', +b.dataset.k === v));
+    $('qc-' + i).querySelectorAll('tr[data-depth]').forEach(r => r.classList.toggle('now', +r.dataset.depth === v));
     $('dp-strip').innerHTML = sceneColours(v).map(c => `<i style="background:${c}"></i>`).join('');
     $('dp-pic').innerHTML = scene({ n: 32, depth: v });
   } else {
@@ -1892,6 +1922,10 @@ document.addEventListener('click', e => {
   if (act === 'ladder-check') checkLadder(i);
   if (act === 'flip')         flipBit(i, btn.dataset.k);
   if (act === 'brush')        pickBrush(i, btn.dataset.k);
+  if (act === 'depth-stop') {
+    const r = $('qc-' + i).querySelector('[data-slide="depth"]');
+    if (r && !r.disabled) { r.value = btn.dataset.k; slide(r); }
+  }
   if (act === 'chain-mcq')    answerMcq(btn.dataset.k);
   if (act === 'chain-typed')  answerTyped();
   if (act === 'reset')        resetTask(i);
