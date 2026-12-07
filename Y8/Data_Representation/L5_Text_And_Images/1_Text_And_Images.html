@@ -257,6 +257,14 @@ color:  indigo
   .lad-row .bit { width: 16px; height: 22px; border: 2px solid var(--accent); border-radius: 3px; background: #EEF0FF; }
   .lad-row .given { font: 700 1.15rem var(--font-body); color: var(--accent-dark); }
   .lad-row .fld { flex-direction: row; align-items: center; gap: 8px; }
+  .pics3 .dec { align-items: center; }
+  .pics3 .nm { width: 86px; }
+  .pics3 .codes { flex: 1 1 300px; }
+  .pics3 .asks { display: flex; gap: 14px; }
+  table.tt.build td { padding: 6px 8px; }
+  table.tt.build th { text-align: left; }
+  table.tt.build .src { color: var(--muted); }
+  .fld .num-in.b3 { width: 74px; letter-spacing: .08em; text-align: center; }
   .lad-step { margin: 0 0 0 46px; padding: 3px 0; font: 700 .9rem var(--font-body); color: var(--accent-dark); }
   .size-bar { height: 16px; width: 260px; max-width: 100%; border-radius: 8px; background: #D5E3F0; overflow: hidden; margin: 5px 0; }
   .size-bar div { height: 100%; min-width: 3px; background: var(--accent); transition: width .2s; }
@@ -989,8 +997,25 @@ const DEPTH_WORKED = `<div class="worked"><b>Example: from 1 bit to 2 bits per p
   <div>Add a bit. Every code can now start with 0 or with 1:
     ${['00', '01'].map(c => pxCode(c)).join('')} ${['10', '11'].map(c => pxCode(c)).join('')} 4 codes, so 4 colours.</div>
   <b>One more bit = double the colours.</b> Don't times the bits by 2: each new bit doubles the colours you had.</div>`;
+// Step 2: three pictures, each pixel's code in its own box. How many pixels, and how many bits in one pixel?
+const bitcountBody = (q, d, i) => `<div class="pics3">${q.pics.map((p, k) => `<div class="dec"><span class="nm">Picture ${'ABC'[k]}</span>
+  <span class="codes">${p.codes.map((c, x) => pxCode(c, 'Pixel ' + (x + 1))).join('')}</span>
+  <span class="asks">${box(i, 'n' + k, d, 'How many pixels?', '', 2)}${box(i, 'w' + k, d, 'Bits per pixel?', '', 2)}</span></div>`).join('')}</div>`;
+// Step 3: make every 3-bit code from the 2-bit ones, so the doubling is seen, not told.
+const BUILD_WORKED = `<div class="worked"><b>Example: from 1 bit to 2 bits</b>
+  <div>1 bit has 2 codes: ${['0', '1'].map(c => pxCode(c)).join('')}</div>
+  <div>Put a 0 in front of each: ${['00', '01'].map(c => pxCode(c)).join('')} Then a 1 in front of each: ${['10', '11'].map(c => pxCode(c)).join('')}</div>
+  <b>2 codes became 4 codes, so 2 bits per pixel = 4 colours.</b></div>`;
+const buildBody = (q, d, i) => `${BUILD_WORKED}<p><b>Your turn: from 2 bits to 3 bits.</b> 2 bits has 4 codes. Make the 3-bit codes.</p>
+  <table class="tt build"><tbody>
+    <tr><th>2-bit code</th>${q.src.map(c => `<td class="src">${c}</td>`).join('')}</tr>
+    <tr><th>0 in front</th>${q.src.map((c, k) => `<td>${box(i, 'z' + k, d, '', 'b3', 3)}</td>`).join('')}</tr>
+    <tr><th>1 in front</th>${q.src.map((c, k) => `<td>${box(i, 'o' + k, d, '', 'b3', 3)}</td>`).join('')}</tr>
+  </tbody></table>
+  <div class="row">${box(i, 'col', d, 'Count your 3-bit codes. So 3 bits per pixel gives how many colours?', '', 3)}</div>`;
 // Rows 1 to 5 bits, each one more bit than the row above; 1 bit and the depth not asked are filled in.
-const coloursBody = (q, d, i) => DEPTH_WORKED + `<div class="lad">${[1, 2, 3, 4, 5].map(x => {
+const coloursBody = (q, d, i) => `<div class="worked">Remember: putting a 0 or a 1 in front of every code doubles the codes.
+  <b>So each extra bit doubles the colours.</b> Double the row above each time.</div><div class="lad">${[1, 2, 3, 4, 5].map(x => {
   const k = q.depths.indexOf(x);
   const bits = `<span class="pxc"><small>1 pixel</small><b>${'<i class="bit"></i>'.repeat(x)}</b></span>`;
   return `${x > 1 ? '<div class="lad-step">↓ one more bit: × 2</div>' : ''}<div class="lad-row"><span class="nm">${x} bit${x > 1 ? 's' : ''} per pixel</span>${bits}${
@@ -1055,12 +1080,12 @@ function whyBody(q, d, i) {
   return palette(i, 'word', q.chips, 'Words') + `<p class="why-text">${esc(q.why.text).replace(/___/g, () => { const b = dropBtn(i, 's' + k, 'word', d.slots['s' + k], `Gap ${k + 1}`); k++; return b; })}</p>`;
 }
 
-const BODY = { ascii: asciiBody, encode: encodeBody, flip: flipBody, paint: paintBody, pixcode: pixcodeBody, depthplay: depthplayBody,
+const BODY = { ascii: asciiBody, encode: encodeBody, flip: flipBody, paint: paintBody, pixcode: pixcodeBody, depthplay: depthplayBody, bitcount: bitcountBody, build: buildBody,
   colours: coloursBody, codes: codesBody, mix: mixBody, rgb: rgbBody, effect: effectBody, order: orderBody, why: whyBody };
 const PROMPT = {
   ascii: 'Turn the binary into text.', encode: 'Turn the text into binary.',
   flip: 'Flip the bits to match the target.', paint: 'Draw the picture from its binary.', pixcode: 'Turn the picture into binary.',
-  depthplay: 'How many colours does each bit depth give?', colours: 'How many colours can each picture have?', codes: 'Work out the bit depth from the codes.',
+  depthplay: 'How many colours does each bit depth give?', bitcount: 'Count the pixels and the bits per pixel.', build: 'Why does one more bit double the colours?', colours: 'How many colours can each picture have?', codes: 'Work out the bit depth from the codes.',
   mix: 'Make the pixel match the target.', rgb: 'Write the colour as a hex code.',
   effect: 'What does each change do?', order: 'Put the files in order of size.', why: 'Explain why.',
 };

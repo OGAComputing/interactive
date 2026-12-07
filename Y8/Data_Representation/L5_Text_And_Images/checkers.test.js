@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   TASK_COUNT, PAL, PICTURES, colFor, codeFor, rowCodes, flippedCode, fileBits, MIXES, byteFromBits, hexCode,
-  LADDERS, STEP_COUNT, isExtStep, caseSlips, ladderQuestion, checkLadder, shapeHint, fixHint, timesTwoSlip, workingFor, cooldownSeconds,
+  LADDERS, STEP_COUNT, isExtStep, caseSlips, ladderQuestion, checkLadder, shapeHint, fixHint, timesTwoSlip, bitcountSlip, workingFor, cooldownSeconds,
   PLENARY_POOL, PLENARY_LENGTH, drawPlenary, optionOrder,
   itemAnswer, itemShown, itemWorking, checkTyped, formatHint, isNew, toHex,
   GAME_LEVELS, TYPE_TIME, gameQuestion, gameLevel, runBadges, GAME_BADGES, cleanCode,
@@ -92,6 +92,36 @@ describe('bit depth', () => {
       expect(q.depths).toHaveLength(3);
       expect([...q.depths].sort((a, b) => a - b)).toEqual(q.depths);
     }
+  });
+  it('bit counting: three pictures with different bit depths, codes the right length, pixels never equal to bits', () => {
+    const at = LADDERS[2].findIndex(s => s.kind === 'bitcount');
+    for (const seed of SEEDS) {
+      const q = ladderQuestion(2, at, seed);
+      expect(new Set(q.pics.map(p => p.w)).size).toBe(3);
+      for (const p of q.pics) {
+        expect(p.n).not.toBe(p.w);
+        expect(p.codes).toHaveLength(p.n);
+        for (const c of p.codes) expect(c).toMatch(new RegExp(`^[01]{${p.w}}$`));
+        expect(new Set(p.codes).size).toBeGreaterThan(1);
+      }
+    }
+  });
+  it('bit counting: names a pixels mix-up and a whole-picture count', () => {
+    const q = { kind: 'bitcount', pics: [{ n: 4, w: 3 }, { n: 3, w: 1 }] };
+    expect(bitcountSlip(q, { txt: { w0: '4', w1: '1' } })).toBe('pixels');
+    expect(bitcountSlip(q, { txt: { w0: '12', w1: '1' } })).toBe('total');
+    expect(bitcountSlip(q, { txt: { w0: '3', w1: '3' } })).toBe('pixels');
+    expect(bitcountSlip(q, { txt: { w0: '3', w1: '1' } })).toBe('');
+    expect(fixHint(q, { txt: { w0: '12' } })).toContain('ONE box');
+  });
+  it('building 3-bit codes: 0 or 1 in front of each 2-bit code, then 8 colours', () => {
+    const at = LADDERS[2].findIndex(s => s.kind === 'build');
+    const q = ladderQuestion(2, at, SEEDS[0]);
+    const txt = { col: '8' };
+    q.src.forEach((c, k) => { txt['z' + k] = '0' + c; txt['o' + k] = '1' + c; });
+    expect(checkLadder(q, { txt }).ok).toBe(true);
+    expect(checkLadder(q, { txt: { ...txt, z0: '1' + q.src[0] } }).results.z0).toBe(false);
+    expect(checkLadder(q, { txt: { ...txt, col: '6' } }).ok).toBe(false);
   });
   it('spots bits × 2 and names it, without giving the answer', () => {
     const q = { kind: 'colours', depths: [3, 4, 5] };
