@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<!-- DEMO (draft, not on the hub): Y7 Computational Thinking, slide template + Lesson 3 Abstraction activity.
+     Serve with `node test-server.mjs` → http://localhost:3000/_drafts/Y7_Computational_Thinking/demo.html -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Y7 Computational Thinking: style demo</title>
+<link rel="stylesheet" href="../../fonts/titan-one.css">
+<link rel="stylesheet" href="../../fonts/lexend.css">
+<style>
+  :root {
+    --bg: #DDF6F3;        /* aqua pastel: teaching slides + page (Nick, 2026-12-04) */
+    --card: #FFE9F0;      /* petal pink boxes (Nick, 2026-12-04): text never sits on white */
+    --ink: #1E1E24;       /* 15.1:1 on --bg */
+    --muted: #55524C;     /* 7.1:1 */
+    --pink: #FF5C93;      /* fill only: ink on it 5.7:1 */
+    --teal: #2DD4C4;      /* fill only: ink on it 8.9:1 */
+    --yellow: #FFD93D;    /* fill only: ink on it 12:1 */
+    --pink-t: #B0124F;    /* pink text: 6.3:1 */
+    --teal-t: #00695F;    /* teal text: 6.0:1 */
+    --ok: #1B6E35; --ok-bg: #E3F4E8;
+    --err: #B3261E; --err-bg: #FCE6E4;
+    --gold-t: #8A5A00; --gold: #FFD93D;
+    --display: 'Titan One', 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+    --body: 'Lexend', 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; font-family: var(--body); color: var(--ink); background: var(--bg); line-height: 1.5; font-size: 1.05rem; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; margin: 0; letter-spacing: .01em; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* ── decoration ─────────────────────────────── */
+  .halftone-pink { background-image: radial-gradient(var(--pink) 30%, transparent 32%); background-size: 14px 14px; }
+  .halftone-teal { background-image: radial-gradient(#13B5A6 30%, transparent 32%); background-size: 14px 14px; }
+
+  /* ── page header ─────────────────────────────── */
+  .masthead { position: relative; overflow: hidden; border-bottom: 4px solid var(--ink);
+    background: linear-gradient(115deg, var(--teal) 0 47%, var(--yellow) 47% 50%, var(--pink) 50% 100%); padding: 28px 16px 22px; }
+  .masthead::before, .masthead::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  .masthead::before { background-image: radial-gradient(rgba(255,255,255,.45) 28%, transparent 30%); background-size: 16px 16px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 35%); mask-image: linear-gradient(90deg, #000 0, transparent 35%); }
+  .masthead::after { background-image: radial-gradient(rgba(255,255,255,.35) 28%, transparent 30%); background-size: 16px 16px;
+    -webkit-mask-image: linear-gradient(270deg, #000 0, transparent 35%); mask-image: linear-gradient(270deg, #000 0, transparent 35%); }
+  .mast-panel { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; background: var(--card); border: 4px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink); padding: 14px 22px; text-align: center; }
+  .mast-panel h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); }
+  .mast-panel p { margin: 4px 0 0; color: var(--muted); }
+  .tabs { position: relative; z-index: 1; display: flex; gap: 12px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .tab { background: var(--card); border: 3px solid var(--ink); padding: 8px 18px; font-weight: 700; cursor: pointer; box-shadow: 4px 4px 0 var(--ink); }
+  .tab[aria-selected="true"] { background: var(--yellow); transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .tab[aria-selected="true"]::before { content: '▶ '; }
+
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 80px; }
+  .note { background: var(--card); border: 2px solid var(--ink); border-left: 10px solid var(--teal); padding: 12px 16px; margin: 0 0 24px; }
+  .note b { color: var(--teal-t); }
+
+  /* ══════════════ SLIDES (16:9, 1cqw = 1/100 of slide width; 18pt ≈ 1.875cqw) ══════════════ */
+  .deck { display: grid; gap: 34px; }
+  figure.sl { margin: 0; }
+  figure.sl figcaption { margin-top: 10px; font-size: .95rem; color: var(--muted); }
+  figure.sl figcaption b { color: var(--ink); }
+  .slide { container-type: inline-size; position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg);
+    border: 3px solid var(--ink); font-family: var(--body); color: var(--ink); }
+  .slide .in { position: absolute; inset: 0; font-size: 2.3cqw; line-height: 1.35; }
+  .s-title { position: absolute; left: 0; right: 0; top: 0; height: 10.6cqw; padding: 0 28cqw 0 5cqw; display: flex; align-items: center; white-space: nowrap;
+    font-family: var(--display); font-size: 3.5cqw; border-bottom: .35cqw solid var(--ink);
+    background: linear-gradient(118deg, var(--a) 0 78%, var(--yellow) 78% 80.5%, var(--b) 80.5%); --a: var(--teal); --b: var(--pink); }
+  .pinkband .s-title { --a: var(--pink); --b: var(--teal); }
+  .s-title::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 17cqw; background-image: radial-gradient(rgba(255,255,255,.5) 30%, transparent 32%);
+    background-size: 1.3cqw 1.3cqw; -webkit-mask-image: linear-gradient(270deg, #000, transparent); mask-image: linear-gradient(270deg, #000, transparent); }
+  .s-foot { position: absolute; left: 5cqw; right: 3cqw; bottom: 1.6cqw; display: flex; justify-content: space-between; align-items: center;
+    font-size: 1.15cqw; color: var(--muted); }
+  .s-foot .isys { display: inline-flex; align-items: center; gap: .6cqw; }
+  .s-foot .isys i { width: .6cqw; height: .6cqw; border-radius: 50%; background: var(--muted); }
+  /* edge decoration: kept at the frame, never under text */
+  .edge-dots { position: absolute; width: 22cqw; height: 22cqw; pointer-events: none; background-size: 1.3cqw 1.3cqw;
+    -webkit-mask-image: radial-gradient(circle at var(--mx, 100%) var(--my, 0%), #000 0, transparent 70%);
+    mask-image: radial-gradient(circle at var(--mx, 100%) var(--my, 0%), #000 0, transparent 70%); }
+  .edge-dots.br { bottom: 4.5cqw; right: 0; --mx: 100%; --my: 60%; width: 16cqw; height: 18cqw; }
+  .sticker { position: absolute; pointer-events: none; }
+  .pillar { position: absolute; top: 1.2cqw; right: 2cqw; width: 8.4cqw; height: 8.4cqw; z-index: 2; }
+  .panel { position: absolute; background: var(--card); border: .32cqw solid var(--ink); box-shadow: .9cqw .9cqw 0 var(--ink); padding: 2cqw 2.4cqw; }
+  .panel.pinkshadow { box-shadow: .9cqw .9cqw 0 var(--pink-t); }
+  .panel.tealshadow { box-shadow: .9cqw .9cqw 0 var(--teal-t); }
+  .pill { display: inline-block; font-size: 1.7cqw; font-weight: 600; border: .2cqw solid var(--ink); border-radius: 99cqw; padding: .1cqw 1.2cqw; margin-bottom: .6cqw; }
+  .pill.pk { background: #FFD3E2; } .pill.tl { background: #C9F4EF; } .pill.yl { background: #FFF0B0; }
+  .s-q { margin: 0 0 .4cqw; font-weight: 600; }
+  .s-ans { color: var(--ok); font-weight: 700; }
+  .s-list { margin: 0; padding-left: 2.4cqw; } .s-list li { margin: 0 0 .9cqw; }
+
+  /* cover */
+  .cover { background: linear-gradient(118deg, var(--teal) 0 46%, var(--yellow) 46% 49.5%, var(--pink) 49.5% 100%); }
+  .cover .dots-l, .cover .dots-r { position: absolute; inset: 0; background-size: 1.6cqw 1.6cqw; }
+  .cover .dots-l { background-image: radial-gradient(rgba(255,255,255,.5) 28%, transparent 30%);
+    -webkit-mask-image: radial-gradient(circle at 8% 15%, #000 0, transparent 45%); mask-image: radial-gradient(circle at 8% 15%, #000 0, transparent 45%); }
+  .cover .dots-r { background-image: radial-gradient(rgba(255,255,255,.45) 28%, transparent 30%);
+    -webkit-mask-image: radial-gradient(circle at 92% 85%, #000 0, transparent 45%); mask-image: radial-gradient(circle at 92% 85%, #000 0, transparent 45%); }
+  .cover .rays { position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 100% 0%, rgba(255,255,255,.22) 0 4deg, transparent 4deg 12deg); }
+  .cloud { position: absolute; left: 15cqw; top: 5cqw; width: 70cqw; }
+  .cloud-title { position: absolute; left: 24cqw; width: 52cqw; top: 21.5cqw; text-align: center; font-family: var(--display); font-size: 7cqw; }
+  .cover .sub { position: absolute; right: 6cqw; bottom: 5.5cqw; background: var(--card); border: .32cqw solid var(--ink); box-shadow: .8cqw .8cqw 0 var(--ink);
+    padding: 1cqw 2.4cqw; font-size: 2cqw; font-weight: 600; }
+
+  /* roadmap */
+  .road-stop { position: absolute; text-align: center; font-size: 1.7cqw; line-height: 1.25; }
+  .road-stop b { display: block; font-size: 1.9cqw; }
+  .road-stop.here { background: var(--card); border: .3cqw solid var(--ink); box-shadow: .6cqw .6cqw 0 var(--pink-t); padding: .6cqw .9cqw; }
+
+  /* hinge MCQ */
+  .mcq-grid { position: absolute; left: 5cqw; right: 5cqw; top: 15cqw; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; }
+  .mcq-opt { background: var(--card); border: .32cqw solid var(--ink); box-shadow: .7cqw .7cqw 0 var(--ink); padding: 1.6cqw 1.4cqw; text-align: center; min-height: 20cqw; }
+  .mcq-opt .L { display: block; font-family: var(--display); font-size: 4.4cqw; margin-bottom: .8cqw; }
+  .mcq-opt:nth-child(odd) .L { color: var(--pink-t); } .mcq-opt:nth-child(even) .L { color: var(--teal-t); }
+
+  /* two-column worked example */
+  .cols { position: absolute; left: 5cqw; right: 5cqw; top: 18cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; }
+  .col { background: var(--card); border: .32cqw solid var(--ink); padding: 1.4cqw 2cqw; }
+  .col.keep { box-shadow: .8cqw .8cqw 0 var(--teal-t); }
+  .col.drop { box-shadow: .8cqw .8cqw 0 var(--pink-t); border-style: dashed; }
+  .col h4 { margin: 0 0 1cqw; font-family: var(--display); font-weight: 400; font-size: 2.4cqw; }
+  .col.keep h4 { color: var(--teal-t); } .col.drop h4 { color: var(--pink-t); }
+  .col ul { margin: 0; padding-left: 2.2cqw; } .col li { margin-bottom: .5cqw; }
+
+  /* ══════════════ ACTIVITY ══════════════ */
+  .progress { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+  .prog { flex: 1 1 160px; background: var(--card); border: 3px solid var(--ink); padding: 8px 12px; font-weight: 600; }
+  .prog .st { display: block; font-weight: 400; color: var(--muted); font-size: .92rem; }
+  .prog.done { background: var(--ok-bg); } .prog.done .st { color: var(--ok); font-weight: 700; }
+  .prog.gold { background: #FFF4C7; border-color: var(--ink); box-shadow: 4px 4px 0 var(--gold-t); } .prog.gold .st { color: var(--gold-t); font-weight: 700; }
+  .part-h { display: flex; align-items: center; gap: 12px; margin: 34px 0 14px; }
+  .part-h h2 { font-size: 1.6rem; }
+  .part-h .tag { background: var(--yellow); border: 3px solid var(--ink); padding: 2px 10px; font-weight: 700; }
+  .task { position: relative; background: var(--card); border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--pink); padding: 20px 22px; margin: 0 0 30px; }
+  .task:nth-of-type(even) { box-shadow: 8px 8px 0 var(--teal); }
+  .task.ext { border-style: dashed; box-shadow: 8px 8px 0 var(--yellow); }
+  .task h3 { font-size: 1.35rem; margin-bottom: 6px; }
+  .task .goal { margin: 0 0 14px; }
+  .status { font-weight: 700; margin-top: 12px; min-height: 1.5em; }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--err); }
+  .btn { background: var(--pink); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 18px; font-weight: 700; cursor: pointer; }
+  .btn.alt { background: var(--teal); }
+  .btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+  .btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn:disabled { background: #EDE6E8; cursor: not-allowed; box-shadow: none; }
+  .done-flag { position: absolute; top: -16px; right: 18px; border: 3px solid var(--ink); padding: 2px 12px; font-weight: 700; background: var(--ok-bg); color: var(--ok); }
+  .done-flag.gold { background: #FFF4C7; color: var(--gold-t); }
+
+  /* checkpoint chain */
+  .chain-dots { display: flex; gap: 8px; margin-bottom: 12px; }
+  .chain-dots span { width: 34px; height: 34px; border: 3px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--card); }
+  .chain-dots span.hit { background: var(--teal); }
+  .chain-dots span.hit::after { content: '✓'; }
+  .q { font-weight: 600; font-size: 1.12rem; margin: 0 0 10px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .opt { text-align: left; background: var(--card); border: 3px solid var(--ink); padding: 10px 14px; cursor: pointer; display: flex; gap: 10px; align-items: baseline; }
+  .opt .L { font-family: var(--display); font-size: 1.2rem; }
+  .opt:hover:not(:disabled) { background: #FFD3E2; }
+  .opt.right { background: var(--ok-bg); border-color: var(--ok); font-weight: 700; }
+  .opt.right::after { content: ' ✓'; color: var(--ok); margin-left: auto; }
+  .opt.wrong { background: var(--err-bg); border: 3px dashed var(--err); }
+  .opt.wrong::after { content: ' ✗'; color: var(--err); margin-left: auto; }
+  .why { margin-top: 12px; background: var(--err-bg); border: 3px dashed var(--err); padding: 12px 14px; }
+  .why b { color: var(--err); }
+
+  /* sorting */
+  .pile, .bin { border: 3px solid var(--ink); padding: 10px; min-height: 84px; }
+  .pile { background: var(--bg); border-style: dashed; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .bins { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .bins { grid-template-columns: 1fr; } }
+  .bin { background: var(--bg); }
+  .bin.keep { box-shadow: 5px 5px 0 var(--teal-t); }
+  .bin.drop { box-shadow: 5px 5px 0 var(--pink-t); border-style: dashed; }
+  .bin-h { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: none; border: 0; padding: 0 0 8px; cursor: pointer; text-align: left; }
+  .bin-h h4 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.15rem; }
+  .bin.keep h4 { color: var(--teal-t); } .bin.drop h4 { color: var(--pink-t); }
+  .bin-h .put { font-size: .9rem; font-weight: 600; border: 2px solid var(--ink); padding: 1px 8px; background: var(--card); }
+  .bin-cards { display: flex; flex-direction: column; gap: 6px; }
+  .bin.over, .pile.over { outline: 4px dashed var(--ink); outline-offset: 3px; }
+  .card { background: var(--card); border: 2px solid var(--ink); padding: 6px 10px; cursor: grab; text-align: left; }
+  .card[aria-pressed="true"] { background: var(--yellow); font-weight: 700; outline: 3px solid var(--ink); }
+  .card[aria-pressed="true"]::before { content: '➜ '; }
+  .card.right { background: var(--ok-bg); border-color: var(--ok); cursor: default; }
+  .card.right::before { content: '✓ '; color: var(--ok); font-weight: 700; }
+  .card.wrong { background: var(--err-bg); border: 2px dashed var(--err); }
+  .card.wrong::before { content: '✗ '; color: var(--err); font-weight: 700; }
+  .card .hint { display: block; font-size: .9rem; color: var(--err); font-weight: 600; }
+
+  /* purpose table */
+  .purposes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .purposes div { border: 3px solid var(--ink); padding: 8px 12px; background: var(--bg); }
+  .purposes b { font-family: var(--display); font-weight: 400; font-size: 1.1rem; }
+  table.pt { width: 100%; border-collapse: collapse; }
+  .pt th, .pt td { border: 2px solid var(--ink); padding: 8px; text-align: left; vertical-align: middle; }
+  .pt thead th { background: #FFE3EC; }
+  .seg { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { border: 2px solid var(--ink); background: var(--card); padding: 4px 10px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--yellow); font-weight: 700; }
+  .seg button[aria-pressed="true"]::before { content: '● '; }
+  td.right { background: var(--ok-bg); } td.right::after { content: ' ✓'; color: var(--ok); font-weight: 700; }
+  td.wrong { background: var(--err-bg); outline: 2px dashed var(--err); outline-offset: -5px; } td.wrong::after { content: ' ✗ think again'; color: var(--err); font-weight: 700; }
+
+  /* lock + extension */
+  .lock { border: 3px dashed var(--ink); background: var(--card); padding: 14px; }
+  .lock input, textarea { font: inherit; border: 2px solid var(--ink); padding: 6px 10px; background: var(--card); }
+  textarea { width: 100%; min-height: 110px; }
+  .star { color: var(--gold-t); }
+  .done-banner { display: none; text-align: center; border: 4px solid var(--ink); padding: 18px; margin: 10px 0 30px; box-shadow: 8px 8px 0 var(--ink); }
+  .done-banner.show { display: block; }
+  .done-banner.gold { background: #FFF4C7; } .done-banner.green { background: var(--ok-bg); }
+  .done-banner h2 { font-size: 1.8rem; }
+
+  /* hover definitions */
+  .gl { border-bottom: 2px dotted currentColor; cursor: help; }
+  .gl-tip { position: fixed; z-index: 60; pointer-events: none; max-width: min(300px, 90vw); background: var(--ink); color: #FFF6F8;
+    padding: 8px 12px; border-radius: 6px; font-size: .95rem; line-height: 1.35; opacity: 0; transition: opacity .15s; }
+  .gl-tip b { display: block; color: var(--yellow); }
+  .gl-tip.show { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .gl-tip { transition: none; } .btn:hover:not(:disabled) { transform: none; } }
+  [hidden] { display: none !important; }
+
+  /* ── box colour switch (demo only, 2026-12-04: Nick chose petal; comparing its green twin) ── */
+    box-shadow: 4px 4px 0 var(--ink); padding: 8px 14px 10px; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; justify-content: center; }
+
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mast-panel">
+    <h1>Computational thinking</h1>
+    <p>Year 7 · Style demo: slide template and an example activity (Lesson 3, Abstraction)</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-slides" aria-controls="view-slides" aria-selected="true">Slide template</button>
+    <button class="tab" role="tab" id="tab-activity" aria-controls="view-activity" aria-selected="false">Example activity</button>
+  </div>
+</header>
+
+<main>
+<!-- ═══════════════════════════════ SLIDES ═══════════════════════════════ -->
+<section id="view-slides" role="tabpanel" aria-labelledby="tab-slides">
+  <p class="note"><b>Slide template.</b> One example of each slide type, using the Abstraction lesson.</p>
+
+  <div class="deck">
+    <!-- 1 · Cover -->
+    <figure class="sl">
+      <div class="slide cover" role="img" aria-label="Cover slide: Abstraction, Computational thinking, Lesson 3">
+        <div class="rays"></div><div class="dots-l"></div><div class="dots-r"></div>
+        <svg class="sticker" style="left:4cqw;bottom:4cqw;width:12cqw" viewBox="0 0 100 100" aria-hidden="true"><polygon points="45,0 80,0 58,40 84,40 26,100 42,56 16,56" fill="#FFD93D" stroke="#1E1E24" stroke-width="4" stroke-linejoin="round"/></svg>
+        <svg class="sticker" style="left:84cqw;top:8cqw;width:5cqw" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 61,38 97,38 68,59 79,94 50,73 21,94 32,59 3,38 39,38" fill="#FFD93D" stroke="#1E1E24" stroke-width="6" stroke-linejoin="round"/></svg>
+        <svg class="sticker" style="left:9cqw;top:9cqw;width:4cqw" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 61,38 97,38 68,59 79,94 50,73 21,94 32,59 3,38 39,38" style="fill:var(--card)" stroke="#1E1E24" stroke-width="6" stroke-linejoin="round"/></svg>
+        <svg class="cloud" viewBox="0 0 400 230" aria-hidden="true">
+          <path transform="translate(9,9)" fill="#1E1E24" d="M78,200 C30,200 18,150 52,128 C30,95 62,55 108,66 C120,22 190,10 222,46 C255,14 322,30 326,82 C372,84 392,140 356,166 C374,196 336,218 300,202 C270,222 120,222 78,200 Z"/>
+          <path style="fill:var(--card)" stroke="#1E1E24" stroke-width="6" stroke-linejoin="round" d="M78,200 C30,200 18,150 52,128 C30,95 62,55 108,66 C120,22 190,10 222,46 C255,14 322,30 326,82 C372,84 392,140 356,166 C374,196 336,218 300,202 C270,222 120,222 78,200 Z"/>
+        </svg>
+        <div class="cloud-title">Abstraction</div>
+        <div class="sub">Computational thinking · Lesson 3</div>
+      </div>
+      <figcaption><b>Cover.</b> The full pop-art background, with all the words on petal.</figcaption>
+    </figure>
+
+    <!-- 2 · Recap & Recall starter -->
+    <figure class="sl">
+      <div class="slide"><div class="in pinkband">
+        <div class="edge-dots br halftone-teal"></div>
+        <div class="s-title">Recap & Recall: starter</div>
+        <img class="pillar" src="icons/RecapAndRecall.png" alt="Recap and Recall">
+        <div class="panel pinkshadow" style="left:5cqw;top:14.5cqw;width:27cqw;height:28cqw">
+          <span class="pill pk">Last lesson</span>
+          <p class="s-q">What is pattern recognition?</p>
+        </div>
+        <div class="panel tealshadow" style="left:36.5cqw;top:14.5cqw;width:27cqw;height:28cqw">
+          <span class="pill tl">Lesson 1</span>
+          <p class="s-q">Why break a program into parts?</p>
+        </div>
+        <div class="panel pinkshadow" style="left:68cqw;top:14.5cqw;width:27cqw;height:28cqw">
+          <span class="pill yl">Last lesson</span>
+          <p class="s-q">Why do programmers look for patterns?</p>
+        </div>
+        <svg class="sticker" style="left:1.5cqw;top:44cqw;width:4cqw" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 61,38 97,38 68,59 79,94 50,73 21,94 32,59 3,38 39,38" fill="#FFD93D" stroke="#1E1E24" stroke-width="6" stroke-linejoin="round"/></svg>
+        <div class="s-foot"><span>Computational thinking · Lesson 3</span><span>1</span></div>
+      </div></div>
+      <figcaption><b>Starter.</b> Each question says where it comes from.</figcaption>
+    </figure>
+
+    <!-- 3 · Answers -->
+    <figure class="sl">
+      <div class="slide"><div class="in">
+        <div class="edge-dots br halftone-teal"></div>
+        <div class="s-title">Recap & Recall: answers</div>
+        <img class="pillar" src="icons/RecapAndRecall.png" alt="Recap and Recall">
+        <div class="panel pinkshadow" style="left:5cqw;top:14.5cqw;width:27cqw;height:28cqw">
+          <span class="pill pk">Last lesson</span>
+          <p class="s-q">What is pattern recognition?</p>
+          <p class="s-ans">✓ Spotting similarities</p>
+        </div>
+        <div class="panel tealshadow" style="left:36.5cqw;top:14.5cqw;width:27cqw;height:28cqw">
+          <span class="pill tl">Lesson 1</span>
+          <p class="s-q">Why break a program into parts?</p>
+          <p class="s-ans">✓ Small parts are easier to solve</p>
+        </div>
+        <div class="panel pinkshadow" style="left:68cqw;top:14.5cqw;width:27cqw;height:28cqw">
+          <span class="pill yl">Last lesson</span>
+          <p class="s-q">Why do programmers look for patterns?</p>
+          <p class="s-ans">✓ To reuse a solution</p>
+        </div>
+        <div class="s-foot"><span>Computational thinking · Lesson 3</span><span>2</span></div>
+      </div></div>
+      <figcaption><b>Starter answers.</b> The same slide with the answers ticked.</figcaption>
+    </figure>
+
+    <!-- 4 · Topic + lesson question -->
+    <figure class="sl">
+      <div class="slide"><div class="in pinkband">
+        <div class="edge-dots br halftone-teal"></div>
+        <svg class="sticker" style="right:3cqw;bottom:4cqw;width:10cqw" viewBox="0 0 100 100" aria-hidden="true"><polygon points="45,0 80,0 58,40 84,40 26,100 42,56 16,56" fill="#FFD93D" stroke="#1E1E24" stroke-width="4" stroke-linejoin="round"/></svg>
+        <div class="s-title">Today's question</div>
+        <img class="pillar" src="icons/ClarityOfLearningIntentions.png" alt="Clarity of Learning Intentions">
+        <div style="position:absolute;left:12cqw;right:12cqw;top:15cqw">
+          <p style="margin:0;color:var(--muted)"><b>Topic question:</b> How can we use computers to solve problems?</p>
+        </div>
+        <div class="panel pinkshadow" style="left:12cqw;right:12cqw;top:20cqw;padding:2.6cqw 3cqw">
+          <svg class="sticker" style="left:-2.4cqw;top:-2.6cqw;width:5.2cqw" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 61,38 97,38 68,59 79,94 50,73 21,94 32,59 3,38 39,38" fill="#FFD93D" stroke="#1E1E24" stroke-width="6" stroke-linejoin="round"/></svg>
+          <span class="pill pk">Lesson question</span>
+          <p style="margin:0;font-family:var(--display);font-size:3.4cqw;line-height:1.2">How can abstraction be used to solve a problem?</p>
+        </div>
+        <div class="s-foot"><span>Computational thinking · Lesson 3</span><span>3</span></div>
+      </div></div>
+      <figcaption><b>Topic and lesson question.</b></figcaption>
+    </figure>
+
+    <!-- 5 · Roadmap -->
+    <figure class="sl">
+      <div class="slide"><div class="in">
+        <div class="s-title">Where we are in the unit</div>
+        <img class="pillar" src="icons/ClarityOfLearningIntentions.png" alt="Clarity of Learning Intentions">
+        <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 100 56.25" aria-hidden="true"><path d="M-2,29 L8,28 C14.0,28 14.0,33 20,33 C26.0,33 26.0,28 32,28 C38.0,28 38.0,33 44,33 C50.0,33 50.0,28 56,28 C62.0,28 62.0,33 68,33 C74.0,33 74.0,28 80,28 C86.0,28 86.0,33 92,33 L102,32" fill="none" stroke="#1E1E24" stroke-width="5.4"/><path d="M-2,29 L8,28 C14.0,28 14.0,33 20,33 C26.0,33 26.0,28 32,28 C38.0,28 38.0,33 44,33 C50.0,33 50.0,28 56,28 C62.0,28 62.0,33 68,33 C74.0,33 74.0,28 80,28 C86.0,28 86.0,33 92,33 L102,32" fill="none" stroke="#2DD4C4" stroke-width="4.4"/><path d="M-2,29 L8,28 C14.0,28 14.0,33 20,33 C26.0,33 26.0,28 32,28 C38.0,28 38.0,33 44,33 C50.0,33 50.0,28 56,28 C62.0,28 62.0,33 68,33 C74.0,33 74.0,28 80,28 C86.0,28 86.0,33 92,33 L102,32" fill="none" style="stroke:var(--card)" stroke-width="0.4" stroke-dasharray="1.8 1.6"/><circle cx="8" cy="28" r="2.4" style="fill:var(--card)" stroke="#1E1E24" stroke-width=".5"/><text x="8" y="29" font-family="Titan One" font-size="2.8" text-anchor="middle" fill="#1E1E24">1</text><circle cx="20" cy="33" r="2.4" style="fill:var(--card)" stroke="#1E1E24" stroke-width=".5"/><text x="20" y="34" font-family="Titan One" font-size="2.8" text-anchor="middle" fill="#1E1E24">2</text><circle cx="32" cy="28" r="3.4" fill="#FF5C93" stroke="#1E1E24" stroke-width=".5"/><text x="32" y="29" font-family="Titan One" font-size="2.8" text-anchor="middle" fill="#1E1E24">3</text><circle cx="44" cy="33" r="2.4" style="fill:var(--card)" stroke="#1E1E24" stroke-width=".5"/><text x="44" y="34" font-family="Titan One" font-size="2.8" text-anchor="middle" fill="#1E1E24">4</text><circle cx="56" cy="28" r="2.4" style="fill:var(--card)" stroke="#1E1E24" stroke-width=".5"/><text x="56" y="29" font-family="Titan One" font-size="2.8" text-anchor="middle" fill="#1E1E24">5</text><circle cx="68" cy="33" r="2.4" style="fill:var(--card)" stroke="#1E1E24" stroke-width=".5"/><text x="68" y="34" font-family="Titan One" font-size="2.8" text-anchor="middle" fill="#1E1E24">6</text><circle cx="80" cy="28" r="2.4" style="fill:var(--card)" stroke="#1E1E24" stroke-width=".5"/><text x="80" y="29" font-family="Titan One" font-size="2.8" text-anchor="middle" fill="#1E1E24">7</text><circle cx="92" cy="33" r="2.4" style="fill:var(--card)" stroke="#1E1E24" stroke-width=".5"/><text x="92" y="34" font-family="Titan One" font-size="2.8" text-anchor="middle" fill="#1E1E24">8</text></svg>
+        <div class="road-stop" style="left:1cqw;width:19cqw;bottom:32.6cqw"><b>Decomposition</b>Breaking problems down</div>
+        <div class="road-stop" style="left:10.5cqw;width:19cqw;top:38cqw"><b>Patterns</b>Spotting similarities</div>
+        <div class="road-stop here" style="left:22.5cqw;width:19cqw;bottom:32.6cqw"><b>Abstraction</b>You are here</div>
+        <div class="road-stop" style="left:34.5cqw;width:19cqw;top:38cqw"><b>Algorithms</b>Step-by-step instructions</div>
+        <div class="road-stop" style="left:46.5cqw;width:19cqw;bottom:32.6cqw"><b>Decisions</b>How computers decide</div>
+        <div class="road-stop" style="left:58.5cqw;width:19cqw;top:38cqw"><b>Search and sort</b>Finding and ordering</div>
+        <div class="road-stop" style="left:70.5cqw;width:19cqw;bottom:32.6cqw"><b>Testing</b>How do we know it works?</div>
+        <div class="road-stop" style="left:80cqw;width:19cqw;top:38cqw"><b>Automation and AI</b>How could it affect us?</div>
+        <div class="s-foot"><span>Computational thinking · Lesson 3</span><span>4</span></div>
+      </div></div>
+      <figcaption><b>Roadmap.</b> The old road, with the new lesson order.</figcaption>
+    </figure>
+
+    <!-- 6 · New information + ISYS -->
+    <figure class="sl">
+      <div class="slide"><div class="in pinkband">
+        
+        <svg class="sticker" style="left:1.6cqw;bottom:6cqw;width:4.2cqw" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 61,38 97,38 68,59 79,94 50,73 21,94 32,59 3,38 39,38" fill="#FFD93D" stroke="#1E1E24" stroke-width="6" stroke-linejoin="round"/></svg>
+        <div class="s-title">What is abstraction?</div>
+        <img class="pillar" src="icons/NewInformation.png" alt="New Information">
+        <div class="panel tealshadow" style="left:5cqw;top:14.5cqw;width:55cqw">
+          <p style="margin:0 0 1.2cqw;font-size:2.5cqw"><b>Abstraction</b> is removing unnecessary detail from a problem.</p>
+          <ul class="s-list">
+            <li>It leaves only what matters for the program's <b>purpose</b>.</li>
+            <li>A simpler problem is quicker to solve and to program.</li>
+          </ul>
+        </div>
+        <div class="panel pinkshadow" style="left:65cqw;top:14.5cqw;width:30cqw">
+          <span class="pill pk">Example</span>
+          <p style="margin:0">Your ten-second cat had no fur, but everyone knew it was a cat.</p>
+        </div>
+        <div class="s-foot"><span>Computational thinking · Lesson 3</span><span class="isys">Abstraction … removing unnecessary detail<i></i>5</span></div>
+      </div></div>
+      <figcaption><b>New information.</b> The I Say, You Say phrase is in the corner.</figcaption>
+    </figure>
+
+    <!-- 7 · Worked example -->
+    <figure class="sl">
+      <div class="slide"><div class="in">
+        
+        <div class="s-title">A football game: kept or removed?</div>
+        <img class="pillar" src="icons/NewInformation.png" alt="New Information">
+        <p style="position:absolute;left:5cqw;top:12.8cqw;margin:0;color:var(--muted)"><b>Purpose:</b> let the player control a team and win the match.</p>
+        <div class="cols">
+          <div class="col keep"><h4>✓ Kept: needed to play</h4>
+            <ul><li>Players, kits and the ball</li><li>The pitch and the goals</li><li>Referees and the rules</li><li>The score and the clock</li></ul></div>
+          <div class="col drop"><h4>✗ Removed: not needed</h4>
+            <ul><li>The names of fans in the crowd</li><li>The players' dressing room</li><li>First aid for the crowd</li><li>The grass growing</li></ul></div>
+        </div>
+        <div class="s-foot"><span>Computational thinking · Lesson 3</span><span>6</span></div>
+      </div></div>
+      <figcaption><b>Worked example.</b> The old football game slide, now with the game's purpose.</figcaption>
+    </figure>
+
+    <!-- 8 · Hinge MCQ -->
+    <figure class="sl">
+      <div class="slide"><div class="in pinkband">
+        <div class="edge-dots br halftone-pink"></div>
+        <div class="s-title">Show me: what is abstraction?</div>
+        <img class="pillar" src="icons/DeliberatePractice.png" alt="Deliberate Practice">
+        <div class="mcq-grid">
+          <div class="mcq-opt"><span class="L">A</span>Breaking a problem down</div>
+          <div class="mcq-opt"><span class="L">B</span>Spotting similarities</div>
+          <div class="mcq-opt"><span class="L">C</span>Removing unnecessary detail</div>
+          <div class="mcq-opt"><span class="L">D</span>Adding extra detail</div>
+        </div>
+        <p style="position:absolute;left:5cqw;bottom:5cqw;margin:0"><span class="pill yl">Write A, B, C or D</span></p>
+        <div class="s-foot"><span>Computational thinking · Lesson 3</span><span>7</span></div>
+      </div></div>
+      <figcaption><b>Mini whiteboard question.</b></figcaption>
+    </figure>
+
+    <!-- 9 · Task slide -->
+    <figure class="sl">
+      <div class="slide"><div class="in">
+        <div class="edge-dots br halftone-pink"></div>
+        <div class="s-title">Your task: Part 2</div>
+        <img class="pillar" src="icons/DeliberatePractice.png" alt="Deliberate Practice">
+        <div class="panel tealshadow" style="left:5cqw;top:14.5cqw;width:56cqw">
+          <ol class="s-list" style="padding-left:2.6cqw">
+            <li>Open today's page from Google Classroom.</li>
+            <li>Type the unlock word to open Task 3.</li>
+            <li>Keep or remove each detail for <b>two</b> different games.</li>
+          </ol>
+          <p style="margin:1.4cqw 0 0"><span class="star" aria-hidden="true">★</span> <b>Finished?</b> Do the ★ extension under Task 3.</p>
+        </div>
+        <div class="panel pinkshadow" style="left:66cqw;top:14.5cqw;width:29cqw;text-align:center">
+          <span class="pill yl">Unlock word</span>
+          <p style="margin:.4cqw 0 0;font-family:var(--display);font-size:4.2cqw">pit stop</p>
+        </div>
+        <div style="position:absolute;left:66cqw;top:33cqw;width:29cqw;text-align:center"><span class="pill tl">12 minutes</span></div>
+        <div class="s-foot"><span>Computational thinking · Lesson 3</span><span>8</span></div>
+      </div></div>
+      <figcaption><b>Task.</b> Shows the word that unlocks Part 2 of the page.</figcaption>
+    </figure>
+
+    <!-- 10 · Plenary -->
+    <figure class="sl">
+      <div class="slide"><div class="in pinkband">
+        
+        <svg class="sticker" style="left:3cqw;bottom:4cqw;width:9cqw;transform:scaleX(-1)" viewBox="0 0 100 100" aria-hidden="true"><polygon points="45,0 80,0 58,40 84,40 26,100 42,56 16,56" fill="#FFD93D" stroke="#1E1E24" stroke-width="4" stroke-linejoin="round"/></svg>
+        <div class="s-title">Plenary: back to the question</div>
+        <img class="pillar" src="icons/RecapAndRecall.png" alt="Recap and Recall">
+        <div class="panel pinkshadow" style="left:14cqw;right:14cqw;top:14.5cqw">
+          <span class="pill pk">Lesson question</span>
+          <p style="margin:0 0 1.6cqw;font-family:var(--display);font-size:2.8cqw">How can abstraction be used to solve a problem?</p>
+          <p style="margin:0">On your mini whiteboard:</p>
+          <ol class="s-list" style="margin-top:.6cqw;padding-left:2.6cqw">
+            <li>What is abstraction?</li>
+            <li>Name one detail a racing game keeps that a mechanic game removes.</li>
+          </ol>
+        </div>
+        <div class="s-foot"><span>Computational thinking · Lesson 3</span><span>9</span></div>
+      </div></div>
+      <figcaption><b>Plenary.</b></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ ACTIVITY ═══════════════════════════════ -->
+<section id="view-activity" role="tabpanel" aria-labelledby="tab-activity" hidden>
+  <p class="note"><b>Demo of a lesson page.</b> Lesson 3 (Abstraction) as it would appear on the hub. Your progress saves in this browser. Add <code>?teacher</code> to the address to skip the unlock word, or press <button class="btn alt" id="reset-all" style="padding:2px 10px;box-shadow:none">Reset the demo</button>.</p>
+
+  <div class="progress" id="progress"></div>
+  <div class="done-banner" id="done-banner" role="status"><h2 id="done-title"></h2><p id="done-text" style="margin:6px 0 10px"></p>
+    <button class="btn" id="go-gold" hidden>Try for gold: reset all tasks</button></div>
+
+  <div class="part-h"><span class="tag">Part 1</span><h2>What abstraction is</h2></div>
+
+  <article class="task" id="t1">
+    <h3>Task 1 · Three in a row</h3>
+    <p class="goal">Answer 3 questions in a row correctly. A wrong answer shows you why, then gives you a new set of 3.</p>
+    <div id="chain"></div>
+  </article>
+
+  <article class="task" id="t2">
+    <h3>Task 2 · The racing game</h3>
+    <p class="goal intro">You are designing a racing game. <b>Its purpose:</b> the player steers a car round a track and tries to finish first. Drag each detail into <b>Keep</b> or <b>Remove</b>. You can also click a detail, then click a box.</p>
+    <div class="pile" id="pile" aria-label="Details still to sort"></div>
+    <div class="bins">
+      <div class="bin keep" data-bin="keep"><button class="bin-h" data-put="keep"><h4>✓ Keep: needed to race</h4><span class="put">Put here</span></button><div class="bin-cards"></div></div>
+      <div class="bin drop" data-bin="drop"><button class="bin-h" data-put="drop"><h4>✗ Remove: unnecessary detail</h4><span class="put">Put here</span></button><div class="bin-cards"></div></div>
+    </div>
+    <p style="margin:16px 0 0"><button class="btn" id="sort-check">Check my sort</button></p>
+    <p class="status" id="sort-status" role="status"></p>
+  </article>
+
+  <article class="task ext" id="x1">
+    <h3><span class="star" aria-hidden="true">★</span> Extension · School simulator</h3>
+    <p class="goal intro">You've been asked to make a school simulator game. Write <b>3 things you'd keep</b> and <b>3 you'd remove</b>, and say <b>why</b> for each one. (Not scored.)</p>
+    <textarea id="x1-text" aria-label="Your school simulator ideas"></textarea>
+    <p style="margin:10px 0 0"><button class="btn alt" id="x1-save">Save my ideas</button></p>
+    <p class="status" id="x1-status" role="status"></p>
+  </article>
+
+  <div class="part-h"><span class="tag">Part 2</span><h2>It depends on the purpose</h2></div>
+
+  <article class="task" id="t3">
+    <h3>Task 3 · Same detail, different game</h3>
+    <div class="lock" id="lock">
+      <p style="margin:0 0 8px">This task opens when your teacher gives you the unlock word.</p>
+      <label for="unlock-in"><b>Unlock word:</b></label> <input id="unlock-in" autocomplete="off">
+      <button class="btn alt" id="unlock-go">Unlock</button>
+      <p class="status" id="unlock-status" role="status"></p>
+    </div>
+    <div id="t3-body" hidden>
+      <p class="goal intro">Two games are being made. For each detail, choose <b>Keep</b> or <b>Remove</b> for <b>both</b> games.</p>
+      <div class="purposes">
+        <div><b>Racing game</b><br>Steer round the track and finish first.</div>
+        <div><b>Mechanic simulator</b><br>Find what's wrong with a car in the garage and fix it.</div>
+      </div>
+      <table class="pt" id="pt"><thead><tr><th scope="col">Detail</th><th scope="col">Racing game</th><th scope="col">Mechanic simulator</th></tr></thead><tbody></tbody></table>
+      <p style="margin:16px 0 0"><button class="btn" id="pt-check">Check my table</button></p>
+      <p class="status" id="pt-status" role="status"></p>
+      <div id="hinge" hidden style="margin-top:18px"></div>
+    </div>
+  </article>
+
+  <article class="task ext" id="x2">
+    <h3><span class="star" aria-hidden="true">★</span> Extension · When the weather matters</h3>
+    <p class="goal intro">Most games remove the weather. Describe a game where the weather <b>must</b> be kept, and explain why its purpose needs it. (Not scored.)</p>
+    <textarea id="x2-text" aria-label="Your weather game"></textarea>
+    <p style="margin:10px 0 0"><button class="btn alt" id="x2-save">Save my idea</button></p>
+    <p class="status" id="x2-status" role="status"></p>
+  </article>
+</section>
+</main>
+
+<script src="../../activity-ui.js"></script>
+<script src="../../classroom.js"></script>
+<script type="module">
+// ═══════════════ TABS ═══════════════
+const $ = id => document.getElementById(id);
+function showTab(which) {
+  for (const t of ['slides', 'activity']) {
+    $('tab-' + t).setAttribute('aria-selected', String(t === which));
+    $('view-' + t).hidden = t !== which;
+  }
+  history.replaceState(null, '', which === 'activity' ? '#activity' : '#slides');
+}
+$('tab-slides').onclick = () => showTab('slides');
+$('tab-activity').onclick = () => showTab('activity');
+if (location.hash === '#activity') showTab('activity');
+
+// ═══════════════ ACTIVITY ═══════════════
+const ACTIVITY_TITLE = 'Abstraction (demo)';
+const TASK_COUNT = 3;
+const KEY = 'y7ct-demo-abstraction-v1';
+const UNLOCK = ['pitstop', 'outwood'];
+const TEACHER = new URLSearchParams(location.search).has('teacher');
+const COOLDOWNS = [10, 20, 30];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function shuffle(arr, salt) { const r = rng(S.seed ^ hash(salt)); const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+const fresh = (keep = {}) => ({
+  seed: Math.floor(Math.random() * 2 ** 31), done: [false, false, false], first: [true, true, true],
+  chain: { round: 0, pos: 0, msg: null },
+  sort: { place: {}, right: {}, wrong: {}, cool: 0, until: 0 },
+  pt: { ans: {}, right: {}, cool: 0, until: 0, passed: false, hround: 0, hwrong: null, huntil: 0 },
+  unlocked: false, ext: { x1: '', x2: '' }, ...keep,
+});
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { S = fresh(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+// ── scoring ──
+function pct() {
+  const done = S.done.filter(Boolean).length;
+  const mastered = S.done.filter((d, i) => d && S.first[i]).length;
+  return Math.round(done / TASK_COUNT * 80 + mastered / TASK_COUNT * 20);
+}
+function report() {
+  const p = pct();
+  window.Classroom?.setLive?.({ task: `${S.done.filter(Boolean).length}/${TASK_COUNT}` }, ACTIVITY_TITLE);
+  window.Classroom?.submitGrade(p, ACTIVITY_TITLE);
+  window.ActivityUI?.setScore(p);
+}
+function markDone(i) {
+  if (S.done[i]) return;
+  S.done[i] = true; save(); report(); renderProgress();
+  if (S.done.every(Boolean)) allDone();
+}
+function allDone() {
+  const gold = S.first.every(Boolean);
+  const b = $('done-banner');
+  b.className = 'done-banner show ' + (gold ? 'gold' : 'green');
+  $('done-title').textContent = gold ? '★ Gold: every task right first time' : '✓ All tasks done';
+  $('done-text').textContent = gold ? 'Brilliant. Have a go at the ★ extensions.' : 'Want gold? Reset and get every task right first time.';
+  $('go-gold').hidden = gold;
+  window.ActivityUI?.launchCelebration({ percent: pct() });
+}
+function renderProgress() {
+  const names = ['Three in a row', 'The racing game', 'Different game'];
+  $('progress').innerHTML = names.map((n, i) => {
+    const cls = S.done[i] ? (S.first[i] ? 'prog gold' : 'prog done') : 'prog';
+    const st = S.done[i] ? (S.first[i] ? '★ Gold: right first time' : '✓ Done') : 'To do';
+    return `<div class="${cls}">Task ${i + 1}: ${n}<span class="st">${st}</span></div>`;
+  }).join('');
+  for (const i of [0, 1, 2]) {
+    const card = $('t' + (i + 1));
+    card.querySelector('.done-flag')?.remove();
+    if (S.done[i]) card.insertAdjacentHTML('beforeend', `<span class="done-flag${S.first[i] ? ' gold' : ''}">${S.first[i] ? '★ Gold' : '✓ Done'}</span>`);
+  }
+}
+
+// cooldown helper: escalating 10/20/30 s that survives a refresh
+function startCooldown(obj) { obj.cool = (obj.cool || 0) + 1; obj.until = Date.now() + COOLDOWNS[Math.min(obj.cool - 1, 2)] * 1000; save(); }
+function cooldownTick(btn, obj, label, statusEl, okWhenFree) {
+  const left = Math.ceil(((obj.until || 0) - Date.now()) / 1000);
+  if (left > 0) { btn.disabled = true; btn.textContent = `${label} (wait ${left} s)`; setTimeout(() => cooldownTick(btn, obj, label, statusEl, okWhenFree), 500); }
+  else { btn.textContent = label; btn.disabled = !okWhenFree(); }
+}
+
+// ═══════════════ TASK 1: checkpoint chain ═══════════════
+const POOL = [
+  { id: 'def', q: 'What is abstraction?', a: 'Removing unnecessary detail', w: ['Breaking a problem down', 'Spotting similarities', 'Adding some extra detail'],
+    why: 'Abstraction is removing unnecessary detail. Breaking a problem down is decomposition, and spotting similarities is pattern recognition.' },
+  { id: 'why', q: 'Why do programmers use abstraction?', a: 'Simpler problems are quicker to solve', w: ['Computers cannot store any details', 'Players never notice small details', 'Programs must look exactly like life'],
+    why: 'Removing what isn\'t needed leaves a simpler problem, which is quicker to solve and to program.' },
+  { id: 'sim', q: 'What is a simulation?', a: 'A model of something real', w: ['A game that copies another game', 'A list of the details to remove', 'A drawing done in ten seconds'],
+    why: 'A simulation is a model of something real, like a football match or a city.' },
+  { id: 'quiz', q: 'A maths quiz app is being made. Which detail should be removed?', a: 'The colour of the user\'s socks', w: ['The numbers in each question', 'Whether each answer is right', 'How many questions are left'],
+    why: 'The quiz needs its questions, the marking and the count. Sock colour does nothing for a maths quiz.' },
+  { id: 'map', q: 'A bus map leaves out every tree in the town. Why?', a: 'Trees don\'t help you catch a bus', w: ['Trees are too hard to draw well', 'Maps are not allowed to show trees', 'Trees change colour every season'],
+    why: 'The map\'s purpose is getting you on the right bus. Trees don\'t help with that, so they are removed.' },
+  { id: 'all', q: 'Why can\'t a football game include everything about real football?', a: 'It would take far too long to make', w: ['Real football has too few rules', 'Computers cannot show any players', 'Games must be shorter than films'],
+    why: 'Simulating everything would take far too long to make (and to run), so designers remove what the game doesn\'t need.' },
+  { id: 'ex', q: 'Which one is an example of abstraction?', a: 'A stick figure that still looks like a person', w: ['Splitting a party into food, music and games', 'Noticing two recipes both need an oven', 'Adding more colours to a detailed painting'],
+    why: 'A stick figure removes the detail (face, clothes, hair) but keeps what makes it a person. The others are decomposition, pattern recognition and adding detail.' },
+  { id: 'who', q: 'Who decides what to abstract from a game?', a: 'The designers, based on its purpose', w: ['The players, after it is finished', 'The computer, while the game runs', 'Nobody: all games remove the same'],
+    why: 'Designers decide, and they decide by asking what the game is for.' },
+];
+const CHAIN_LEN = 3;
+function chainDraw() { return shuffle(POOL.map(p => p.id), 'chain' + S.chain.round).slice(0, CHAIN_LEN); }
+function renderChain() {
+  const box = $('chain');
+  if (S.done[0]) { box.innerHTML = `<div class="chain-dots">${'<span class="hit"></span>'.repeat(CHAIN_LEN)}</div><p class="status ok">✓ Three in a row. Task 1 done.</p>`; return; }
+  const dots = Array.from({ length: CHAIN_LEN }, (_, i) => `<span class="${i < S.chain.pos ? 'hit' : ''}">${i < S.chain.pos ? '' : i + 1}</span>`).join('');
+  if (S.chain.msg) {
+    box.innerHTML = `<div class="chain-dots">${dots}</div><div class="why"><b>✗ Not quite.</b> The answer was: <b>${esc(S.chain.msg.a)}</b>.<br>${esc(S.chain.msg.why)}</div>
+      <p style="margin:12px 0 0"><button class="btn" id="chain-new">Try a new set of 3</button></p>`;
+    $('chain-new').onclick = () => { S.chain.msg = null; save(); renderChain(); };
+    return;
+  }
+  const q = POOL.find(p => p.id === chainDraw()[S.chain.pos]);
+  const opts = shuffle([q.a, ...q.w], 'opts' + q.id + S.chain.round);
+  box.innerHTML = `<div class="chain-dots">${dots}</div><p class="q">${S.chain.pos + 1}. ${esc(q.q)}</p>
+    <div class="opts">${opts.map((o, i) => `<button class="opt" data-o="${esc(o)}"><span class="L">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    box.querySelectorAll('.opt').forEach(x => x.disabled = true);
+    if (b.dataset.o === q.a) {
+      b.classList.add('right');
+      S.chain.pos++; save();
+      setTimeout(() => { if (S.chain.pos >= CHAIN_LEN) markDone(0); renderChain(); }, 1200);
+    } else {
+      b.classList.add('wrong');
+      S.first[0] = false;
+      S.chain = { round: S.chain.round + 1, pos: 0, msg: { a: q.a, why: q.why } };
+      save();   // saved straight away, so a refresh can't dodge the restart
+      setTimeout(renderChain, 900);
+    }
+  });
+}
+
+// ═══════════════ TASK 2: sort (drag + click-to-place) ═══════════════
+const ITEMS = [
+  { id: 'track', t: 'The shape of the track', bin: 'keep', hint: 'The player has to steer round it.' },
+  { id: 'speed', t: 'How fast each car is going', bin: 'keep', hint: 'Speed decides who finishes first.' },
+  { id: 'others', t: 'Where the other cars are', bin: 'keep', hint: 'You have to get past them to win.' },
+  { id: 'laps', t: 'How many laps are left', bin: 'keep', hint: 'The race ends after the last lap.' },
+  { id: 'finish', t: 'Where the finish line is', bin: 'keep', hint: 'Finishing first is the whole purpose.' },
+  { id: 'steer', t: 'Which way the player is steering', bin: 'keep', hint: 'Steering is how the player plays.' },
+  { id: 'song', t: 'The driver\'s favourite song', bin: 'drop', hint: 'Does it help anyone finish first?' },
+  { id: 'lunch', t: 'What the pit crew ate for lunch', bin: 'drop', hint: 'Does it change the race at all?' },
+  { id: 'screws', t: 'How many screws are in each engine', bin: 'drop', hint: 'The player never sees or uses them.' },
+  { id: 'attendant', t: 'The car park attendant\'s name', bin: 'drop', hint: 'Is the car park part of the race?' },
+  { id: 'fuel', t: 'The price of fuel at a real garage', bin: 'drop', hint: 'Nobody pays for fuel in this game.' },
+  { id: 'socks', t: 'The colour of the fans\' socks', bin: 'drop', hint: 'Would the race be any different?' },
+];
+let selected = null;
+function cardHTML(it) {
+  const st = S.sort.right[it.id] ? 'right' : S.sort.wrong[it.id] ? 'wrong' : '';
+  const locked = !!S.sort.right[it.id] || S.done[1];
+  return `<button class="card ${st}" draggable="${!locked}" data-id="${it.id}" aria-pressed="${selected === it.id}" ${locked ? 'aria-disabled="true"' : ''}>${esc(it.t)}${st === 'wrong' ? `<span class="hint">${esc(it.hint)}</span>` : ''}</button>`;
+}
+function renderSort() {
+  const order = shuffle(ITEMS, 'sort');
+  $('pile').innerHTML = order.filter(it => !S.sort.place[it.id]).map(cardHTML).join('') || `<span style="color:var(--muted)">${S.done[1] ? 'All sorted.' : 'All sorted. Now check your answers.'}</span>`;
+  for (const bin of ['keep', 'drop']) {
+    document.querySelector(`.bin[data-bin="${bin}"] .bin-cards`).innerHTML = order.filter(it => S.sort.place[it.id] === bin).map(cardHTML).join('');
+  }
+  glossify($('t2'));
+  updateSortBtn();
+}
+function updateSortBtn() {
+  cooldownTick($('sort-check'), S.sort, 'Check my sort', $('sort-status'), () => ITEMS.every(it => S.sort.place[it.id]) && !S.done[1]);
+  if (S.done[1]) $('sort-status').innerHTML = '<span class="status ok">✓ Every detail is in the right place. Task 2 done.</span>';
+}
+function place(id, bin) {
+  if (S.done[1] || S.sort.right[id]) return;
+  if (bin === 'pile') delete S.sort.place[id]; else S.sort.place[id] = bin;
+  delete S.sort.wrong[id];
+  selected = null; save(); renderSort();
+}
+const t2 = $('t2');
+t2.addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if (card && card.getAttribute('aria-disabled') !== 'true') { selected = selected === card.dataset.id ? null : card.dataset.id; renderSort(); return; }
+  const put = e.target.closest('[data-put]');
+  if (put && selected) place(selected, put.dataset.put);
+  else if (e.target.closest('#pile') && selected && S.sort.place[selected]) place(selected, 'pile');
+});
+t2.addEventListener('dragstart', e => { const c = e.target.closest('.card'); if (c) e.dataTransfer.setData('text/plain', c.dataset.id); });
+for (const zone of [$('pile'), ...document.querySelectorAll('.bin')]) {
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('over'); place(e.dataTransfer.getData('text/plain'), zone.dataset.bin || 'pile'); });
+}
+$('sort-check').onclick = () => {
+  let wrong = 0;
+  for (const it of ITEMS) {
+    if (S.sort.right[it.id]) continue;
+    if (S.sort.place[it.id] === it.bin) S.sort.right[it.id] = true;
+    else { S.sort.wrong[it.id] = true; wrong++; }
+  }
+  if (wrong) {
+    S.first[1] = false; startCooldown(S.sort);
+    $('sort-status').className = 'status bad';
+    $('sort-status').textContent = `✗ ${wrong} detail${wrong > 1 ? 's are' : ' is'} in the wrong box. Read the hint, move ${wrong > 1 ? 'them' : 'it'}, then check again. The ✓ ones are locked in.`;
+  } else {
+    $('sort-status').className = 'status ok';
+    save(); markDone(1);
+  }
+  save(); renderSort();
+};
+
+// ═══════════════ TASK 3: same detail, different purpose ═══════════════
+const ROWS = [
+  { id: 'screws', t: 'How many screws are in the engine', race: 'drop', mech: 'keep' },
+  { id: 'others', t: 'Where the other cars are on the track', race: 'keep', mech: 'drop' },
+  { id: 'tool', t: 'Which tool fits each bolt', race: 'drop', mech: 'keep' },
+  { id: 'track', t: 'The shape of the track', race: 'keep', mech: 'drop' },
+  { id: 'song', t: 'The driver\'s favourite song', race: 'drop', mech: 'drop' },
+  { id: 'broken', t: 'Which part of the engine is broken', race: 'drop', mech: 'keep' },
+];
+const HINGE = { q: 'The racing game removes the engine screws, but the mechanic simulator keeps them. Why?',
+  a: 'Each game has a different purpose', w: ['Screws are too hard to draw well', 'The mechanic game is the newer one', 'Racing games run on slow computers'],
+  why: 'What counts as "unnecessary detail" depends on what the program is for. A mechanic needs the screws; a racer doesn\'t.' };
+
+function isUnlocked() { return TEACHER || S.unlocked; }
+function renderLock() {
+  $('lock').hidden = isUnlocked();
+  $('t3-body').hidden = !isUnlocked();
+}
+$('unlock-go').onclick = () => {
+  const w = $('unlock-in').value.toLowerCase().replace(/[^a-z]/g, '');
+  if (UNLOCK.includes(w)) { S.unlocked = true; save(); renderLock(); renderPT(); }
+  else { $('unlock-status').className = 'status bad'; $('unlock-status').textContent = '✗ That isn\'t the word on the slide. Wait for your teacher to show it.'; }
+};
+$('unlock-in').addEventListener('keydown', e => { if (e.key === 'Enter') $('unlock-go').click(); });
+
+function renderPT() {
+  const tb = $('pt').querySelector('tbody');
+  const rows = shuffle(ROWS, 'pt');
+  tb.innerHTML = rows.map(r => `<tr><th scope="row">${esc(r.t)}</th>${['race', 'mech'].map(g => {
+    const key = r.id + ':' + g, v = S.pt.ans[key], st = S.pt.right[key] ? 'right' : S.pt.wrongMark?.[key] ? 'wrong' : '';
+    const lock = !!S.pt.right[key] || S.pt.passed;
+    return `<td class="${st}"><span class="seg" role="group" aria-label="${esc(r.t)}: ${g === 'race' ? 'racing game' : 'mechanic simulator'}">
+      <button data-k="${key}" data-v="keep" aria-pressed="${v === 'keep'}" ${lock ? 'disabled' : ''}>✓ Keep</button>
+      <button data-k="${key}" data-v="drop" aria-pressed="${v === 'drop'}" ${lock ? 'disabled' : ''}>✗ Remove</button></span></td>`;
+  }).join('')}</tr>`).join('');
+  glossify($('t3-body'));
+  cooldownTick($('pt-check'), S.pt, 'Check my table', $('pt-status'), () => ROWS.every(r => S.pt.ans[r.id + ':race'] && S.pt.ans[r.id + ':mech']) && !S.pt.passed);
+  if (S.pt.passed) { $('pt-status').className = 'status ok'; $('pt-status').textContent = '✓ Table right. Now the last question.'; renderHinge(); }
+}
+$('pt').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b || b.disabled) return;
+  S.pt.ans[b.dataset.k] = b.dataset.v;
+  if (S.pt.wrongMark) delete S.pt.wrongMark[b.dataset.k];
+  save(); renderPT();
+});
+$('pt-check').onclick = () => {
+  let wrong = 0; S.pt.wrongMark = {};
+  for (const r of ROWS) for (const g of ['race', 'mech']) {
+    const key = r.id + ':' + g;
+    if (S.pt.ans[key] === r[g]) S.pt.right[key] = true;
+    else { delete S.pt.ans[key]; S.pt.wrongMark[key] = true; wrong++; }   // only the wrong parts are emptied
+  }
+  if (wrong) {
+    S.first[2] = false; startCooldown(S.pt);
+    $('pt-status').className = 'status bad';
+    $('pt-status').textContent = `✗ ${wrong} choice${wrong > 1 ? 's' : ''} need${wrong > 1 ? '' : 's'} changing. Re-read each game's purpose. Your right answers are kept.`;
+  } else { S.pt.passed = true; }
+  save(); renderPT();
+};
+function renderHinge() {
+  const h = $('hinge'); h.hidden = false;
+  if (S.done[2]) { h.innerHTML = `<p class="q">${esc(HINGE.q)}</p><p class="status ok">✓ ${esc(HINGE.a)}. Task 3 done.</p>`; return; }
+  const opts = shuffle([HINGE.a, ...HINGE.w], 'hinge' + S.pt.hround);
+  const waiting = Math.ceil(((S.pt.huntil || 0) - Date.now()) / 1000);
+  h.innerHTML = `<p class="q">${esc(HINGE.q)}</p>
+    <div class="opts">${opts.map((o, i) => `<button class="opt" data-o="${esc(o)}" ${waiting > 0 ? 'disabled' : ''}><span class="L">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+    ${S.pt.hwrong ? `<div class="why"><b>✗ Not that one.</b> ${esc(HINGE.why)}${waiting > 0 ? ` Try again in ${waiting} s.` : ' Try again: the options have moved.'}</div>` : ''}`;
+  if (waiting > 0) setTimeout(renderHinge, 1000);
+  h.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (b.dataset.o === HINGE.a) { S.pt.hwrong = null; save(); markDone(2); renderHinge(); }
+    else { S.first[2] = false; S.pt.hwrong = true; S.pt.hround++; S.pt.huntil = Date.now() + 10000; save(); renderHinge(); }
+  });
+}
+
+// ═══════════════ EXTENSIONS (open text, not scored) ═══════════════
+function realSentence(t, minWords) {
+  const w = t.toLowerCase().match(/[a-z']+/g) || [];
+  if (w.length < minWords) return `Write a bit more: at least ${minWords} words.`;
+  if (new Set(w).size < w.length / 2) return 'Try not to repeat the same words.';
+  if (/(.)\1{3,}/.test(t) || w.filter(x => /[aeiouy]/.test(x)).length < w.length * 0.8) return 'Use real words and sentences.';
+  return '';
+}
+for (const [id, min] of [['x1', 20], ['x2', 12]]) {
+  $(id + '-text').value = S.ext[id] || '';
+  $(id + '-text').addEventListener('input', e => { S.ext[id] = e.target.value; save(); });
+  $(id + '-save').onclick = () => {
+    const err = realSentence($(id + '-text').value, min);
+    $(id + '-status').className = 'status ' + (err ? 'bad' : 'ok');
+    $(id + '-status').textContent = err ? '✗ ' + err : '★ Saved. Show your teacher.';
+    if (!err) report();   // puts the latest answers in the evidence file
+  };
+}
+
+// ═══════════════ HOVER DEFINITIONS ═══════════════
+const GLOSSARY = [
+  ['unnecessary', 'Not needed.'],
+  ['purpose', 'What something is for.'],
+  ['pit crew', 'The team who fix and refuel cars during a race.'],
+  ['simulator', 'A program that copies something real, often so you can practise.'],
+  ['attendant', 'A person whose job is to look after a place.'],
+  ['mechanic', 'A person whose job is fixing cars.'],
+];
+const GL_RE = new RegExp(`\\b(?:${GLOSSARY.map(g => g[0]).join('|')})\\b`, 'gi');
+const glossaryDef = w => GLOSSARY.find(g => g[0] === w.toLowerCase())?.[1];
+function glossify(root) {
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('.gl, .hint, textarea, .opts, .why') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  const seen = new Set(root.querySelectorAll('.gl').length ? [...root.querySelectorAll('.gl')].map(g => g.textContent.toLowerCase()) : []);
+  for (const n of nodes) {
+    const hits = [...n.data.matchAll(GL_RE)].filter(m => !seen.has(m[0].toLowerCase()) && seen.add(m[0].toLowerCase()));
+    if (!hits.length) continue;
+    const focusable = !n.parentElement.closest('button');
+    const frag = document.createDocumentFragment(); let last = 0;
+    for (const m of hits) {
+      frag.append(n.data.slice(last, m.index));
+      const s = Object.assign(document.createElement('span'), { className: 'gl', textContent: m[0] });
+      s.dataset.def = glossaryDef(m[0]); if (focusable) s.tabIndex = 0;
+      frag.append(s); last = m.index + m[0].length;
+    }
+    frag.append(n.data.slice(last)); n.replaceWith(frag);
+  }
+}
+const glTip = Object.assign(document.createElement('div'), { className: 'gl-tip', id: 'gl-tip', role: 'tooltip' });
+function showTip(el) {
+  glTip.innerHTML = `<b>${esc(el.textContent)}</b>${esc(el.dataset.def)}`;
+  if (!glTip.isConnected) document.body.appendChild(glTip);
+  const r = el.getBoundingClientRect(), t = glTip.getBoundingClientRect();
+  const below = r.bottom + 8 + t.height < innerHeight;
+  glTip.style.top = (below ? r.bottom + 8 : Math.max(4, r.top - 8 - t.height)) + 'px';
+  glTip.style.left = Math.max(4, Math.min(r.left, innerWidth - t.width - 4)) + 'px';
+  glTip.classList.add('show');
+}
+for (const ev of ['mouseover', 'focusin']) document.addEventListener(ev, e => { const g = e.target.closest?.('.gl'); if (g) showTip(g); });
+for (const ev of ['mouseout', 'focusout']) document.addEventListener(ev, e => { if (e.target.closest?.('.gl')) glTip.classList.remove('show'); });
+
+// ═══════════════ RESET + START ═══════════════
+function resetAll() { S = fresh({ unlocked: S.unlocked, ext: S.ext }); save(); location.reload(); }
+$('go-gold').onclick = resetAll;      // only shown once every task is done
+$('reset-all').onclick = () => { localStorage.removeItem(KEY); location.reload(); };
+
+glossify($('t2').querySelector('.intro')); glossify($('x1')); glossify($('x2'));
+renderProgress(); renderChain(); renderSort(); renderLock(); if (isUnlocked()) renderPT();
+if (S.done.every(Boolean)) allDone();
+else if (S.done.some(Boolean)) window.ActivityUI?.setScore(pct());
+</script>
+</body>
+</html>

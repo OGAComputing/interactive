@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ACTIVITY
+title:  Decomposition
+type:   Practice
+stars:  1
+desc:   Break problems down into parts and jobs, and build decomposition diagrams level by level.
+color:  red
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decomposition — Year 7 Computational Thinking</title>
+<link rel="stylesheet" href="../../../shared.css">
+<link rel="stylesheet" href="../../../fonts/titan-one.css">
+<link rel="stylesheet" href="../../../fonts/lexend.css">
+<style>
+  /* Pop art with neo-brutalist panels (Knowledge Base/project_y7_computational_thinking_mtp.md, "Look").
+     Declared on body[data-year] too, so shared.css's Year 7 palette doesn't replace it. */
+  :root, body[data-year] {
+    --bg: #DDF6F3;        /* aqua pastel page (Nick, 2026-12-04): all text 5.2:1 or better; petal boxes stand out by colour */
+    --card: #FFE9F0;      /* petal pink boxes: text never sits on white (Nick chose petal, 2026-12-04) */
+    --ink: #1E1E24;       /* 15:1 on --bg and --card */
+    --muted: #55524C;     /* 7.1:1 */
+    --pink: #FF5C93;      /* fill only */
+    --teal: #2DD4C4;      /* fill only */
+    --yellow: #FFD93D;    /* fill only */
+    --pink-t: #B0124F;    /* pink text: 6.3:1 */
+    --teal-t: #00695F;    /* teal text: 6.0:1 */
+    --ok: #1B6E35; --ok-bg: #E3F4E8;
+    --err: #B3261E; --err-bg: #FCE6E4;
+    --gold-t: #8A5A00; --gold-bg: #FFF4C7;
+    --display: 'Titan One', 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+    --body: 'Lexend', 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; font-family: var(--body); color: var(--ink); background: var(--bg); line-height: 1.5; font-size: 1.05rem; }
+  h1, h2, h3, h4 { font-family: var(--display); font-weight: 400; line-height: 1.15; margin: 0; letter-spacing: .01em; color: var(--ink); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .ev { position: absolute; left: -9999px; width: 1px; height: 1px; }
+
+  /* ── header: one slim sticky bar (Nick, 2026-12-04: the big masthead took too much of the screen) ── */
+  .topbar { background: var(--teal); border-bottom: 4px solid var(--ink); position: sticky; top: 0; z-index: 30; }
+  /* pop-art halftone, right side only: it fades out before the title, so no text sits on dots */
+  .topbar::after { content: ''; position: absolute; inset: 13px 0 0 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,.5) 28%, transparent 31%); background-size: 14px 14px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 55%, #000 92%); mask-image: linear-gradient(90deg, transparent 55%, #000 92%); }
+  .topbar > * { position: relative; z-index: 1; }
+  .stripe { height: 10px; background: linear-gradient(115deg, var(--teal) 0 47%, var(--yellow) 47% 50%, var(--pink) 50% 100%); border-bottom: 3px solid var(--ink); }
+  .bar { max-width: 1180px; margin: 0 auto; padding: 4px 16px 0; display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .logo { font-size: 1.6rem; line-height: 1; }
+  .brand h1 { font-size: 1.4rem; }
+  .brand .sub { margin: 0; font-size: .85rem; color: var(--ink); }   /* grey fails on turquoise (4.4:1); charcoal is 8.9:1 */
+  .lq { margin: 0 0 0 auto; font-weight: 700; background: var(--yellow); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 3px 12px; }
+
+  /* ── tabs: a stepper; each step shows its own ✓ / ★, so no separate progress dots ── */
+  .tab-bar { max-width: 1180px; margin: 0 auto; padding: 6px 16px 9px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 3px solid var(--ink); padding: 2px 8px 2px 3px; font-weight: 700; font-size: .92rem; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); white-space: nowrap; min-height: 38px; }
+  .tab .num { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; background: var(--bg); font-family: var(--display); font-weight: 400; }
+  .tab.ext { border-style: dashed; }
+  .tab.active { background: var(--pink); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .tab.done .num { background: var(--teal); } .tab.done.gold .num { background: var(--yellow); }
+  .tab.done .lbl::after { content: ' ✓'; color: var(--ok); } .tab.done.gold .lbl::after { content: ' ★'; color: var(--gold-t); }
+  .tab.active.done .lbl::after { color: var(--ink); }
+  .tab { position: relative; }
+  .tab .lock { position: absolute; right: -8px; top: -9px; width: 21px; height: 21px; display: grid; place-items: center; font-size: .66rem; line-height: 1; background: var(--yellow); border: 2px solid var(--ink); border-radius: 50%; }   /* a badge on the number: no extra width, so the tabs stay on one row */
+  @media (max-width: 720px) {
+    .topbar { position: static; }
+    .lq { margin: 0; font-size: .92rem; }
+    .tab:not(.active) .lbl { display: none; }   /* phones: numbers only, the open task keeps its name */
+    .tab { padding-right: 6px; }
+  }
+
+  main { max-width: 980px; margin: 0 auto; padding: 22px 16px 90px; position: relative; z-index: 1; }
+
+  /* ── panels ── */
+  .panel { display: none; }
+  .panel.active { display: block; animation: ac-fade-in .2s ease; }
+  .task-header { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .badge { width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center; background: var(--pink); border: 3px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink); font-family: var(--display); font-size: 1.5rem; border-radius: 50%; }
+  .badge.star { background: var(--yellow); }
+  .task-title { font-size: 1.6rem; }
+  .goal { background: var(--card); border: 3px solid var(--ink); border-left: 12px solid var(--teal); padding: 8px 14px; margin: 0 0 14px; font-weight: 600; }
+  .idea { display: flex; gap: 12px; align-items: flex-start; background: var(--teal); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 10px 16px; margin: 0 0 16px; }
+  .idea .ic { font-size: 2rem; line-height: 1; }
+  details.method { background: var(--card); border: 3px dashed var(--ink); padding: 8px 14px; margin: 0 0 16px; }
+  details.method summary { cursor: pointer; font-weight: 700; color: var(--teal-t); }
+  details.method ol, details.method ul { margin: 6px 0 2px; padding-left: 22px; }
+  .step-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin: 0 0 6px; }
+  .pips { display: flex; gap: 5px; }
+  .pips i { width: 26px; height: 10px; border: 2px solid var(--ink); background: var(--card); }
+  .pips i.on { background: var(--pink); } .pips i.done { background: var(--teal); }
+  .help { color: var(--muted); margin: 0 0 12px; }
+  .q { font-weight: 700; font-size: 1.15rem; margin: 0 0 12px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  .btn { background: var(--pink); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 18px; font-weight: 700; cursor: pointer; }
+  .btn.alt { background: var(--teal); }
+  .btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+  .btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn:disabled { background: #EDE6E8; cursor: not-allowed; box-shadow: none; }
+  .msg { font-weight: 700; margin: 12px 0 0; min-height: 1.5em; }
+  .msg.ok { color: var(--ok); } .msg.bad { color: var(--err); }
+  .why { margin-top: 12px; background: var(--err-bg); border: 3px dashed var(--err); padding: 12px 14px; }
+  .why b { color: var(--err); }
+  .done-card { text-align: center; background: var(--ok-bg); border: 3px solid var(--ink); padding: 18px; box-shadow: 6px 6px 0 var(--ink); }
+  .done-card.gold { background: var(--gold-bg); }
+  .done-card .big { display: block; font-size: 2.6rem; line-height: 1.1; }
+  .done-card b { font-family: var(--display); font-weight: 400; font-size: 1.3rem; }
+  .lock-card { background: var(--card); border: 3px dashed var(--ink); padding: 18px; text-align: center; font-weight: 700; }
+  .lock-card .big { display: block; font-size: 2.4rem; }
+  .lock-card p { font-weight: 400; margin: 6px 0 0; }
+  .lock-card input { font: inherit; border: 3px solid var(--ink); padding: 6px 10px; background: var(--card); margin: 10px 6px 0 0; width: 12em; }
+
+  /* chains */
+  .chain-dots { display: flex; gap: 8px; margin-bottom: 12px; }
+  .chain-dots span { width: 34px; height: 34px; border: 3px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--card); }
+  .chain-dots span.hit { background: var(--teal); }
+  .chain-dots span.hit::after { content: '✓'; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .opt { text-align: left; background: var(--card); border: 3px solid var(--ink); padding: 12px 14px; cursor: pointer; display: flex; gap: 10px; align-items: baseline; }
+  .opt .L { font-family: var(--display); font-size: 1.2rem; }
+  .opt:hover:not(:disabled) { background: #FFE9B8; }
+  .opt:disabled { cursor: default; }
+  .opt.is-right { background: var(--ok-bg); border-color: var(--ok); font-weight: 700; }
+  .opt.is-right::after { content: ' ✓'; color: var(--ok); margin-left: auto; }
+  .opt.is-wrong { background: var(--err-bg); border: 3px dashed var(--err); }
+  .opt.is-wrong::after { content: ' ✗'; color: var(--err); margin-left: auto; }
+
+  /* ── the decomposition diagram: a grid, levels in one column on the left ── */
+  .tree { --cols: 3; --gap: 16px; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gap); margin: 6px 0 0; }
+  .tree.has-lvl { grid-template-columns: 112px repeat(var(--cols), minmax(0, 1fr)); }
+  .tree-top-wrap { grid-row: 1; grid-column: 1 / -1; display: flex; justify-content: center; position: relative; padding-bottom: 22px; }
+  .tree.has-lvl .tree-top-wrap, .tree.has-lvl .hbar { grid-column: 2 / -1; }
+  .tree-top-wrap::after { content: ''; position: absolute; left: 50%; bottom: 0; height: 22px; border-left: 3px solid var(--ink); }
+  .hbar { grid-row: 2; grid-column: 1 / -1; align-self: start; border-top: 3px solid var(--ink);
+    margin: 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) / 2); }
+  .tcol { display: contents; }
+  .tcol > :first-child { grid-row: 2; grid-column: var(--gc); margin-top: 22px; position: relative; align-self: start; }
+  .tcol > :first-child::before { content: ''; position: absolute; left: 50%; top: -25px; height: 22px; border-left: 3px solid var(--ink); }
+  .tcol > .tjobs { grid-row: 3; grid-column: var(--gc); }
+  .node { background: var(--card); border: 3px solid var(--ink); padding: 6px 10px; display: flex; gap: 8px; align-items: center; text-align: left; }
+  .node .ic { font-size: 1.35em; line-height: 1; flex-shrink: 0; }
+  .node.top { background: var(--pink); box-shadow: 4px 4px 0 var(--ink); font-weight: 700; font-size: 1.1rem; padding: 8px 16px; }
+  .node.top .ic { font-size: 1.8em; }
+  .node.part { background: var(--teal); box-shadow: 3px 3px 0 var(--ink); font-family: var(--display); font-size: 1.1rem; justify-content: center; }
+  .node.example { box-shadow: none; }   /* sits inside its part's jobs box: one box per part */
+  .node.example::after { content: 'example'; margin-left: auto; font-size: .8rem; font-weight: 700; color: var(--teal-t); }
+  .tjobs { margin: 0 0 0 16px; padding: 10px 0 0 14px; border-left: 3px solid var(--ink); display: flex; flex-direction: column; gap: 8px; min-height: 40px; }
+  .tjobs > * { position: relative; }
+  .tjobs > *::before { content: ''; position: absolute; left: -17px; top: 18px; width: 14px; border-top: 3px solid var(--ink); }
+  .tsub { margin: 6px 0 0 14px; padding: 6px 0 0 12px; border-left: 3px dashed var(--ink); display: flex; flex-direction: column; gap: 6px; }
+  /* level key: each tag looks like the boxes on its level, and sits on that level's row */
+  .lv { grid-column: 1; align-self: start; border: 3px solid var(--ink); padding: 3px 7px; font-size: .85rem; line-height: 1.25; }
+  .lv b { display: block; font-family: var(--display); font-weight: 400; font-size: 1rem; }
+  .lv1 { grid-row: 1; background: var(--pink); }
+  .lv2 { grid-row: 2; margin-top: 22px; background: var(--teal); }
+  .lv-stack { grid-row: 3; grid-column: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+  .lv3 { background: var(--card); }
+  .lv4 { background: var(--card); border-style: dashed; }
+  @media (max-width: 720px) {
+    .tree, .tree.has-lvl { display: block; }
+    .tcol { display: block; margin-bottom: 14px; }
+    .tcol > :first-child { margin-top: 0; } .tcol > :first-child::before, .hbar, .tree-top-wrap::after, .lv, .lv-stack { display: none; }
+    .tree-top-wrap { padding-bottom: 14px; }
+  }
+
+  /* drop zones in the diagram */
+  .zone { border: 3px dashed var(--ink); background: rgba(255,255,255,.35); min-height: 44px; padding: 6px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+  .zone.name { background: #CFF3EE; min-height: 48px; }
+  .zone .ph { color: var(--muted); font-size: .92rem; font-weight: 600; text-align: center; padding: 4px; }
+  .zone.over, .pile.over { outline: 4px solid var(--pink); outline-offset: 2px; }
+  .pile { border: 3px dashed var(--ink); background: var(--bg); padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; min-height: 60px; margin: 0 0 16px; }
+  .pile .empty { color: var(--muted); }
+  .card { background: var(--card); border: 2px solid var(--ink); padding: 6px 10px; cursor: grab; text-align: left; display: flex; gap: 8px; align-items: center; box-shadow: 2px 2px 0 var(--ink); }
+  .card .ic { font-size: 1.25em; line-height: 1; }
+  .card.name { background: var(--teal); font-family: var(--display); }
+  .card[aria-pressed="true"] { background: var(--yellow); outline: 3px solid var(--ink); font-weight: 700; }
+  .card.is-right { background: var(--ok-bg); border-color: var(--ok); cursor: default; box-shadow: none; }
+  .card.is-right::after { content: '✓'; color: var(--ok); font-weight: 700; margin-left: auto; }
+  .card.is-wrong { background: var(--err-bg); border: 2px dashed var(--err); }
+  .card.is-wrong::after { content: '✗'; color: var(--err); font-weight: 700; margin-left: auto; }
+  .card .hint { display: block; font-size: .9rem; color: var(--err); font-weight: 600; font-family: var(--body); }
+  .card .txt { display: flex; flex-direction: column; }
+
+  /* click a box in the diagram */
+  button.node { cursor: pointer; width: 100%; font: inherit; }
+  button.node:hover:not(:disabled) { outline: 3px solid var(--pink); }
+  button.node[aria-pressed="true"] { background: var(--yellow); outline: 3px solid var(--ink); }
+  button.node.part[aria-pressed="true"] { background: var(--yellow); }
+  button.node.is-right { background: var(--ok-bg); border-color: var(--ok); }
+  button.node.is-right::after { content: '✓'; color: var(--ok); font-weight: 700; margin-left: auto; }
+  button.node.is-wrong { background: var(--err-bg); border: 3px dashed var(--err); }
+  button.node.is-wrong::after { content: '✗'; color: var(--err); font-weight: 700; margin-left: auto; }
+  button.node:disabled { cursor: default; }
+
+  /* notes */
+  .notes { background: var(--card); border: 3px solid var(--ink); padding: 8px 16px; margin: 0 0 14px; }
+  .notes h4 { font-size: 1.05rem; margin-bottom: 2px; }
+  .notes ul { margin: 0; padding-left: 20px; }
+
+  /* extension: your own diagram */
+  /* a made-up city-building game screen: makes the extension concrete (Nick, 2026-12-04) */
+  .game-shot { margin: 0 0 14px; }
+  .game-frame { border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); background: var(--card); max-width: 680px; }
+  .game-frame svg { display: block; width: 100%; height: auto; }
+  .game-shot figcaption { margin-top: 10px; max-width: 680px; }
+  .game-shot figcaption ol { margin: 6px 0 0; padding-left: 26px; }
+  .own { padding-right: 12px; }
+  .own textarea { font: inherit; width: 100%; resize: none; overflow: hidden; line-height: 1.3; display: block; border: 2px solid var(--ink); padding: 5px 8px; background: var(--card); color: var(--ink); }
+  .own textarea.is-wrong { border: 2px dashed var(--err); background: var(--err-bg); }
+  .own .node.part textarea { background: #CFF3EE; font-family: var(--body); font-weight: 700; }
+  /* the student grows the diagram: + adds a box on a level, x removes one (Nick, 2026-12-05) */
+  .own .node { padding: 5px 6px; position: relative; }
+  .own .node textarea { min-width: 0; }
+  .own-tip { margin: 0 0 8px; }
+  .own-add { align-self: flex-start; font: inherit; font-size: .95rem; font-weight: 700; color: var(--ink); background: transparent;
+    border: 2px dashed var(--ink); padding: 4px 10px; min-height: 36px; cursor: pointer; }
+  .own-add:hover, .own-add:focus-visible { background: var(--yellow); border-style: solid; }
+  .tjobs > .own-add::before { display: none; }
+  .own-add.sub { border: 0; min-height: 30px; padding: 2px 4px; margin: 2px 0 0 12px; font-size: .9rem; color: var(--teal-t); text-decoration: underline; text-underline-offset: 3px; }
+  .own-add.sub:hover, .own-add.sub:focus-visible { background: var(--yellow); }
+  .own-del { position: absolute; top: -11px; right: -11px; z-index: 1; width: 28px; height: 28px; border-radius: 50%; padding: 0;
+    font: inherit; font-weight: 700; font-size: 1rem; line-height: 1; border: 2px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; }
+  .own-del:hover, .own-del:focus-visible { background: var(--yellow); }
+
+  /* all done */
+  .done-banner { display: none; text-align: center; border: 4px solid var(--ink); padding: 14px; margin: 0 0 22px; box-shadow: 8px 8px 0 var(--ink); }
+  .done-banner.show { display: block; }
+  .done-banner.gold { background: var(--gold-bg); } .done-banner.green { background: var(--ok-bg); }
+  .done-banner h2 { font-size: 1.6rem; }
+  .gold-btn { margin-top: 14px; }
+  #glow-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 1.8s ease; }
+  #glow-overlay.gold  { background: radial-gradient(ellipse at 50% 55%, rgba(251,191,36,.24) 0%, transparent 65%); }
+  #glow-overlay.green { background: radial-gradient(ellipse at 50% 55%, rgba(16,185,129,.20) 0%, transparent 65%); }
+  #glow-overlay.show  { opacity: 1; }
+
+  /* hover definitions */
+  .gl { border-bottom: 2px dotted currentColor; cursor: help; }
+  .gl-tip { position: fixed; z-index: 60; pointer-events: none; max-width: min(300px, 90vw); background: var(--ink); color: #FFF6F8;
+    padding: 8px 12px; border-radius: 6px; font-size: .95rem; line-height: 1.35; opacity: 0; transition: opacity .15s; }
+  .gl-tip b { display: block; color: var(--yellow); }
+  .gl-tip.show { opacity: 1; }
+  /* ── 🎮 Think Town (extension game) ── */
+  body.tt-on .topbar { position: static; }   /* the header scrolls away, so the board fits the window */
+  .tt-ic { width: 1.4em; height: 1.4em; vertical-align: -.35em; flex-shrink: 0; }
+  .tt-stats { max-width: max(560px, calc((100vh - 96px) * 1.786)); margin-left: auto !important; margin-right: auto !important; display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; background: var(--card); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 14px; margin: 0 0 14px; }
+  .tt-coins { display: flex; align-items: center; gap: 8px; }
+  .tt-coins .tt-ic { width: 40px; height: 40px; }
+  .tt-coins .n { font-family: var(--display); font-size: 2rem; line-height: 1; }
+  .tt-coins .n.pop { animation: tt-pop .4s ease-out; }
+  @keyframes tt-pop { 50% { transform: scale(1.25); } }
+  .tt-streak { font-weight: 700; }
+  .tt-streak .x { display: inline-block; background: var(--pink); border: 2px solid var(--ink); padding: 0 8px; font-family: var(--display); }
+  .tt-chip { display: inline-flex; align-items: center; gap: 4px; font-size: .85rem; font-weight: 700; border: 2px solid var(--ink); background: #fff; padding: 1px 8px 1px 4px; }
+  .tt-chip.todo { border-style: dashed; color: #4A4A55; }
+  .tt-chip.todo .tt-ic { opacity: .45; }
+  .tt-chip.got { background: #FF8FB4; }
+  .tt-stats .right { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tt-board { position: relative; max-width: max(560px, calc((100vh - 96px) * 1.786)); margin: 0 auto; background: #BDE7A6; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .tt-board > svg { display: block; width: 100%; height: auto; }
+  .tt-card { position: absolute; left: 16.4%; top: 20.6%; width: 67.2%; height: 58.8%; overflow: auto; background: var(--card); border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink); padding: 10px 14px 12px; display: flex; flex-direction: column; justify-content: safe center; align-items: center; text-align: center; animation: tt-in .25s ease-out; }
+  .tt-card.answered .tt-q:not(:has(.tt-jobcard)) { display: none; }   /* room for the answer and why */
+  .tt-card[hidden] { display: none; }
+  .tt-card > * { max-width: 100%; }
+  .tt-card .tt-dg, .tt-card .tt-after { width: 100%; }
+  @keyframes tt-in { from { opacity: 0; transform: scale(.94); } }
+  .tt-tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .85rem; border: 2px solid var(--ink); padding: 1px 8px 1px 4px; background: #FF8FB4; }
+  .tt-tag.key { background: var(--yellow); }
+  .tt-q { font-weight: 700; font-size: 1.1rem; margin: 8px 0; }
+  .tt-opts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .tt-opt, .tt-act { font: inherit; font-weight: 700; color: var(--ink); background: #fff; border: 3px solid var(--ink); padding: 8px 16px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); min-height: 44px; }
+  .tt-opt:hover:not(:disabled), .tt-act:hover:not(:disabled) { background: var(--yellow); }
+  .tt-act { background: var(--yellow); }
+  .tt-card button:disabled { cursor: default; }
+  .tt-card .is-right { background: var(--teal) !important; } .tt-card .is-right::after { content: ' ✓'; }
+  .tt-card .is-wrong { background: var(--pink) !important; } .tt-card .is-wrong::after { content: ' ✗'; }
+  .tt-res { margin: 10px 0 0; font-weight: 700; }
+  .tt-res.ok { color: var(--teal-t); } .tt-res.bad { color: var(--pink-t); }
+  .tt-bottom { padding-top: 10px; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .tt-wrongrow { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  .tt-ansbox { flex: 1; text-align: left; background: #fff; border: 3px solid var(--ink); border-left: 10px solid var(--pink); padding: 4px 10px; font-size: .9rem; line-height: 1.3; }
+  .tt-ansbox p { margin: 0; }
+  .tt-start { gap: 8px; }
+  .tt-start h3 { font-family: var(--display); font-weight: 400; font-size: 1.5rem; margin: 0; }
+  .tt-picks { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .tt-pick { width: 54px; height: 58px; padding: 0; background: #fff; border: 3px solid var(--ink); cursor: pointer; }
+  .tt-pick svg { width: 100%; height: 100%; display: block; }
+  .tt-pick.sw { width: 38px; height: 38px; border-radius: 50%; }
+  .tt-pick[aria-checked="true"] { background-color: var(--yellow); box-shadow: 3px 3px 0 var(--ink); transform: translate(-2px,-2px); }
+  .tt-pick.sw[aria-checked="true"] { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: none; transform: none; }
+  .tt-rules { margin: 2px 0 0; padding: 0; list-style: none; font-weight: 600; font-size: .92rem; }
+  .tt-dg { display: grid; justify-items: center; }
+  .tt-dg .top { background: var(--yellow); border: 3px solid var(--ink); padding: 3px 14px; font-weight: 700; }
+  .tt-dg .stem { width: 3px; height: 8px; background: var(--ink); }
+  .tt-dg .cols { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; border-top: 3px solid var(--ink); padding-top: 8px; width: 100%; }
+  .tt-dg .col { display: grid; gap: 5px; align-content: start; }
+  .tt-dg .part, .tt-dg .job { font: inherit; color: var(--ink); border: 3px solid var(--ink); padding: 2px 8px; font-weight: 700; font-size: .88rem; line-height: 1.25; text-align: center; min-height: 32px; }
+  .tt-dg .part { background: #CFF3EE; }
+  .tt-dg .part.blank { background: #fff; border-style: dashed; font-family: var(--display); font-weight: 400; }
+  .tt-dg .job { background: #fff; font-weight: 600; }
+  .tt-dg button.job, .tt-dg button.pick { cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
+  .tt-dg button.job:hover:not(:disabled), .tt-dg button.pick:hover:not(:disabled) { background: var(--yellow); }
+  .tt-dg .pick { font: inherit; color: var(--ink); border: 3px dashed var(--ink); background: transparent; padding: 4px; min-height: 40px; font-weight: 700; font-size: .85rem; }
+  .tt-jobcard { display: inline-block; background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 4px 12px; font-weight: 700; margin-top: 4px; }
+  .tt-me { transition: transform .2s ease-out; }
+  .tt-ghost { opacity: .5; transition: transform .25s ease-out; pointer-events: none; }
+  .tt-feed { flex-basis: 100%; display: flex; align-items: center; gap: 12px; font-size: .9rem; font-weight: 700; min-height: 0; }
+  .tt-feed:empty { display: none; }
+  .tt-news { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 2px solid var(--ink); padding: 1px 10px 1px 4px; animation: tt-in .25s ease-out; }
+  .tt-news svg { width: 22px; height: 26px; }
+  .tt-hl { animation: tt-hl .9s ease-in-out infinite alternate; }
+  @keyframes tt-hl { from { stroke-width: 3; } to { stroke-width: 7; } }
+  .tt-toast { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; background: var(--yellow); border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink); padding: 6px 16px; font-weight: 700; font-size: 1.05rem; white-space: nowrap; z-index: 5; animation: tt-in .25s ease-out; }
+  .tt-toast[hidden] { display: none; }
+  .tt-dice { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; background: var(--card); border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink); padding: 14px 26px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 260px; }
+  .tt-dice[hidden] { display: none; }
+  .tt-dice .lbl { font-family: var(--display); font-size: 1.4rem; text-align: center; }
+  .tt-dice .row2 { display: flex; gap: 26px; }
+  .tt-die { position: relative; width: 86px; height: 86px; background: #fff; border: 4px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink);
+    display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 9px; transition: opacity .4s, transform .4s, background .3s; }
+  .tt-die i { width: 15px; height: 15px; border-radius: 50%; background: var(--ink); place-self: center; visibility: hidden; }
+  .tt-die i.on { visibility: visible; }
+  .tt-die.tumble { animation: tt-tumble .26s linear infinite; }
+  .tt-die:nth-child(2).tumble { animation-duration: .3s; animation-direction: reverse; }
+  @keyframes tt-tumble { 0% { transform: rotate(0) translateY(0); } 25% { transform: rotate(14deg) translateY(-14px); } 50% { transform: rotate(0) translateY(0); } 75% { transform: rotate(-14deg) translateY(-8px); } }
+  .tt-die.land { animation: tt-land .4s ease-out; }
+  @keyframes tt-land { 0% { transform: scale(1.3); } 60% { transform: scale(.9); } 100% { transform: scale(1); } }
+  .tt-die.kept { background: var(--yellow); transform: scale(1.12); }
+  .tt-die .strike { position: absolute; left: -14px; width: calc(100% + 28px); top: calc(50% - 6px); height: 12px; background: var(--pink); border: 3px solid var(--ink);
+    transform: rotate(-35deg) scaleX(0); transform-origin: left center; transition: transform .5s ease-out; }
+  .tt-die.lost { opacity: .5; transform: scale(.85); }
+  .tt-die.lost .strike { transform: rotate(-35deg) scaleX(1); }
+  @media (max-width: 720px) { .tt-card { position: static; width: auto; height: auto; margin: 10px; } }
+  @media (prefers-reduced-motion: reduce) { .tt-hl, .tt-coins .n.pop, .tt-card, .tt-die.tumble, .tt-die.land, .tt-news { animation: none; } .tt-me, .tt-ghost { transition-duration: .05s; } }
+  @media (prefers-reduced-motion: reduce) {
+    .gl-tip, #glow-overlay { transition: none; } .panel.active { animation: none; }
+    .btn:hover:not(:disabled), .btn:active:not(:disabled), .tab.active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div id="glow-overlay"></div>
+
+<header class="topbar">
+  <div class="stripe" aria-hidden="true"></div>
+  <div class="bar">
+    <div class="brand"><span class="logo" aria-hidden="true">🧩</span><div><h1>Decomposition</h1><p class="sub">Year 7 · Computational thinking · Lesson 1</p></div></div>
+    <p class="lq">❓ Why do programmers use decomposition?</p>
+  </div>
+  <nav class="tab-bar" id="tab-bar" aria-label="Tasks">
+    <button class="tab" data-idx="0"><span class="num">1</span><span class="lbl">Key ideas</span></button>
+    <button class="tab" data-idx="1"><span class="num">2</span><span class="lbl">Parts and jobs</span><span class="lock" id="lock-1">🔒</span></button>
+    <button class="tab ext" data-idx="2"><span class="num">★</span><span class="lbl">School trip</span><span class="lock" id="lock-2">🔒</span></button>
+    <button class="tab" data-idx="3"><span class="num">3</span><span class="lbl">Levels</span><span class="lock" id="lock-3">🔒</span></button>
+    <button class="tab" data-idx="4"><span class="num">4</span><span class="lbl">No help</span><span class="lock" id="lock-4">🔒</span></button>
+    <button class="tab" data-idx="5"><span class="num">5</span><span class="lbl">Plenary</span><span class="lock" id="lock-5">🔒</span></button>
+    <button class="tab ext" data-idx="6"><span class="num">★</span><span class="lbl">City builder</span><span class="lock" id="lock-6">🔒</span></button>
+    <button class="tab ext" data-idx="7"><span class="num">🎮</span><span class="lbl">Think Town</span><span class="lock" id="lock-7">🔒</span></button>
+  </nav>
+</header>
+
+<main>
+  <div class="done-banner" id="done-banner" role="status"><h2 id="done-title"></h2><p id="done-text" style="margin:4px 0 0"></p></div>
+
+  <!-- ── Task 1 ── -->
+  <section class="panel" id="panel-0" aria-labelledby="title-0">
+    <div class="task-header"><div class="badge">1</div><h2 class="task-title" id="title-0">Key ideas</h2></div>
+    <div class="idea"><span class="ic" aria-hidden="true">🧩</span><div><b>Decomposition … breaking a problem down.</b>
+      A big problem is split into smaller parts, because small parts are easier to solve. Programmers build the parts separately, then join them together.</div></div>
+    <p class="goal">🎯 Answer 4 questions in a row. One wrong answer starts you again with new questions.</p>
+    <div id="area-0"></div>
+    <input type="text" class="ev" id="ev-0" readonly tabindex="-1" data-title="Task 1 Key ideas: answers" aria-hidden="true">
+  </section>
+
+  <!-- ── Task 2 ── -->
+  <section class="panel" id="panel-1" aria-labelledby="title-1">
+    <div class="task-header"><div class="badge">2</div><h2 class="task-title" id="title-1">Parts and jobs</h2></div>
+    <p class="goal">🎯 Break each problem into parts, then put each job under its part. The help fades as you go.</p>
+    <details class="method" id="method-1">
+      <summary>📐 The method</summary>
+      <ol>
+        <li>The <b>whole problem</b> goes at the top.</li>
+        <li>Split it into a few <b>parts</b>.</li>
+        <li>Put each <b>job</b> under the part it belongs to.</li>
+      </ol>
+    </details>
+    <div id="area-1"></div>
+    <input type="text" class="ev" id="ev-1" readonly tabindex="-1" data-title="Task 2 Parts and jobs: answers" aria-hidden="true">
+  </section>
+
+  <!-- ── ★ School trip ── -->
+  <section class="panel" id="panel-2" aria-labelledby="title-2">
+    <div class="task-header"><div class="badge star">★</div><h2 class="task-title" id="title-2">Extension · The school trip</h2></div>
+    <p class="goal">🎯 Make your own decomposition diagram: at least 3 parts, and at least 2 jobs under each part. (Not scored.)</p>
+    <details class="method">
+      <summary>💡 Stuck? Questions to ask</summary>
+      <ul>
+        <li>How will everyone <b>get there</b> and back?</li>
+        <li>What will everyone <b>eat</b> and drink?</li>
+        <li>What will it <b>cost</b>, and who pays?</li>
+        <li>What do <b>parents</b> need to know or agree to?</li>
+      </ul>
+      <p>Each question could be a part. The things you would have to do for it are its jobs.</p>
+    </details>
+    <div id="area-2"></div>
+  </section>
+
+  <!-- ── Task 3 ── -->
+  <section class="panel" id="panel-3" aria-labelledby="title-3">
+    <div class="task-header"><div class="badge">3</div><h2 class="task-title" id="title-3">Levels</h2></div>
+    <p class="goal">🎯 Read a decomposition diagram level by level, fix it, then add a new level.</p>
+    <details class="method" id="method-3">
+      <summary>📐 Reading a decomposition diagram</summary>
+      <ul>
+        <li><b>Level 1:</b> the whole problem.</li>
+        <li><b>Level 2:</b> its parts.</li>
+        <li><b>Level 3:</b> the jobs for each part.</li>
+        <li>A job that is still too big gets smaller jobs on a <b>new level</b> under it.</li>
+      </ul>
+    </details>
+    <div id="area-3"></div>
+    <input type="text" class="ev" id="ev-3" readonly tabindex="-1" data-title="Task 3 Levels: answers" aria-hidden="true">
+  </section>
+
+  <!-- ── Task 4 ── -->
+  <section class="panel" id="panel-4" aria-labelledby="title-4">
+    <div class="task-header"><div class="badge">4</div><h2 class="task-title" id="title-4">No help</h2></div>
+    <p class="goal">🎯 Build a whole decomposition diagram for a quiz app, with no hints.</p>
+    <div id="area-4"></div>
+    <input type="text" class="ev" id="ev-4" readonly tabindex="-1" data-title="Task 4 No help: answers" aria-hidden="true">
+  </section>
+
+  <!-- ── Task 5 ── -->
+  <section class="panel" id="panel-5" aria-labelledby="title-5">
+    <div class="task-header"><div class="badge">5</div><h2 class="task-title" id="title-5">Plenary</h2></div>
+    <p class="goal">🎯 5 in a row from the whole lesson. One wrong answer starts you again.</p>
+    <div id="area-5"></div>
+    <input type="text" class="ev" id="ev-5" readonly tabindex="-1" data-title="Task 5 Plenary: answers" aria-hidden="true">
+  </section>
+
+  <!-- ── ★ City builder ── -->
+  <section class="panel" id="panel-6" aria-labelledby="title-6">
+    <div class="task-header"><div class="badge star">★</div><h2 class="task-title" id="title-6">Extension · The city builder</h2></div>
+    <p class="goal">🎯 Make your own diagram for a city-building game, then break one job down again into a new level. (Not scored.)</p>
+    <figure class="game-shot method">
+      <div class="game-frame"><svg viewBox="0 0 680 430" role="img" aria-labelledby="city-cap" font-family="Lexend, Segoe UI, sans-serif"><rect x="0" y="0" width="680" height="48" fill="#FFE9F0"/><line x1="0" y1="48" x2="680" y2="48" stroke="#1E1E24" stroke-width="3"/><circle cx="24" cy="24" r="11" fill="#FFD93D" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><text x="24" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#1E1E24">£</text><text x="42" y="30" font-size="17" font-weight="700" fill="#1E1E24">£1,200</text><circle cx="160" cy="17" r="6" fill="#2DD4C4" stroke="#1E1E24" stroke-width="2.5"/><path d="M150,35 a10,10 0 0 1 20,0 z" fill="#2DD4C4" stroke="#1E1E24" stroke-width="2.5"/><text x="178" y="30" font-size="17" font-weight="700" fill="#1E1E24">340 people</text><circle cx="322" cy="24" r="11" fill="#FFD93D" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><circle cx="318" cy="21" r="1.6" fill="#1E1E24"/><circle cx="326" cy="21" r="1.6" fill="#1E1E24"/><path d="M316,27 q6,6 12,0" fill="none" stroke="#1E1E24" stroke-width="2"/><text x="340" y="30" font-size="17" font-weight="700" fill="#1E1E24">82% happy</text><rect x="470" y="13" width="22" height="22" fill="#fff" stroke="#1E1E24" stroke-width="2.5"/><rect x="470" y="13" width="22" height="7" fill="#FF5C93" stroke="#1E1E24" stroke-width="2.5"/><text x="500" y="30" font-size="17" font-weight="700" fill="#1E1E24">Day 12</text><rect x="0" y="49.5" width="680" height="311" fill="#BDE7A6"/><rect x="0" y="196" width="680" height="36" fill="#7D7D88"/><rect x="300" y="48" width="36" height="314" fill="#7D7D88"/><line x1="0" y1="214" x2="680" y2="214" stroke="#fff" stroke-width="3" stroke-dasharray="14 12"/><line x1="318" y1="48" x2="318" y2="362" stroke="#fff" stroke-width="3" stroke-dasharray="14 12"/><rect x="22" y="142" width="62" height="40" fill="#FF5C93" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><polygon points="15,142 53.0,112 91,142" fill="#FFE9F0" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="45.0" y="160" width="16" height="22" fill="#1E1E24"/><rect x="29" y="150" width="13" height="12" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="112" y="142" width="62" height="40" fill="#FFD93D" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><polygon points="105,142 143.0,112 181,142" fill="#FFE9F0" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="135.0" y="160" width="16" height="22" fill="#1E1E24"/><rect x="119" y="150" width="13" height="12" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="202" y="142" width="62" height="40" fill="#2DD4C4" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><polygon points="195,142 233.0,112 271,142" fill="#FFE9F0" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="225.0" y="160" width="16" height="22" fill="#1E1E24"/><rect x="209" y="150" width="13" height="12" fill="#fff" stroke="#1E1E24" stroke-width="2"/><polygon points="422,66 431,53 440,66" fill="#5E6573" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><circle cx="431" cy="61" r="3" fill="#FFD93D" stroke="#1E1E24" stroke-width="1.5"/><polygon points="348,100 372,66 490,66 514,100" fill="#5E6573" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="356" y="100" width="150" height="82" fill="#B4452F" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="364" y="132" width="18" height="32" fill="#fff" stroke="#1E1E24" stroke-width="2"/><line x1="373" y1="132" x2="373" y2="164" stroke="#1E1E24" stroke-width="1.5"/><line x1="364" y1="146" x2="382" y2="146" stroke="#1E1E24" stroke-width="1.5"/><rect x="388" y="132" width="18" height="32" fill="#fff" stroke="#1E1E24" stroke-width="2"/><line x1="397" y1="132" x2="397" y2="164" stroke="#1E1E24" stroke-width="1.5"/><line x1="388" y1="146" x2="406" y2="146" stroke="#1E1E24" stroke-width="1.5"/><rect x="456" y="132" width="18" height="32" fill="#fff" stroke="#1E1E24" stroke-width="2"/><line x1="465" y1="132" x2="465" y2="164" stroke="#1E1E24" stroke-width="1.5"/><line x1="456" y1="146" x2="474" y2="146" stroke="#1E1E24" stroke-width="1.5"/><rect x="480" y="132" width="18" height="32" fill="#fff" stroke="#1E1E24" stroke-width="2"/><line x1="489" y1="132" x2="489" y2="164" stroke="#1E1E24" stroke-width="1.5"/><line x1="480" y1="146" x2="498" y2="146" stroke="#1E1E24" stroke-width="1.5"/><path d="M419,182 v-22 a12,12 0 0 1 24,0 v22 z" fill="#1F3A6B" stroke="#1E1E24" stroke-width="2"/><rect x="392" y="106" width="78" height="22" fill="#fff" stroke="#1E1E24" stroke-width="2.5"/><text x="431" y="123" text-anchor="middle" font-size="16" font-weight="700" fill="#1E1E24">School</text><line x1="350" y1="179" x2="512" y2="179" stroke="#2E7D4F" stroke-width="3"/><line x1="352" y1="176" x2="352" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="361" y1="176" x2="361" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="370" y1="176" x2="370" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="379" y1="176" x2="379" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="388" y1="176" x2="388" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="397" y1="176" x2="397" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="406" y1="176" x2="406" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="415" y1="176" x2="415" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="424" y1="176" x2="424" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="433" y1="176" x2="433" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="442" y1="176" x2="442" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="451" y1="176" x2="451" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="460" y1="176" x2="460" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="469" y1="176" x2="469" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="478" y1="176" x2="478" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="487" y1="176" x2="487" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="496" y1="176" x2="496" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><line x1="505" y1="176" x2="505" y2="192" stroke="#2E7D4F" stroke-width="2.5"/><rect x="530" y="90" width="128" height="92" fill="#FFE9F0" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="540" y="96" width="108" height="22" fill="#fff" stroke="#1E1E24" stroke-width="2.5"/><text x="594" y="113" text-anchor="middle" font-size="16" font-weight="700" fill="#1E1E24">Shop</text><rect x="530" y="122" width="16" height="16" fill="#FF5C93"/><rect x="546" y="122" width="16" height="16" fill="#fff"/><rect x="562" y="122" width="16" height="16" fill="#FF5C93"/><rect x="578" y="122" width="16" height="16" fill="#fff"/><rect x="594" y="122" width="16" height="16" fill="#FF5C93"/><rect x="610" y="122" width="16" height="16" fill="#fff"/><rect x="626" y="122" width="16" height="16" fill="#FF5C93"/><rect x="642" y="122" width="16" height="16" fill="#fff"/><rect x="530" y="122" width="128" height="16" fill="none" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="542" y="148" width="46" height="26" fill="#DDF6F3" stroke="#1E1E24" stroke-width="2"/><rect x="604" y="150" width="22" height="32" fill="#1E1E24"/><ellipse cx="92" cy="318" rx="44" ry="18" fill="#7FD3F0" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="31" y="262" width="6" height="16" fill="#1E1E24"/><circle cx="34" cy="256" r="17" fill="#3FA34D" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="87" y="254" width="6" height="16" fill="#1E1E24"/><circle cx="90" cy="248" r="17" fill="#3FA34D" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="145" y="266" width="6" height="16" fill="#1E1E24"/><circle cx="148" cy="260" r="17" fill="#3FA34D" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><polygon points="182,346 182,292 206,276 206,292 230,276 230,292 254,276 254,292 282,292 282,346" fill="#C9C9D1" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="258" y="248" width="16" height="44" fill="#C9C9D1" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><circle cx="270" cy="236" r="8" fill="#fff" stroke="#1E1E24" stroke-width="2"/><circle cx="282" cy="224" r="10" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="196" y="312" width="20" height="16" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="240" y="312" width="20" height="16" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="364" y="252" width="128" height="98" fill="none" stroke="#1E1E24" stroke-width="2.5" stroke-dasharray="8 6"/><g opacity=".75"><rect x="396" y="296" width="62" height="40" fill="#fff" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><polygon points="389,296 427.0,266 465,296" fill="#FFE9F0" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="419.0" y="314" width="16" height="22" fill="#1E1E24"/><rect x="403" y="304" width="13" height="12" fill="#fff" stroke="#1E1E24" stroke-width="2"/></g><rect x="408" y="232" width="62" height="26" rx="13" fill="#FFE9F0" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><text x="439" y="251" text-anchor="middle" font-size="16" font-weight="700" fill="#B0124F">−£100</text><path d="M462,300 l0,30 l8,-7 l6,13 l6,-3 l-6,-13 l10,-1 z" fill="#fff" stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round"/><rect x="548" y="240" width="88" height="110" fill="#2DD4C4" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><rect x="558" y="252" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="584" y="252" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="610" y="252" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="558" y="276" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="584" y="276" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="610" y="276" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="558" y="300" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="584" y="300" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="610" y="300" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="558" y="324" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="584" y="324" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="610" y="324" width="16" height="14" fill="#fff" stroke="#1E1E24" stroke-width="2"/><rect x="70" y="200" width="40" height="14" rx="5" fill="#FF5C93" stroke="#1E1E24" stroke-width="2.5"/><rect x="304" y="270" width="14" height="44" rx="4" fill="#FFD93D" stroke="#1E1E24" stroke-width="2.5"/><rect x="0" y="362" width="680" height="68" fill="#FFE9F0"/><line x1="0" y1="362" x2="680" y2="362" stroke="#1E1E24" stroke-width="3"/><rect x="14" y="376" width="140" height="40" fill="#FFD93D" stroke="#1E1E24" stroke-width="4"/><text x="84" y="402" text-anchor="middle" font-size="17" font-weight="700" fill="#1E1E24">House £100</text><rect x="166" y="376" width="140" height="40" fill="#DDF6F3" stroke="#1E1E24" stroke-width="3"/><text x="236" y="402" text-anchor="middle" font-size="17" font-weight="700" fill="#1E1E24">Shop £250</text><rect x="318" y="376" width="140" height="40" fill="#DDF6F3" stroke="#1E1E24" stroke-width="3"/><text x="388" y="402" text-anchor="middle" font-size="17" font-weight="700" fill="#1E1E24">Road £10</text><rect x="470" y="376" width="140" height="40" fill="#DDF6F3" stroke="#1E1E24" stroke-width="3"/><text x="540" y="402" text-anchor="middle" font-size="17" font-weight="700" fill="#1E1E24">Park £50</text><circle cx="650" cy="24" r="16" fill="#FFD93D" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><text x="650" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#1E1E24">1</text><circle cx="24" cy="76" r="16" fill="#FFD93D" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><text x="24" y="82" text-anchor="middle" font-size="18" font-weight="700" fill="#1E1E24">2</text><circle cx="650" cy="396" r="16" fill="#FFD93D" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><text x="650" y="402" text-anchor="middle" font-size="18" font-weight="700" fill="#1E1E24">3</text><circle cx="514" cy="270" r="16" fill="#FFD93D" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round"/><text x="514" y="276" text-anchor="middle" font-size="18" font-weight="700" fill="#1E1E24">4</text></svg></div>
+      <figcaption id="city-cap">👀 A made-up city-building game. Everything on this screen is a job someone had to program.
+        <ol>
+          <li><b>Along the top:</b> what the player keeps an eye on: money, people, how happy they are, the day.</li>
+          <li><b>The map:</b> roads, cars, houses, a school, a shop, a park, a factory and flats.</li>
+          <li><b>Along the bottom:</b> the build buttons, each with a price.</li>
+          <li><b>Placing a house:</b> the player picks House, clicks an empty plot, and £100 comes off their money.</li>
+        </ol>
+      </figcaption>
+    </figure>
+    <details class="method">
+      <summary>💡 Stuck? Questions to ask</summary>
+      <ul>
+        <li>What can the player <b>build</b>? Look at the buttons along the bottom.</li>
+        <li>What does the player need to <b>keep an eye on</b>? Look along the top.</li>
+        <li>What happens when a building is placed? Does it cost anything? Do people move in?</li>
+      </ul>
+    </details>
+    <details class="method">
+      <summary>💡 Still stuck? Some parts you could use</summary>
+      <p>Pick 3: <b>Buildings</b>, <b>Money</b>, <b>People</b>, <b>Roads and traffic</b>, <b>The screen</b>. Then ask what jobs each one needs.
+        For the new level, choose your biggest job. "Place a house" could become "Check there is space" and "Take £100 from the money".</p>
+    </details>
+    <div id="area-6"></div>
+  </section>
+
+  <!-- ── 🎮 Think Town ── -->
+  <section class="panel" id="panel-7" aria-labelledby="title-7">
+    <div class="task-header"><div class="badge star">🎮</div><h2 class="task-title" id="title-7">Think Town</h2></div>
+    <p class="goal">🎯 Answer right to roll. Collect coins, get the badge, then pass the town hall. (Not scored: your coins go on the class leaderboard.)</p>
+    <!-- Drawn icons, in the page's style: thick ink outline, flat palette fills -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <symbol id="tt-i-dec" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round" fill="none"><path d="M20 13v6M7 19h26M7 19v7M20 19v7M33 19v7"/>
+        <rect x="13" y="4" width="14" height="9" fill="#FFD93D"/><rect x="2" y="26" width="10" height="9" fill="#FFFFFF"/><rect x="15" y="26" width="10" height="9" fill="#FFFFFF"/><rect x="28" y="26" width="10" height="9" fill="#FFFFFF"/></g></symbol>
+      <symbol id="tt-i-hall" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round"><polygon points="3,14 20,4 37,14" fill="#FF5C93"/><rect x="5" y="14" width="30" height="4" fill="#FFFFFF"/>
+        <rect x="8" y="18" width="5" height="13" fill="#FFFFFF"/><rect x="17.5" y="18" width="5" height="13" fill="#FFFFFF"/><rect x="27" y="18" width="5" height="13" fill="#FFFFFF"/><rect x="3" y="31" width="34" height="5" fill="#FFD93D"/></g></symbol>
+      <symbol id="tt-i-coin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#FFD93D" stroke="#1E1E24" stroke-width="3"/><circle cx="20" cy="20" r="12" fill="none" stroke="#1E1E24" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="20" y="27" text-anchor="middle" font-size="18" font-weight="700" fill="#1E1E24" font-family="Lexend, sans-serif">£</text></symbol>
+      <symbol id="tt-i-chest" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round"><circle cx="14" cy="9" r="5" fill="#FFD93D"/><circle cx="25" cy="7" r="5" fill="#FFD93D"/>
+        <path d="M5 18a15 9 0 0 1 30 0z" fill="#D9853B"/><rect x="5" y="18" width="30" height="16" fill="#E89A4E"/><rect x="17" y="16" width="6" height="8" fill="#FFD93D"/></g></symbol>
+      <symbol id="tt-i-double" viewBox="0 0 40 40"><polygon points="20,1 25,10 35,6 32,16 39,22 30,26 32,36 22,32 15,39 12,30 2,30 7,21 1,13 11,11 12,2" fill="#FFD93D" stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="20" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#1E1E24" font-family="Lexend, sans-serif">×2</text></symbol>
+      <symbol id="tt-i-die" viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="6" fill="#FFFFFF" stroke="#1E1E24" stroke-width="3"/>
+        <g fill="#1E1E24"><circle cx="13" cy="13" r="3"/><circle cx="27" cy="13" r="3"/><circle cx="20" cy="20" r="3"/><circle cx="13" cy="27" r="3"/><circle cx="27" cy="27" r="3"/></g></symbol>
+      <symbol id="tt-i-shield" viewBox="0 0 40 40"><path d="M20 3l15 5v11c0 9-7 15-15 18C12 34 5 28 5 19V8z" fill="#2DD4C4" stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M13 20l5 5 9-10" fill="none" stroke="#1E1E24" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="tt-i-road" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round"><rect x="9" y="22" width="4" height="14" fill="#FFFFFF"/><rect x="27" y="22" width="4" height="14" fill="#FFFFFF"/>
+        <rect x="3" y="11" width="34" height="11" fill="#FFD93D"/></g><path d="M8 11l-5 6v5l11-11zM20 11l-11 11h6l11-11zM32 11l-11 11h6l10-10v-1z" fill="#1E1E24"/>
+        <circle cx="8" cy="8" r="3" fill="#FF9F43" stroke="#1E1E24" stroke-width="2"/><circle cx="32" cy="8" r="3" fill="#FF9F43" stroke="#1E1E24" stroke-width="2"/></symbol>
+      <symbol id="tt-i-short" viewBox="0 0 40 40"><path d="M6 34C6 14 20 9 30 13" fill="none" stroke="#1E1E24" stroke-width="5" stroke-linecap="round"/>
+        <path d="M6 34C6 14 20 9 30 13" fill="none" stroke="#A77BFF" stroke-width="2" stroke-linecap="round"/><polygon points="26,4 37,15 23,20" fill="#A77BFF" stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+    </defs></svg>
+    <div id="area-7"></div>
+  </section>
+
+  <div class="row" id="gold-row" hidden><button class="btn" id="go-gold">↺ Try for gold: redo this task</button></div>
+</main>
+
+<div class="ac-toast" id="toast"></div>
+
+<script src="../../../error-reporter.js"></script>
+<script src="../../../activity-ui.js"></script>
+<script src="../../../classroom.js"></script>
+<script type="module">
+import {
+  TASK_COUNT, calcScore, cooldownSeconds, isUnlockWord, shuffle,
+  CHAINS, chainQuestion, drawChain, chainOptions,
+  LADDERS, PROBLEMS, FOOTBALL_NOTES, CITY_SUBS, jobsOf, quizSubs,
+  checkBuild, checkClick, clickAnswer, drawnTree, checkSub, checkSubs,
+  OWN_TREES, OWN_MAX, ownTree, checkOwnTree,
+  TT_SQUARES, TT_WAIT, TT_RECENT, TT_SPECIAL, TT_SHORTCUT, ttStart, ttQuestion, ttPick, ttIsRight, ttAnswerText, ttMultiplier, ttPay, ttLapCoins, ttMove,
+  ttNewTag, ttLiveFields, ttGhostsFrom, TT_GHOST_WRONG,
+} from './checkers.js';
+
+const ACTIVITY_TITLE = 'Decomposition';
+const KEY = 'y7_ct_l1_decomposition';
+const TEACHER = new URLSearchParams(location.search).has('teacher');
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Tabs: 8 panels, 5 scored tasks. TASK_OF[tab] = task index (extensions have none).
+const TASK_OF = { 0: 0, 1: 1, 3: 2, 4: 3, 5: 4 };
+const TAB_OF = { 0: 0, 1: 1, 2: 3, 3: 4, 4: 5 };
+const NEEDS = { 1: 0, 2: 1, 3: 1, 4: 2, 5: 3, 6: 4, 7: 4 };   // tab → task that must be passed first
+const WORD_TAB = 3;                                      // Part 2 also needs the unlock word
+
+// ── State ──
+const fresh = () => ({
+  seed: Math.floor(Math.random() * 2 ** 31), tab: 0,
+  done: Array(TASK_COUNT).fill(false), first: Array(TASK_COUNT).fill(true), passed: [],
+  cp: { 0: { round: 0, pos: 0, msg: null }, 4: { round: 0, pos: 0, msg: null } },
+  ld: { 1: { step: 0 }, 2: { step: 0 }, 3: { step: 0 } },
+  bd: {}, wait: {}, unlocked: false, own: { trip: {}, city: {} }, log: {},
+});
+let S;
+try { S = { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+function logAnswer(task, line) {
+  const tab = TAB_OF[task];
+  (S.log[tab] ||= []).push(line);
+  if (S.log[tab].length > 20) S.log[tab].shift();
+  const ev = $('ev-' + tab); if (ev) ev.value = S.log[tab].join(' | ');
+}
+
+// ═══════════════ SCORING ═══════════════
+const pct = () => calcScore(S.done, S.first);
+function report() {
+  window.Classroom?.setLive?.({ task: `${S.done.filter(Boolean).length}/${TASK_COUNT}` }, ACTIVITY_TITLE);
+  window.Classroom?.submitGrade(pct(), ACTIVITY_TITLE);
+  window.ActivityUI?.setScore(pct());
+}
+function markDone(task) {
+  if (S.done[task]) return;
+  S.done[task] = true;
+  if (!S.passed.includes(task)) S.passed.push(task);
+  save(); report(); renderChrome();
+  if (S.done.every(Boolean)) { showAllDone(); window.ActivityUI?.launchCelebration({ percent: pct() }); }
+}
+function showAllDone() {
+  const gold = S.first.every(Boolean);
+  $('done-banner').className = 'done-banner show ' + (gold ? 'gold' : 'green');
+  $('glow-overlay').className = 'show ' + (gold ? 'gold' : 'green');
+  $('done-title').textContent = gold ? '🏆 Gold: every task right first time!' : '🎉 All 5 tasks done!';
+  $('done-text').textContent = gold ? 'Brilliant. Try the ★ City builder or 🎮 Think Town.' : 'Want gold? Open a task without a ★ and press "Try for gold".';
+}
+
+// ═══════════════ TABS, LOCKS, PROGRESS ═══════════════
+const isLocked = tab => {
+  const need = NEEDS[tab];
+  if (need !== undefined && !S.done[need] && !S.passed.includes(need)) return 'task';
+  if (tab === WORD_TAB && !S.unlocked && !TEACHER) return 'word';
+  if (tab > WORD_TAB && !S.unlocked && !TEACHER) return 'word';
+  return '';
+};
+function renderChrome() {
+  document.querySelectorAll('.tab').forEach(t => {
+    const tab = +t.dataset.idx, task = TASK_OF[tab];
+    t.classList.toggle('active', tab === S.tab);
+    t.setAttribute('aria-current', tab === S.tab ? 'step' : 'false');
+    t.classList.toggle('done', task !== undefined && S.done[task]);
+    t.classList.toggle('gold', task !== undefined && S.done[task] && S.first[task]);
+    const lk = $('lock-' + tab); if (lk) lk.hidden = !isLocked(tab);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + S.tab));
+  document.body.classList.toggle('tt-on', S.tab === 7 && !isLocked(7));
+  if (S.tab !== 7) ttStopGhosts();   // ghosts are only read while the game is open
+  const task = TASK_OF[S.tab];
+  $('gold-row').hidden = !(S.done.every(Boolean) && task !== undefined && !S.first[task]);
+}
+function showTab(tab) { S.tab = tab; save(); renderChrome(); renderTab(tab); scrollTo({ top: 0 }); }
+$('tab-bar').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) showTab(+t.dataset.idx); });
+
+const LOCK_TEXT = {
+  1: 'Pass Task 1 first: the key ideas come before the diagrams.',
+  2: 'Finish Task 2, then make your own diagram here.',
+  3: 'Pass Task 2 first.',
+  4: 'Pass Task 3 first: it shows you how levels work.',
+  5: 'Pass Task 4 first.',
+  6: 'Pass the plenary first.',
+  7: 'Pass the plenary first, then play Think Town.',
+};
+function renderLock(tab) {
+  const area = $('area-' + tab), kind = isLocked(tab);
+  if (kind === 'word') {
+    area.innerHTML = `<div class="lock-card"><span class="big">🔐</span>Part 2 opens with the unlock word.<p>Your teacher shows it on the slide when the class is ready.</p>
+      <label for="unlock-in" class="sr-only">Unlock word</label><input id="unlock-in" autocomplete="off" placeholder="Unlock word"><button class="btn alt" id="unlock-go">Unlock</button>
+      <p class="msg" id="unlock-msg" role="status"></p></div>`;
+    const go = () => {
+      if (isUnlockWord($('unlock-in').value)) { S.unlocked = true; save(); renderChrome(); renderTab(tab); }
+      else { $('unlock-msg').className = 'msg bad'; $('unlock-msg').textContent = '✗ That isn\'t the word. Wait for your teacher to show it.'; }
+    };
+    $('unlock-go').onclick = go;
+    $('unlock-in').onkeydown = e => { if (e.key === 'Enter') go(); };
+  } else area.innerHTML = `<div class="lock-card"><span class="big">🔒</span>${esc(LOCK_TEXT[tab])}</div>`;
+  for (const d of $('panel-' + tab).querySelectorAll('details.method, .game-shot')) d.hidden = true;
+}
+
+function renderTab(tab) {
+  if (isLocked(tab)) { renderLock(tab); return; }
+  for (const d of $('panel-' + tab).querySelectorAll('details.method, .game-shot')) d.hidden = false;
+  if (tab === 0 || tab === 5) renderChain(TASK_OF[tab]);
+  else if (tab === 2) renderOwn('trip', 2);
+  else if (tab === 6) renderOwn('city', 6);
+  else if (tab === 7) renderGame();
+  else renderLadder(TASK_OF[tab]);
+}
+
+// ── Waiting after a wrong check: 10, 20, then 30 s; it survives a refresh ──
+const waitLeft = task => Math.max(0, Math.ceil(((S.wait[task]?.until || 0) - Date.now()) / 1000));
+function startWait(task) {
+  const n = (S.wait[task]?.n || 0) + 1;
+  S.wait[task] = { n, until: Date.now() + cooldownSeconds(n) * 1000 };
+  save();
+}
+function tickButton(btn, task, label, can) {
+  if (!btn?.isConnected) return;
+  const left = waitLeft(task);
+  if (left > 0) { btn.disabled = true; btn.textContent = `${label} (wait ${left} s)`; setTimeout(() => tickButton(btn, task, label, can), 500); }
+  else { btn.textContent = label; btn.disabled = !can(); }
+}
+const doneCard = (task, what) => `<div class="done-card ${S.first[task] ? 'gold' : ''}"><span class="big">${S.first[task] ? '🥇' : '🎉'}</span>
+  <b>${what}${S.first[task] ? ', right first time!' : '!'}</b>${nextHint(task)}</div>`;
+function nextHint(task) {
+  const nxt = { 0: 'Next: Task 2, Parts and jobs.', 1: 'Next: the ★ School trip while you wait for Part 2.', 2: 'Next: Task 4, No help.', 3: 'Next: Task 5, the plenary.', 4: 'Next: the ★ City builder, or 🎮 Think Town.' }[task];
+  return nxt ? `<p style="margin:6px 0 0">${nxt}</p>` : '';
+}
+
+// ═══════════════ CHAINS (Tasks 1 and 5) ═══════════════
+function renderChain(task) {
+  const tab = TAB_OF[task], box = $('area-' + tab), cp = S.cp[task], len = CHAINS[task].len;
+  if (S.done[task]) { box.innerHTML = doneCard(task, `${len} in a row`); return; }
+  const dots = Array.from({ length: len }, (_, i) => `<span class="${i < cp.pos ? 'hit' : ''}">${i < cp.pos ? '' : i + 1}</span>`).join('');
+  if (cp.msg) {
+    box.innerHTML = `<div class="chain-dots">${dots}</div><div class="why"><b>✗ Not quite.</b> The answer was: <b>${esc(cp.msg.a)}</b>.<br>${esc(cp.msg.why)}</div>
+      <div class="row"><button class="btn" id="chain-new-${task}">Try a new set of ${len}</button></div>`;
+    $('chain-new-' + task).onclick = () => { cp.msg = null; save(); renderChain(task); };
+    return;
+  }
+  const q = chainQuestion(drawChain(task, S.seed, cp.round)[cp.pos]);
+  const opts = chainOptions(q, S.seed, cp.round);
+  box.innerHTML = `<div class="chain-dots">${dots}</div><p class="q">${esc(q.q)}</p>
+    <div class="opts">${opts.map((o, i) => `<button class="opt" data-o="${esc(o)}"><span class="L">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (window.Classroom?.verifyAuth?.() === false) return;
+    box.querySelectorAll('.opt').forEach(x => x.disabled = true);
+    const ok = b.dataset.o === q.a;
+    logAnswer(task, `${q.q} → ${b.dataset.o} ${ok ? '✓' : '✗'}`);
+    if (ok) {
+      b.classList.add('is-right'); cp.pos++; save();
+      setTimeout(() => { if (cp.pos >= len) markDone(task); renderChain(task); }, 1200);
+    } else {
+      b.classList.add('is-wrong'); S.first[task] = false;
+      S.cp[task] = { round: cp.round + 1, pos: 0, msg: { a: q.a, why: q.why } };
+      save();   // straight away, so a refresh can't dodge the restart
+      setTimeout(() => renderChain(task), 900);
+    }
+  });
+}
+
+// ═══════════════ LADDERS (Tasks 2, 3 and 4) ═══════════════
+const icon = x => x.icon ? `<span class="ic" aria-hidden="true">${x.icon}</span>` : '';
+const nodeIn = (x, cls = '') => `<div class="node ${cls}">${icon(x)}<span>${esc(x.t ?? x.name)}</span></div>`;
+const topNode = prob => `<div class="tree-top-wrap"><div class="node top">${icon(prob)}<span>${esc(prob.top)}</span></div></div>`;
+const bkey = (task, step) => `${task}:${step}`;
+const board = (task, step) => (S.bd[bkey(task, step)] ||= { place: {}, right: {}, wrong: {}, picked: [] });
+
+function stepHead(task) {
+  const n = LADDERS[task].length, step = S.ld[task].step;
+  const pips = Array.from({ length: n }, (_, k) => `<i class="${k < step ? 'done' : k === step ? 'on' : ''}"></i>`).join('');
+  return `<div class="step-head"><span>Step ${step + 1} of ${n}</span><span class="pips" aria-hidden="true">${pips}</span></div>`;
+}
+function wrapTree(prob, cols, levels, deep = false) {
+  const n = cols.length, off = levels ? 2 : 1;
+  const placed = cols.map((c, k) => c.replace('<div class="tcol">', `<div class="tcol" style="--gc:${k + off}">`));
+  const key = levels ? `<div class="lv lv1"><b>Level 1</b>The whole problem</div><div class="lv lv2"><b>Level 2</b>Parts</div>
+    <div class="lv-stack"><div class="lv lv3"><b>Level 3</b>Jobs for each part</div>${deep ? '<div class="lv lv4"><b>Level 4</b>Smaller jobs (dashed line)</div>' : ''}</div>` : '';
+  return `<div class="tree${levels ? ' has-lvl' : ''}" style="--cols:${n}">${key}${topNode(prob)}<div class="hbar" aria-hidden="true"></div>${placed.join('')}</div>`;
+}
+
+// Cards: name cards (id "n:<part>"), jobs, and smaller jobs.
+function cardHTML(c, b, locked) {
+  const st = b.right[c.id] ? 'is-right' : b.wrong[c.id] ? 'is-wrong' : '';
+  const lock = locked || !!b.right[c.id];
+  const hint = st === 'is-wrong' && c.hint ? `<span class="hint">${esc(c.hint)}</span>` : '';
+  return `<button class="card ${c.kind === 'name' ? 'name' : ''} ${st}" data-id="${c.id}" draggable="${!lock}" aria-pressed="${sel === c.id}" ${lock ? 'aria-disabled="true"' : ''}>${icon(c)}<span class="txt"><span>${esc(c.t)}</span>${hint}</span></button>`;
+}
+let sel = null;
+
+function stepCards(task, step) {
+  const L = LADDERS[task][step], prob = PROBLEMS[L.prob];
+  if (L.kind === 'build') {
+    const jobs = jobsOf(prob).filter((j, k) => !(L.examples && prob.parts.some(p => p.jobs[0].id === j.id)));
+    const names = L.names ? [] : prob.parts.map(p => ({ id: 'n:' + p.id, t: p.name, icon: p.icon, kind: 'name' }));
+    return [...names, ...jobs.map(j => ({ ...j, hint: L.hints ? j.hint : '', kind: 'job' }))];
+  }
+  if (L.kind === 'sub') return CITY_SUBS.map(c => ({ ...c, icon: c.icon, kind: 'sub' }));
+  if (L.kind === 'subs') return quizSubs().map(s => ({ ...s, kind: 'sub' }));
+  return [];
+}
+// Which zone a card may go in.
+const accepts = (zone, card) => zone.startsWith('N') ? card.kind === 'name' : zone.startsWith('J') ? card.kind === 'job' : card.kind === 'sub';
+
+function judge(task, step) {
+  const L = LADDERS[task][step], prob = PROBLEMS[L.prob], b = board(task, step), place = b.place;
+  if (L.kind === 'build') {
+    const order = colOrder(task, step);
+    const cols = order.map((p, c) => ({
+      label: L.names ? p.id : (Object.keys(place).find(k => place[k] === 'N' + c) || '').replace('n:', '') || null,
+      jobs: [...(L.examples ? [p.jobs[0].id] : []).filter(() => L.names), ...Object.keys(place).filter(k => place[k] === 'J' + c)],
+    }));
+    const r = checkBuild(prob, cols);
+    const examples = L.examples ? order.map(p => p.jobs[0].id) : [];
+    const right = r.right.filter(id => !examples.includes(id));
+    cols.forEach(c => { if (!L.names && c.label && c.jobs.some(j => r.right.includes(j))) right.push('n:' + c.label); });
+    if (r.allRight && !L.names) for (const p of prob.parts) if (!right.includes('n:' + p.id)) right.push('n:' + p.id);
+    return { right, wrong: r.wrong, allPlaced: r.allPlaced, allRight: r.allRight,
+      msg: r.noName.length ? 'Every part needs a name card before its jobs can be right.' : '' };
+  }
+  if (L.kind === 'sub') {
+    const dropped = Object.keys(place).filter(k => place[k] === 'S');
+    const r = checkSub(dropped);
+    return { right: r.right, wrong: r.wrong, allPlaced: dropped.length === 3, allRight: r.allRight,
+      msg: r.wrong.length ? '' : '' };
+  }
+  if (L.kind === 'subs') {
+    const r = checkSubs(Object.fromEntries(Object.entries(place).map(([k, v]) => [k, v.slice(2)])));
+    return r;
+  }
+}
+// The parts' column order: the data order when names are given, else shuffled per student.
+const colOrder = (task, step) => {
+  const L = LADDERS[task][step], prob = PROBLEMS[L.prob];
+  return L.names ? prob.parts : shuffle(prob.parts, S.seed, 'cols' + task + step);
+};
+
+function renderLadder(task) {
+  const tab = TAB_OF[task], area = $('area-' + tab);
+  const method = $('method-' + tab);
+  if (S.done[task]) { area.innerHTML = doneCard(task, { 1: 'All 3 diagrams right', 2: 'All 5 steps right', 3: 'Quiz app diagram right' }[task]); return; }
+  const step = S.ld[task].step, L = LADDERS[task][step], prob = PROBLEMS[L.prob], b = board(task, step);
+  if (method && !method.dataset.set) { method.open = step === 0; method.dataset.set = '1'; }
+  let html = stepHead(task) + `<p class="help">💡 ${esc(L.help)}</p>`;
+  const cards = stepCards(task, step);
+  const locked = false;
+  const zone = (id, ph, extra = '', first = '') => `<div class="zone ${extra}" data-zone="${id}" role="button" tabindex="0" aria-label="${esc(ph)}">${first}${
+    cards.filter(c => b.place[c.id] === id).map(c => cardHTML(c, b, locked)).join('') || `<span class="ph">${esc(ph)}</span>`}</div>`;
+
+  if (L.kind === 'build') {
+    if (L.notes) html += `<div class="notes"><h4>📝 The organiser's notes</h4><ul>${FOOTBALL_NOTES.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
+    html += `<div class="pile" data-pile aria-label="Cards to place">${pileHTML(cards, b, locked)}</div>`;
+    const cols = colOrder(task, step).map((p, c) => `<div class="tcol">
+      ${L.names ? nodeIn(p, 'part') : zone('N' + c, 'Part name here', 'name')}
+      <div class="tjobs">${zone('J' + c, 'Jobs here', '', L.examples ? nodeIn(p.jobs[0], 'example') : '')}</div></div>`);
+    html += wrapTree(prob, cols, L.levels);
+    html += checkRow(task);
+  } else if (L.kind === 'click') {
+    const tree = drawnTree(L), need = clickAnswer(L).length;
+    html += `<p class="q">👆 ${esc(L.ask)} <span style="font-weight:400">(${need} to click)</span></p>`;
+    const btn = (id, x, cls) => {
+      const st = b.right[id] ? 'is-right' : b.wrong[id] ? 'is-wrong' : '';
+      return `<button class="node ${cls} ${st}" data-pick="${id}" aria-pressed="${b.picked.includes(id)}" ${b.right[id] ? 'disabled' : ''}>${icon(x)}<span>${esc(x.t ?? x.name)}</span></button>`;
+    };
+    const cols = tree.parts.map(p => `<div class="tcol">${btn('p:' + p.id, p, 'part')}<div class="tjobs">${p.jobs.map(j => btn(j.id, j, '')).join('')}</div></div>`);
+    html += wrapTree(tree, cols, L.levels);
+    html += checkRow(task);
+  } else if (L.kind === 'sub') {
+    html += `<div class="pile" data-pile aria-label="Cards to place">${pileHTML(cards, b, locked)}</div>`;
+    const cols = prob.parts.map(p => `<div class="tcol">${nodeIn(p, 'part')}<div class="tjobs">${p.jobs.map(j => j.id === L.job
+      ? `<div>${nodeIn(j)}<div class="tsub">${zone('S', 'Drop 3 smaller jobs here')}</div></div>` : nodeIn(j)).join('')}</div></div>`);
+    html += wrapTree(prob, cols, true, true);
+    html += checkRow(task);
+  } else if (L.kind === 'subs') {
+    html += `<div class="pile" data-pile aria-label="Cards to place">${pileHTML(cards, b, locked)}</div>`;
+    const cols = prob.parts.map(p => `<div class="tcol">${nodeIn(p, 'part')}<div class="tjobs">${p.jobs.map(j =>
+      j.subs ? `<div>${nodeIn(j)}<div class="tsub">${zone('Q:' + j.id, 'Smaller jobs for this')}</div></div>` : nodeIn(j)).join('')}</div></div>`);
+    html += wrapTree(prob, cols, true, true);   // only the 2 too-big jobs get a new level, as in the city track step
+    html += checkRow(task);
+  }
+  area.innerHTML = html;
+  wireBoard(task, step, area);
+  glossify(area);
+  const btnEl = $('check-' + task);
+  tickButton(btnEl, task, '✔ Check', () => canCheck(task, step));
+  if (S.wait[task]?.text) showMsg(task, false, S.wait[task].text);
+}
+const pileHTML = (cards, b, locked) => shuffle(cards, S.seed, 'pile').filter(c => !b.place[c.id]).map(c => cardHTML(c, b, locked)).join('')
+  || '<span class="empty">✅ All placed. Now press Check.</span>';
+const checkRow = task => `<div class="row"><button class="btn" id="check-${task}">✔ Check</button></div><p class="msg" id="msg-${task}" role="status"></p>`;
+function showMsg(task, ok, text) { const m = $('msg-' + task); if (m) { m.className = 'msg ' + (ok ? 'ok' : 'bad'); m.textContent = text; } }
+function canCheck(task, step) {
+  const L = LADDERS[task][step], b = board(task, step);
+  if (L.kind === 'click') return b.picked.length === clickAnswer(L).length;
+  return judge(task, step).allPlaced;
+}
+
+function wireBoard(task, step, area) {
+  const L = LADDERS[task][step], b = board(task, step), cards = stepCards(task, step);
+  const rerender = () => { save(); renderLadder(task); };
+  const place = (id, zoneId) => {
+    const card = cards.find(c => c.id === id);
+    if (!card || b.right[id]) return;
+    if (zoneId && !accepts(zoneId, card)) {
+      showMsg(task, false, card.kind === 'name' ? 'Name cards go in the part boxes, on the level under the problem.' : 'Jobs go under a part, not in a name box.');
+      sel = null; return;
+    }
+    if (zoneId && zoneId.startsWith('N')) for (const [k, v] of Object.entries(b.place)) if (v === zoneId && k !== id) { if (b.right[k]) return; delete b.place[k]; }
+    if (zoneId) b.place[id] = zoneId; else delete b.place[id];
+    delete b.wrong[id]; sel = null; rerender();
+  };
+  area.onclick = e => {
+    const pick = e.target.closest('[data-pick]');
+    if (pick && L.kind === 'click') {
+      if (pick.disabled) return;
+      const id = pick.dataset.pick;
+      b.picked = b.picked.includes(id) ? b.picked.filter(x => x !== id) : [...b.picked, id];
+      delete b.wrong[id]; rerender(); return;
+    }
+    const card = e.target.closest('.card');
+    const z = e.target.closest('[data-zone]') || (sel && colZone(e.target, sel));
+    // With a card picked, clicking anywhere in a box (even on a card already there) puts it in that box.
+    if (sel && card && card.dataset.id !== sel && (z || (e.target.closest('[data-pile]') && b.place[sel]))) { place(sel, z ? z.dataset.zone : null); return; }
+    if (card && card.getAttribute('aria-disabled') !== 'true') { sel = sel === card.dataset.id ? null : card.dataset.id; renderLadder(task); return; }
+    if (z && sel) { place(sel, z.dataset.zone); return; }
+    if (e.target.closest('[data-pile]') && sel && b.place[sel]) place(sel, null);
+  };
+  area.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-zone]')) { e.preventDefault(); e.target.click(); } };
+  // A card dropped anywhere in a part's column (its name, its example, the gaps) goes in that part's box.
+  const colZone = (el, id) => {
+    const col = el.closest('.tcol'); if (!col) return null;
+    const kind = cards.find(c => c.id === id)?.kind;
+    return col.querySelector(kind === 'name' ? '[data-zone^="N"]' : '[data-zone]:not([data-zone^="N"])');
+  };
+  let dragId = null;
+  const target = el => el.closest('[data-zone], [data-pile]') || (dragId && colZone(el, dragId));
+  const clearOver = () => area.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
+  area.ondragstart = e => { const c = e.target.closest('.card'); if (c) { dragId = c.dataset.id; e.dataTransfer.setData('text/plain', dragId); } };
+  area.ondragend = () => { dragId = null; clearOver(); };
+  area.ondragover = e => { const t = target(e.target); if (!t) return; e.preventDefault(); if (!t.classList.contains('over')) { clearOver(); t.classList.add('over'); } };
+  area.ondrop = e => {
+    const id = e.dataTransfer.getData('text/plain') || dragId, t = target(e.target); clearOver(); dragId = null;
+    if (!t || !id) return;
+    e.preventDefault(); place(id, t.dataset.zone || null);
+  };
+  const btn = $('check-' + task);
+  if (btn) btn.onclick = () => check(task, step);
+}
+
+function check(task, step) {
+  if (window.Classroom?.verifyAuth?.() === false) return;
+  const L = LADDERS[task][step], b = board(task, step);
+  let r;
+  if (L.kind === 'click') {
+    r = checkClick(L, b.picked);
+    b.picked = b.picked.filter(id => r.right.includes(id));
+  } else r = judge(task, step);
+  b.wrong = {};
+  for (const id of r.right) b.right[id] = true;
+  for (const id of r.wrong) b.wrong[id] = true;
+  logAnswer(task, `Step ${step + 1}: ${r.allRight ? 'all right' : `${r.wrong.length} wrong`}`);
+  if (r.allRight) {
+    delete S.wait[task];
+    save(); renderLadder(task);
+    const last = step === LADDERS[task].length - 1;
+    showMsg(task, true, last ? '✓ All right!' : '✓ All right! On to the next step…');
+    $('check-' + task).disabled = true;
+    setTimeout(() => { if (last) markDone(task); else S.ld[task].step++; save(); renderLadder(task); }, 1300);
+    return;
+  }
+  S.first[task] = false;
+  const n = r.wrong.length;
+  let text = r.msg || '';
+  if (!text && L.kind === 'click') text = n ? `✗ ${n} of your choices ${n === 1 ? 'is' : 'are'} wrong (✗). The ✓ ones stay.` : '';
+  if (!text) text = `✗ ${n} ${n === 1 ? 'card is' : 'cards are'} in the wrong place.${L.hints !== false && L.kind === 'build' ? ' Read the hint, move ' + (n === 1 ? 'it' : 'them') + ', then check again.' : ' Move ' + (n === 1 ? 'it' : 'them') + ', then check again.'} The ✓ ones are locked in.`;
+  if (L.kind === 'click' && r.missing.length && !n) text = `✗ You still need ${r.missing.length} more.`;
+  startWait(task);
+  S.wait[task].text = text;
+  // Wrong cards go back to the pile, so the student has to place them again.
+  if (L.kind !== 'click') for (const id of r.wrong) delete b.place[id];
+  save(); renderLadder(task);
+}
+
+// ═══════════════ EXTENSIONS: the student's own diagram ═══════════════
+function renderOwn(name, tab, focus) {
+  const t = OWN_TREES[name], area = $('area-' + tab);
+  const tree = S.own[name] = ownTree(S.own[name], t);
+  // one-line boxes that wrap long names onto a second line, so nothing is cut off in a narrow column
+  const inp = (k, ph, label) => `<textarea rows="1" data-k="${k}" placeholder="${esc(ph)}" aria-label="${esc(label)}" autocomplete="off" spellcheck="true">${esc(get(tree, k))}</textarea>`;
+  const del = (k, what) => `<button class="own-del" data-del="${k}" aria-label="Remove ${what}" title="Remove ${what}">×</button>`;
+  const cols = tree.parts.map((p, a) => `<div class="tcol"><div class="node part">${inp(`p${a}`, 'Part', `Part ${a + 1}`)}${a >= t.minParts ? del(`p${a}`, `part ${a + 1}`) : ''}</div>
+    <div class="tjobs">${p.jobs.map((j, b) => `<div><div class="node">${inp(`p${a}j${b}`, 'Job', `Part ${a + 1}, job ${b + 1}`)}${b >= t.minJobs ? del(`p${a}j${b}`, `job ${b + 1} of part ${a + 1}`) : ''}</div>${
+      j.subs.length ? `<div class="tsub">${j.subs.map((x, c) => `<div class="node">${inp(`p${a}j${b}s${c}`, 'Smaller job', `Part ${a + 1}, job ${b + 1}, smaller job ${c + 1}`)}${del(`p${a}j${b}s${c}`, `smaller job ${c + 1}`)}</div>`).join('')}</div>` : ''}${
+      j.subs.length < OWN_MAX.subs ? `<button class="own-add sub" data-add="p${a}j${b}">＋ Smaller job</button>` : ''}</div>`).join('')}${
+      p.jobs.length < OWN_MAX.jobs ? `<button class="own-add" data-add="p${a}">＋ Job</button>` : ''}</div></div>`);
+  const deep = t.needSubs || tree.parts.some(p => p.jobs.some(j => j.subs.length));
+  area.innerHTML = `<p class="own-tip">Use the <b>＋</b> buttons to add parts, jobs and smaller jobs. <b>×</b> removes a box you added.</p>
+    <div class="own">${wrapTree(t, cols, true, deep)}</div>
+    <div class="row">${tree.parts.length < OWN_MAX.parts ? '<button class="own-add" data-add="top">＋ Part</button>' : ''}<button class="btn alt" id="own-save-${name}">💾 Save my diagram</button></div>
+    <p class="msg" id="own-msg-${name}" role="status"></p>`;
+  const fit = i => { i.style.height = 'auto'; i.style.height = i.scrollHeight + 'px'; };
+  area.querySelectorAll('textarea').forEach(i => {
+    fit(i);
+    i.oninput = () => { if (i.value.includes('\n')) i.value = i.value.replace(/\n/g, ' '); set(tree, i.dataset.k, i.value); i.classList.remove('is-wrong'); fit(i); save(); };
+    i.onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); };
+  });
+  area.querySelectorAll('[data-add]').forEach(btn => btn.onclick = () => {
+    const k = btn.dataset.add, m = path(k);
+    let nk;
+    if (k === 'top') { tree.parts.push({ t: '', jobs: Array.from({ length: t.minJobs }, () => ({ t: '', subs: [] })) }); nk = `p${tree.parts.length - 1}`; }
+    else if (m.j === undefined) { const jobs = tree.parts[m.p].jobs; jobs.push({ t: '', subs: [] }); nk = `p${m.p}j${jobs.length - 1}`; }
+    else { const subs = tree.parts[m.p].jobs[m.j].subs; subs.push(''); nk = `p${m.p}j${m.j}s${subs.length - 1}`; }
+    save(); renderOwn(name, tab, nk);
+  });
+  area.querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => {
+    const m = path(btn.dataset.del);
+    if (m.j === undefined) tree.parts.splice(m.p, 1);
+    else if (m.s === undefined) tree.parts[m.p].jobs.splice(m.j, 1);
+    else tree.parts[m.p].jobs[m.j].subs.splice(m.s, 1);
+    save(); renderOwn(name, tab, m.j === undefined ? 'top' : m.s === undefined ? `p${m.p}` : `p${m.p}j${m.j}`);
+  });
+  if (focus) (area.querySelector(`textarea[data-k="${focus}"]`) || area.querySelector(`[data-add="${focus}"]`))?.focus();
+  $('own-save-' + name).onclick = () => {
+    const r = checkOwnTree(tree, t);
+    area.querySelectorAll('textarea').forEach(i => i.classList.toggle('is-wrong', r.bad.includes(i.dataset.k)));
+    const m = $('own-msg-' + name);
+    m.className = 'msg ' + (r.ok ? 'ok' : 'bad');
+    m.textContent = r.ok ? '★ Saved. Show your teacher.' : '✗ ' + r.msg;
+    if (r.ok) report();   // puts the diagram in the evidence file
+  };
+}
+// A box's path: p0 (part), p0j1 (job), p0j1s0 (smaller job).
+function path(k) { const m = /^p(\d+)(?:j(\d+))?(?:s(\d+))?$/.exec(k) || []; return { p: +m[1], j: m[2] === undefined ? undefined : +m[2], s: m[3] === undefined ? undefined : +m[3] }; }
+function get(tree, k) { const m = path(k), p = tree.parts[m.p]; return m.j === undefined ? p.t : m.s === undefined ? p.jobs[m.j].t : p.jobs[m.j].subs[m.s]; }
+function set(tree, k, v) { const m = path(k), p = tree.parts[m.p]; if (m.j === undefined) p.t = v; else if (m.s === undefined) p.jobs[m.j].t = v; else p.jobs[m.j].subs[m.s] = v; }
+
+// ═══════════════ 🎮 THINK TOWN (extension game, not scored) ═══════════════
+// The board, characters and dice are drawn here; the questions, coins and moves are in checkers.js.
+// Coins go to the hub's Live leaderboard. Everything is saved, so a refresh can't skip a question or a wait.
+const TT_COLOURS = [['Pink', '#FF5C93'], ['Teal', '#2DD4C4'], ['Yellow', '#FFD93D'], ['Purple', '#A77BFF'], ['Orange', '#FF9F43'], ['Green', '#5DC95D'], ['Blue', '#4DA8FF'], ['Lime', '#C6F04D']];
+// Characters, drawn round (0,0): c = their colour, k = their line colour.
+const TT_CHARS = {
+  Person: (c, k) => `<path d="M-12,16 Q-12,0 0,-2 Q12,0 12,16 Z" fill="${c}" stroke="${k}" stroke-width="3"/><circle cx="0" cy="-10" r="10" fill="${c}" stroke="${k}" stroke-width="3"/>`,
+  Cat: (c, k) => `<g stroke="${k}" stroke-width="3" stroke-linejoin="round"><polygon points="-13,-4 -11,-19 -2,-11" fill="${c}"/><polygon points="13,-4 11,-19 2,-11" fill="${c}"/><circle cx="0" cy="1" r="13" fill="${c}"/></g>
+    <ellipse cx="-5" cy="-1" rx="2" ry="3" fill="#1E1E24"/><ellipse cx="5" cy="-1" rx="2" ry="3" fill="#1E1E24"/><polygon points="-2,4 2,4 0,6.5" fill="#1E1E24"/>
+    <path d="M-15,5h7M-15,9l7,-2M15,5h-7M15,9l-7,-2" stroke="#1E1E24" stroke-width="1.3"/>`,
+  Dog: (c, k) => `<g stroke="${k}" stroke-width="3" stroke-linejoin="round"><circle cx="0" cy="0" r="12.5" fill="${c}"/><ellipse cx="-13" cy="-1" rx="5" ry="10" transform="rotate(18 -13 -1)" fill="${c}"/><ellipse cx="13" cy="-1" rx="5" ry="10" transform="rotate(-18 13 -1)" fill="${c}"/></g>
+    <ellipse cx="0" cy="6" rx="6.5" ry="4.5" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/><ellipse cx="0" cy="3.5" rx="2.8" ry="2" fill="#1E1E24"/><circle cx="-5" cy="-3" r="2.2" fill="#1E1E24"/><circle cx="5" cy="-3" r="2.2" fill="#1E1E24"/>`,
+  Robot: (c, k) => `<line x1="0" y1="-14" x2="0" y2="-20" stroke="${k}" stroke-width="3"/><circle cx="0" cy="-21" r="3" fill="#FFD93D" stroke="${k}" stroke-width="2"/>
+    <rect x="-13" y="-14" width="26" height="26" rx="4" fill="${c}" stroke="${k}" stroke-width="3"/><rect x="-8" y="-8" width="6" height="6" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/><rect x="2" y="-8" width="6" height="6" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/>
+    <path d="M-7,5h14" stroke="#1E1E24" stroke-width="2.5" stroke-dasharray="2.5 2"/>`,
+  Owl: (c, k) => `<g stroke="${k}" stroke-width="3" stroke-linejoin="round"><polygon points="-12,-9 -10,-19 -3,-12" fill="${c}"/><polygon points="12,-9 10,-19 3,-12" fill="${c}"/><ellipse cx="0" cy="1" rx="13" ry="15" fill="${c}"/></g>
+    <circle cx="-5" cy="-3" r="5" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/><circle cx="5" cy="-3" r="5" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/><circle cx="-5" cy="-3" r="2" fill="#1E1E24"/><circle cx="5" cy="-3" r="2" fill="#1E1E24"/>
+    <polygon points="-2.5,3 2.5,3 0,7" fill="#FFB067" stroke="#1E1E24" stroke-width="1.2"/>`,
+  Rocket: (c, k) => `<polygon points="-4,12 4,12 0,21" fill="#FFB067" stroke="${k}" stroke-width="2"/><g stroke="${k}" stroke-width="3" stroke-linejoin="round"><polygon points="-7,2 -14,13 -6,11" fill="${c}"/><polygon points="7,2 14,13 6,11" fill="${c}"/>
+    <path d="M0,-21C9,-13 9,4 6,12H-6C-9,4 -9,-13 0,-21Z" fill="${c}"/></g><circle cx="0" cy="-5" r="4.5" fill="#FFFFFF" stroke="#1E1E24" stroke-width="2"/>`,
+};
+const ttToken = (kind, c, k = '#1E1E24') => `<ellipse cx="0" cy="17" rx="15" ry="4.5" fill="#1E1E24" opacity=".25"/>` + TT_CHARS[kind](c, k);
+const TT_SQ = {
+  chest: { icon: 'chest', label: 'Chest' }, double: { icon: 'double', label: 'Double' }, free: { icon: 'die', label: 'Free roll' },
+  shield: { icon: 'shield', label: 'Shield' }, roadworks: { icon: 'road', label: 'Roadworks' }, shortcut: { icon: 'short', label: 'Shortcut' },
+};
+const TT_DISTRICT = { name: 'Decomposition', icon: 'dec', fill: '#FF8FB4' };
+const TT_LATER = [2, 3, 4, 5, 6];   // lessons whose districts are still scaffolding
+const TT_CELL = 86, TT_X0 = 70, TT_Y0 = 22;   // 10 × 6 cells in a 1000 × 560 board, clockwise from the town hall
+const ttCellRC = i => (i < 10 ? [i, 0] : i < 15 ? [9, i - 9] : i < 24 ? [23 - i, 5] : [0, 28 - i]);
+const ttCentre = i => { const [c, r] = ttCellRC(i); return [TT_X0 + c * TT_CELL + TT_CELL / 2, TT_Y0 + r * TT_CELL + TT_CELL / 2]; };
+const ttIcon = id => `<svg class="tt-ic" aria-hidden="true"><use href="#tt-i-${id}"/></svg>`;
+const ttCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ttSleep = ms => new Promise(r => setTimeout(r, ms));
+const ttRnd = n => Math.floor(Math.random() * n);
+let ttRun = 0, ttToastTimer;
+// Coins for the leaderboard; square, character and recent wrong squares for the ghosts (anonymous on others' boards).
+const ttLive = () => window.Classroom?.setLive?.({ board: S.tt.coins, boardLabel: 'Think Town',
+  ...(S.tt.char ? ttLiveFields(S.tt, Object.keys(TT_CHARS).indexOf(S.tt.char), TT_COLOURS.findIndex(([, c]) => c === S.tt.colour)) : {}) }, ACTIVITY_TITLE);
+
+function renderGame() {
+  S.tt = { ...ttStart(), ...(S.tt || {}) };
+  S.tt.tag ||= ttNewTag(Math.random);   // your ghost's random name tag: no name or ID ever leaves the page
+  S.tt.wx ||= [];
+  const run = ++ttRun;
+  $('area-7').innerHTML = `<div class="tt-stats" id="tt-stats"></div>
+    <div class="tt-board"><svg id="tt-board" viewBox="0 0 1000 560" role="img" aria-label="The Think Town board: a loop of 28 squares round the town, starting at the town hall"></svg>
+      <section class="tt-card" id="tt-card" aria-live="polite" hidden></section>
+      <div class="tt-toast" id="tt-toast" role="status" hidden></div>
+      <div class="tt-dice" id="tt-dice" role="status" aria-live="polite" hidden></div></div>`;
+  ttDrawBoard(); ttPlace(); ttStats(); ttDrawGhosts(true); ttWatchGhosts();
+  requestAnimationFrame(() => $('tt-stats')?.scrollIntoView({ block: 'start' }));
+  if (!S.tt.char) return ttStartScreen();
+  const t = S.tt;
+  if (t.wrong) ttShowQ(t.wrong.id, t.wrong.given);
+  else if (t.roll) ttShowRoll(run);
+  else if (t.q) ttShowQ(t.q);
+  else ttNext();
+}
+
+function ttDrawBoard() {
+  const ix = TT_X0 + TT_CELL, iy = TT_Y0 + TT_CELL, iw = TT_CELL * 8, ih = TT_CELL * 4;
+  let h = `<defs><pattern id="tt-build" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#E9EEF0"/><line x1="0" y1="0" x2="0" y2="10" stroke="#C9D1D5" stroke-width="4"/></pattern></defs>
+    <rect x="${ix + 10}" y="${iy + 10}" width="${iw - 20}" height="${ih - 20}" fill="#CFEFC0" stroke="#1E1E24" stroke-width="3" stroke-dasharray="10 8"/>
+    <text x="500" y="${iy + 78}" text-anchor="middle" font-family="Titan One, sans-serif" font-size="44" fill="#1E1E24">Think Town</text>`;
+  // the town: Decomposition's building, and scaffolding for the districts later lessons add
+  [1, ...TT_LATER].forEach((lesson, k) => {
+    const x = ix + 116 + k * 78, base = iy + ih - 44;
+    h += lesson === 1
+      ? `<rect x="${x}" y="${base - 60}" width="56" height="60" fill="${TT_DISTRICT.fill}" stroke="#1E1E24" stroke-width="3"/>
+         <polygon points="${x - 6},${base - 60} ${x + 28},${base - 86} ${x + 62},${base - 60}" fill="#FFE9F0" stroke="#1E1E24" stroke-width="3"/>
+         <use href="#tt-i-dec" x="${x + 10}" y="${base - 50}" width="36" height="36"/>`
+      : `<g stroke="#8A979E" stroke-width="2.5" fill="none"><rect x="${x}" y="${base - 60}" width="56" height="60" fill="url(#tt-build)" stroke-dasharray="6 4"/>
+         <path d="M${x} ${base - 30}h56M${x} ${base}l56 -60M${x + 28} ${base - 60}v60"/></g>`;
+    h += `<text x="${x + 28}" y="${base + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="#1E1E24">${lesson === 1 ? TT_DISTRICT.name : 'Lesson ' + lesson}</text>`;
+  });
+  for (let i = 0; i < TT_SQUARES; i++) {
+    const [c, r] = ttCellRC(i), x = TT_X0 + c * TT_CELL, y = TT_Y0 + r * TT_CELL, sp = TT_SQ[TT_SPECIAL[i]];
+    h += `<rect id="tt-sq${i}" x="${x}" y="${y}" width="${TT_CELL}" height="${TT_CELL}" fill="${i === 0 ? '#FFFFFF' : TT_DISTRICT.fill}" stroke="#1E1E24" stroke-width="3"/>`;
+    if (i === 0) h += `<use href="#tt-i-hall" x="${x + 21}" y="${y + 8}" width="44" height="44"/><text x="${x + 43}" y="${y + 72}" text-anchor="middle" font-size="12" font-weight="700" fill="#1E1E24">Town hall</text>`;
+    else if (sp) h += `<use href="#tt-i-${sp.icon}" x="${x + 21}" y="${y + 10}" width="44" height="44"/>
+        <rect x="${x + 6}" y="${y + 60}" width="74" height="19" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/>
+        <text x="${x + 43}" y="${y + 74}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E1E24">${sp.label}</text>`;
+    else h += `<use href="#tt-i-dec" x="${x + 25}" y="${y + 25}" width="36" height="36" opacity=".55"/>`;
+  }
+  h += `<g id="tt-xs"></g><g id="tt-ghosts"></g><g id="tt-me" class="tt-me"><g id="tt-me-art" transform="translate(0,-4)">${ttToken(S.tt.char || 'Person', S.tt.colour || '#FF5C93')}</g></g>`;
+  $('tt-board').innerHTML = h;
+}
+function ttPlace(pos = S.tt.pos) {
+  const me = $('tt-me'); if (!me) return;
+  const [x, y] = ttCentre(pos); me.style.transform = `translate(${x}px,${y}px)`;
+  document.querySelectorAll('#tt-board .tt-hl').forEach(e => e.classList.remove('tt-hl')); $('tt-sq' + pos)?.classList.add('tt-hl');
+}
+function ttStats(pop) {
+  const el = $('tt-stats'); if (!el) return;
+  const t = S.tt, m = ttMultiplier(t.streak);
+  el.innerHTML = `<span class="tt-coins">${ttIcon('coin')}<span class="n ${pop ? 'pop' : ''}" id="tt-coins">${t.coins}</span><span class="sr-only">coins</span></span>
+    <span class="tt-streak">${t.streak ? `${t.streak} in a row${m > 1 ? ` <span class="x">×${m}</span>` : ''}` : ''}</span>
+    <span class="right">${t.double ? `<span class="tt-chip">${ttIcon('double')} Next answer pays double</span>` : ''}${t.shield ? `<span class="tt-chip">${ttIcon('shield')} Shield</span>` : ''}
+      <span class="tt-chip ${t.badge ? 'got' : 'todo'}">${ttIcon('dec')} Decomposition badge${t.badge ? ' ✓' : ''}</span></span>
+    <span class="tt-feed" id="tt-feed" role="status">${ttFeedHtml}</span>`;
+}
+function ttToast(html, ms = 2200) {
+  const el = $('tt-toast'); if (!el) return;
+  el.innerHTML = html; el.hidden = false; clearTimeout(ttToastTimer); ttToastTimer = setTimeout(() => { el.hidden = true; }, ms);
+}
+function ttCard(cls = '') { const c = $('tt-card'); c.hidden = false; c.className = 'tt-card ' + cls; return c; }
+
+// ── Start: pick a character and a colour, once ──
+function ttStartScreen() {
+  let kind = 'Person', colour = '#FF5C93';
+  const card = ttCard('tt-start');
+  const draw = focus => {
+    card.innerHTML = `<h3>Pick your player</h3>
+      <div class="tt-picks" role="radiogroup" aria-label="Your character">${Object.keys(TT_CHARS).map(n =>
+        `<button class="tt-pick" role="radio" aria-checked="${n === kind}" aria-label="${n}" data-n="${n}"><svg viewBox="-20 -25 40 46">${ttToken(n, colour)}</svg></button>`).join('')}</div>
+      <div class="tt-picks" role="radiogroup" aria-label="Your colour">${TT_COLOURS.map(([n, c]) =>
+        `<button class="tt-pick sw" role="radio" aria-checked="${c === colour}" aria-label="${n}" title="${n}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+      <ul class="tt-rules"><li>Answer right to roll.</li><li>Get the badge, then pass the town hall.</li></ul>
+      <button class="tt-act" id="tt-begin">Start</button>`;
+    card.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { kind = b.dataset.n; draw(`[data-n="${kind}"]`); });
+    card.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { colour = b.dataset.c; draw(`[data-c="${colour}"]`); });
+    $('tt-me-art').innerHTML = ttToken(kind, colour);
+    $('tt-begin').onclick = () => { S.tt.char = kind; S.tt.colour = colour; save(); ttLive(); ttNext(); };
+    (focus ? card.querySelector(focus) : $('tt-begin'))?.focus();
+  };
+  draw();
+}
+
+// ── A question ──
+function ttDiagram(q) {
+  const [top, parts] = q.tree;
+  return `<div class="tt-dg"><div class="top">${esc(top)}</div><div class="stem"></div><div class="cols">${parts.map(([p, jobs], c) =>
+    `<div class="col">${p === '?' ? '<div class="part blank">?</div>' : `<div class="part">${esc(p)}</div>`}${
+      jobs.map(j => q.kind === 'tap' ? `<button class="job" data-a="${esc(j)}">${esc(j)}</button>` : `<div class="job">${esc(j)}</div>`).join('')}${
+      q.kind === 'col' ? `<button class="pick" data-a="${c}" aria-label="Put it under ${esc(p)}">Put it here</button>` : ''}</div>`).join('')}</div></div>`;
+}
+function ttNext() {
+  const t = S.tt, id = ttPick(t.turn, t.recent, Math.random);
+  t.q = id; t.recent = [id, ...t.recent].slice(0, TT_RECENT);
+  save(); ttShowQ(id);
+}
+function ttShowQ(id, given) {
+  const q = ttQuestion(id, S.seed), card = ttCard();
+  card.innerHTML = `<span class="tt-tag ${q.tag === 'Key idea' ? 'key' : ''}">${ttIcon('dec')} ${esc(q.tag)}</span>
+    <p class="tt-q">${esc(q.text)}${q.job ? `<br><span class="tt-jobcard">${esc(q.job)}</span>` : ''}</p>
+    ${q.tree ? ttDiagram(q) : ''}
+    ${q.kind === 'mc' ? `<div class="tt-opts" style="margin-top:${q.tree ? 12 : 0}px">${q.opts.map((o, k) => `<button class="tt-opt" data-a="${k}">${esc(o)}</button>`).join('')}</div>` : ''}
+    <div class="tt-after" id="tt-after"></div>`;
+  const btns = [...card.querySelectorAll('[data-a]')];
+  if (given !== undefined) { ttMark(q, given, btns); ttWrongRow(q); return; }
+  btns.forEach(b => b.onclick = () => ttAnswer(q, b.dataset.a, btns));
+}
+function ttMark(q, given, btns) {
+  btns.forEach(b => { b.disabled = true; if (ttIsRight(q, b.dataset.a)) b.classList.add('is-right'); else if (b.dataset.a === String(given)) b.classList.add('is-wrong'); });
+}
+function ttAnswer(q, given, btns) {
+  const t = S.tt;
+  t.turn++; t.q = null;
+  ttMark(q, given, btns);
+  if (!ttIsRight(q, given)) {
+    const kept = t.shield;
+    if (kept) t.shield = false; else t.streak = 0;
+    t.wrong = { id: q.id, given: String(given), until: Date.now() + TT_WAIT * 1000, kept };
+    t.wx = [...(t.wx || []), t.pos].slice(-TT_GHOST_WRONG);
+    save(); ttStats(); ttWrongRow(q); ttLive();
+    return;
+  }
+  t.streak++;
+  const pay = ttPay(t.streak, t.double);
+  t.double = false; t.coins += pay;
+  let msg = `✓ Right! +${pay}`;
+  if (t.pos !== 0 && !t.badge) { t.badge = true; msg += ' and the Decomposition badge'; }
+  t.roll = t.streak >= 3 ? 2 : 1;
+  save(); ttStats(true); ttLive();
+  $('tt-after').innerHTML = `<p class="tt-res ok">${msg}</p><div class="tt-bottom"><button class="tt-act" id="tt-go">${t.roll === 2 ? 'Roll 2 dice, keep the best' : 'Roll'}</button></div>`;
+  $('tt-go').onclick = () => ttRoll(ttRun); $('tt-go').focus();
+}
+// Every wrong answer waits, with the answer and why on screen: guessing gains nothing.
+function ttWrongRow(q) {
+  const w = S.tt.wrong;
+  $('tt-card').classList.add('answered');
+  $('tt-after').innerHTML = `<div class="tt-wrongrow"><div class="tt-ansbox"><p class="tt-res bad" style="margin:0">✗ Answer: ${esc(ttAnswerText(q))}</p>
+      <p>${esc(q.why)}${w.kept ? ' <i>Your shield kept your streak.</i>' : ''}</p></div>
+    <button class="tt-act" id="tt-go" disabled></button></div>`;
+  const go = $('tt-go');
+  go.onclick = () => { S.tt.wrong = null; save(); ttNext(); };
+  const tick = () => {
+    if (!go.isConnected) return;
+    const left = Math.ceil((w.until - Date.now()) / 1000);
+    if (left > 0) { go.textContent = `Next in ${left}`; setTimeout(tick, 250); }
+    else { go.textContent = 'Next ▶'; go.disabled = false; go.focus(); }
+  };
+  tick();
+}
+// After a refresh with a roll still to take.
+function ttShowRoll(run) {
+  const card = ttCard();
+  card.innerHTML = `<p class="tt-res ok">✓ You earned a roll.</p><div class="tt-bottom"><button class="tt-act" id="tt-go">${S.tt.roll === 2 ? 'Roll 2 dice, keep the best' : 'Roll'}</button></div>`;
+  $('tt-go').onclick = () => ttRoll(run); $('tt-go').focus();
+}
+
+// ── Rolling and moving ──
+async function ttRoll(run) {
+  $('tt-go').disabled = true; $('tt-card').hidden = true;
+  const two = S.tt.roll === 2;
+  const n = await ttDice(two ? 2 : 1, two ? 'Streak! Roll 2, keep the best' : 'Roll!');
+  S.tt.roll = 0;
+  await ttMoveBy(n, run);
+  if (run === ttRun) await ttLand(run);
+}
+const TT_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const ttFace = (el, v) => el.querySelectorAll('i').forEach((p, k) => p.classList.toggle('on', TT_PIPS[v].includes(k)));
+// Big dice: they tumble, slow down and land; with two, the lower one is struck out.
+async function ttDice(count, title) {
+  const ov = $('tt-dice'), die = '<div class="tt-die tumble">' + '<i></i>'.repeat(9) + '<span class="strike"></span></div>';
+  ov.innerHTML = `<div class="lbl" id="tt-dice-lbl">${title}</div><div class="row2">${die.repeat(count)}</div>`;
+  ov.hidden = false;
+  const dice = [...ov.querySelectorAll('.tt-die')], vals = dice.map(() => 1 + ttRnd(6));
+  if (!ttCalm) for (let gap = 55; gap < 230; gap *= 1.18) { dice.forEach(d => ttFace(d, 1 + ttRnd(6))); await ttSleep(gap); }
+  dice.forEach((d, k) => { ttFace(d, vals[k]); d.classList.remove('tumble'); d.classList.add('land'); });
+  await ttSleep(650);
+  const n = Math.max(...vals);
+  if (count === 2) {
+    const lose = vals[0] < vals[1] ? 0 : 1;
+    $('tt-dice-lbl').textContent = vals[0] === vals[1] ? `Both ${n}!` : `${vals[lose]} is out…`;
+    dice[lose].classList.add('lost'); await ttSleep(1000);
+    dice[1 - lose].classList.add('kept');
+  } else dice[0].classList.add('kept');
+  $('tt-dice-lbl').textContent = `Move ${n}!`;
+  await ttSleep(1000);
+  ov.hidden = true;
+  return n;
+}
+// The move is saved first, then shown square by square.
+async function ttMoveBy(n, run) {
+  const t = S.tt, from = t.pos, { to, laps } = ttMove(from, n);
+  let lapCoins = 0, full = false;
+  if (laps) { full = t.badge; lapCoins = ttLapCoins(full); t.coins += lapCoins; t.laps += laps; if (full) t.badge = false; }
+  t.pos = to; save(); ttLive();
+  for (let s = 1; s <= n; s++) {
+    await ttSleep(220); if (run !== ttRun) return;
+    const at = (from + s) % TT_SQUARES; ttPlace(at);
+    if (at === 0 && laps) { ttStats(true); ttToast(`${ttIcon('hall')} Lap ${t.laps}${full ? ' with the badge' : ''}! +${lapCoins}`, 2400); await ttSleep(900); }
+  }
+  ttStats();
+}
+async function ttLand(run) {
+  const t = S.tt, sp = TT_SPECIAL[t.pos];
+  await ttSleep(300); if (run !== ttRun) return;
+  if (sp === 'chest') { const c = 10 + 10 * ttRnd(5); t.coins += c; save(); ttStats(true); ttLive(); ttToast(`${ttIcon('chest')} Chest! +${c}`); }
+  else if (sp === 'double') { t.double = true; save(); ttStats(); ttToast(`${ttIcon('double')} Your next right answer pays double`); }
+  else if (sp === 'shield') { t.shield = true; save(); ttStats(); ttToast(`${ttIcon('shield')} Shield: your next wrong answer keeps your streak`); }
+  else if (sp === 'free') { const n = await ttDice(1, 'Free roll!'); await ttMoveBy(n, run); if (run === ttRun) return ttLand(run); return; }
+  else if (sp === 'roadworks') { ttToast(`${ttIcon('road')} Roadworks! Wait 3 seconds`, 3000); await ttSleep(3000); }
+  else if (sp === 'shortcut') return ttShortcut(run);
+  if (run === ttRun) ttNext();
+}
+function ttShortcut(run) {
+  const { cost, jump } = TT_SHORTCUT, can = S.tt.coins >= cost, card = ttCard();
+  card.innerHTML = `<h3 style="font-family:var(--display);font-weight:400;margin:0">${ttIcon('short')} Shortcut</h3><p class="tt-q">Pay ${cost} coins to jump ${jump} squares?</p>
+    <div class="tt-bottom"><button class="tt-act" id="tt-pay" ${can ? '' : 'disabled'}>${can ? `Pay ${cost}` : `You need ${cost} coins`}</button><button class="tt-opt" id="tt-no">No thanks</button></div>`;
+  $('tt-pay').onclick = async () => { S.tt.coins -= cost; save(); ttStats(true); ttLive(); card.hidden = true; await ttMoveBy(jump, run); if (run === ttRun) ttLand(run); };
+  $('tt-no').onclick = ttNext;
+  (can ? $('tt-pay') : $('tt-no')).focus();
+}
+
+// ── Ghosts: the rest of the class, anonymously, while the teacher's Live view is open ──
+// classroom.js reads the class's ghost file every 20 s (hub-ghosts.js writes it). A ghost is a
+// character and colour, never a name; wrong answers only ever show as a count on a square.
+let ttG = { players: [], wrong: {}, events: [] }, ttGhostStop = null, ttSeen = null, ttFeedHtml = '', ttFeedTimer;
+const ttGhostAt = {};   // tag → the square its ghost is drawn on now
+const TT_SPOTS = [[24, -18], [24, 22], [-24, 22], [0, 26], [28, 0], [-28, 0], [-24, -18], [0, -24]];   // top left last: the wrong count sits there
+const TT_EVENT_TEXT = { b: 'got the Decomposition badge', l: 'finished a lap', s: 'got 5 in a row' };
+function ttWatchGhosts() {
+  if (ttGhostStop || !window.Classroom?.watchGhosts) return;
+  ttGhostStop = window.Classroom.watchGhosts(props => {
+    ttG = ttGhostsFrom(props, S.tt.tag);
+    if (S.tab !== 7) return;
+    ttDrawGhosts(); ttGhostFeed();
+  });
+}
+function ttStopGhosts() { ttGhostStop?.(); ttGhostStop = null; }
+const ttSpot = (tag, sq) => {
+  const k = ttG.players.filter(p => p.sq === sq).findIndex(p => p.tag === tag), [x, y] = ttCentre(sq), [dx, dy] = TT_SPOTS[Math.max(0, k) % TT_SPOTS.length];
+  return `translate(${x + dx}px,${y + dy}px) scale(.7)`;
+};
+// Ghosts walk square by square to where their player is now (their news is 20–60 s old anyway).
+function ttDrawGhosts(instant) {
+  const layer = $('tt-ghosts'); if (!layer) return;
+  const tags = new Set(ttG.players.map(p => p.tag));
+  layer.querySelectorAll('.tt-ghost').forEach(g => { if (!tags.has(g.dataset.tag)) { g.remove(); delete ttGhostAt[g.dataset.tag]; } });
+  for (const p of ttG.players) {
+    let g = layer.querySelector(`[data-tag="${p.tag}"]`);
+    const art = ttToken(Object.keys(TT_CHARS)[p.ch] || 'Person', (TT_COLOURS[p.co] || TT_COLOURS[0])[1]);
+    if (!g) {
+      g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'tt-ghost'); g.dataset.tag = p.tag; g.innerHTML = art;
+      layer.appendChild(g);
+      ttGhostAt[p.tag] = p.sq; g.style.transform = ttSpot(p.tag, p.sq);
+      continue;
+    }
+    const from = ttGhostAt[p.tag] ?? p.sq;
+    if (instant || ttCalm || from === p.sq) { ttGhostAt[p.tag] = p.sq; g.style.transform = ttSpot(p.tag, p.sq); continue; }
+    ttGhostAt[p.tag] = p.sq;
+    const steps = (p.sq - from + TT_SQUARES) % TT_SQUARES;
+    const walk = async () => {
+      for (let s = 1; s <= steps; s++) {
+        await ttSleep(260);
+        if (!g.isConnected || ttGhostAt[p.tag] !== p.sq) return;   // gone, or already walking somewhere newer
+        g.style.transform = ttSpot(p.tag, (from + s) % TT_SQUARES);
+      }
+    };
+    walk();
+  }
+  const xs = $('tt-xs');
+  if (xs) xs.innerHTML = Object.entries(ttG.wrong).map(([sq, n]) => {
+    const [c, r] = ttCellRC(+sq), x = TT_X0 + c * TT_CELL + 4, y = TT_Y0 + r * TT_CELL + 4;
+    return `<g class="tt-x"><title>${n} wrong ${n === 1 ? 'answer' : 'answers'} here (the class)</title><rect x="${x}" y="${y}" width="56" height="19" fill="#FFFFFF" stroke="#B0124F" stroke-width="2"/>
+      <text x="${x + 28}" y="${y + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="#B0124F">${n} wrong</text></g>`;
+  }).join('');
+}
+// The feed: how many others are playing, and their good news (never who, and never a wrong answer).
+function ttGhostFeed() {
+  const fresh = ttSeen ? ttG.events.filter(e => !ttSeen.has(e.id)) : [];
+  ttSeen = new Set([...(ttSeen || []), ...ttG.events.map(e => e.id)]);
+  const n = ttG.players.length;
+  const count = n ? `<span class="tt-ghostn">${n} other${n === 1 ? '' : 's'} playing</span>` : '';
+  const e = fresh[fresh.length - 1];
+  const news = e ? ` <span class="tt-news"><svg viewBox="-20 -25 40 46" aria-hidden="true">${ttToken(Object.keys(TT_CHARS)[e.ch] || 'Person', (TT_COLOURS[e.co] || TT_COLOURS[0])[1])}</svg> ${TT_EVENT_TEXT[e.t]}</span>` : '';
+  ttFeedHtml = count + news;
+  const el = $('tt-feed'); if (el) el.innerHTML = ttFeedHtml;
+  if (news) { clearTimeout(ttFeedTimer); ttFeedTimer = setTimeout(() => { ttFeedHtml = count; const f = $('tt-feed'); if (f) f.innerHTML = count; }, 8000); }
+}
+
+// ═══════════════ TRY FOR GOLD (only once every task is done) ═══════════════
+$('go-gold').onclick = () => {
+  const task = TASK_OF[S.tab];
+  if (task === undefined) return;
+  S.done[task] = false; S.first[task] = true; delete S.wait[task];
+  if (CHAINS[task]) S.cp[task] = { round: S.cp[task].round + 1, pos: 0, msg: null };
+  else { S.ld[task] = { step: 0 }; for (const k of Object.keys(S.bd)) if (k.startsWith(task + ':')) delete S.bd[k]; }
+  $('done-banner').className = 'done-banner'; $('glow-overlay').className = '';
+  window.ActivityUI?.resetCelebration?.();
+  save(); report(); renderChrome(); renderTab(S.tab);
+};
+
+// ═══════════════ HOVER DEFINITIONS ═══════════════
+const GLOSSARY = [
+  ['organiser', 'The person who plans an event and makes sure it happens.'],
+  ['kits', 'The matching shirts, shorts and socks a team wears.'],
+  ['captain', 'The player in charge of a team.'],
+  ['course', 'The route a race goes round.'],
+  ['power-ups', 'Things you collect in a game that help you for a short time.'],
+  ['equipment', 'The things you need to do something, like cones and hurdles.'],
+  ['hurdles', 'Small fences that runners jump over.'],
+  ['certificates', 'Printed sheets that say what someone achieved.'],
+  ['engrave', 'To cut words into metal or glass.'],
+  ['museum', 'A building where you can look at old or interesting objects.'],
+];
+const GL_RE = new RegExp(`\\b(?:${GLOSSARY.map(g => g[0]).join('|')})\\b`, 'gi');
+const glossaryDef = w => GLOSSARY.find(g => g[0] === w.toLowerCase())?.[1];
+function glossify(root) {
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('.gl, .hint, .opts, .why, .ph, button') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  const seen = new Set([...root.querySelectorAll('.gl')].map(g => g.textContent.toLowerCase()));
+  for (const n of nodes) {
+    const hits = [...n.data.matchAll(GL_RE)].filter(m => !seen.has(m[0].toLowerCase()) && seen.add(m[0].toLowerCase()));
+    if (!hits.length) continue;
+    const frag = document.createDocumentFragment(); let last = 0;
+    for (const m of hits) {
+      frag.append(n.data.slice(last, m.index));
+      const s = Object.assign(document.createElement('span'), { className: 'gl', textContent: m[0], tabIndex: 0 });
+      s.dataset.def = glossaryDef(m[0]);
+      frag.append(s); last = m.index + m[0].length;
+    }
+    frag.append(n.data.slice(last)); n.replaceWith(frag);
+  }
+}
+const glTip = Object.assign(document.createElement('div'), { className: 'gl-tip', id: 'gl-tip', role: 'tooltip' });
+function showTip(el) {
+  glTip.innerHTML = `<b>${esc(el.textContent)}</b>${esc(el.dataset.def)}`;
+  if (!glTip.isConnected) document.body.appendChild(glTip);
+  const r = el.getBoundingClientRect(), t = glTip.getBoundingClientRect();
+  const below = r.bottom + 8 + t.height < innerHeight;
+  glTip.style.top = (below ? r.bottom + 8 : Math.max(4, r.top - 8 - t.height)) + 'px';
+  glTip.style.left = Math.max(4, Math.min(r.left, innerWidth - t.width - 4)) + 'px';
+  glTip.classList.add('show');
+}
+for (const ev of ['mouseover', 'focusin']) document.addEventListener(ev, e => { const g = e.target.closest?.('.gl'); if (g) showTip(g); });
+for (const ev of ['mouseout', 'focusout']) document.addEventListener(ev, e => { if (e.target.closest?.('.gl')) glTip.classList.remove('show'); });
+document.addEventListener('click', e => { const g = e.target.closest?.('.gl'); if (g) showTip(g); else glTip.classList.remove('show'); });
+
+// ═══════════════ START ═══════════════
+save();   // keeps the student's seed, so their order stays the same after a refresh
+for (const [tab, lines] of Object.entries(S.log)) { const ev = $('ev-' + tab); if (ev) ev.value = lines.join(' | '); }
+for (const el of document.querySelectorAll('.goal, details.method')) glossify(el);
+if (isLocked(S.tab)) S.tab = 0;
+renderChrome(); renderTab(S.tab);
+if (S.done.every(Boolean)) showAllDone();
+if (S.done.some(Boolean)) window.ActivityUI?.setScore(pct());
+</script>
+</body>
+</html>

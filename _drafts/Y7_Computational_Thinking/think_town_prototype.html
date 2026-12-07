@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Think Town (prototype)</title>
+<link rel="stylesheet" href="../../fonts/titan-one.css">
+<link rel="stylesheet" href="../../fonts/lexend.css">
+<style>
+  :root {
+    --bg: #DDF6F3; --card: #FFE9F0; --ink: #1E1E24;
+    --pink: #FF5C93; --teal: #2DD4C4; --yellow: #FFD93D;
+    --pink-t: #B0124F; --teal-t: #00695F;
+    --display: 'Titan One', 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+    --body: 'Lexend', 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--body); color: var(--ink); background: var(--bg); line-height: 1.4; }
+  h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  button { font: inherit; color: var(--ink); }
+  button:disabled { cursor: default; }
+  .ic { width: 1.4em; height: 1.4em; vertical-align: -.35em; flex-shrink: 0; }
+
+  .topbar { background: var(--teal); border-bottom: 4px solid var(--ink); padding: 8px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .topbar h1 { font-size: 1.6rem; }
+  .proto { font-size: .9rem; font-weight: 700; }
+  .switch { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: .9rem; font-weight: 700; }
+  .switch button { font-weight: 700; background: var(--card); border: 3px solid var(--ink); padding: 2px 10px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+  .switch button[aria-pressed="true"] { background: var(--pink); transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+  .stripe { height: 10px; background: linear-gradient(115deg, var(--teal) 0 47%, var(--yellow) 47% 50%, var(--pink) 50% 100%); border-bottom: 3px solid var(--ink); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; padding: 16px 20px; max-width: 1280px; margin: 0 auto; align-items: start; }
+  .board { position: relative; background: #BDE7A6; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .board > svg { display: block; width: 100%; height: auto; }
+  .side { display: grid; gap: 14px; }
+  .box { background: var(--card); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 12px 14px; }
+  .box h2 { font-size: 1.05rem; margin-bottom: 8px; }
+
+  .coins { display: flex; align-items: center; gap: 10px; }
+  .coins .ic { width: 44px; height: 44px; }
+  .coins .n { font-family: var(--display); font-size: 2.1rem; line-height: 1; }
+  .coins .n.pop { animation: pop .4s ease-out; }
+  @keyframes pop { 50% { transform: scale(1.25); } }
+  .streak { margin-left: auto; text-align: right; font-weight: 700; font-size: .9rem; }
+  .streak .x { display: inline-block; background: var(--pink); border: 2px solid var(--ink); padding: 0 8px; font-family: var(--display); font-size: 1.1rem; }
+  .fx { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fx:not(:empty) { margin-top: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: .82rem; font-weight: 700; border: 2px solid var(--ink); background: #fff; padding: 1px 8px 1px 4px; }
+  .badges { display: grid; gap: 6px; }
+  .bdg { display: flex; align-items: center; gap: 6px; font-size: .9rem; font-weight: 700; border: 2px solid var(--ink); padding: 3px 8px 3px 4px; background: #fff; }
+  .bdg.todo { background: #fff !important; border-style: dashed; color: #4A4A55; }
+  .bdg.todo .ic { opacity: .45; }
+  .bdg .tick { margin-left: auto; }
+  .ghead { display: flex; justify-content: space-between; align-items: baseline; }
+  .ghead span { font-size: .85rem; font-weight: 700; }
+  .feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .86rem; }
+  .feed li { display: flex; gap: 8px; align-items: center; background: #fff; border: 2px dashed #5B6B73; padding: 2px 8px 2px 4px; animation: fadein .5s ease-out; }
+  .feed li:nth-child(n+3) { opacity: .6; }
+  .feed svg { width: 26px; height: 26px; flex-shrink: 0; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(-6px); } }
+
+  /* the card: start screen, questions and shortcut offers open over the town */
+  .qcard { position: absolute; left: 18.6%; top: 22.6%; width: 62.8%; height: 54.8%; overflow: auto; background: var(--card); border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink); padding: 10px 14px 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; animation: cardin .25s ease-out; }
+  .qcard > * { max-width: 100%; }
+  .qcard .dg, .qcard #after { width: 100%; }
+  .qcard[hidden] { display: none; }
+  @keyframes cardin { from { opacity: 0; transform: scale(.94); } }
+  .qtag { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .85rem; border: 2px solid var(--ink); padding: 1px 8px 1px 4px; }
+  .q { font-weight: 700; font-size: 1.1rem; margin: 8px 0; }
+  .opts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .opt, .act { font-weight: 700; background: #fff; border: 3px solid var(--ink); padding: 8px 16px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); min-height: 44px; }
+  .opt:hover:not(:disabled), .act:hover:not(:disabled) { background: var(--yellow); }
+  .act { background: var(--yellow); }
+  .is-right { background: var(--teal) !important; } .is-right::after { content: ' ✓'; }
+  .is-wrong { background: var(--pink) !important; } .is-wrong::after { content: ' ✗'; }
+  .res { margin: 10px 0 0; font-weight: 700; }
+  .res.ok { color: var(--teal-t); } .res.bad { color: var(--pink-t); }
+  .bottom { padding-top: 10px; display: flex; justify-content: center; gap: 10px; align-items: center; flex-wrap: wrap; }
+  /* the dice: big, in the middle of the board; with two, the lower one is struck out */
+  .dice-ov { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; background: var(--card); border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink); padding: 14px 26px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 260px; }
+  .dice-ov[hidden] { display: none; }
+  .dice-ov .lbl { font-family: var(--display); font-size: 1.4rem; text-align: center; }
+  .dice-row { display: flex; gap: 26px; }
+  .pd { position: relative; width: 86px; height: 86px; background: #fff; border: 4px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink);
+    display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 9px; transition: opacity .4s, transform .4s, background .3s; }
+  .pd i { width: 15px; height: 15px; border-radius: 50%; background: var(--ink); place-self: center; visibility: hidden; }
+  .pd i.on { visibility: visible; }
+  .pd.tumble { animation: tumble .26s linear infinite; }
+  .pd:nth-child(2).tumble { animation-duration: .3s; animation-direction: reverse; }
+  @keyframes tumble { 0% { transform: rotate(0) translateY(0); } 25% { transform: rotate(14deg) translateY(-14px); } 50% { transform: rotate(0) translateY(0); } 75% { transform: rotate(-14deg) translateY(-8px); } }
+  .pd.land { animation: land .4s ease-out; }
+  @keyframes land { 0% { transform: scale(1.3); } 60% { transform: scale(.9); } 100% { transform: scale(1); } }
+  .pd.kept { background: var(--yellow); transform: scale(1.12); }
+  .pd .strike { position: absolute; left: -14px; width: calc(100% + 28px); top: calc(50% - 6px); height: 12px; background: var(--pink); border: 3px solid var(--ink);
+    transform: rotate(-35deg) scaleX(0); transform-origin: left center; transition: transform .5s ease-out; }
+  .pd.lost { opacity: .5; transform: scale(.85); }
+  .pd.lost .strike { transform: rotate(-35deg) scaleX(1); }
+  .ansbox { flex: 1; text-align: left; background: #fff; border: 3px solid var(--ink); border-left: 10px solid var(--pink); padding: 4px 10px; font-size: .9rem; line-height: 1.3; }
+  .ansbox p { margin: 0; }
+  .wrongrow { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+
+  /* start screen: pick a character and a colour */
+  .start { align-items: center; text-align: center; justify-content: center; gap: 8px; }
+  .start h2 { font-size: 1.6rem; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .pick { width: 54px; height: 58px; padding: 0; background: #fff; border: 3px solid var(--ink); cursor: pointer; }
+  .pick svg { width: 100%; height: 100%; }
+  .pick.sw { width: 38px; height: 38px; border-radius: 50%; }
+  .pick[aria-checked="true"] { background-color: var(--yellow); box-shadow: 3px 3px 0 var(--ink); transform: translate(-2px,-2px); }
+  .pick.sw[aria-checked="true"] { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: none; transform: none; }
+  .rules { margin: 4px 0 0; padding: 0; list-style: none; font-weight: 600; font-size: .92rem; }
+
+  /* decomposition diagrams inside the card */
+  .dg { display: grid; justify-items: center; }
+  .dg .top { background: var(--yellow); border: 3px solid var(--ink); padding: 3px 14px; font-weight: 700; }
+  .dg .stem { width: 3px; height: 12px; background: var(--ink); }
+  .dg .cols { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; border-top: 3px solid var(--ink); padding-top: 12px; width: 100%; }
+  .dg .col { display: grid; gap: 6px; align-content: start; }
+  .dg .part, .dg .job { border: 3px solid var(--ink); padding: 3px 8px; font-weight: 700; font-size: .9rem; text-align: center; min-height: 34px; }
+  .dg .part { background: #CFF3EE; }
+  .dg .part.blank { background: #fff; border-style: dashed; font-family: var(--display); font-weight: 400; }
+  .dg .job { background: #fff; font-weight: 600; }
+  .dg button.job, .dg button.col-pick { cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
+  .dg button.job:hover:not(:disabled), .dg button.col-pick:hover:not(:disabled) { background: var(--yellow); }
+  .dg .col-pick { border: 3px dashed var(--ink); background: transparent; padding: 4px; min-height: 40px; font-weight: 700; font-size: .85rem; }
+  .jobcard { display: inline-block; background: #fff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 4px 12px; font-weight: 700; margin-top: 4px; }
+
+  /* board pieces */
+  .piece { transition: transform .2s ease-out; }
+  .ghost { transition: transform .5s ease-in-out; }
+  .ghost .bob { animation: bob 2.4s ease-in-out infinite; transform-box: fill-box; }
+  .ghost .halo { opacity: 0; transition: opacity .3s; }
+  .ghost.think .halo { opacity: .9; }
+  .ghost.trip .bob { animation: trip .5s ease-in-out 2; }
+  .ghost.home .bob { animation: rise 1.4s ease-in forwards; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes trip { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+  @keyframes rise { to { transform: translateY(-40px); opacity: 0; } }
+  .sq-hl { animation: hl .9s ease-in-out infinite alternate; }
+  @keyframes hl { from { stroke-width: 3; } to { stroke-width: 7; } }
+  .toast { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; background: var(--yellow); border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink); padding: 6px 16px; font-weight: 700; font-size: 1.05rem; white-space: nowrap; z-index: 5; animation: fadein .25s ease-out; }
+  .toast[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .ghost .bob, .ghost.trip .bob, .sq-hl, .coins .n.pop, .qcard, .pd.tumble, .pd.land { animation: none; }
+    .piece, .ghost { transition-duration: .05s; }
+  }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<!-- Drawn icons: one set, the page's pop-art style (thick ink outline, flat palette fills) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-dec" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round" fill="none">
+      <path d="M20 13v6M7 19h26M7 19v7M20 19v7M33 19v7"/>
+      <rect x="13" y="4" width="14" height="9" fill="#FFD93D"/><rect x="2" y="26" width="10" height="9" fill="#FFFFFF"/><rect x="15" y="26" width="10" height="9" fill="#FFFFFF"/><rect x="28" y="26" width="10" height="9" fill="#FFFFFF"/></g></symbol>
+    <symbol id="i-pat" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round">
+      <circle cx="8" cy="20" r="6" fill="#FF5C93"/><polygon points="14,26 20,13 26,26" fill="#FFFFFF"/><circle cx="32" cy="20" r="6" fill="#FF5C93"/></g></symbol>
+    <symbol id="i-abs" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round">
+      <polygon points="4,6 36,6 23,20 23,32 17,36 17,20" fill="#FFFFFF"/><circle cx="12" cy="11" r="1.8" fill="#1E1E24"/><circle cx="20" cy="10" r="1.8" fill="#1E1E24"/><circle cx="28" cy="11" r="1.8" fill="#1E1E24"/></g></symbol>
+    <symbol id="i-alg" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round">
+      <rect x="9" y="2" width="22" height="8" rx="4" fill="#FFFFFF"/><path d="M20 10v4M20 22v4" fill="none"/><rect x="9" y="14" width="22" height="8" fill="#FFD93D"/><polygon points="12,26 33,26 29,35 8,35" fill="#FFFFFF"/></g></symbol>
+    <symbol id="i-log" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round">
+      <polygon points="20,3 37,20 20,37 3,20" fill="#FFFFFF"/></g><text x="20" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1E1E24" font-family="Lexend, sans-serif">?</text></symbol>
+    <symbol id="i-sea" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-linecap="round">
+      <line x1="24" y1="24" x2="35" y2="35" stroke-width="6"/><circle cx="16" cy="16" r="11" fill="#FFFFFF" stroke-width="3"/><path d="M10 13a7 7 0 0 1 6-5" fill="none" stroke-width="2"/></g></symbol>
+    <symbol id="i-hall" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round">
+      <polygon points="3,14 20,4 37,14" fill="#FF5C93"/><rect x="5" y="14" width="30" height="4" fill="#FFFFFF"/>
+      <rect x="8" y="18" width="5" height="13" fill="#FFFFFF"/><rect x="17.5" y="18" width="5" height="13" fill="#FFFFFF"/><rect x="27" y="18" width="5" height="13" fill="#FFFFFF"/>
+      <rect x="3" y="31" width="34" height="5" fill="#FFD93D"/></g></symbol>
+    <symbol id="i-coin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#FFD93D" stroke="#1E1E24" stroke-width="3"/><circle cx="20" cy="20" r="12" fill="none" stroke="#1E1E24" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <text x="20" y="27" text-anchor="middle" font-size="18" font-weight="700" fill="#1E1E24" font-family="Lexend, sans-serif">£</text></symbol>
+    <symbol id="i-chest" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round">
+      <circle cx="14" cy="9" r="5" fill="#FFD93D"/><circle cx="25" cy="7" r="5" fill="#FFD93D"/>
+      <path d="M5 18a15 9 0 0 1 30 0z" fill="#D9853B"/><rect x="5" y="18" width="30" height="16" fill="#E89A4E"/><rect x="17" y="16" width="6" height="8" fill="#FFD93D"/></g></symbol>
+    <symbol id="i-double" viewBox="0 0 40 40"><polygon points="20,1 25,10 35,6 32,16 39,22 30,26 32,36 22,32 15,39 12,30 2,30 7,21 1,13 11,11 12,2" fill="#FFD93D" stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="20" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#1E1E24" font-family="Lexend, sans-serif">×2</text></symbol>
+    <symbol id="i-die" viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="6" fill="#FFFFFF" stroke="#1E1E24" stroke-width="3"/>
+      <g fill="#1E1E24"><circle cx="13" cy="13" r="3"/><circle cx="27" cy="13" r="3"/><circle cx="20" cy="20" r="3"/><circle cx="13" cy="27" r="3"/><circle cx="27" cy="27" r="3"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 40 40"><path d="M20 3l15 5v11c0 9-7 15-15 18C12 34 5 28 5 19V8z" fill="#2DD4C4" stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M13 20l5 5 9-10" fill="none" stroke="#1E1E24" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 16a13 13 0 0 1 23-6"/><path d="M32 4v7h-7"/><path d="M32 24a13 13 0 0 1-23 6"/><path d="M8 36v-7h7"/></g>
+      <path d="M14 26v-7a6 6 0 0 1 12 0v7l-2-2-2 2-2-2-2 2-2-2z" fill="#FFFFFF" stroke="#1E1E24" stroke-width="2"/></symbol>
+    <symbol id="i-road" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round">
+      <rect x="9" y="22" width="4" height="14" fill="#FFFFFF"/><rect x="27" y="22" width="4" height="14" fill="#FFFFFF"/>
+      <rect x="3" y="11" width="34" height="11" fill="#FFD93D"/></g>
+      <path d="M8 11l-5 6v5l11-11zM20 11l-11 11h6l11-11zM32 11l-11 11h6l10-10v-1z" fill="#1E1E24"/>
+      <circle cx="8" cy="8" r="3" fill="#FF9F43" stroke="#1E1E24" stroke-width="2"/><circle cx="32" cy="8" r="3" fill="#FF9F43" stroke="#1E1E24" stroke-width="2"/></symbol>
+    <symbol id="i-short" viewBox="0 0 40 40"><path d="M6 34C6 14 20 9 30 13" fill="none" stroke="#1E1E24" stroke-width="5" stroke-linecap="round"/>
+      <path d="M6 34C6 14 20 9 30 13" fill="none" stroke="#A77BFF" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="26,4 37,15 23,20" fill="#A77BFF" stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <h1>Think Town</h1>
+  <span class="proto">Prototype · ghosts are pretend</span>
+  <div class="switch" role="group" aria-label="Show the board at">
+    <button data-l="1" aria-pressed="true">Lesson 1</button>
+    <button data-l="2" aria-pressed="false">Lesson 2</button>
+    <button data-l="3" aria-pressed="false">Lesson 3</button>
+    <button data-l="6" aria-pressed="false">Lesson 6</button>
+  </div>
+</header>
+<div class="stripe"></div>
+<main>
+  <div class="board">
+    <svg id="board" viewBox="0 0 800 600" role="img" aria-label="The Think Town board: a loop of squares round the town, with your counter and the ghosts of other players"></svg>
+    <section class="qcard" id="card" aria-live="polite" hidden></section>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <div class="dice-ov" id="dice-ov" role="status" aria-live="polite" hidden></div>
+  </div>
+  <div class="side">
+    <section class="box">
+      <div class="coins"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><span class="n" id="coins">0</span><span class="streak" id="streak"></span></div>
+      <div class="fx" id="fx"></div>
+    </section>
+    <section class="box">
+      <h2>Badges</h2>
+      <div class="badges" id="badges"></div>
+    </section>
+    <section class="box">
+      <div class="ghead"><h2>Ghosts</h2><span id="top-ghost"></span></div>
+      <ul class="feed" id="feed"></ul>
+    </section>
+  </div>
+</main>
+<script>
+// ─── Districts ───
+const D = [
+  { name: 'Decomposition', icon: 'dec', fill: '#FF8FB4', lesson: 1 },
+  { name: 'Patterns',      icon: 'pat', fill: '#FFD93D', lesson: 2 },
+  { name: 'Abstraction',   icon: 'abs', fill: '#2DD4C4', lesson: 3 },
+  { name: 'Algorithms',    icon: 'alg', fill: '#C9B6FF', lesson: 4 },
+  { name: 'Logic',         icon: 'log', fill: '#FFB067', lesson: 5 },
+  { name: 'Searching',     icon: 'sea', fill: '#9BE38A', lesson: 6 },
+];
+const icon = (id, cls = 'ic') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+
+// ─── Questions. kind: mc (pick an option), tap (tap a box in the diagram), col (tap the part a job goes under) ───
+const mc = (tag, text, opts, a, why, tree) => ({ kind: 'mc', tag, text, opts, a, why, tree });
+const tap = (tag, text, a, why, tree) => ({ kind: 'tap', tag, text, a, why, tree });
+const col = (job, a, why, tree) => ({ kind: 'col', tag: 'Where does it go?', text: 'Tap the part this job goes under.', job, a, why, tree });
+const WRONG = 'One job is under the wrong part. Tap it.', BIG = 'One job is still too big to program in one go. Tap it.', ODD = 'One job isn\'t part of this problem at all. Tap it.';
+const Q = [
+  [ // Decomposition: 8 kinds of question, most on a diagram
+    tap('Wrong part', WRONG, 'Sell tickets at break', 'Selling tickets goes under Tickets.',
+      ['School disco', [['Music', ['Make a playlist', 'Test the speakers']], ['Food', ['Buy the crisps', 'Sell tickets at break']], ['Tickets', ['Print the tickets', 'Count the money']]]]),
+    tap('Wrong part', WRONG, 'Bake the cakes', 'Baking cakes goes under Food.',
+      ['Sports day', [['Races', ['Mark out the track', 'Bake the cakes']], ['Prizes', ['Buy the medals', 'Write the certificates']], ['Food', ['Make sandwiches', 'Fill the water jugs']]]]),
+    tap('Wrong part', WRONG, 'Make the jump sound', 'A sound goes under Sounds.',
+      ['A platform game', [['Player', ['Make the player jump', 'Make the jump sound']], ['Levels', ['Draw the platforms', 'Add the exit door']], ['Sounds', ['Play the music', 'Make the coin sound']]]]),
+    tap('Too big?', BIG, 'Build all 20 levels', '20 levels is a big job: it needs smaller jobs under it.',
+      ['A racing game', [['Cars', ['Draw the car', 'Make the car turn']], ['Track', ['Add a finish line', 'Build all 20 levels']], ['Score', ['Count the laps', 'Show the time']]]]),
+    tap('Too big?', BIG, 'Make the whole online shop', 'A whole shop has lots of jobs: break it down again.',
+      ['School website', [['Pages', ['Write the home page', 'Make the whole online shop']], ['News', ['Add a news post', 'Show the date']], ['Contact', ['Add the phone number', 'Add a map']]]]),
+    tap('Too big?', BIG, 'Run the whole party', 'That\'s the whole problem again, not one job.',
+      ['A sleepover', [['Food', ['Order the pizza', 'Run the whole party']], ['Films', ['Pick a film', 'Set up the TV']], ['Beds', ['Blow up the mattress', 'Find spare pillows']]]]),
+    tap('Not this problem', ODD, 'Mark the homework', 'Marking homework has nothing to do with a school play.',
+      ['A school play', [['Actors', ['Hold auditions', 'Learn the lines']], ['Stage', ['Paint the scenery', 'Mark the homework']], ['Tickets', ['Print the tickets', 'Sell them at lunch']]]]),
+    tap('Not this problem', ODD, 'Feed the class hamster', 'A hamster isn\'t part of making a quiz app.',
+      ['A quiz app', [['Questions', ['Write 10 questions', 'Feed the class hamster']], ['Scoring', ['Add 1 when right', 'Show the total']], ['Screens', ['Draw the start screen', 'Draw the end screen']]]]),
+    mc('Missing part', 'What is the missing part called?', ['Food', 'Music', 'Travel'], 0, 'Lunches and allergies are both about food.',
+      ['A class trip', [['Travel', ['Book the coach', 'Plan the route']], ['?', ['Order packed lunches', 'Check allergies']], ['Money', ['Collect payments', 'Buy the tickets']]]]),
+    mc('Missing part', 'What is the missing part called?', ['Enemies', 'Prizes', 'Food'], 0, 'Both jobs are about the enemies.',
+      ['A space game', [['Ship', ['Draw the ship', 'Make it fire']], ['?', ['Make aliens appear', 'Make aliens chase you']], ['Score', ['Add points', 'Save the high score']]]]),
+    col('Count the right answers', 1, 'Counting right answers is part of Scoring.',
+      ['A quiz app', [['Questions', ['Write the questions']], ['Scoring', ['Add 1 when right']], ['Screens', ['Draw the start screen']]]]),
+    col('Draw the start button', 2, 'A button is something on a screen.',
+      ['A quiz app', [['Questions', ['Write the questions']], ['Scoring', ['Add 1 when right']], ['Screens', ['Draw the end screen']]]]),
+    col('Book the referee', 0, 'The referee is needed for the match itself.',
+      ['A football match', [['Match day', ['Mark the pitch']], ['Players', ['Pick the team']], ['Fans', ['Sell the tickets']]]]),
+    mc('Break it down', 'Which two smaller jobs go under "Make the car move"?', ['Speed up, steer', 'Draw the track, pick a colour', 'Save the score, play music'], 0, 'Speeding up and steering are both about moving.'),
+    mc('Break it down', 'Which two smaller jobs go under "Plan the party food"?', ['Send invites, book a hall', 'Buy snacks, order the cake', 'Make a playlist, hire a DJ'], 1, 'Snacks and cake are both food.'),
+    mc('Key idea', 'What is decomposition?', ['Fixing errors in a program', 'Breaking a problem down', 'Writing steps in order'], 1, 'Decomposition is breaking a problem down.'),
+    mc('Key idea', 'A job is still too big to program. What do you do?', ['Give it smaller jobs under it', 'Delete it', 'Move it to the top'], 0, 'A big job gets broken down again, on a new level.'),
+    mc('Key idea', 'Why do programmers break problems down?', ['Small parts are easier to solve', 'It makes the program longer', 'Computers need it'], 0, 'Small parts are easier to solve, one at a time.'),
+    mc('Which part?', 'School disco. Which part does "Check for allergies" go under?', ['Music', 'Food', 'Tickets'], 1, 'Allergies are about the food.'),
+    mc('Too big?', '"Show the score on screen." Can you program it in one go?', ['Yes, small enough', 'No, break it down'], 0, 'Showing one number is one small job.'),
+  ],
+  [ mc('What comes next?', '2, 4, 6, 8, …', ['9', '10', '12'], 1, 'It goes up in 2s.'),
+    mc('What comes next?', '1, 2, 4, 8, …', ['10', '12', '16'], 2, 'Each number doubles.') ],
+  [ mc('Keep or remove?', 'A bus app map. The bus stops.', ['Keep', 'Remove'], 0, 'You need the stops to catch the bus.'),
+    mc('Keep or remove?', 'A bus app map. The colour of the driver\'s shoes.', ['Keep', 'Remove'], 1, 'It doesn\'t help you catch a bus.') ],
+  [ mc('Which shape?', '"Add 2 to the score"', ['Terminal', 'Process', 'Input/output'], 1, 'Working something out is a process.'),
+    mc('Which shape?', '"Ask for the player\'s name"', ['Terminal', 'Process', 'Input/output'], 2, 'Asking is input.') ],
+  [ mc('True or false?', 'age > 12, when age is 12', ['True', 'False'], 1, '12 is not more than 12.'),
+    mc('True or false?', 'sunny OR warm, when sunny is False and warm is True', ['True', 'False'], 0, 'OR needs only one to be true.') ],
+  [ mc('How many checks?', 'Linear search for 7 in [3, 9, 7, 1]', ['2', '3', '4'], 1, '3, then 9, then 7: 3 checks.'),
+    mc('Which first?', 'Binary search for 20 in [2, 5, 8, 11, 14, 17, 20]', ['2', '11', '20'], 1, 'Binary search starts in the middle.') ],
+];
+
+const SPECIAL = {
+  chest:     { icon: 'chest',  label: 'Chest' },
+  double:    { icon: 'double', label: 'Double' },
+  free:      { icon: 'die',    label: 'Free roll' },
+  shield:    { icon: 'shield', label: 'Shield' },
+  swap:      { icon: 'swap',   label: 'Ghost swap' },
+  roadworks: { icon: 'road',   label: 'Roadworks' },
+  shortcut:  { icon: 'short',  label: 'Shortcut' },
+};
+const SQ = { 3: 'shortcut', 7: 'chest', 11: 'double', 14: 'free', 17: 'chest', 18: 'shield', 20: 'swap', 22: 'roadworks' };
+const COLOURS = [['Pink', '#FF5C93'], ['Teal', '#2DD4C4'], ['Yellow', '#FFD93D'], ['Purple', '#A77BFF'], ['Orange', '#FF9F43'], ['Green', '#5DC95D'], ['Blue', '#4DA8FF'], ['Lime', '#C6F04D']];
+const LAP = 20, FULL = 50, WAIT = 5;   // coins for passing the town hall, extra with every badge; seconds a wrong answer waits
+
+// ─── Characters: drawn round (0,0), about 30 wide; c = their colour, k = line colour (ink for yours, white for ghosts) ───
+const CHARS = {
+  Person: (c, k) => `<path d="M-12,16 Q-12,0 0,-2 Q12,0 12,16 Z" fill="${c}" stroke="${k}" stroke-width="3"/><circle cx="0" cy="-10" r="10" fill="${c}" stroke="${k}" stroke-width="3"/>`,
+  Cat: (c, k) => `<g stroke="${k}" stroke-width="3" stroke-linejoin="round"><polygon points="-13,-4 -11,-19 -2,-11" fill="${c}"/><polygon points="13,-4 11,-19 2,-11" fill="${c}"/><circle cx="0" cy="1" r="13" fill="${c}"/></g>
+    <ellipse cx="-5" cy="-1" rx="2" ry="3" fill="#1E1E24"/><ellipse cx="5" cy="-1" rx="2" ry="3" fill="#1E1E24"/><polygon points="-2,4 2,4 0,6.5" fill="#1E1E24"/>
+    <path d="M-15,5h7M-15,9l7,-2M15,5h-7M15,9l-7,-2" stroke="#1E1E24" stroke-width="1.3"/>`,
+  Dog: (c, k) => `<g stroke="${k}" stroke-width="3" stroke-linejoin="round"><circle cx="0" cy="0" r="12.5" fill="${c}"/><ellipse cx="-13" cy="-1" rx="5" ry="10" transform="rotate(18 -13 -1)" fill="${c}"/><ellipse cx="13" cy="-1" rx="5" ry="10" transform="rotate(-18 13 -1)" fill="${c}"/></g>
+    <ellipse cx="0" cy="6" rx="6.5" ry="4.5" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/><ellipse cx="0" cy="3.5" rx="2.8" ry="2" fill="#1E1E24"/><circle cx="-5" cy="-3" r="2.2" fill="#1E1E24"/><circle cx="5" cy="-3" r="2.2" fill="#1E1E24"/>`,
+  Robot: (c, k) => `<line x1="0" y1="-14" x2="0" y2="-20" stroke="${k}" stroke-width="3"/><circle cx="0" cy="-21" r="3" fill="#FFD93D" stroke="${k}" stroke-width="2"/>
+    <rect x="-13" y="-14" width="26" height="26" rx="4" fill="${c}" stroke="${k}" stroke-width="3"/><rect x="-8" y="-8" width="6" height="6" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/><rect x="2" y="-8" width="6" height="6" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/>
+    <path d="M-7,5h14" stroke="#1E1E24" stroke-width="2.5" stroke-dasharray="2.5 2"/>`,
+  Owl: (c, k) => `<g stroke="${k}" stroke-width="3" stroke-linejoin="round"><polygon points="-12,-9 -10,-19 -3,-12" fill="${c}"/><polygon points="12,-9 10,-19 3,-12" fill="${c}"/><ellipse cx="0" cy="1" rx="13" ry="15" fill="${c}"/></g>
+    <circle cx="-5" cy="-3" r="5" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/><circle cx="5" cy="-3" r="5" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/><circle cx="-5" cy="-3" r="2" fill="#1E1E24"/><circle cx="5" cy="-3" r="2" fill="#1E1E24"/>
+    <polygon points="-2.5,3 2.5,3 0,7" fill="#FFB067" stroke="#1E1E24" stroke-width="1.2"/>`,
+  Rocket: (c, k) => `<polygon points="-4,12 4,12 0,21" fill="#FFB067" stroke="${k}" stroke-width="2"/><g stroke="${k}" stroke-width="3" stroke-linejoin="round"><polygon points="-7,2 -14,13 -6,11" fill="${c}"/><polygon points="7,2 14,13 6,11" fill="${c}"/>
+    <path d="M0,-21C9,-13 9,4 6,12H-6C-9,4 -9,-13 0,-21Z" fill="${c}"/></g><circle cx="0" cy="-5" r="4.5" fill="#FFFFFF" stroke="#1E1E24" stroke-width="2"/>`,
+};
+const token = (kind, c, k = '#1E1E24') => (kind === 'Person' ? '<ellipse cx="0" cy="18" rx="16" ry="5" fill="#1E1E24" opacity=".25"/>' : '<ellipse cx="0" cy="17" rx="14" ry="4.5" fill="#1E1E24" opacity=".25"/>') + CHARS[kind](c, k);
+
+// ─── Board geometry: 24 squares round an 8 × 6 grid, clockwise from the town hall ───
+const CELL = 86, X0 = (800 - 8 * CELL) / 2, Y0 = (600 - 6 * CELL) / 2, N = 24;
+const cell = i => i < 8 ? [i, 0] : i < 13 ? [7, i - 7] : i < 20 ? [19 - i, 5] : [0, 24 - i];
+const centre = i => { const [c, r] = cell(i); return [X0 + c * CELL + CELL / 2, Y0 + r * CELL + CELL / 2]; };
+// The open districts share the 23 road squares equally, newest first after the town hall:
+// Lesson 1 all pink; Lesson 2 yellow then pink; Lesson 3 teal, yellow, pink...
+const district = i => { if (i === 0) return -1; const o = openList().reverse(); return o[Math.min(o.length - 1, Math.floor((i - 1) * o.length / 23))]; };
+
+let L = 1, S, G = [], trips = {}, ghostTimer, toastTimer;
+let MY = localStorage.getItem('tt_colour') || '#FF5C93', ME = localStorage.getItem('tt_char') || 'Person';
+if (!CHARS[ME]) ME = 'Person';
+const open = d => d >= 0 && D[d].lesson <= L;
+const openList = () => D.map((_, d) => d).filter(open);
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random() * n);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function drawBoard() {
+  let h = `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="build" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#E9EEF0"/><line x1="0" y1="0" x2="0" y2="10" stroke="#C9D1D5" stroke-width="4"/></pattern></defs>`;
+  const ix = X0 + CELL, iy = Y0 + CELL, iw = CELL * 6, ih = CELL * 4;
+  h += `<rect x="${ix + 10}" y="${iy + 10}" width="${iw - 20}" height="${ih - 20}" fill="#CFEFC0" stroke="#1E1E24" stroke-width="3" stroke-dasharray="10 8"/>
+    <text x="400" y="${iy + 78}" text-anchor="middle" font-family="Titan One, sans-serif" font-size="44" fill="#1E1E24">Think Town</text>`;
+  // the town: one building per district; ones still to come are scaffolding
+  D.forEach((d, k) => {
+    const x = ix + 40 + k * 78, base = iy + ih - 44, on = open(k);
+    h += on
+      ? `<rect x="${x}" y="${base - 60}" width="56" height="60" fill="${d.fill}" stroke="#1E1E24" stroke-width="3"/>
+         <polygon points="${x - 6},${base - 60} ${x + 28},${base - 86} ${x + 62},${base - 60}" fill="#FFE9F0" stroke="#1E1E24" stroke-width="3"/>
+         <use href="#i-${d.icon}" x="${x + 10}" y="${base - 50}" width="36" height="36"/>`
+      : `<g stroke="#8A979E" stroke-width="2.5" fill="none"><rect x="${x}" y="${base - 60}" width="56" height="60" fill="url(#build)" stroke-dasharray="6 4"/>
+         <path d="M${x} ${base - 30}h56M${x} ${base}l56 -60M${x + 28} ${base - 60}v60"/></g>`;
+    h += `<text x="${x + 28}" y="${base + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="#1E1E24">${on ? d.name : 'Lesson ' + d.lesson}</text>`;
+  });
+  for (let i = 0; i < N; i++) {
+    const [c, r] = cell(i), x = X0 + c * CELL, y = Y0 + r * CELL, d = district(i), sp = SPECIAL[SQ[i]];
+    h += `<rect id="sq${i}" x="${x}" y="${y}" width="${CELL}" height="${CELL}" fill="${i === 0 ? '#FFFFFF' : D[d].fill}" stroke="#1E1E24" stroke-width="3"/>`;
+    if (i === 0) h += `<use href="#i-hall" x="${x + 21}" y="${y + 8}" width="44" height="44"/><text x="${x + 43}" y="${y + 72}" text-anchor="middle" font-size="12" font-weight="700" fill="#1E1E24">Town hall</text>`;
+    else if (sp) h += `<use href="#i-${sp.icon}" x="${x + 21}" y="${y + 10}" width="44" height="44"/>
+        <rect x="${x + 6}" y="${y + 60}" width="74" height="19" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/>
+        <text x="${x + 43}" y="${y + 74}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E1E24">${sp.label}</text>`;
+    else h += `<use href="#i-${D[d].icon}" x="${x + 25}" y="${y + 25}" width="36" height="36" opacity=".55"/>`;
+    h += `<g id="trip${i}"></g>`;
+  }
+  h += `<g id="ghosts"></g><g id="me" class="piece"><g id="me-art" transform="translate(0,-4)">${token(ME, MY)}</g></g>`;
+  $('board').innerHTML = h;
+  G.forEach(g => $('ghosts').appendChild(g.el));
+  for (const i in trips) drawTrip(+i);
+}
+
+function placeMe() {
+  const [x, y] = centre(S.pos); $('me').style.transform = `translate(${x}px,${y}px)`;
+  document.querySelectorAll('.sq-hl').forEach(e => e.classList.remove('sq-hl')); $('sq' + S.pos).classList.add('sq-hl');
+}
+function toast(html, ms = 2200) { const el = $('toast'); el.innerHTML = html; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, ms); }
+function addCoins(n) { S.coins += n; const el = $('coins'); el.textContent = S.coins; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+const mult = () => S.streak >= 5 ? 3 : S.streak >= 3 ? 2 : 1;
+
+function drawSide() {
+  $('coins').textContent = S.coins;
+  $('streak').innerHTML = S.streak ? `${S.streak} in a row${mult() > 1 ? ` <span class="x">×${mult()}</span>` : ''}` : '';
+  $('fx').innerHTML = (S.double ? `<span class="chip">${icon('double')} Next answer pays double</span>` : '') + (S.shield ? `<span class="chip">${icon('shield')} Shield</span>` : '');
+  $('badges').innerHTML = openList().map(k => `<span class="bdg ${S.badges.has(k) ? '' : 'todo'}" style="background:${D[k].fill}">${icon(D[k].icon)} ${D[k].name}${S.badges.has(k) ? '<span class="tick">✓</span>' : ''}</span>`).join('');
+  $('top-ghost').textContent = G.length ? `Top: ${Math.max(...G.map(g => g.coins))}` : '';
+}
+
+// ─── Start: pick a character and a colour, once ───
+function startScreen() {
+  const card = $('card'); card.hidden = false; card.className = 'qcard start';
+  const draw = () => {
+    card.innerHTML = `<h2>Pick your player</h2>
+      <div class="picks" role="radiogroup" aria-label="Your character">${Object.keys(CHARS).map(n =>
+        `<button class="pick" role="radio" aria-checked="${n === ME}" aria-label="${n}" data-n="${n}"><svg viewBox="-20 -25 40 46">${token(n, MY)}</svg></button>`).join('')}</div>
+      <div class="picks" role="radiogroup" aria-label="Your colour">${COLOURS.map(([n, c]) =>
+        `<button class="pick sw" role="radio" aria-checked="${c === MY}" aria-label="${n}" title="${n}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+      <ul class="rules"><li>Answer right to roll.</li><li>Get every badge, then pass the town hall.</li></ul>
+      <button class="act" id="begin">Start</button>`;
+    card.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { ME = b.dataset.n; localStorage.setItem('tt_char', ME); redraw(`[data-n="${ME}"]`); });
+    card.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { MY = b.dataset.c; localStorage.setItem('tt_colour', MY); redraw(`[data-c="${MY}"]`); });
+    $('begin').onclick = ask;
+  };
+  const redraw = sel => { draw(); $('me-art').innerHTML = token(ME, MY); card.querySelector(sel)?.focus(); };
+  draw(); $('begin').focus();
+}
+
+function newGame() {
+  S = { pos: 0, laps: 0, coins: 0, streak: 0, badges: new Set(), double: false, shield: false, recent: [] };
+  drawBoard(); placeMe(); drawSide();
+}
+
+// ─── A question ───
+function diagram(q) {
+  const [top, parts] = q.tree;
+  return `<div class="dg"><div class="top">${esc(top)}</div><div class="stem"></div><div class="cols">${parts.map(([p, jobs], c) =>
+    `<div class="col">${p === '?' ? '<div class="part blank">?</div>' : `<div class="part">${esc(p)}</div>`}${
+      jobs.map(j => q.kind === 'tap' ? `<button class="job" data-a="${esc(j)}">${esc(j)}</button>` : `<div class="job">${esc(j)}</div>`).join('')}${
+      q.kind === 'col' ? `<button class="col-pick" data-a="${c}" aria-label="Put it under ${esc(p)}">Put it here</button>` : ''}</div>`).join('')}</div></div>`;
+}
+
+function ask() {
+  const d = district(S.pos) >= 0 ? district(S.pos) : openList()[rnd(openList().length)];
+  const pool = Q[d].filter(q => !S.recent.includes(q));
+  const q = pool[rnd(pool.length)];
+  S.recent = [q, ...S.recent].slice(0, Math.min(6, Q[d].length - 1));
+  const card = $('card'); card.hidden = false; card.className = 'qcard';
+  card.innerHTML = `<span class="qtag" style="background:${D[d].fill}">${icon(D[d].icon)} ${D[d].name} · ${q.tag}</span>
+    <p class="q">${esc(q.text)}${q.job ? `<br><span class="jobcard">${esc(q.job)}</span>` : ''}</p>
+    ${q.tree ? diagram(q) : ''}
+    ${q.kind === 'mc' ? `<div class="opts" style="margin-top:${q.tree ? 12 : 0}px">${q.opts.map((o, k) => `<button class="opt" data-a="${k}">${esc(o)}</button>`).join('')}</div>` : ''}
+    <div id="after"></div>`;
+  const btns = [...card.querySelectorAll('[data-a]')];
+  btns.forEach(b => b.onclick = () => answer(q, d, b.dataset.a, btns));
+}
+
+function answer(q, d, given, btns) {
+  const isA = k => q.kind === 'tap' ? k === q.a : +k === q.a;
+  btns.forEach(b => { b.disabled = true; if (isA(b.dataset.a)) b.classList.add('is-right'); else if (b.dataset.a === given) b.classList.add('is-wrong'); });
+  const after = $('after');
+  if (!isA(given)) {
+    // Every wrong answer waits, with the answer and why on screen: guessing gains nothing.
+    const kept = S.shield; if (kept) S.shield = false; else S.streak = 0;
+    drawSide();
+    const ans = q.kind === 'tap' ? q.a : q.kind === 'col' ? q.tree[1][q.a][0] : q.opts[q.a];
+    after.innerHTML = `<div class="wrongrow"><div class="ansbox"><p class="res bad" style="margin:0">✗ Answer: ${esc(ans)}</p>
+        <p>${esc(q.why)}${kept ? ' <i>Your shield kept your streak.</i>' : ''}</p></div>
+      <button class="act" id="go" disabled>Next in ${WAIT}</button></div>`;
+    $('go').onclick = ask;
+    let n = WAIT;
+    const t = setInterval(() => { n--; const go = $('go'); if (!go) return clearInterval(t);
+      if (n > 0) go.textContent = `Next in ${n}`; else { clearInterval(t); go.textContent = 'Next ▶'; go.disabled = false; go.focus(); } }, 1000);
+    return;
+  }
+  S.streak++;
+  let pay = 10 * mult(); if (S.double) { pay *= 2; S.double = false; }
+  addCoins(pay);
+  let msg = `✓ Right! +${pay}`;
+  if (district(S.pos) === d && !S.badges.has(d)) { S.badges.add(d); msg += ` and the ${D[d].name} badge`; }
+  drawSide();
+  const two = S.streak >= 3;
+  after.innerHTML = `<p class="res ok">${msg}</p><div class="bottom"><button class="act" id="go">${two ? 'Roll 2 dice, keep the best' : 'Roll'}</button></div>`;
+  $('go').onclick = () => roll(two); $('go').focus();
+}
+
+async function roll(two) {
+  $('go').disabled = true; $('card').hidden = true;
+  const n = await rollDice(two ? 2 : 1, two ? 'Streak! Roll 2, keep the best' : 'Roll!');
+  await move(n);
+  await land();
+}
+
+// Big dice in the middle of the board: they tumble, slow down and land; with two, the lower one is struck out.
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const face = (el, v) => el.querySelectorAll('i').forEach((p, k) => p.classList.toggle('on', PIPS[v].includes(k)));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function rollDice(count, title) {
+  const ov = $('dice-ov');
+  ov.innerHTML = `<div class="lbl" id="dice-lbl">${title}</div><div class="dice-row">${'<div class="pd tumble">' + '<i></i>'.repeat(9) + '<span class="strike"></span></div>'.repeat(1)}${count === 2 ? '<div class="pd tumble">' + '<i></i>'.repeat(9) + '<span class="strike"></span></div>' : ''}</div>`;
+  ov.hidden = false;
+  const dice = [...ov.querySelectorAll('.pd')], vals = dice.map(() => 1 + rnd(6));
+  if (!calm) {
+    // faces flicker fast, then slower and slower
+    for (let gap = 55; gap < 230; gap *= 1.18) { dice.forEach(d => face(d, 1 + rnd(6))); await wait(gap); }
+  }
+  dice.forEach((d, k) => { face(d, vals[k]); d.classList.remove('tumble'); d.classList.add('land'); });
+  await wait(650);
+  let n = vals[0];
+  if (count === 2) {
+    const lose = vals[0] < vals[1] ? 0 : 1;   // equal: either will do
+    n = Math.max(...vals);
+    $('dice-lbl').textContent = vals[0] === vals[1] ? `Both ${n}!` : `${vals[lose]} is out…`;
+    dice[lose].classList.add('lost'); await wait(1000);
+    dice[1 - lose].classList.add('kept');
+  } else dice[0].classList.add('kept');
+  $('dice-lbl').textContent = `Move ${n}!`;
+  await wait(1000);
+  ov.hidden = true;
+  return n;
+}
+async function move(n) {
+  for (let s = 0; s < n; s++) {
+    await wait(220); S.pos = (S.pos + 1) % N; placeMe();
+    if (S.pos === 0) {
+      S.laps++;
+      const full = openList().every(d => S.badges.has(d));
+      addCoins(full ? LAP + FULL : LAP); if (full) S.badges = new Set();
+      toast(`${icon('hall')} Lap ${S.laps}${full ? ' with every badge' : ''}! +${full ? LAP + FULL : LAP}`, 2400);
+      drawSide(); await wait(900);
+    }
+  }
+}
+async function land() {
+  const sp = SQ[S.pos];
+  await wait(300);
+  if (sp === 'chest') { const c = 10 + 10 * rnd(5); addCoins(c); toast(`${icon('chest')} Chest! +${c}`); }
+  else if (sp === 'double') { S.double = true; drawSide(); toast(`${icon('double')} Your next right answer pays double`); }
+  else if (sp === 'shield') { S.shield = true; drawSide(); toast(`${icon('shield')} Shield: your next wrong answer keeps your streak`); }
+  else if (sp === 'free') { const n = await rollDice(1, 'Free roll!'); await move(n); return land(); }
+  else if (sp === 'roadworks') { toast(`${icon('road')} Roadworks! Wait 3 seconds`, 3000); await wait(3000); }
+  else if (sp === 'swap') {
+    const g = G.reduce((b, g) => dist(g.pos) < dist(b.pos) ? g : b), mine = S.pos;
+    S.pos = g.pos; g.pos = mine; placeMe(); placeGhost(g);
+    toast(`${icon('swap')} Ghost swap! ${fwd(mine, S.pos)}`, 2400); await wait(900);
+  }
+  else if (sp === 'shortcut') return shortcut();
+  ask();
+}
+const dist = p => { const f = (p - S.pos + N) % N; return Math.min(f, N - f) || 99; };
+const fwd = (from, to) => { const f = (to - from + N) % N; return f === 0 ? 'Same square.' : f <= N / 2 ? `${f} squares forward` : `${N - f} squares back`; };
+function shortcut() {
+  const card = $('card'); card.hidden = false; card.className = 'qcard';
+  const can = S.coins >= 20;
+  card.innerHTML = `<h2>${icon('short')} Shortcut</h2><p class="q">Pay 20 coins to jump 5 squares?</p>
+    <div class="bottom"><button class="act" id="pay" ${can ? '' : 'disabled'}>${can ? 'Pay 20' : 'You need 20 coins'}</button><button class="opt" id="no">No thanks</button></div>`;
+  $('pay').onclick = async () => { addCoins(-20); drawSide(); card.hidden = true; await move(5); land(); };
+  $('no').onclick = ask;
+  (can ? $('pay') : $('no')).focus();
+}
+
+// ─── Ghosts: other players' characters, faint, no names ───
+const SPOTS = [[-24, -22], [24, -22], [-24, 22], [24, 22], [0, -28], [-28, 0], [28, 0]];
+function makeGhosts() {
+  const layer = $('ghosts'); layer.innerHTML = ''; G = [];
+  const kinds = Object.keys(CHARS);
+  for (let k = 0; k < 7; k++) {
+    const c = COLOURS[rnd(COLOURS.length)][1], kind = kinds[rnd(kinds.length)];
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'ghost');
+    g.innerHTML = `<circle class="halo" r="22" fill="${c}" filter="url(#glow)"/>
+      <g class="bob" style="animation-delay:-${(k * .37).toFixed(2)}s" opacity=".55" filter="url(#glow)"><g transform="scale(.8)">${token(kind, c, '#FFFFFF')}</g></g>`;
+    layer.appendChild(g);
+    G.push({ el: g, c, kind, pos: 1 + rnd(N - 1), badges: new Set(), coins: 10 * rnd(12), streak: 0, spot: SPOTS[k] });
+  }
+  G.forEach(placeGhost); drawSide();
+}
+function placeGhost(g) { const [x, y] = centre(g.pos); g.el.style.transform = `translate(${x + g.spot[0]}px,${y + g.spot[1]}px)`; }
+// Good news shows the ghost's character; a wrong answer never says whose it was.
+function feed(g, text) {
+  const li = document.createElement('li');
+  li.innerHTML = (g ? `<svg viewBox="-20 -25 40 46" aria-hidden="true">${token(g.kind, g.c)}</svg>` : `<svg viewBox="-20 -25 40 46" aria-hidden="true">${token('Person', '#D5DBDE')}</svg>`) + esc(text);
+  $('feed').prepend(li); while ($('feed').children.length > 4) $('feed').lastChild.remove();
+}
+function drawTrip(i) {
+  const [c, r] = cell(i), x = X0 + c * CELL + CELL - 4, y = Y0 + r * CELL + 20;
+  const el = $('trip' + i); if (!el) return;
+  el.innerHTML = `<rect x="${x - 30}" y="${y - 16}" width="30" height="18" rx="9" fill="#FFFFFF" stroke="#1E1E24" stroke-width="1.5"/><text x="${x - 15}" y="${y - 3}" text-anchor="middle" font-size="11" font-weight="700" fill="#1E1E24">✗${trips[i]}</text><title>${trips[i]} wrong here</title>`;
+}
+async function ghostTurn() {
+  const g = G[rnd(G.length)];
+  g.el.classList.add('think'); await wait(900); g.el.classList.remove('think');
+  if (Math.random() < .25) {
+    g.streak = 0; g.el.classList.add('trip'); setTimeout(() => g.el.classList.remove('trip'), 1000);
+    trips[g.pos] = (trips[g.pos] || 0) + 1; drawTrip(g.pos);
+    feed(null, `Someone got a ${D[district(g.pos) >= 0 ? district(g.pos) : 0].name} question wrong`);
+  } else {
+    g.streak++; g.coins += 10 * (g.streak >= 5 ? 3 : g.streak >= 3 ? 2 : 1);
+    if (g.streak === 5) feed(g, '5 in a row');
+    const d = district(g.pos);
+    if (d >= 0 && !g.badges.has(d)) { g.badges.add(d); feed(g, `${D[d].name} badge`); }
+    const n = 1 + rnd(6);
+    for (let s = 0; s < n; s++) {
+      await wait(160); g.pos = (g.pos + 1) % N; placeGhost(g);
+      if (g.pos === 0) {
+        const full = openList().every(x => g.badges.has(x));
+        g.coins += full ? LAP + FULL : LAP; feed(g, `Lap done: +${full ? LAP + FULL : LAP}`);
+        if (!full) continue;
+        g.badges = new Set(); g.el.classList.add('home'); await wait(1500); g.el.classList.remove('home');
+      }
+    }
+    if (SQ[g.pos] === 'chest') { const c = 10 + 10 * rnd(5); g.coins += c; feed(g, `Chest: +${c}`); }
+  }
+  drawSide();
+}
+function ghostLoop() { clearTimeout(ghostTimer); ghostTimer = setTimeout(async () => { await ghostTurn(); ghostLoop(); }, 1400 + rnd(1800)); }
+
+document.querySelectorAll('.switch button').forEach(b => b.onclick = () => {
+  L = +b.dataset.l;
+  document.querySelectorAll('.switch button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  trips = {}; $('feed').innerHTML = ''; G = [];
+  newGame(); makeGhosts(); ask();
+});
+newGame(); makeGhosts(); ghostLoop(); startScreen();
+</script>
+</body>
+</html>

@@ -50,6 +50,9 @@ export function shortNames(fullNames) {
   return parts.map((_, i) => make(i));
 }
 
+// The same student across assignments, as buildRows names them (each row's `who`).
+export const whoOf = f => f.owners?.[0]?.permissionId || f.lastModifyingUser?.displayName || f.owners?.[0]?.displayName || 'Student';
+
 // One row per submission (a student with two evidence files keeps the newest), sorted A–Z.
 // files: Drive files with id, modifiedTime, appProperties, lastModifyingUser, owners.
 export function buildRows(files, now = Date.now()) {
@@ -70,7 +73,7 @@ export function buildRows(files, now = Date.now()) {
     bySub.set(key, {
       sub: key,
       // The same student across assignments (each assignment has its own submission ID).
-      who: f.owners?.[0]?.permissionId || name,
+      who: whoOf(f),
       name,
       score: score < 0 ? null : Math.min(100, score),
       task: p.ogaLtask || '',
@@ -336,7 +339,8 @@ const ICON_EYE_OFF = '<svg class="live-icon" viewBox="0 0 24 24" aria-hidden="tr
 const ICON_TREND = '<svg class="live-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>';
 const shortDate = iso => { const d = new Date(iso); return Number.isNaN(+d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
 
-// deps: { getCourseId(), getCourses(), listAll(url, key), patch(url, body), alert(title, body) } from index.html.
+// deps: { getCourseId(), getCourses(), listAll(url, key), patch(url, body), alert(title, body), onClose(),
+//        onFiles(courseId, workId, files, isHidden) } from index.html.
 export function initLive(deps) {
   const $ = id => document.getElementById(id);
   const panel = $('live-panel');
@@ -412,8 +416,11 @@ export function initLive(deps) {
           : Promise.resolve(null),
       ]);
       if (workId !== state.workId) return;   // the teacher picked another assignment meanwhile
-      state.rows = buildRows(files.filter(f => f.appProperties?.ogaCourse === courseId));
+      const mine = files.filter(f => f.appProperties?.ogaCourse === courseId);
+      state.rows = buildRows(mine);
       if (subs) state.total = subs.length;
+      // Think Town's ghosts (hub-ghosts.js), without the students the teacher has hidden. Never awaited.
+      deps.onFiles?.(courseId, workId, mine, f => Object.hasOwn(state.hidden, whoOf(f)));
       state.lastOk = Date.now();
       state.error = '';
     } catch (e) {

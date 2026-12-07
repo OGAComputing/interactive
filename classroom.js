@@ -1841,6 +1841,52 @@
     },
 
     /**
+     * Think Town's ghosts: read the class's ghost file (made and written by the teacher's Live
+     * view, hub-ghosts.js) now and every `ms` (default 20 s) while the page is visible, and hand
+     * its appProperties to cb(props). cb(null) means no ghosts: no file, the teacher's Live view is
+     * on another assignment or closed, or the snapshot is over 2 minutes old. Uses the Drive
+     * permissions students already grant. Never throws. Returns a stop function.
+     * @param {(props: object|null) => void} cb
+     * @param {number} [ms]
+     */
+    watchGhosts(cb, ms = 20000) {
+      let stopped = false, timer = 0, busy = false, fileId = '';
+      if (!isClassroomContext) return () => {};
+      const DRIVE = 'https://www.googleapis.com/drive/v3/files';
+      const get = async url => {
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+        if (res.status === 404) { fileId = ''; return null; }
+        return res.ok ? res.json() : null;
+      };
+      const tick = async () => {
+        if (stopped || busy) return;
+        busy = true;
+        clearTimeout(timer);
+        try {
+          if (accessToken && courseId && courseWorkId && !document.hidden) {
+            if (!fileId) {
+              const q = `appProperties has { key='ogaGhost' and value='${String(courseId).replace(/['\\]/g, '')}' } and trashed = false`;
+              const found = await get(`${DRIVE}?fields=files(id)&pageSize=1&q=${encodeURIComponent(q)}`);
+              fileId = found?.files?.[0]?.id || '';
+            }
+            const file = fileId ? await get(`${DRIVE}/${fileId}?fields=appProperties`) : null;
+            const p = file?.appProperties || null;
+            const fresh = p && p.ogaGW === courseWorkId && Math.abs(Date.now() - Number(p.ogaGT)) < 120000;
+            if (!stopped) cb(fresh ? p : null);
+          }
+        } catch (e) {
+          console.info('Classroom: could not read the ghosts', e);
+        }
+        busy = false;
+        if (!stopped) timer = setTimeout(tick, courseWorkId ? ms : 2000);   // quicker until sign-in has found the assignment
+      };
+      tick();
+      const onShow = () => { if (!document.hidden) tick(); };
+      document.addEventListener('visibilitychange', onShow);
+      return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onShow); };
+    },
+
+    /**
      * Save a small per-activity results JSON to the student's Drive so a
      * follow-up activity can read which questions were missed even when
      * localStorage is unavailable (different device / cleared browser).

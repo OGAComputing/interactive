@@ -718,7 +718,9 @@
     clientId: '379663437881-iukh6qnkq8jmqtqko3qog0n6ohuhemmq.apps.googleusercontent.com',
     // drive.metadata.readonly reads the score students' pages store on their work
     // evidence (appProperties); classroom.coursework.students writes it as the draft grade.
-    scopes: 'https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me https://www.googleapis.com/auth/classroom.coursework.students https://www.googleapis.com/auth/classroom.topics https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/userinfo.email'
+    // drive.file lets the Live view keep one file per class for Think Town's ghosts (hub-ghosts.js):
+    // it can only touch files the hub made itself.
+    scopes: 'https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me https://www.googleapis.com/auth/classroom.coursework.students https://www.googleapis.com/auth/classroom.topics https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/drive.file'
   };
 
   let accessToken = null;
@@ -1741,6 +1743,7 @@
   import { initLive } from './hub-live.js';
   import * as HubTopics from './hub-topics.js';
   window.HubTopics = HubTopics;   // the Assign button's Automatic topic (resolveTopic)
+  let Ghosts = null;   // hub-ghosts.js, loaded below
   initLive({
     getCourseId: () => selectedCourseId,
     getCourses: () => allCourses,
@@ -1752,8 +1755,22 @@
       return res.json();
     },
     alert: (title, body) => showAssignModal(title, body),
-    onClose: () => syncGrades('changed'),   // quiet unless it raises a grade or fails
+    onClose: () => { Ghosts?.close(); syncGrades('changed'); },   // quiet unless it raises a grade or fails
+    onFiles: (...args) => { Ghosts?.update(...args); },
   });
+  // Think Town's ghosts: loaded on their own, so they can never stop the Live view working.
+  import('./hub-ghosts.js')
+    .then(m => {
+      Ghosts = m.initGhosts({
+        isDemo: () => !!window.HubDemo?.active,
+        request: async (url, options = {}) => {
+          const res = await googleFetch(url, options);
+          if (!res.ok) throw new Error(`${res.status} ${await res.text().catch(() => '')}`);
+          return res.status === 204 ? null : res.json();
+        },
+      });
+    })
+    .catch(e => console.info('Think Town ghosts: not loaded', e));
   // Loaded on its own, so the score history can never stop the rest of the hub working.
   import('./hub-history.js')
     .then(m => {
