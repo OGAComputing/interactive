@@ -1446,6 +1446,12 @@ color:  teal
   .ls-place-pin { position: fixed; top: calc(var(--cr-banner-h, 0px) + 20px); right: 16px; z-index: 40; max-width: 13rem; pointer-events: none; }
   body:has(#szAlarm:not([hidden])) .ls-place-pin { top: calc(var(--cr-banner-h, 0px) + 64px); }   /* below the evacuation bar */
   .ls-cohort h3 { margin: 0; font-size: 0.92rem; color: var(--text); }
+  /* The student's assessment score, first thing on the page (they always ask). */
+  .ls-cohort { align-items: center; gap: 0.4rem 1rem; }
+  .ls-score { display: flex; flex-direction: column; align-items: center; padding-right: 1rem; border-right: 1px solid var(--line); }
+  .ls-score small { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .ls-score b { font-family: var(--hud-font); font-size: 2rem; line-height: 1.1; color: var(--text); }
+  .ls-cohort-body { flex: 1 1 14rem; display: flex; flex-direction: column; gap: 0.2rem; }
   .ls-cohort p { margin: 0; color: var(--muted); font-size: 0.88rem; }
 
   /* The open system's work area. */
@@ -1662,7 +1668,7 @@ color:  teal
   </div>
 
   <div class="ls-scan" id="lsScan" role="status">WARDEN · scanning station systems…</div>
-  <div class="ls-cohort" id="lsCohort" hidden><h3 id="lsCohortTitle"></h3><p id="lsCohortText"></p></div>
+  <div class="ls-cohort" id="lsCohort" hidden><div class="ls-score"><small>Assessment</small><b id="lsScore"></b></div><div class="ls-cohort-body"><h3 id="lsCohortTitle"></h3><p id="lsCohortText"></p></div></div>
 
   <!-- No results found: pick three topics by hand. -->
   <div id="lsPicker" class="ls-picker" hidden>
@@ -2785,14 +2791,21 @@ function showStage(s) {
 }
 
 // ── Running code ──
-async function runEditor(id) {
+// A run that works is checked too (quietly: a miss costs nothing and shows no clue), because
+// students fixed their code, pressed Run, saw no green and thought it was still broken.
+async function runEditor(id, topic, step) {
   if (window.Classroom?.verifyAuth() === false) return;
   const ta = $(id);
   await turtleReady;
   const result = await runCode(ta);
   if (result?.cancelled) return;
   clearSyntaxHint(ta);
+  if (!result?.ok) return;
+  if (topic) checkStep(topic, step, true);
+  else if (id === 'trap_editor') checkTrap(true);
+  else if (id === 'dock_editor') checkDock(true);
 }
+const RAN_OK = '▶ It ran. Press ⚡ Check to test it.';
 // One run per test (the answers typed into input()), recording each turtle drawing.
 async function runTests(raw, tests) {
   const runs = [];
@@ -2831,6 +2844,7 @@ async function scan() {
 // (never the cut-offs), so a reload after the ID token runs out still shows it.
 async function showCohort() {
   if (!S.cohortResult) return;
+  renderScore();
   const off = params.get('cohort') === 'off';
   const kept = !off && S.cohortBand?.day === today ? S.cohortBand.m : null;
   if (kept) renderCohort(kept);
@@ -2841,6 +2855,13 @@ async function showCohort() {
   S.cohortBand = m.kind === 'band' ? { day: today, m } : null;
   save();
   renderCohort(m);
+}
+// The score shows at once; the band or strongest section follows when the collector answers.
+function renderScore() {
+  const pct = Number(S.cohortResult?.pct);
+  if (!Number.isFinite(pct)) return;
+  $('lsScore').textContent = Math.round(pct) + '%';
+  $('lsCohort').hidden = false;
 }
 function renderCohort(m) {
   $('lsCohortTitle').textContent = m.title;
@@ -2995,7 +3016,7 @@ function buildStep(topic, step) {
     const eg = ['fix', 'fill', 'build'].includes(step) ? `<div class="st-eg"><h4>The example you watched</h4><pre>${esc((LESSONS[topic].see.eg || LESSONS[topic].see.code).trim())}</pre></div>` : '';
     el.innerHTML = `<div class="st-card"><p class="st-task">${s.task}</p>${topic === 'ext' ? TAB_GUIDE : ''}${list || eg ? `<div class="st-help${list && eg ? '' : ' one'}">${list}${eg}</div>` : ''}
         ${s.hint ? `<div class="hint-box" id="hint_${id}" hidden>💡 ${esc(s.hint)}</div>` : ''}</div>
-      ${editor(`<button class="btn btn-run" type="button" onclick="runEditor('ed_${id}')">▶ Run code</button>
+      ${editor(`<button class="btn btn-run" type="button" onclick="runEditor('ed_${id}','${topic}','${step}')">▶ Run code</button>
         <button class="btn btn-check" type="button" onclick="checkStep('${topic}','${step}')">⚡ Check</button>
         <button class="btn btn-reset" type="button" onclick="resetStep('${topic}','${step}')">↺ Reset to original code</button>`)}
       <div class="skip-gate" id="skip_${id}"><label for="pw_${id}">Still stuck? Ask your teacher to open the next step:</label><input type="password" id="pw_${id}" autocomplete="off" oninput="skipStep('${topic}','${step}')"></div>`;
@@ -3088,15 +3109,19 @@ function answerSee(topic, v) {
   renderSee(topic);
 }
 
-async function checkStep(topic, step) {
+// quiet: after a Run (runEditor). It keeps the student's own run on screen and only ever
+// turns the step green; otherwise it points to Check, without counting a fail.
+async function checkStep(topic, step, quiet = false) {
   if (window.Classroom?.verifyAuth() === false) return;
   const id = `${topic}_${step}`, ta = $('ed_' + id), fb = $('fb_' + id), s = stepOf(topic, step);
+  if (quiet && (stepOver(S.steps, topic, step) || hasBlank(ta.value))) return;
   const fail = msg => { feedback(fb, false, msg); if (!stepOver(S.steps, topic, step)) { S.fails[id] = (S.fails[id] || 0) + 1; save(); renderHelp(topic, step); } };
   if (hasBlank(ta.value)) return feedback(fb, false, '❌ There’s still a ____ to replace.');
-  feedback(fb, null, '⏳ Checking…');
+  if (!quiet) feedback(fb, null, '⏳ Checking…');
   const runs = await runTests(ta.value, s.tests);
   const res = evalStep(topic, step, ta.value, runs);
-  if (!(await replayRun(ta, runs.find(r => !r.ok) || runs[0]))) return;
+  if (quiet && !res.pass) return feedback(fb, null, RAN_OK);
+  if (!quiet && !(await replayRun(ta, runs.find(r => !r.ok) || runs[0]))) return;
   if (!res.pass) return fail(res.msg);
   feedback(fb, true, res.msg);
   window.ActivityUI?.miniCelebration?.(fb);
@@ -3232,13 +3257,15 @@ function easierMake() {
   $('fb_dock').classList.add('hidden');
   renderFinale();
 }
-async function checkCall(k, tests, evaluate) {
+async function checkCall(k, tests, evaluate, quiet = false) {
   if (window.Classroom?.verifyAuth() === false) return false;
   const ta = $(k + '_editor'), fb = $('fb_' + k);
-  feedback(fb, null, '⏳ Checking…');
+  if (quiet && S.finale[k]) return false;
+  if (!quiet) feedback(fb, null, '⏳ Checking…');
   const runs = await runTests(ta.value, tests);
   const res = evaluate(ta.value, runs);
-  if (!(await replayRun(ta, runs.find(r => !r.ok) || runs[0]))) return false;
+  if (quiet && !res.pass) { feedback(fb, null, RAN_OK); return false; }
+  if (!quiet && !(await replayRun(ta, runs.find(r => !r.ok) || runs[0]))) return false;
   feedback(fb, res.pass, res.msg);
   if (k === 'dock' && !res.pass) { S.fails[dockKey()] = (S.fails[dockKey()] || 0) + 1; save(); tickMake(); }
   if (!res.pass || S.finale[k]) return false;
@@ -3246,14 +3273,14 @@ async function checkCall(k, tests, evaluate) {
   if (!S.over) SZ()?.choose(k, S.calls[k]);
   return true;
 }
-async function checkTrap() {
-  if (await checkCall('trap', [[]], (raw, runs) => evalTrap(raw, runs[0], S.calls.trap))) {
+async function checkTrap(quiet = false) {
+  if (await checkCall('trap', [[]], (raw, runs) => evalTrap(raw, runs[0], S.calls.trap), quiet)) {
     const next = () => { renderFinale(); window.scrollTo({ top: 0 }); };
     if (S.over) next(); else SZ()?.beat('M1', { onClose: next });
   }
 }
-async function checkDock() {
-  if (!(await checkCall('dock', makeTask(S.level, S.calls.dock).tests, (raw, runs) => evalMake(S.level, S.calls.dock, raw, runs)))) return;
+async function checkDock(quiet = false) {
+  if (!(await checkCall('dock', makeTask(S.level, S.calls.dock).tests, (raw, runs) => evalMake(S.level, S.calls.dock, raw, runs), quiet))) return;
   setTimeout(() => { if (S.stage === 'F') showStage('X'); }, NEXT_MS);   // the ending waits for the ship
 }
 function resetFinale(k) {

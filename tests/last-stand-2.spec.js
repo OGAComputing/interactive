@@ -31,6 +31,7 @@ test('the scan gives four repairs; the later ones, Trap it and the debrief start
   for (const i of [1, 2, 3]) await expect(page.locator('#lsPlan button').nth(i)).toBeDisabled();
   await expect(page.locator('#lsPlan button').nth(3)).toContainText('optional');
   await expect(page.locator('#lsCohort')).toBeVisible();
+  await expect(page.locator('#lsScore')).toHaveText(/^\d{1,3}%$/);   // the assessment score, first thing
   for (const s of ['F', 'X', 'D']) {
     await page.click(`.primm-nav button[data-stage="${s}"]`, { force: true });
     await expect(page.locator('#stage-S')).toHaveClass(/active/);
@@ -98,6 +99,20 @@ test('the third repair opens Trap it and the optional fourth', async ({ page }) 
   await expect(page.locator('.primm-nav button[data-stage="F"]')).not.toHaveClass(/locked/);
   await expect(page.locator('#next_range_build')).toContainText('Optional repair');
   await expect(page.locator('#sys_turtle')).toBeEnabled();
+});
+
+test('Run checks too: working code turns the step green, wrong code only points to Check', async ({ page }) => {
+  await openAt(page, { state: planned({ steps: { while: DONE, functions: DONE, range: { see: 'done', fix: 'done', fill: 'done' } }, topic: 'range', repairLog: ['airlock', 'drone'] }) });
+  const run = () => page.click('#step_range_build button:has-text("Run code")');
+  await setCode(page, 'ed_range_build', 'for i in range(4):\n    print("HELP")\nprint("Message sent")\n');
+  await run();
+  await expect(page.locator('#fb_range_build')).toContainText('Press ⚡ Check', { timeout: 20000 });
+  expect((await saved(page)).fails.range_build).toBeUndefined();   // a Run never counts as a wrong try
+  await setCode(page, 'ed_range_build', 'for i in range(5):\n    print("HELP")\nprint("Message sent")\n');
+  await run();
+  await expect(page.locator('#fb_range_build')).toHaveClass(/pass/, { timeout: 20000 });
+  await expect(page.locator('#step_range_build .output-content')).toContainText('Message sent');   // their own run stays on screen
+  expect((await saved(page)).steps.range.build).toBe('done');
 });
 
 test('extensions: a harder task on each repair, then the big ones, which show each line’s Tabs', async ({ page }) => {
