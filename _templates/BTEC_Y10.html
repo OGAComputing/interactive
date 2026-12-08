@@ -365,6 +365,10 @@ color:  red
     color: var(--text); font-size: 1rem; cursor: pointer; }
   .ocard .omove button:hover:not(:disabled), .ocard .omove button:focus-visible { background: var(--text); color: var(--text-inv); }
   .ocard .omove button:disabled { opacity: .3; cursor: default; }
+  /* A card with a picture (an item's img: a film still), like a clip on an edit timeline */
+  .ocard.has-img { grid-template-columns: 36px 168px minmax(0, 1fr) auto; }
+  .ocard .othumb img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--text); }
+  @media (max-width: 700px) { .ocard.has-img { grid-template-columns: 30px 96px minmax(0, 1fr) auto; } }
   .ocard .onote { grid-column: 2 / -1; font-size: .85rem; font-weight: 700; color: var(--accent); }
   .ocard.dragging { opacity: .45; }
   .ocard.drop-before { box-shadow: 0 -5px 0 var(--accent); }
@@ -1200,8 +1204,9 @@ function renderOrder(box) {
       ${done && l.shown ? orderCompare(l, ids) : `<div><p class="order-end">▲ ${esc(l.ends[0])}</p>
         <ol class="olist">${ids.map((id, k) => {
           const it = l.items.find(x => x.id === id);
-          return `<li class="ocard" data-qw="${id}" tabindex="0" draggable="${!done}" aria-label="Place ${k + 1} of ${n}: ${esc(it.label)}">
-            <span class="opos" aria-hidden="true">${k + 1}</span><span class="olbl">${esc(it.label)}</span>
+          const thumb = imgTag(it.img, it.alt || it.label).replace('<img ', '<img draggable="false" ');
+          return `<li class="ocard${thumb ? ' has-img' : ''}" data-qw="${id}" tabindex="0" draggable="${!done}" aria-label="Place ${k + 1} of ${n}: ${esc(it.label)}">
+            <span class="opos" aria-hidden="true">${k + 1}</span>${thumb ? `<span class="othumb">${thumb}</span>` : ''}<span class="olbl">${esc(it.label)}</span>
             <span class="omove"><button type="button" data-move="-1" aria-label="Move up" title="Move up"${done || !k ? ' disabled' : ''}>▲</button><button type="button" data-move="1" aria-label="Move down" title="Move down"${done || k === n - 1 ? ' disabled' : ''}>▼</button></span>
             ${done && it.note ? `<small class="onote">${esc(it.note)}</small>` : ''}
             <select class="sr-only" data-q="${id}" aria-label="${esc(it.label)}" tabindex="-1"><option>Place ${k + 1} of ${n}</option></select></li>`;

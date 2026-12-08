@@ -38,8 +38,11 @@ on 3.3 (2026-11-20). So:
   joins the ranges in order and moves each cut to the quietest moment within 2 s (`--snap=<s>` to widen,
   `--exact` to cut where told). It refuses a clip over 90 s: drop the least important part, and tell Nick
   what was left out. It prints where each part lands in the clip and in the source: give Nick that table.
-- **Video (MP4):** there is no ffmpeg on this PC, so ask Nick to trim it (Photos app › Trim, or PowerPoint ›
-  Trim Video, then Save Media As) and send the file. A whole trailer under 90 s needs no trimming.
+- **Video (MP4):** yt-dlp and ffmpeg are on PATH (winget). Download the official upload at 720p into its own
+  folder (`yt-dlp -f "bv*[height<=720][ext=mp4]+ba[ext=m4a]" --write-auto-subs …`), find the moments from
+  contact sheets of time-stamped frames, the captions, a loudness profile (quiet = silence) and ffmpeg's scene
+  cuts, then cut and join the ranges with ffmpeg (`trim`/`atrim` + `concat`, 80 ms audio fades at each join; `crop`
+  for a side-by-side source). 6.2's clips were made this way. A whole trailer under 90 s needs no trimming.
 - Name files the way students will see them: `War of the Worlds 2 - Grovers Mill.mp3`.
 - Nick listens before upload. Re-cut with his corrections; the file name stays the same.
 

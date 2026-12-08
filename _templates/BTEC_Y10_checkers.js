@@ -190,7 +190,9 @@ export const HOTSPOTS = {};
 
 // ── Order (kind 'order'): put cards into a running order, marked position by position ──
 // { taskKey: { lists: [{ id, title?, img?, alt?, credit?, ends: [top label, bottom label], keep?: true, shown?,
-//   items: [{ id, label, at: n | [n, …], note? }] }] } }
+//   items: [{ id, label, at: n | [n, …], note?, img?, alt? }] }] } }
+// img on an item = a key in the page's IMG-DATA block: the card shows that picture beside its label, like a clip on an
+// edit timeline (6.2: put a scene's shots into continuity order). Give the list its credit.
 // at = the card's right place, counting from the top (1 = first); a list of places where two cards could fairly
 // swap (two details of a news story). Cards start in a seeded shuffle with fewer than half in a right place;
 // keep: true starts them in the order listed instead (e.g. the order a film shows its scenes, to be put in story
