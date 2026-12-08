@@ -3,8 +3,9 @@
 // Hub page: Y10/Component_1/L6.1_Behind_the_Camera/.
 // The deck follows the page's three parts: shot types and framing (Warm-up how close?, Task 1 name the shot with
 // Clip 1 Wonka, Task 2 you're the camera, ★ Shot hunt), angles and movement (Task 3 with Clip 2 Gladiators and Clip 3
-// Mission: Impossible, ★ Powerful or small?; unlock word GAUNTLET), then mise en scène and lighting (Task 4 with
-// Clip 4 Coraline, Task 5 freeze-frame analysis, ★ Remake it; unlock word BUTTONS).
+// Mission: Impossible, Task 4 the rule of thirds, ★ Powerful or small?; unlock word GAUNTLET), then mise en scène and
+// lighting (Task 5 with Clip 4 Coraline, Task 6 freeze-frame analysis, ★ Remake it; unlock word BUTTONS).
+// Every technique is taught with its effect on the audience (Grid 3: how techniques create meaning for the audience).
 // The page's own stills and answers are not worked through here. Worked models: Dune: Part Two, Inside Out 2,
 // Superman, The Batman, Five Nights at Freddy's and the Bake Off tent. Each clip plays on its slide in Google Slides.
 //
@@ -46,7 +47,7 @@ K.recallAnswers({ questions: RECALL,
 K.titleSlide({ coverLine: 'Behind the Camera', issueLine: 'Lesson 6.1  ·  Y10 BTEC Creative Media',
   standfirst: 'Same kitchen, same mum. One feels warm and safe. Why?', puff: 'Lesson 6.1',
   img: img('coraline_kitchen.jpg'), imgLabel: 'Coraline (2009) · LAIKA / Focus Features',
-  notes: 'Cover: the Other World kitchen from Coraline (Clip 4, Task 4). Three parts today: how close the camera is, where it is and how it moves, then everything put in front of it. Spec B2: camerawork, mise en scène and lighting.' });
+  notes: 'Cover: the Other World kitchen from Coraline (Clip 4, Task 5). Three parts today: how close the camera is, where it is and how it moves, then everything put in front of it. Spec B2: camerawork, mise en scène and lighting.' });
 
 K.questions({ topic: TOPIC, lesson: LESSON,
   notes: 'Topic question for the whole of Component 1; today\'s question comes back in the plenary. Last lesson: whose side a product puts us on. Today: how the camera and what is in front of it do that.' });
@@ -60,11 +61,11 @@ K.info({ title: 'Film your friend scoring', standfirst: 'Your friend is about to
     ['So…', 'Which one would you post? Each shows something different.']],
   notes: 'One per click. Ask after each: what does this one show that the others don\'t? The stand shows where; the touchline shows the action; up close shows how they feel. Camera operators choose this for every single shot. Next: the names.' });
 
-K.info({ title: 'How close is the camera?', standfirst: 'Ask: how much of the person can I see?',
-  points: [['Extreme long shot', 'Very far away: the whole place, with people small in it.'],
-    ['Long shot', 'A whole person, head to toe.'],
-    ['Medium shot', 'A person from the waist up.'],
-    ['Extreme close-up', 'One small part, like the eyes, fills the screen.']],
+K.info({ title: 'How close is the camera?', standfirst: 'Ask: how much of the person can I see? Then: what does that do for the audience?',
+  points: [['Extreme long shot', 'The whole place, people small in it. It shows where we are.'],
+    ['Long shot', 'A whole person, head to toe. It shows what they are doing.'],
+    ['Medium shot', 'From the waist up. It feels normal, like talking to them.'],
+    ['Extreme close-up', 'One small part, like the eyes. It makes us notice it.']],
   img: img('dune_part_two_2024.jpg'), imgLabel: 'Dune: Part Two (2024) poster · Warner Bros.',
   notes: 'One per click. Spec B2: shot types. The same wording as the page\'s boxes. The Dune poster: tiny figures in a huge desert, so an extreme long shot shows the place. The fifth one, the close-up, has a slide of its own: it is the one with an I Say, You Say.' });
 
@@ -93,19 +94,19 @@ K.clip({ title: 'Clip 1: Wonka', from: '0:00', to: 'end', where: 'Click to play 
 K.info({ title: 'Be the camera', standfirst: 'In Task 2 you hold the camera. Drag the white viewfinder and zoom it.',
   points: [['Zoom out', 'More of the place: towards an extreme long shot.'],
     ['Zoom in', 'Less of the place, more of the person: towards a close-up.'],
-    ['The rule of thirds', 'Put the person on one of the two upright lines, not in the middle.'],
+    ['Think of the audience', 'Each shot says what it is for: where we are, how they feel…'],
     ['Check', 'A red shot tells you what to change.']],
-  notes: 'One per click. Spec B2: framing. Demo Task 2 on the board if you can: drag the viewfinder over the kitchen, zoom with the slider, the mouse wheel or the − and + buttons. The rule of thirds: a person on a third line looks natural and has space to look into. Shot 6 asks for it.' });
+  notes: 'One per click. Spec B2: framing. Demo Task 2 on the board if you can: drag the viewfinder over the kitchen, zoom with the slider, the mouse wheel or the − and + buttons. Each shot on the page names its job as well as its type ("a close-up of Wonka: show the audience how he feels"): read the job out, because the coursework marks what a shot does for the audience, not just its name. The faint lines in the viewfinder are for Task 4 (rule of thirds), taught in Part 2.' });
 
 K.task({ title: 'Name it, then frame it', mins: 18, where: WHERE,
   steps: ['The page opens on the Warm-up: how close is the camera? The five shot types are open.',
     'Task 1 · Name the shot: watch Clip 1, then name the shot in each still from it.',
-    'Task 2 · You\'re the camera: frame six shots with the viewfinder.',
-    'Finished? ★ Shot hunt: pick one of three trailers. Tasks 3–5 open later.'],
-  criteria: ['How much of the person can I see?', 'Close-up = shows feelings', 'Rule of thirds = on a line, not the middle'],
+    'Task 2 · You\'re the camera: frame five shots with the viewfinder.',
+    'Finished? ★ Shot hunt: pick one of three trailers. Tasks 3–6 open later.'],
+  criteria: ['How much of the person can I see?', 'Close-up = shows feelings', 'Name the shot, then what it does'],
   notes: 'Everyone does the Warm-up first: it counts towards the score. Task 1: a wrong check costs 10 s. Task 2: every shot must be framed before Check; a red shot says what to change (too wide, too tight, someone cut off, not on a third line). ★ Shot hunt: one of three trailers on the tab (Sonic the Hedgehog 3, Toy Story 5, Avatar: Fire and Ash), each cut to 1:25. Tasks 3 to 5 are locked until the Part 2 and Part 3 words.' });
 
-// ── Part 2: angles and movement (Task 3 with Clips 2 and 3, ★ Powerful or small?) ──
+// ── Part 2: angles and movement (Task 3 with Clips 2 and 3, Task 4 rule of thirds, ★ Powerful or small?) ──
 // Concrete first: the teacher kneels and stands on a chair.
 K.info({ title: 'Look up, look down', standfirst: 'Choose a volunteer. Then look at them from three places.',
   points: [['Kneel down', 'Look up at them. How do they look now?'],
@@ -125,8 +126,8 @@ K.info({ title: 'Where is the camera, and does it move?', standfirst: 'Imagine y
   points: [['Eye level', 'At the height of their eyes: it feels normal and equal.'],
     ['High angle', 'Looking down on them: they look small or weak.'],
     ['Overhead', 'Looking straight down from above.'],
-    ['Pan · Tilt · Tracking', 'Pan: turn left or right. Tilt: tip up or down. Tracking: move along with them.']],
-  notes: 'One per click. The same wording as the page. For movement, show it with a phone: turn on the spot (pan), tip up and down (tilt), walk beside a student (tracking). Tracking is in Task 3 and Task 5.' });
+    ['Pan · Tilt · Tracking', 'Pan: turn left or right. Tilt: tip up or down. Tracking: move with them, so we feel part of the action.']],
+  notes: 'One per click. The same wording as the page. For movement, show it with a phone: turn on the spot (pan), tip up and down (tilt), walk beside a student (tracking). Tracking is in Task 3 and Task 6. Ask for each one: what does it do to the audience?' });
 
 K.choice({ title: 'Which angle?', question: 'In Toy Story, Sid leans over his workbench. We see Woody from Sid\'s eyes, looking down at the toy. Which angle?',
   options: ['High angle', 'Low angle', 'Eye level', 'Overhead'], answer: 'A',
@@ -137,18 +138,31 @@ K.clip({ title: 'Clip 2: Gladiators', from: '0:00', to: 'end', where: 'Click to 
   questions: ['Where is the camera when we see the Gladiators?', 'Where is it when we see the contenders?'],
   notes: 'Drive clip "Gladiators - camera angles.mp4" (32 s, Y10/media.md): low angles on the Gladiators (0:03, 0:12, 0:30), the presenter at eye level (0:20), an overhead shot (0:24) and the contenders on the Eliminator from a high angle (0:27). Let them notice the pattern: Gladiators from below, contenders from above. Task 3 asks for the angles in four stills.' });
 
+K.info({ title: 'A stunt you only get once', standfirst: 'In Mission: Impossible – Dead Reckoning, Tom Cruise really did ride a motorbike off a cliff.',
+  points: [['The stunt', 'A ramp on a mountain in Norway, a real jump, then a parachute.'],
+    ['The problem', "You can't fake it, and every jump is dangerous. Where do you put the camera?"],
+    ['Watch for', 'Does the camera stay still, or move along with him? Where is it?']],
+  notes: 'One per click, before Clip 3. Ask for guesses at point 2: on the ground? In the air? On another vehicle? The clip then shows the jump from the trailer, and how the crew filmed it: a helicopter and a drone in the air, and a crane arm on a car racing beside the bike. Mostly tracking: the camera moves along with him. As he falls (0:08–0:11) it tracks him down and tilts down at the same time, until it looks at the valley floor: moves can be combined.' });
+
 K.clip({ title: 'Clip 3: Mission: Impossible', from: '0:00', to: 'end', where: 'Click to play · also on the page in Task 3', video: MI,
   img: img('mi_bike_ridge.jpg'), imgLabel: 'Mission: Impossible – Dead Reckoning (2023) · Paramount',
   questions: ['How do they film the bike from the air?', 'From 0:12: what is the camera fixed to?'],
-  notes: 'Drive clip "Mission Impossible - camera movement.mp4" (20 s, Y10/media.md). 0:00–0:12 is the trailer: tracking beside the bike, then from high in the air as Tom Cruise rides off the cliff. 0:12–0:20 is how it was filmed: the crew at monitors, a helicopter and a drone, the crane arm on a camera car, then the tracking shot it made. Task 3 asks about the movement and why.' });
+  notes: 'Drive clip "Mission Impossible - camera movement.mp4" (20 s, Y10/media.md). 0:00–0:12 is the trailer: tracking beside the bike, then from high in the air as Tom Cruise rides off the cliff. 0:12–0:20 is how it was filmed: the crew at monitors, a helicopter and a drone, the crane arm on a camera car, then the tracking shot it made. Task 3 asks about the movement and why. Movement: tracking beside the bike and along the ridge from the air (0:03–0:06); as he falls (0:08–0:11) the camera tracks him down and tilts down together, ending almost overhead.' });
 
-K.task({ title: 'Angles and moves', mins: 12, unlock: 'gauntlet', where: WHERE,
+K.keyTerm({ term: 'Rule of thirds', say: 'rool ov THURDZ',
+  definition: 'Put the subject on a line a third of the way across, not in the middle.',
+  example: 'Planet Earth II: the iguana sits on the right-hand third line. The empty space on the left is where the snakes come from, so we watch it nervously.',
+  img: img('planet_earth_ii_iguana.jpg'), imgLabel: 'Planet Earth II (2016) · BBC',
+  notes: 'Example on click. Spec B2: framing. Draw two upright lines on the board a third of the way in from each side. A subject on a line looks natural, and the space beside it is where they look or move, or where danger comes from, so the framing affects how we feel. The page\'s viewfinder shows these lines: Task 4 asks for three shots with the subject on one.' });
+
+K.task({ title: 'Angles, moves and thirds', mins: 18, unlock: 'gauntlet', where: WHERE,
   steps: ['Task 3 · Angles and moves: Clip 2 for the angles, Clip 3 for the movement.',
+    'Task 4 · Rule of thirds: frame three shots with the person on a third line.',
     'Finished? ★ Powerful or small? Plan two shots of one person.'],
-  criteria: ['Low angle = looks powerful', 'High angle = small or weak', 'Tracking = moves along with them'],
-  notes: 'Unlock word GAUNTLET opens Task 3 and ★ Powerful or small? Teacher mode or "outwood" opens every part. Task 3: nine questions; a wrong check costs 10 s.' });
+  criteria: ['Low angle = looks powerful', 'Tracking = we feel part of the action', 'On a third line, not the middle'],
+  notes: 'Unlock word GAUNTLET opens Tasks 3 and 4 and ★ Powerful or small? Teacher mode or "outwood" opens every part. Task 3: eleven questions; a wrong check costs 10 s. Task 4: the same viewfinder as Task 2; either third line counts.' });
 
-// ── Part 3: mise en scène and lighting (Task 4 with Clip 4, Task 5, ★ Remake it) ──
+// ── Part 3: mise en scène and lighting (Task 5 with Clip 4, Task 6, ★ Remake it) ──
 K.keyTerm({ term: 'Mise en scène', say: 'meez on SEN',
   definition: 'Everything put in front of the camera: the set, props, costume and lighting.',
   example: 'The Batman (2022): a rainy Gotham at night (set), the bat signal (prop), the black armour and mask (costume) and red, shadowy light.',
@@ -170,25 +184,25 @@ K.choice({ title: 'Which part of the scene?', question: 'Paddington always wears
 K.clip({ title: 'Coraline: the whole trailer', from: '0:00', to: 'end', where: 'Click to play · 2:27', video: CORALINE_FULL,
   img: img('coraline_other_mother_cu.jpg'), imgLabel: 'Coraline (2009) · LAIKA / Focus Features',
   questions: ['Which world would you rather live in?', 'What makes it look better?'],
-  notes: 'Drive clip "Coraline - full trailer.mp4" (2:27, Y10/media.md): the official trailer, whole. Most will pick the Other World: ask what makes it look better (warm light, food, colour, a kind mum). That is mise en scène and lighting doing its job. Clip 4 next picks out the two worlds for Task 4.' });
+  notes: 'Drive clip "Coraline - full trailer.mp4" (2:27, Y10/media.md): the official trailer, whole. Most will pick the Other World: ask what makes it look better (warm light, food, colour, a kind mum). That is mise en scène and lighting doing its job. Clip 4 next picks out the two worlds for Task 5.' });
 
-K.clip({ title: 'Clip 4: Coraline', from: '0:00', to: 'end', where: 'Click to play · also on the page in Task 4', video: CORALINE,
+K.clip({ title: 'Clip 4: Coraline', from: '0:00', to: 'end', where: 'Click to play · also on the page in Task 5', video: CORALINE,
   img: img('coraline_office.jpg'), imgLabel: 'Coraline (2009) · LAIKA / Focus Features',
   questions: ['How is the real world lit? And the Other World?', 'What changes at the very end?'],
-  notes: 'Drive clip "Coraline - lighting and mise en scene.mp4" (22 s, Y10/media.md): the grey real world and Dad\'s office, lit by one lamp (0:00–0:11), then the Other World: the feast, the warm kitchen and the Other Mother (0:11–0:18), then the monster in green low-key light (0:18). The Other World is made to look better so Coraline wants to stay: it is a trap. Task 4 uses stills from it.' });
+  notes: 'Drive clip "Coraline - lighting and mise en scene.mp4" (22 s, Y10/media.md): the grey real world and Dad\'s office, lit by one lamp (0:00–0:11), then the Other World: the feast, the warm kitchen and the Other Mother (0:11–0:18), then the monster in green low-key light (0:18). The Other World is made to look better so Coraline wants to stay: it is a trap. Task 5 uses stills from it.' });
 
 K.modelAnswer({ title: 'What a good analysis sounds like', question: 'How does The Batman use lighting to make the audience feel?', key: ['Technique', 'Evidence', 'Effect'],
   parts: [['Technique', 'The director uses low-key lighting all through the film.'],
     ['Evidence', 'Gotham is dark and rainy, and Batman steps out of the shadows with only his mask lit.'],
     ['Effect', 'This makes the audience feel tense, because we never know who is hiding in the dark.']],
-  notes: 'Read it once, then ask: which word is the technique? What did the writer see? How does it make us feel? Task 5 has four boxes like this: Mission: Impossible (shot type and angle, then movement) and Coraline (the real world, then the Other World). Moderators reward a link from the technique to its effect on the audience.' });
+  notes: 'Read it once, then ask: which word is the technique? What did the writer see? How does it make us feel? Task 6 has four boxes like this, and each needs a word that links the technique to the audience (feel, makes or shows): Mission: Impossible (shot type and angle, then movement) and Coraline (the real world, then the Other World). Moderators reward a link from the technique to its effect on the audience.' });
 
 K.task({ title: 'What is in the frame?', mins: 20, unlock: 'buttons', where: WHERE,
-  steps: ['Task 4 · What\'s in the frame? Watch Clip 4, then place six pins on two stills.',
-    'Task 5 · Freeze-frame analysis: four boxes on Clips 3 and 4.',
+  steps: ['Task 5 · What\'s in the frame? Watch Clip 4, then place six pins on two stills.',
+    'Task 6 · Freeze-frame analysis: four boxes on Clips 3 and 4.',
     'Finished? ★ Remake it: make Dad\'s office warm.'],
-  criteria: ['Low-key = dark and shadowy', 'Name the technique, then its effect', 'Every Task 5 box uses its words'],
-  notes: 'Unlock word BUTTONS opens Tasks 4 and 5 and ★ Remake it. Task 4: a wrong pin costs 10 s. Task 5 is evidence for Classroom: each box needs its words (extreme long shot or long shot, high angle or overhead, tracking, low-key, high-key, set, props, costume). Short of time? Do the Coraline boxes in class.' });
+  criteria: ['Low-key = dark and shadowy', 'Name the technique, then its effect', 'Every Task 6 box uses its words'],
+  notes: 'Unlock word BUTTONS opens Tasks 5 and 6 and ★ Remake it. Task 5: a wrong pin costs 10 s. Task 6 is evidence for Classroom: each box needs its words (extreme long shot or long shot, high angle or overhead, tracking, low-key, high-key, set, props, costume) and a word for the effect (feel, makes or shows). Short of time? Do the Coraline boxes in class.' });
 
 K.plenary({ lesson: LESSON, task: 'Pick one shot from today\'s clips. What did the camera or the scene do, and how did it make you feel?',
   starter: '"In ___, the director uses a ___, which makes the audience feel ___."',

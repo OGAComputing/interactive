@@ -21,12 +21,13 @@ export const TASKS = [
   { key: 'name', kind: 'choice' },                                    // 0 · Part 1: shot types (Clip 1, Wonka)
   { key: 'cam', kind: 'frame' },                                      // 1 · Part 1: you're the camera
   { key: 'angles', kind: 'choice', part: 2 },                         // 2 · Part 2: angles (Clip 2) and movement (Clip 3)
-  { key: 'scene', kind: 'hotspot', part: 3 },                         // 3 · Part 3: mise en scène and lighting (Clip 4)
-  { key: 'analyse', kind: 'write', part: 3 },                         // 4 · Part 3: freeze-frame analysis
-  { key: 'warm', kind: 'sort', level: 'support' },                    // 5 · Warm-up
-  { key: 'hunt', kind: 'write', level: 'challenge' },                 // 6 · ★ Part 1
-  { key: 'power', kind: 'write', level: 'challenge', part: 2 },       // 7 · ★ Part 2
-  { key: 'remake', kind: 'write', level: 'challenge', part: 3 },      // 8 · ★ Part 3
+  { key: 'thirds', kind: 'frame', part: 2 },                          // 3 · Part 2: the rule of thirds
+  { key: 'scene', kind: 'hotspot', part: 3 },                         // 4 · Part 3: mise en scène and lighting (Clip 4)
+  { key: 'analyse', kind: 'write', part: 3 },                         // 5 · Part 3: freeze-frame analysis
+  { key: 'warm', kind: 'sort', level: 'support' },                    // 6 · Warm-up
+  { key: 'hunt', kind: 'write', level: 'challenge' },                 // 7 · ★ Part 1
+  { key: 'power', kind: 'write', level: 'challenge', part: 2 },       // 8 · ★ Part 2
+  { key: 'remake', kind: 'write', level: 'challenge', part: 3 },      // 9 · ★ Part 3
 ];
 export const TASK_COUNT = TASKS.length;
 
@@ -86,6 +87,10 @@ export const CHOICES = {
       opts: [['a', 'Huge and very scary'], ['b', 'Calm and fully in charge'], ['c', 'Small, with lots to beat'], ['d', 'Just like all of us at home']] },
     m1: { q: 'Clip 3: watch 0:18 to 0:20. How does the camera move?', a: 'd',
       opts: [['a', 'Pan: it turns left or right on the spot'], ['b', 'Tilt: it tips up or down on the spot'], ['c', 'Zoom: the lens closes in on him'], ['d', 'Tracking: it moves along beside him']] },
+    m5: { q: 'Clip 3: watch 0:08 to 0:11 as he falls. The camera follows him down until it looks at the valley floor. Which moves?', a: 'b',
+      opts: [['a', 'A pan to the left and right'], ['b', 'Tracking and tilting down'], ['c', 'A slow zoom in on him'], ['d', 'It stays still on a tripod']] },
+    m4: { q: 'Clip 3: why does the camera track right beside the bike?', a: 'c',
+      opts: [['a', 'To show the whole valley below'], ['b', 'To make him look small and weak'], ['c', 'So we feel we race with him'], ['d', 'To show who is riding the bike']] },
     m2: { q: 'Clip 3: at 0:17 we go behind the camera. What is the camera fixed to?', a: 'b',
       opts: [['a', 'A tripod on the ground'], ['b', 'A crane arm on a car'], ['c', "The rider's helmet"], ['d', "A camera operator's shoulder"]] },
     m3: { q: 'Clip 3: why film the bike from high in the air at 0:03 to 0:08?', a: 'a',
@@ -122,16 +127,16 @@ export const SORTS = {
 // tone = 'pur' | 'mot' | 'aim' colours the box like the decks; ask = the question to ask yourself;
 // words = [[word, …], …] word banks shown under the starter: the answer must use one word from each bank.
 export const WRITING = {
-  // Task 5: one box per part of the answer, each with the spec words it must use (Y10/CLAUDE.md "Writing structure").
+  // Task 6: one box per part of the answer (the last bank in each links the technique to its effect on the audience), each with the spec words it must use (Y10/CLAUDE.md "Writing structure").
   analyse: [
     { id: 'w1', group: 'Mission: Impossible (Clip 3)', prompt: 'The bike on the ridge, 0:03 to 0:08. Name the shot type and the angle, and say what they make the audience feel.',
-      ask: 'How big is he in the frame? Where is the camera looking from?', starter: 'The director uses a…', words: [['extreme long shot', 'long shot'], ['high angle', 'overhead']], minWords: 14 },
+      ask: 'How big is he in the frame? Where is the camera looking from?', starter: 'The director uses a…', words: [['extreme long shot', 'long shot'], ['high angle', 'overhead'], ['feel', 'makes', 'shows']], minWords: 14 },
     { id: 'w2', prompt: 'The bike from 0:18 to 0:20. How does the camera move, and why did the director film it like that?',
-      ask: 'What does the movement let us feel?', starter: 'The camera…', words: [['tracking']], minWords: 12 },
+      ask: 'What does the movement let us feel?', starter: 'The camera…', words: [['tracking'], ['feel', 'makes', 'shows']], minWords: 12 },
     { id: 'w3', group: 'Coraline (Clip 4)', prompt: "Dad's office in the real world. How do the lighting and the set make it feel?",
-      ask: 'How much light is there, and where does it come from? What is in the room?', starter: 'The lighting in the real world is…', words: [['low-key'], ['set', 'props']], minWords: 14 },
+      ask: 'How much light is there, and where does it come from? What is in the room?', starter: 'The lighting in the real world is…', words: [['low-key'], ['set', 'props'], ['feel', 'makes', 'shows']], minWords: 14 },
     { id: 'w4', prompt: 'The Other World kitchen. How do the lighting, props and costume make Coraline want to stay?',
-      ask: 'How does it feel compared with Dad’s office?', starter: 'In the Other World,…', words: [['high-key'], ['props', 'costume']], minWords: 14, differentFrom: 'w3' },
+      ask: 'How does it feel compared with Dad’s office?', starter: 'In the Other World,…', words: [['high-key'], ['props', 'costume'], ['feel', 'makes', 'shows']], minWords: 14, differentFrom: 'w3' },
   ],
   // ★ Part 1: a shot hunt in one of three trailers on the tab (Sonic the Hedgehog 3, Toy Story 5, Avatar: Fire and Ash).
   hunt: [
@@ -344,7 +349,7 @@ export const ORDERS = {};
 // is on its picture and that each shot can be framed. Markup: <div class="frame" data-frame="cam"></div> with
 // the usual check, reset and feedback. Built for 6.1 (shot types, the rule of thirds); use for any "frame it" task.
 export const FRAMES = {
-  // Task 2: you're the camera. Boxes are percent of each still (the Coraline kitchen; Wonka in a doorway; Wonka's face).
+  // Task 2: you're the camera. Each ask names the shot and what it does for the audience. Boxes are percent of each still (the Coraline kitchen; Wonka in a doorway; Wonka's face).
   cam: {
     pics: {
       kitchen: { img: 'f_kitchen', aspect: 1280 / 696, alt: 'The Other World kitchen in Coraline, with the Other Mother standing on the left', credit: 'Coraline (2009) · LAIKA / Focus Features' },
@@ -352,25 +357,43 @@ export const FRAMES = {
       face: { img: 'f_face', aspect: 1920 / 804, alt: "Wonka's face, close, eyes shut", credit: 'Wonka (2023) · Warner Bros.' },
     },
     shots: [
-      { id: 'c1', pic: 'kitchen', ask: 'An extreme long shot of the kitchen',
+      { id: 'c1', pic: 'kitchen', ask: 'An extreme long shot of the kitchen: show the audience where the story is set',
         include: [{ box: [25.5, 35.5, 10.5, 52], msg: "The Other Mother isn't all in the shot. Move the frame so she's in it." }],
         minH: 88, tooTight: 'Not wide enough. An extreme long shot shows the whole place, with the person small in it. Zoom out.' },
-      { id: 'c2', pic: 'kitchen', ask: 'A long shot of the Other Mother',
+      { id: 'c2', pic: 'kitchen', ask: 'A long shot of the Other Mother: show what she is doing, head to toe',
         include: [{ box: [25.5, 35.5, 10.5, 52], msg: 'Part of her is cut off. A long shot shows the whole body, head to toe.' }],
         maxH: 75, tooWide: "Too wide: she's small in a big room, so that's still an extreme long shot. Zoom in until she fills most of the frame's height." },
-      { id: 'c3', pic: 'kitchen', ask: 'A medium shot of the Other Mother',
+      { id: 'c3', pic: 'kitchen', ask: 'A medium shot of the Other Mother: the normal shot for someone talking to us',
         include: [{ box: [26, 35.5, 9.5, 24.5], msg: 'Part of her head or her waist is out of the shot. A medium shot shows her from the waist up.' }],
         maxH: 35, tooWide: 'Too wide: we can see her knees. A medium shot stops around the waist. Zoom in.' },
-      { id: 'c4', pic: 'door', ask: 'A close-up of Wonka',
-        include: [{ box: [47, 27, 13, 20], msg: "His face isn't all in the shot. A close-up shows the whole face." }],
-        maxH: 55, tooWide: 'Too wide: we can see his body. In a close-up his face and shoulders fill the screen. Zoom in.' },
-      { id: 'c5', pic: 'face', ask: "An extreme close-up of Wonka's eyes",
+      { id: 'c4', pic: 'door', ask: 'A close-up of Wonka: show the audience how he feels',
+        include: [{ box: [48.5, 29, 10, 15], msg: "His face isn't all in the shot. A close-up shows the whole face." }],
+        maxH: 65, tooWide: 'Too wide: we can see his body. In a close-up his face and shoulders fill the screen. Zoom in.' },
+      { id: 'c5', pic: 'face', ask: "An extreme close-up of Wonka's eyes: make us notice one small detail",
         include: [{ box: [40, 28, 23, 7], msg: "Both of his eyes need to be in the shot. Move the frame onto them." }],
         maxH: 40, tooWide: 'Too wide: we can see his whole face. An extreme close-up shows one small part of it. Zoom in.' },
-      { id: 'c6', pic: 'kitchen', ask: 'A long shot with the Other Mother on a third line (the rule of thirds)',
+    ],
+  },
+  // Task 4: the rule of thirds. The same viewfinder; each shot needs the person on an upright third line.
+  thirds: {
+    pics: {
+      kitchen: { img: 'f_kitchen', aspect: 1280 / 696, alt: 'The Other World kitchen in Coraline, with the Other Mother standing on the left', credit: 'Coraline (2009) · LAIKA / Focus Features' },
+      door: { img: 'f_door', aspect: 1920 / 804, alt: 'Wonka in a doorway, a finger to his lips', credit: 'Wonka (2023) · Warner Bros.' },
+      ridge: { img: 'f_ridge', aspect: 1280 / 528, alt: 'Seen from high in the air, a man rides a motorbike along a narrow grassy ridge above a misty valley', credit: 'Mission: Impossible – Dead Reckoning (2023) · Paramount' },
+    },
+    shots: [
+      { id: 't1', pic: 'kitchen', ask: 'A long shot of the Other Mother, standing on a third line',
         include: [{ box: [25.5, 35.5, 10.5, 52], msg: 'Part of her is cut off. A long shot shows the whole body, head to toe.' }],
         maxH: 80, tooWide: "Too wide: she's small in a big room. Zoom in until she fills most of the frame's height.",
-        thirds: { x: 30.7, msg: "She's not on a third line. Move the frame so she stands on one of the two upright lines in the viewfinder, not in the middle." } },
+        thirds: { x: 30.7, msg: "She's not on a third line. Move the frame so she stands on one of the two upright lines, not in the middle." } },
+      { id: 't2', pic: 'door', ask: 'A close-up of Wonka, with his face on a third line',
+        include: [{ box: [48.5, 29, 10, 15], msg: "His face isn't all in the shot. A close-up shows the whole face." }],
+        maxH: 65, tooWide: 'Too wide: we can see his body. In a close-up his face fills the screen. Zoom in.',
+        thirds: { x: 53.5, msg: "His face isn't on a third line. Move the frame so his face sits on one of the two upright lines." } },
+      { id: 't3', pic: 'ridge', ask: 'An extreme long shot of the ridge, with the rider on a third line',
+        include: [{ box: [49.5, 30, 4, 26], msg: "The rider isn't all in the shot. Move the frame so he's in it." }],
+        minH: 70, tooTight: 'Not wide enough. An extreme long shot shows the whole place, with the rider small in it. Zoom out.',
+        thirds: { x: 51.5, msg: "The rider isn't on a third line. Move the frame so he rides along one of the two upright lines." } },
     ],
   },
 };

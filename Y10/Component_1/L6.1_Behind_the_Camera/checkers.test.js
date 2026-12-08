@@ -17,8 +17,8 @@ describe('page identity and tabs', () => {
     expect(html).toContain('title:  Behind the Camera');
     expect(html).toContain("const ACTIVITY_TITLE = 'Behind the Camera';");
     expect(html).toContain("const STORAGE_KEY    = 'y10_l6_1_behind_the_camera';");
-    expect(html).toMatch(/class="tab support active" data-idx="5"/);
-    expect(html).toMatch(/class="panel active" id="panel-5"/);
+    expect(html).toMatch(/class="tab support active" data-idx="6"/);
+    expect(html).toMatch(/class="panel active" id="panel-6"/);
     for (let i = 0; i < TASK_COUNT; i++) {
       expect(html, `tab ${i}`).toContain(`data-idx="${i}"`);
       expect(html, `panel ${i}`).toContain(`id="panel-${i}"`);
@@ -37,9 +37,9 @@ describe('page identity and tabs', () => {
     const keys = new Set([
       ...Object.values(CHOICES).flatMap(qs => Object.values(qs).map(c => c.img)),
       ...HOTSPOTS.scene.pics.map(p => p.img),
-      ...Object.values(FRAMES.cam.pics).map(p => p.img),
+      ...Object.values(FRAMES).flatMap(f => Object.values(f.pics).map(p => p.img)),
     ].filter(Boolean));
-    expect(keys.size).toBe(13);
+    expect(keys.size).toBe(14);
     for (const k of keys) expect(html, k).toMatch(new RegExp(`['"]${k}['"]:\\s*['"]data:image/(jpeg|png);base64,`));
     expect(html.length).toBeLessThan(1_000_000);
   });
@@ -62,7 +62,7 @@ describe('parts', () => {
     expect(unlockedBy('camera')).toBe(0);
     for (const p of [1, 2, 3]) expect(TASKS.some((t, i) => partOf(i) === p && t.level === 'challenge'), `part ${p}`).toBe(true);
     for (const k of ['warm', 'name', 'cam', 'hunt']) expect(partOf(idx(k)), k).toBe(1);
-    for (const k of ['angles', 'power']) expect(partOf(idx(k)), k).toBe(2);
+    for (const k of ['angles', 'thirds', 'power']) expect(partOf(idx(k)), k).toBe(2);
     for (const k of ['scene', 'analyse', 'remake']) expect(partOf(idx(k)), k).toBe(3);
   });
   test('Part 1 never uses the later terms', () => {
@@ -110,7 +110,8 @@ describe("Task 2: you're the camera (frame)", () => {
   const shot = id => fr.shots.find(s => s.id === id);
   test('the data is sound and every shot can be framed', () => {
     expect(frameDataProblems(fr)).toEqual([]);
-    expect(fr.shots).toHaveLength(6);
+    expect(fr.shots).toHaveLength(5);
+    expect(JSON.stringify(fr)).not.toMatch(/third/i);
   });
   test('a frame is never taller than the picture, whatever its width', () => {
     for (const p of Object.values(fr.pics)) expect(frameH(p.aspect, frameMaxW(p.aspect))).toBeLessThanOrEqual(100.01);
@@ -131,8 +132,24 @@ describe("Task 2: you're the camera (frame)", () => {
   test('a medium shot is not a long shot: a frame that passes the medium shot is too tight for her whole body', () => {
     expect(frameProblem(shot('c2'), right.c3, aspect(shot('c2')))).toBe(shot('c2').include[0].msg);
   });
-  test('the rule of thirds: the long shot with her in the middle fails, on a third line passes', () => {
-    const s = shot('c6'), a = aspect(s), w = 60, mid = 30.7 - w / 2, third = 30.7 - w / 3;
+});
+
+describe('Task 4: rule of thirds (frame)', () => {
+  const fr = FRAMES.thirds, aspect = s => fr.pics[s.pic].aspect;
+  const right = Object.fromEntries(fr.shots.map(s => [s.id, frameSolution(s, aspect(s))]));
+  test('the data is sound, every shot can be framed, and every shot needs a third line', () => {
+    expect(frameDataProblems(fr)).toEqual([]);
+    for (const s of fr.shots) expect(s.thirds?.msg, s.id).toBeTruthy();
+    expect(allCorrect(markFrame('thirds', right))).toBe(true);
+  });
+  test('each subject in the middle of the frame fails with the thirds hint', () => {
+    for (const s of fr.shots) {
+      const [, y, w] = right[s.id], mid = s.thirds.x - w / 2;
+      expect(frameProblem(s, [mid, y, w], aspect(s)), s.id).toBe(s.thirds.msg);
+    }
+  });
+  test('the long shot with her in the middle fails, on a third line passes', () => {
+    const s = fr.shots[0], a = aspect(s), w = 60, mid = 30.7 - w / 2, third = 30.7 - w / 3;
     expect(frameProblem(s, [mid, 30, w], a)).toBe(s.thirds.msg);
     expect(frameProblem(s, [third, 30, w], a)).toBe('');
   });
@@ -166,6 +183,7 @@ describe('writing', () => {
     expect(markWriting('analyse', { ...good, w1: 'The director films him from very far away and from above so we feel scared for him on the bike.' }).w1).toBe(false);
     expect(markWriting('analyse', { ...good, w2: 'The camera moves along with the bike, so it feels like we are racing with him and we feel the speed.' }).w2).toBe(false);
     expect(markWriting('analyse', { ...good, w4: good.w3 }).w4).toBe(false);
+    expect(markWriting('analyse', { ...good, w3: 'The lighting in the real world is low-key, with one lamp on the desk, and the set is grey and empty and dull.' }).w3).toBe(false);
   });
   test('every box has a prompt, and the non-short ones a minimum length', () => {
     for (const list of Object.values(WRITING)) for (const w of list) {
