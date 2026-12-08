@@ -44,8 +44,9 @@ describe('page identity and tabs', () => {
     expect(html.length).toBeLessThan(1_000_000);
   });
 
-  test('the four clips are embedded, each with its Open in Drive link', () => {
-    for (const id of ['1HvnGCoQemky9k_lRRfGAbmOZKMwSiT4H', '1vIU4yIjd6Vzcr2jZ6OkDxcDJn0Fcr1t3', '1B_RUDJIxwm17U-ie-AVtFhwBN9WXJxZM', '1r4260WARQ3FgguAWYxMuVRvqYdQpXQN9']) {
+  test('the four clips and the three Shot hunt trailers are embedded, each with its Open in Drive link', () => {
+    for (const id of ['1HvnGCoQemky9k_lRRfGAbmOZKMwSiT4H', '1vIU4yIjd6Vzcr2jZ6OkDxcDJn0Fcr1t3', '1B_RUDJIxwm17U-ie-AVtFhwBN9WXJxZM', '1r4260WARQ3FgguAWYxMuVRvqYdQpXQN9',
+      '1RXphX0H4F8IdKglsww98zJiZT_v5u4Da', '12L5AzTyPe6WYAkGkH6qS5jT5doI1aOww', '1PnqsvfAYwwwnJZr3YtXxHmbj-GM_HqyF']) {
       expect(html, id).toContain(`drive.google.com/file/d/${id}/preview?t=0`);
       expect(html, id).toContain(`drive.google.com/file/d/${id}/view?t=0`);
     }

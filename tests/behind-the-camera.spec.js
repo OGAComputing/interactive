@@ -53,7 +53,7 @@ test('opens on the warm-up with its definitions; Parts 2 and 3 open with their w
   await expect(page.locator('.tab[data-idx="3"]')).toHaveClass(/locked/);
   await unlock(page, 3, UNLOCK[3]);
   await expect(page.locator('.tab.locked')).toHaveCount(0);
-  await expect(page.locator('iframe[src*="drive.google.com"]')).toHaveCount(4);
+  await expect(page.locator('iframe[src*="drive.google.com"]')).toHaveCount(7);
 });
 
 test('Task 1: right answers first time finish the task', async ({ page }) => {

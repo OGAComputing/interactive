@@ -26,6 +26,9 @@ const WONKA = '1HvnGCoQemky9k_lRRfGAbmOZKMwSiT4H';
 const GLAD = '1vIU4yIjd6Vzcr2jZ6OkDxcDJn0Fcr1t3';
 const MI = '1B_RUDJIxwm17U-ie-AVtFhwBN9WXJxZM';
 const CORALINE = '1r4260WARQ3FgguAWYxMuVRvqYdQpXQN9';
+// Whole trailers, for the deck only (the page uses the cut clips). Over 90 s by Nick's choice, 2026-12-08: they land better whole.
+const WONKA_FULL = '1fgUcVpl4KzV0PpuK9ZBmtGiJ_aZMuUU7';
+const CORALINE_FULL = '1Uyt23W2lTenT1XCiEy5QMAdTmrL1RTEt';
 
 // Recap: four earlier lessons, one question each: 5.3 and 5.1 (recent), 4.1 and 3.2 (a while ago).
 // Four options each, all terms from that lesson, and no question names its answer or a word from its definition.
@@ -77,6 +80,11 @@ K.choice({ title: 'How close?', question: 'In Bluey, we see Bluey and Bingo from
   options: ['Medium shot', 'Extreme long shot', 'Long shot', 'Close-up'], answer: 'C',
   notes: 'Answer C: the whole body, head to toe, is a long shot. A stops at the waist. B would show the whole garden and street with them tiny. D is just a face.' });
 
+K.clip({ title: 'Wonka: the whole trailer', from: '0:00', to: 'end', where: 'Click to play · 2:40', video: WONKA_FULL,
+  img: img('wonka_ms_hat.jpg'), imgLabel: 'Wonka (2023) · Warner Bros.',
+  questions: ['Just enjoy it first.', 'Which shot sticks in your head? Why?'],
+  notes: 'Drive clip "Wonka - full trailer.mp4" (2:40, Y10/media.md): the official trailer, whole, for the class to enjoy before the short clip. Take one or two answers to question 2: anything about how close the camera was is a bonus. Clip 1 next picks out the shot sizes for Task 1.' });
+
 K.clip({ title: 'Clip 1: Wonka', from: '0:00', to: 'end', where: 'Click to play · also on the page in Task 1', video: WONKA,
   img: img('wonka_frame_door.jpg'), imgLabel: 'Wonka (2023) · Warner Bros.',
   questions: ['Which shot type does the clip open with?', 'Shout "close-up!" every time you see one.'],
@@ -93,9 +101,9 @@ K.task({ title: 'Name it, then frame it', mins: 18, where: WHERE,
   steps: ['The page opens on the Warm-up: how close is the camera? The five shot types are open.',
     'Task 1 · Name the shot: watch Clip 1, then name the shot in each still from it.',
     'Task 2 · You\'re the camera: frame six shots with the viewfinder.',
-    'Finished? ★ Shot hunt. Tasks 3, 4 and 5 open later.'],
+    'Finished? ★ Shot hunt: pick one of three trailers. Tasks 3–5 open later.'],
   criteria: ['How much of the person can I see?', 'Close-up = shows feelings', 'Rule of thirds = on a line, not the middle'],
-  notes: 'Warm-up is optional. Task 1: a wrong check costs 10 s. Task 2: every shot must be framed before Check; a red shot says what to change (too wide, too tight, someone cut off, not on a third line). ★ Shot hunt: their own trailer. Tasks 3 to 5 are locked until the Part 2 and Part 3 words.' });
+  notes: 'Warm-up is optional. Task 1: a wrong check costs 10 s. Task 2: every shot must be framed before Check; a red shot says what to change (too wide, too tight, someone cut off, not on a third line). ★ Shot hunt: one of three trailers on the tab (Sonic the Hedgehog 3, Toy Story 5, Avatar: Fire and Ash), each cut to 1:25. Tasks 3 to 5 are locked until the Part 2 and Part 3 words.' });
 
 // ── Part 2: angles and movement (Task 3 with Clips 2 and 3, ★ Powerful or small?) ──
 // Concrete first: the teacher kneels and stands on a chair.
@@ -158,6 +166,11 @@ K.isys(sLk, { term: 'Low-key lighting', fact: 'dark and shadowy', check: 'What l
 K.choice({ title: 'Which part of the scene?', question: 'Paddington always wears his red hat and blue duffle coat. In mise en scène, these are his…',
   options: ['Props', 'Set', 'Lighting', 'Costume'], answer: 'D',
   notes: 'Answer D: what a character wears is costume. A: props are objects in the scene, like his marmalade sandwich. B: the set is the place, like the Browns\' house.' });
+
+K.clip({ title: 'Coraline: the whole trailer', from: '0:00', to: 'end', where: 'Click to play · 2:27', video: CORALINE_FULL,
+  img: img('coraline_other_mother_cu.jpg'), imgLabel: 'Coraline (2009) · LAIKA / Focus Features',
+  questions: ['Which world would you rather live in?', 'What makes it look better?'],
+  notes: 'Drive clip "Coraline - full trailer.mp4" (2:27, Y10/media.md): the official trailer, whole. Most will pick the Other World: ask what makes it look better (warm light, food, colour, a kind mum). That is mise en scène and lighting doing its job. Clip 4 next picks out the two worlds for Task 4.' });
 
 K.clip({ title: 'Clip 4: Coraline', from: '0:00', to: 'end', where: 'Click to play · also on the page in Task 4', video: CORALINE,
   img: img('coraline_office.jpg'), imgLabel: 'Coraline (2009) · LAIKA / Focus Features',

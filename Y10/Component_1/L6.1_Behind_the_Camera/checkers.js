@@ -133,9 +133,9 @@ export const WRITING = {
     { id: 'w4', prompt: 'The Other World kitchen. How do the lighting, props and costume make Coraline want to stay?',
       ask: 'How does it feel compared with Dad’s office?', starter: 'In the Other World,…', words: [['high-key'], ['props', 'costume']], minWords: 14, differentFrom: 'w3' },
   ],
-  // ★ Part 1: their own shot hunt in a trailer they choose.
+  // ★ Part 1: a shot hunt in one of three trailers on the tab (Sonic the Hedgehog 3, Toy Story 5, Avatar: Fire and Ash).
   hunt: [
-    { id: 'h0', prompt: 'Which trailer did you watch?', short: true },
+    { id: 'h0', prompt: 'Which of the three trailers did you pick?', short: true },
     { id: 'h1', prompt: 'Find an extreme long shot. Give the time and say what it shows.', starter: 'At 0:…', words: [['extreme long shot']], minWords: 8 },
     { id: 'h2', prompt: 'Find a close-up. Give the time and say what it shows.', starter: 'At 0:…', words: [['close-up', 'close up']], minWords: 8 },
     { id: 'h3', prompt: 'Which shot type does the trailer use most? Why do you think the director chose it?', starter: 'The trailer uses…', minWords: 12 },
