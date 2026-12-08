@@ -303,7 +303,7 @@ export function onceShare(taskKey, given) {
   const v = Object.values(markChoices(taskKey, given));
   return v.length ? v.filter(Boolean).length / v.length : 0;
 }
-const coreTasks = () => TASKS.map((t, i) => (t.level ? -1 : i)).filter(i => i >= 0);
+const coreTasks = () => TASKS.map((t, i) => (t.level === 'challenge' ? -1 : i)).filter(i => i >= 0);
 export const coreDone = completed => coreTasks().every(i => completed[i]);
 export const coreGold = firstAttempt => coreTasks().every(i => firstAttempt[i]);
 

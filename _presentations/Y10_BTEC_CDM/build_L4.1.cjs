@@ -94,7 +94,7 @@ K.task({ title: 'Genre and iconography', mins: 15, where: WHERE,
     'Task 2 · Find the iconography: pick a pin, click the picture. Seven pins.',
     'Finished? ★ Spot the slip: Mo\'s three mistakes. Tasks 3 and 4 open later.'],
   criteria: ['Watch each clip before you answer', 'Every pin on something you can point at', 'All right first time for gold'],
-  notes: 'Warm-up is optional. Task 1: the three clips play in Drive (school accounts only); each iconography option could be in that genre, so only watching the clip tells them which is there. Task 2: pick a numbered pin, click the picture; the next pin is picked for them. A wrong check makes them wait 10 s. Tasks 3 and 4 are locked until the Part 2 word.' });
+  notes: 'Everyone does the Warm-up first: it counts towards the score. Task 1: the three clips play in Drive (school accounts only); each iconography option could be in that genre, so only watching the clip tells them which is there. Task 2: pick a numbered pin, click the picture; the next pin is picked for them. A wrong check makes them wait 10 s. Tasks 3 and 4 are locked until the Part 2 word.' });
 
 // ── Part 2: conventions across the sectors (Task 3, Task 4, ★ Breaking a convention) ──
 const sConv = K.keyTerm({ term: 'Conventions', say: 'kun-VEN-shunz',

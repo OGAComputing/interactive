@@ -204,8 +204,9 @@ describe('page wiring', () => {
     expect(html).toContain('class="panel active" id="panel-5"');
   });
 
-  test('optional tabs never change the score', () => {
-    expect(calcScore([true, true, true, true, true, false, false, false], new Array(8).fill(true))).toBe(100);
+  test('challenge tabs never change the score; the Warm-up does', () => {
+    expect(calcScore([true, true, true, true, true, true, false, false], new Array(8).fill(true))).toBe(100);
+    expect(calcScore([true, true, true, true, true, false, true, true], new Array(8).fill(true))).toBe(83);
   });
 
   test('every image the page uses is inlined', () => {

@@ -77,8 +77,8 @@ describe('Task 1: the terms', () => {
 });
 
 describe('scoring: the terms count twice and score the share right; the writing counts once', () => {
-  const done = TASKS.map(t => !t.level), first = TASKS.map(() => true);
-  test('all right and the writing saved is 100; optional tabs never change it', () => {
+  const done = TASKS.map(t => t.level !== 'challenge'), first = TASKS.map(() => true);
+  test('all right and the writing saved is 100; challenge tabs never change it; the Warm-up does', () => {
     expect(calcScore(done, first, right)).toBe(100);
     expect(calcScore(TASKS.map(() => true), first, right)).toBe(100);
   });

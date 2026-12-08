@@ -433,7 +433,7 @@ color:  red
   .feedback.correct { color: var(--green-dark); }
   .feedback.wrong { color: var(--red); animation: ac-shake .35s ease; }
 
-  /* ── Optional tasks: Warm-up (support) and Challenge ─── */
+  /* ── Extra tabs: Warm-up (support, required) and Challenge (optional) ─── */
   .pdot.optional { border-radius: 50%; }
   .tab.support { color: var(--green-dark); }
   .tab.challenge { color: var(--accent); }
@@ -510,9 +510,9 @@ color:  red
   <button class="tab challenge" data-idx="6">★ A group you know</button>
 </nav>
 
-<!-- ── Warm-up (support, optional): does the film put us on this character's side? What to look for is open ── -->
+<!-- ── Warm-up (support): does the film put us on this character's side? What to look for is open ── -->
 <section class="panel active" id="panel-4">
-  <span class="level">Warm-up · optional</span>
+  <span class="level">Warm-up</span>
   <div class="task-head"><span class="task-num">✓</span><h2 class="task-title">On their side, or not?</h2></div>
   <div class="terms">
     <div><b>On their side</b>We follow them, hear how they feel, or see them treated badly. We want things to go well for them.</div>
@@ -1934,7 +1934,7 @@ function submitScore() {
 
 function showDone(i) {
   const gold = state.firstAttempt[i];
-  document.getElementById('dot-' + i).className = 'pdot ' + (TASKS[i].level ? 'optional ' : '') + (gold ? 'gold' : 'correct');
+  document.getElementById('dot-' + i).className = 'pdot ' + (TASKS[i].level === 'challenge' ? 'optional ' : '') + (gold ? 'gold' : 'correct');
   document.querySelector(`.tab[data-idx="${i}"]`).classList.add('done', ...(gold ? ['gold'] : []));
   const reset = document.getElementById('reset-' + i);
   if (reset) reset.style.display = gold || TASKS[i].once ? 'none' : '';
@@ -1983,7 +1983,7 @@ function resetTask(i) {
     // A hunt keeps the student's research: only the checked facts are cleared, to find again.
     : kind === 'hunt' ? HUNTS[key].rows.filter(r => r.accept).map(r => r.id + '_fact') : [];
   ids.forEach(id => delete state.answers[id]);
-  document.getElementById('dot-' + i).className = 'pdot' + (TASKS[i].level ? ' optional' : '');
+  document.getElementById('dot-' + i).className = 'pdot' + (TASKS[i].level === 'challenge' ? ' optional' : '');
   document.querySelector(`.tab[data-idx="${i}"]`).classList.remove('done', 'gold');
   document.getElementById('reset-' + i).style.display = 'none';
   const fb = document.getElementById('feedback-' + i);
@@ -2101,7 +2101,7 @@ function init() {
   if (!state.seed) { state.seed = Math.random().toString(36).slice(2, 10); save(); }
   fillImages();
   document.getElementById('progress-row').innerHTML =
-    TASKS.map((t, i) => `<span class="pdot${t.level ? ' optional' : ''}" id="dot-${i}" title="${t.level ? 'Optional' : 'Task ' + (i + 1)}"></span>`).join('');
+    TASKS.map((t, i) => `<span class="pdot${t.level === 'challenge' ? ' optional' : ''}" id="dot-${i}" title="${t.level === 'challenge' ? 'Optional' : t.level ? 'Warm-up' : 'Task ' + (i + 1)}"></span>`).join('');
   for (let i = 0; i < TASK_COUNT; i++) {
     renderTask(i);
     const btn = document.getElementById('check-' + i);   // a reveal task has none: each guess is checked as it's made

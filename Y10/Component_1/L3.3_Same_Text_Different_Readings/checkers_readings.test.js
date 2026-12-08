@@ -139,8 +139,8 @@ describe('writing', () => {
 });
 
 describe('scoring and glossary', () => {
-  test('house scoring: all core done first time is 100; optional tabs never change it', () => {
-    const done = TASKS.map(t => !t.level), first = TASKS.map(() => true);
+  test('house scoring: all core done first time is 100; challenge tabs never change it; the Warm-up does', () => {
+    const done = TASKS.map(t => t.level !== 'challenge'), first = TASKS.map(() => true);
     expect(calcScore(done, first, {})).toBe(100);
     expect(calcScore(TASKS.map(() => true), first, {})).toBe(100);
     expect(calcScore(done, TASKS.map(() => false), {})).toBe(80);

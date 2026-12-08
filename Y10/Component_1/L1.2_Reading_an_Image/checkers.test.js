@@ -112,8 +112,9 @@ describe('page wiring', () => {
     TASKS.forEach((t, i) => expect(html).toContain(`data-idx="${i}"`));
   });
 
-  test('optional tabs never change the score', () => {
-    expect(calcScore([true, true, true, true, false, false, false], new Array(7).fill(true))).toBe(100);
+  test('challenge tabs never change the score; the Warm-up does', () => {
+    expect(calcScore([true, true, true, true, true, false, false], new Array(7).fill(true))).toBe(100);
+    expect(calcScore([true, true, true, true, false, true, true], new Array(7).fill(true))).toBe(80);
   });
 
   test('every image the page uses is inlined', () => {

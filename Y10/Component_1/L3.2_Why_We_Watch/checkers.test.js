@@ -175,8 +175,8 @@ describe('glossary and scoring', () => {
     for (const w of ['uses and gratifications', 'information', 'entertainment', 'escapism', 'personal identity', 'social interaction'])
       expect(glossaryDef(w), w).toBeTruthy();
   });
-  test('optional tabs never change the score', () => {
-    const done = TASKS.map(t => !t.level), first = TASKS.map(() => true);
+  test('challenge tabs never change the score; the Warm-up does', () => {
+    const done = TASKS.map(t => t.level !== 'challenge'), first = TASKS.map(() => true);
     expect(calcScore(done, first)).toBe(100);
     expect(calcScore(TASKS.map(() => true), first)).toBe(100);
   });

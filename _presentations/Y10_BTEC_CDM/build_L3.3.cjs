@@ -87,7 +87,7 @@ K.task({ title: 'The panic that wasn\'t', mins: 8, where: `${HUB} › Same Text,
     'Task 1 · The panic that wasn\'t: replay the clips if you need to, read the story, then seven questions.',
     'Finished? ★ Why did the papers say panic? Tasks 2 and 3 open later.'],
   criteria: ['Did everyone react the same way?', 'All seven right first time for gold'],
-  notes: 'Warm-up is optional (from 3.1). Task 1 is seven questions (first Ruth, who heard the start, and Frank, who switched over at 8:12); a wrong check makes them wait 10 s. The ★ challenge has a clue box: radio was new, and advertisers were moving their money from newspapers to radio. Tasks 2 and 3 are locked until the Part 2 word.' });
+  notes: 'Everyone does the Warm-up first (from 3.1): it counts towards the score. Task 1 is seven questions (first Ruth, who heard the start, and Frank, who switched over at 8:12); a wrong check makes them wait 10 s. The ★ challenge has a clue box: radio was new, and advertisers were moving their money from newspapers to radio. Tasks 2 and 3 are locked until the Part 2 word.' });
 
 // ── Part 2: three readings (Task 2 Coca-Cola sort, Task 3 Snapper, ★ This year's advert) ──
 // Concrete first (README 2026-11-17): three real-sounding viewers of one product, then the names.

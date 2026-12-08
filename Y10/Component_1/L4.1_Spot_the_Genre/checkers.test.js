@@ -212,8 +212,8 @@ describe('★ spot the slip', () => {
 });
 
 describe('scoring and glossary', () => {
-  test('optional tabs never change the score; 80 for finishing, 100 for first time', () => {
-    const core = TASKS.map(t => !t.level);
+  test('challenge tabs never change the score; the Warm-up does; 80 for finishing, 100 for first time', () => {
+    const core = TASKS.map(t => t.level !== 'challenge');
     expect(calcScore(core, core.map(() => true))).toBe(100);
     expect(calcScore(core, core.map(() => false))).toBe(80);
     expect(calcScore(TASKS.map(() => false), TASKS.map(() => true))).toBe(0);

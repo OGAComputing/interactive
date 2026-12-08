@@ -86,7 +86,7 @@ K.task({ title: 'Who\'s in the audience?', mins: 15, where: WHERE,
     'Task 2 · Who\'s it for? Read each clue and name the audience. Guess early for more stars.',
     'Finished? Try ★ Two audiences. Tasks 3–5 open later.'],
   criteria: ['Age as a range; "mostly", not "only"', 'Match the job to its group', 'Every answer backed by a clue'],
-  notes: 'Warm-up is optional: its meanings are open on the page. Tasks 3–5 are locked (Part 2) until the unlock word on a later task slide. A wrong check or guess makes students wait. Early finishers do ★ Two audiences: Spider-Verse\'s primary and secondary audience, and why Sony wants both. Dotted words on the page show their meaning on hover or tap.' });
+  notes: 'Everyone does the Warm-up first (it counts towards the score): its meanings are open on the page. Tasks 3–5 are locked (Part 2) until the unlock word on a later task slide. A wrong check or guess makes students wait. Early finishers do ★ Two audiences: Spider-Verse\'s primary and secondary audience, and why Sony wants both. Dotted words on the page show their meaning on hover or tap.' });
 
 // ── Part 2: lifestyle profiles (Tasks 3–5, ★ Stranger Things) ──
 K.keyTerm({ term: 'Lifestyle profile', definition: 'A description of how one typical member of the primary audience lives: their interests, attitudes, values and behaviour.',

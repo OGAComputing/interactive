@@ -103,7 +103,7 @@ K.task({ title: 'Name it, then frame it', mins: 18, where: WHERE,
     'Task 2 · You\'re the camera: frame six shots with the viewfinder.',
     'Finished? ★ Shot hunt: pick one of three trailers. Tasks 3–5 open later.'],
   criteria: ['How much of the person can I see?', 'Close-up = shows feelings', 'Rule of thirds = on a line, not the middle'],
-  notes: 'Warm-up is optional. Task 1: a wrong check costs 10 s. Task 2: every shot must be framed before Check; a red shot says what to change (too wide, too tight, someone cut off, not on a third line). ★ Shot hunt: one of three trailers on the tab (Sonic the Hedgehog 3, Toy Story 5, Avatar: Fire and Ash), each cut to 1:25. Tasks 3 to 5 are locked until the Part 2 and Part 3 words.' });
+  notes: 'Everyone does the Warm-up first: it counts towards the score. Task 1: a wrong check costs 10 s. Task 2: every shot must be framed before Check; a red shot says what to change (too wide, too tight, someone cut off, not on a third line). ★ Shot hunt: one of three trailers on the tab (Sonic the Hedgehog 3, Toy Story 5, Avatar: Fire and Ash), each cut to 1:25. Tasks 3 to 5 are locked until the Part 2 and Part 3 words.' });
 
 // ── Part 2: angles and movement (Task 3 with Clips 2 and 3, ★ Powerful or small?) ──
 // Concrete first: the teacher kneels and stands on a chair.

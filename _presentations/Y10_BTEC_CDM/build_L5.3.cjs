@@ -91,7 +91,7 @@ K.task({ title: 'Whose side are we on?', mins: 15, where: WHERE,
     'Task 2 · Cruella, then and now: three lines in Priya\'s notes have a slip. Click a line to change it.',
     'Finished? ★ Flip the story. Tasks 3 and 4 open later.'],
   criteria: ['Perspective = whose view we get', 'Positioning = whose side we\'re on', 'Identification = seeing yourself in someone'],
-  notes: 'Warm-up is optional. Task 1: a wrong check costs 10 s. Task 2: every line opens a menu, so opening one gives nothing away; changing a right line is marked wrong. ★ Flip the story: retell an opening from the villain\'s perspective. Tasks 3 and 4 are locked until the Part 2 word.' });
+  notes: 'Everyone does the Warm-up first: it counts towards the score. Task 1: a wrong check costs 10 s. Task 2: every line opens a menu, so opening one gives nothing away; changing a right line is marked wrong. ★ Flip the story: retell an opening from the villain\'s perspective. Tasks 3 and 4 are locked until the Part 2 word.' });
 
 // ── Part 2: positive and negative representations (Task 3, Task 4, ★ A group you know) ──
 // Concrete first: two true headlines about one school, before the words.

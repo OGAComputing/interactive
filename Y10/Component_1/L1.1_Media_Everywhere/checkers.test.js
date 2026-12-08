@@ -108,12 +108,14 @@ describe('warm-up and challenges', () => {
     expect(markChoices('tricky', { ...right, setin: 'set' }).setin).toBe(false);
   });
 
-  test('optional tasks never change the score, gold or "all done"', () => {
-    const core = [true, true, true, true];
-    expect(calcScore([...core, false, false, false], [true, true, true, true, false, false, false])).toBe(100);
-    expect(coreDone([...core, false, false, false])).toBe(true);
-    expect(coreDone([true, true, true, false, true, true, true])).toBe(false);
-    expect(coreGold([true, true, true, true, false, false, false])).toBe(true);
+  test('challenge tabs never change the score, gold or "all done"; the Warm-up does', () => {
+    const core = [true, true, true, true, true];
+    expect(calcScore([...core, false, false], [true, true, true, true, true, false, false])).toBe(100);
+    expect(calcScore([true, true, true, true, false, true, true], new Array(7).fill(true))).toBe(80);
+    expect(coreDone([...core, false, false])).toBe(true);
+    expect(coreDone([true, true, true, true, false, true, true])).toBe(false);
+    expect(coreGold([true, true, true, true, true, false, false])).toBe(true);
+    expect(coreGold([true, true, true, true, false, true, true])).toBe(false);
   });
 });
 
@@ -128,10 +130,10 @@ describe('engine', () => {
   });
 
   test('scoring: 80 for finishing, up to 20 more for first-time answers', () => {
-    expect(calcScore([true, true, true, true], [true, true, true, true])).toBe(100);
-    expect(calcScore([true, true, true, true], [false, true, true, true])).toBe(95);
-    expect(calcScore([true, false, false, false], [true, true, true, true])).toBe(25);
-    expect(calcScore([false, false, false, false], [true, true, true, true])).toBe(0);
+    expect(calcScore([true, true, true, true, true], [true, true, true, true, true])).toBe(100);
+    expect(calcScore([true, true, true, true, true], [false, true, true, true, true])).toBe(96);
+    expect(calcScore([true, false, false, false, false], [true, true, true, true, true])).toBe(20);
+    expect(calcScore([false, false, false, false, false], [true, true, true, true, true])).toBe(0);
   });
 
   test('every wrong check costs 10 s, never more', () => {

@@ -55,7 +55,7 @@ K.task({ title: 'Name the producer', mins: 12, where: 'Hub › Year 10 › Lesso
     'Guess on clue 1 for ★★★. A wrong guess shows the next clue, but loses gold and makes you wait.',
     'Finished? Try the ★ Who really owns it? tab. Tasks 2–4 open in Part 2.'],
   criteria: ['Ask: who owns it?', 'Ask: how is it paid for?', 'All seven rounds solved'],
-  notes: 'Warm-up is optional: its definitions are open on the page. Confident students can go straight to Task 1. Tasks 2–4 are locked (Part 2): the unlock word is on the Part 2 task slide, so nobody starts them before purpose, motivation and aim are taught. Early finishers do ★ Who really owns it? (MrBeast, Mojang, the BBC), which only needs producer types. Clues go from vague to clear: who owns it, how it is paid for, how big it is. Dotted words on the page show their meaning on hover or tap.' });
+  notes: 'Everyone does the Warm-up first (it counts towards the score): its definitions are open on the page. Tasks 2–4 are locked (Part 2): the unlock word is on the Part 2 task slide, so nobody starts them before purpose, motivation and aim are taught. Early finishers do ★ Who really owns it? (MrBeast, Mojang, the BBC), which only needs producer types. Clues go from vague to clear: who owns it, how it is paid for, how big it is. Dotted words on the page show their meaning on hover or tap.' });
 
 // ── Part 2: purpose, motivation, aim (Tasks 2–4) ──
 K.info({ title: 'Purpose, motivation, aim', standfirst: 'Three questions to ask about every product.',

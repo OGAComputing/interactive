@@ -220,8 +220,8 @@ describe('glossary', () => {
 });
 
 describe('scoring', () => {
-  test('optional tabs never change the score', () => {
-    const core = TASKS.map(t => !t.level);
+  test('challenge tabs never change the score; the Warm-up does', () => {
+    const core = TASKS.map(t => t.level !== 'challenge');
     expect(calcScore(core, core)).toBe(100);
     expect(calcScore(TASKS.map(() => false), TASKS.map(() => true))).toBe(0);
   });

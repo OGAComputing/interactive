@@ -93,7 +93,7 @@ K.task({ title: 'Inside or mixed?', mins: 15, where: WHERE,
     'Task 2 · Use the words: one sub-genre product and one hybrid, in full sentences.',
     'Finished? ★ Invent a hybrid. Tasks 3 and 4 open later.'],
   criteria: ['One genre, narrowed down = sub-genre', 'Two genres\' conventions = hybrid', '"Sub-genre" and "hybrid" in your own sentences'],
-  notes: 'Warm-up is optional. Task 1: a wrong check makes them wait 10 s. Each question offers both a sub-genre and a hybrid, so they have to decide which first. Task 2 is evidence for Classroom: each answer must use its word. ★ Invent a hybrid: two genres nobody would expect together. Tasks 3 and 4 are locked until the Part 2 word.' });
+  notes: 'Everyone does the Warm-up first: it counts towards the score. Task 1: a wrong check makes them wait 10 s. Each question offers both a sub-genre and a hybrid, so they have to decide which first. Task 2 is evidence for Classroom: each answer must use its word. ★ Invent a hybrid: two genres nobody would expect together. Tasks 3 and 4 are locked until the Part 2 word.' });
 
 // ── Part 2: subverting, repetition and difference (Task 3, Task 4, ★ Photoshop) ──
 const sSubv = K.keyTerm({ term: 'Subvert', say: 'sub-VURT',

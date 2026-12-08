@@ -84,7 +84,7 @@ K.task({ title: 'Spot the stereotype', mins: 15, where: WHERE,
     'Task 2 · Peach, then and now: find the three slips in Kai\'s notes, then fix them.',
     'Finished? ★ A stereotype you\'ve seen. Tasks 3 and 4 open later.'],
   criteria: ['A stereotype is about a whole group', 'A representation is chosen by the makers', 'Write about the product, not the star in real life'],
-  notes: 'Warm-up is optional. Task 1: a wrong check costs 10 s. Task 2: Check waits until exactly three sentences are flagged; one slip writes about the voice actor instead of the character, the slip moderators mark down ("what is being represented in relation to the product", not the person). ★ A stereotype you\'ve seen: their own example, with a detail and a consequence. Tasks 3 and 4 are locked until the Part 2 word.' });
+  notes: 'Everyone does the Warm-up first: it counts towards the score. Task 1: a wrong check costs 10 s. Task 2: Check waits until exactly three sentences are flagged; one slip writes about the voice actor instead of the character, the slip moderators mark down ("what is being represented in relation to the product", not the person). ★ A stereotype you\'ve seen: their own example, with a detail and a consequence. Tasks 3 and 4 are locked until the Part 2 word.' });
 
 // ── Part 2: under-representation and misrepresentation (Tasks 3–4, ★ Fix the line-up, ★ Photoshop) ──
 // Concrete first: real products that left people out, before the word.

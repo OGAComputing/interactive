@@ -90,7 +90,7 @@ K.task({ title: 'Map the characters', mins: 15, where: WHERE,
     'Task 2 · STEAL the clues: which kind of clue is each one?',
     'Finished? ★ STEAL a character. Tasks 3, 4 and 5 open later.'],
   criteria: ['Ask: what does this character do to Roz\'s goal?', 'Go by what they end up doing', 'Actions = what they do; Effect = how others react'],
-  notes: 'Warm-up is optional. Task 1: the number on each box says how many cards it takes; a character can change (Fink first wants to eat the gosling). Task 2: five clues, one per STEAL letter; Thoughts comes from Diary of a Wimpy Kid, because The Wild Robot never lets us hear a character think. ★ STEAL a character: two clues and a function for a character of their own. Tasks 3–5 are locked until the Part 2 word.' });
+  notes: 'Everyone does the Warm-up first: it counts towards the score. Task 1: the number on each box says how many cards it takes; a character can change (Fink first wants to eat the gosling). Task 2: five clues, one per STEAL letter; Thoughts comes from Diary of a Wimpy Kid, because The Wild Robot never lets us hear a character think. ★ STEAL a character: two clues and a function for a character of their own. Tasks 3–5 are locked until the Part 2 word.' });
 
 K.info({ title: 'The Wild Robot: who does which job?', standfirst: 'Go by what each character does to Roz\'s goal: raising the gosling.',
   points: [['Hero', 'Roz: the story follows her, and her goal.'],

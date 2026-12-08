@@ -95,7 +95,7 @@ K.task({ title: 'Why are they watching?', mins: 15, where: WHERE,
     'Task 2 · Classify my diary: two products from your 3.1 diary, and the need each one met.',
     'Finished? ★ Spot the slip: Kai\'s three mistakes. Tasks 3 and 4 open later.'],
   criteria: ['The need comes from the person\'s reason, not the product', 'A need word in every diary answer', 'A reason with "because"'],
-  notes: 'Warm-up is optional. Task 1: a wrong guess shows the next clue and makes them wait 10 s, so guessing early is a real risk. Task 2 links to the 3.1 diary (it opens in a new tab); anyone without a diary uses two products from yesterday. Tasks 3 and 4 are locked until the Part 2 and Part 3 words.' });
+  notes: 'Everyone does the Warm-up first: it counts towards the score. Task 1: a wrong guess shows the next clue and makes them wait 10 s, so guessing early is a real risk. Task 2 links to the 3.1 diary (it opens in a new tab); anyone without a diary uses two products from yesterday. Tasks 3 and 4 are locked until the Part 2 and Part 3 words.' });
 
 // ── Part 2: one product, many needs (Task 3, ★ One product, two needs) ──
 K.info({ title: 'Same product, different needs', standfirst: 'Different people, and different situations, change the need.',

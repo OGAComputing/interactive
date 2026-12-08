@@ -69,7 +69,7 @@ K.task({ title: 'Log your situations', mins: 20, where: WHERE,
     'Task 2 · My media diary: three products you used yesterday, each with its situation.',
     'Finished? Try ★ Then and now. Tasks 3–5 open later.'],
   criteria: ['Where, when, who with for every entry', 'A different product for each entry', 'What else you were doing at the time'],
-  notes: 'Warm-up is optional: the three meanings are open on the page. The diary is completion-marked, but each situation needs a real sentence (10+ words). Keep the diaries: students read them to a partner in Task 5.\n★ Then and now: the Sony Walkman (1979) and Game Boy (1989) changed where people could use music and games, compared with Spotify and a Switch 2 today. Tasks 3–5 are locked (Part 2) until the unlock word.' });
+  notes: 'Everyone does the Warm-up first (it counts towards the score): the three meanings are open on the page. The diary is completion-marked, but each situation needs a real sentence (10+ words). Keep the diaries: students read them to a partner in Task 5.\n★ Then and now: the Sony Walkman (1979) and Game Boy (1989) changed where people could use music and games, compared with Spotify and a Switch 2 today. Tasks 3–5 are locked (Part 2) until the unlock word.' });
 
 // ── Part 2: involvement (Tasks 3–5, ★ Spot the slip) ──
 K.keyTerm({ term: 'Audience involvement', definition: 'How much the audience takes part in a product. A passive audience takes it in; an active one takes part.',

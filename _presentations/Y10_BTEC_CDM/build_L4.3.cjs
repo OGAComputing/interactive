@@ -123,7 +123,7 @@ K.task({ title: 'Story order', mins: 15, where: WHERE,
     'Task 2 · Name the structure: seven real products, one structure each.',
     'Finished? ★ Tell it out of order. Tasks 3 and 4 open later.'],
   criteria: ['Story = every event, in order', 'Plot = the order we\'re shown', 'Look for the time words on each card'],
-  notes: 'Warm-up is optional. Task 1: a wrong check makes them wait; if most cards are wrong the page only says how many are right. Task 2 has a picture and the facts for each product, so nobody needs to have seen them. ★ Tell it out of order: plan a non-linear plot for a linear film. Tasks 3 and 4 are locked until the Part 2 word.' });
+  notes: 'Everyone does the Warm-up first: it counts towards the score. Task 1: a wrong check makes them wait; if most cards are wrong the page only says how many are right. Task 2 has a picture and the facts for each product, so nobody needs to have seen them. ★ Tell it out of order: plan a non-linear plot for a linear film. Tasks 3 and 4 are locked until the Part 2 word.' });
 
 K.info({ title: 'Wicked: the story, in order', standfirst: 'The film opens with the last event. In story order:',
   points: [['Born', 'Elphaba is born green, and her father turns away from her.'],

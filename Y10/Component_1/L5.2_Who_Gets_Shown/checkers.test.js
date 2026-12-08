@@ -168,11 +168,11 @@ describe('writing', () => {
 });
 
 describe('scoring', () => {
-  test('optional tabs never count; all core tasks first time is 100, with retries 80', () => {
-    const done = TASKS.map(t => !t.level), first = TASKS.map(() => true);
+  test('challenge tabs never count; the Warm-up does; all core tasks first time is 100, with retries 80', () => {
+    const done = TASKS.map(t => t.level !== 'challenge'), first = TASKS.map(() => true);
     expect(calcScore(done, first)).toBe(100);
     expect(calcScore(done, TASKS.map(() => false))).toBe(80);
-    expect(calcScore(TASKS.map(t => !!t.level), first)).toBe(0);
+    expect(calcScore(TASKS.map(t => t.level === 'challenge'), first)).toBe(0);
   });
 });
 

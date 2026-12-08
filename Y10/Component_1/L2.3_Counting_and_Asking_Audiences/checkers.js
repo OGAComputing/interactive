@@ -539,9 +539,10 @@ export function calcScore(completed, firstAttempt) {
   return Math.round(done / n * 80 + mastered / n * 20);
 }
 
-// Optional tasks (level: 'support' or 'challenge') never count towards the score, gold or "all done",
-// so nobody loses marks for skipping a Warm-up or a Challenge. They still send their evidence.
-const coreTasks = () => TASKS.map((t, i) => (t.level ? -1 : i)).filter(i => i >= 0);
+// The Warm-up (level: 'support') counts like a core task (Nick, 2026-12-08: it checks the knowledge the
+// tasks need). Challenges (level: 'challenge') never count towards the score, gold or "all done", so nobody
+// loses marks for skipping one. They still send their evidence.
+const coreTasks = () => TASKS.map((t, i) => (t.level === 'challenge' ? -1 : i)).filter(i => i >= 0);
 export const coreDone = completed => coreTasks().every(i => completed[i]);
 export const coreGold = firstAttempt => coreTasks().every(i => firstAttempt[i]);
 

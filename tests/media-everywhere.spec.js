@@ -168,14 +168,15 @@ test('writing needs real sentences, then saves', async ({ page }) => {
   await expect(page.locator('#dot-3')).toHaveClass(/gold/);
 });
 
-test('the warm-up is optional: finishing it does not finish the page', async ({ page }) => {
+test('the warm-up counts (not optional), but finishing it alone does not finish the page', async ({ page }) => {
   await page.goto(URL);
   await page.locator('.tab.support').click();
   await expect(page.locator('#panel-4 .tray .chip')).toHaveCount(6);
   await sortAll(page, '#panel-4', id => BIN[id.replace('snap_', '')].split('-')[0]);
   await page.locator('#check-4').click();
   await expect(page.locator('#feedback-4')).toHaveClass(/correct/);
-  await expect(page.locator('#dot-4')).toHaveClass(/optional/);
+  await expect(page.locator('#dot-4')).not.toHaveClass(/optional/);
+  await expect(page.locator('#panel-4 .level')).toHaveText('Warm-up');
   await expect(page.locator('#done-banner')).not.toHaveClass(/show/);
   await expect(page.locator('.tab.challenge')).toHaveCount(2);
 });

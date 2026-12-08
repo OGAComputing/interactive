@@ -15,8 +15,8 @@
 // question goes green or red without showing the right option, there is no cooldown or Try for Gold, and it scores
 // the share of questions right (onceShare) instead of 80 for finishing + 20 for first time. weight: n counts a
 // task n times in the score (default 1). Built for 3.3's Unit A check (Nick, 2026-11-19).
-// Optional extra tabs take level: 'support' (a Warm-up for students who need a way in) or
-// 'challenge' (an extension). They don't count towards the score; put them at the END of this
+// Extra tabs take level: 'support' (the Warm-up: required, since it checks the knowledge the tasks need;
+// Nick, 2026-12-08) or 'challenge' (an optional extension, which doesn't count towards the score); put them at the END of this
 // list so the core tasks keep indexes 0, 1, 2…, and give their tabs class="tab support|challenge".
 // 4.1 Spot the Genre. Part 1 teaches genre and iconography (film); Part 2 teaches codes and conventions
 // across the sectors (TV, newspapers, websites, games). Kinds: sort (Warm-up), choice, hotspot, spot (★),
@@ -658,9 +658,10 @@ export function onceShare(taskKey, given) {
   return v.length ? v.filter(Boolean).length / v.length : 0;
 }
 
-// Optional tasks (level: 'support' or 'challenge') never count towards the score, gold or "all done",
-// so nobody loses marks for skipping a Warm-up or a Challenge. They still send their evidence.
-const coreTasks = () => TASKS.map((t, i) => (t.level ? -1 : i)).filter(i => i >= 0);
+// The Warm-up (level: 'support') counts like a core task (Nick, 2026-12-08: it checks the knowledge the
+// tasks need). Challenges (level: 'challenge') never count towards the score, gold or "all done", so nobody
+// loses marks for skipping one. They still send their evidence.
+const coreTasks = () => TASKS.map((t, i) => (t.level === 'challenge' ? -1 : i)).filter(i => i >= 0);
 export const coreDone = completed => coreTasks().every(i => completed[i]);
 export const coreGold = firstAttempt => coreTasks().every(i => firstAttempt[i]);
 

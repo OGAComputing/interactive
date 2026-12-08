@@ -64,7 +64,7 @@ K.task({ title: 'Which research?', mins: 10, where: WHERE,
     'A wrong check makes you wait: read the question again before you check.',
     'Finished? Try ★ It depends. Tasks 2–4 open later.'],
   criteria: ['Ask: who collected it?', 'Survey, interview, observation or discussion', 'All eight right'],
-  notes: 'Warm-up is optional: its meanings are open on the page. Tasks 2–4 are locked (Parts 2 and 3) until their unlock words, on later task slides. Early finishers do ★ It depends (a YouTuber\'s reaction video; your aunt\'s cinema ticket count). Dotted words on the page show their meaning on hover or tap.' });
+  notes: 'Everyone does the Warm-up first (it counts towards the score): its meanings are open on the page. Tasks 2–4 are locked (Parts 2 and 3) until their unlock words, on later task slides. Early finishers do ★ It depends (a YouTuber\'s reaction video; your aunt\'s cinema ticket count). Dotted words on the page show their meaning on hover or tap.' });
 
 // ── Part 2: can you trust it? (Task 2) ──
 const sIsys1 = K.keyTerm({ term: 'Reliable', definition: 'A source is reliable if you can trust it to be true.',

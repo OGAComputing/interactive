@@ -83,7 +83,7 @@ K.task({ title: 'Count the audience', mins: 25, where: WHERE,
     'Task 3 · Find two statistics for products in your research log (it links to Lesson 2.1).',
     'Finished? Try ★ What numbers don\'t say. Tasks 4–6 open later.'],
   criteria: ['The right statistic for each sector', 'Sums from the table, not guesses', 'Every statistic with its number and its source'],
-  notes: 'Warm-up is optional: its meanings are open on the page. Task 2 takes typed numbers ("£56.9m" and "56.9" both work). Task 3 is live research: each statistic needs a number, a real link (not a search page) and who made the page. The research log link opens 2.1 in a new tab. Tasks 4–6 are locked (Part 2) until the unlock word. A wrong check makes students wait.' });
+  notes: 'Everyone does the Warm-up first (it counts towards the score): its meanings are open on the page. Task 2 takes typed numbers ("£56.9m" and "56.9" both work). Task 3 is live research: each statistic needs a number, a real link (not a search page) and who made the page. The research log link opens 2.1 in a new tab. Tasks 4–6 are locked (Part 2) until the unlock word. A wrong check makes students wait.' });
 
 // ── Part 2: asking audiences (Tasks 4–6, ★ Build a survey) ──
 K.info({ title: 'Three ways to ask', standfirst: 'Primary research: ask the audience yourself.',
