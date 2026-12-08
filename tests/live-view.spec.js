@@ -343,13 +343,16 @@ test.describe('Hub Live panel', () => {
     await page.goto('/index.html');
     await page.locator('#btn-live').click();
     await expect(page.locator('#live-work')).toHaveValue('cw-tt');
-    const btn2 = page.locator('[data-word="2"]');
-    await expect(btn2).toHaveText(/Show Part 2 word/);   // on Progress
-    await btn2.click();
+    const tb = page.locator('#live-words-bar [data-word="2"]');   // on Progress: small, in the toolbar
+    await expect(tb).toHaveText(/Show Part 2 word/);
+    await tb.click();
+    await expect(tb).toHaveText(/Part 2:\s*kickoff/);
+    await expect(tb).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.live-words')).toHaveCount(0);   // no big banner on Progress
+    await page.locator('#live-tab-board').click();              // the Leaderboard shows it big
+    await expect(page.locator('#live-words-bar')).toBeHidden();
     await expect(page.locator('.live-word-text')).toHaveText(['kickoff']);
-    await page.locator('#live-tab-board').click();       // still shown on the Leaderboard
-    await expect(page.locator('.live-word-text')).toHaveText(['kickoff']);
-    await expect(btn2).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#live-body [data-word="2"]')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('a lesson with no unlock words has no word buttons', async ({ page }) => {

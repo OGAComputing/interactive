@@ -532,14 +532,11 @@ export function initLive(deps) {
   function renderProgress() {
     const rows = sortRows(withoutHidden(state.rows, state.hidden), state.order);
     const boards = leaderboards(rows);
-    // The unlock words too: Progress is often what's on the projector when a part opens.
-    const words = renderWords();
-    const top = `${words.buttons ? `<div class="live-center live-controls">${words.buttons}</div>` : ''}${words.banner}`;
     if (!rows.length) {
-      return `${top}<p class="live-empty">No saves yet. Students appear here once they are signed in and save their first score.</p>`;
+      return `<p class="live-empty">No saves yet. Students appear here once they are signed in and save their first score.</p>`;
     }
     const now = Date.now();
-    return `${top}<div class="live-grid">${rows.map(r => {
+    return `<div class="live-grid">${rows.map(r => {
       const pct = r.score ?? 0;
       const status = r.perfect ? '<span class="live-chip perfect" title="Gold on every task">★ 100% perfect</span>'
         : r.done ? `<span class="live-chip done" title="Every task done">✓ ${r.playing && r.score != null ? pct + '%' : 'Done'}</span>`
@@ -631,6 +628,17 @@ export function initLive(deps) {
       return `<button type="button" class="live-word-btn" data-word="${w.part}" aria-pressed="${on}">${ICON_KEY}${on ? 'Hide' : 'Show'} Part ${w.part} word</button>`;
     }).join('');
     return { banner, buttons };
+  }
+  // On Progress the words sit in the toolbar instead, small: the button shows the word once clicked.
+  function renderWordsBar() {
+    const bar = $('live-words-bar');
+    const list = state.view === 'progress' && state.workId ? (renderWords(), state.words[localPath(state.links[state.workId] || '')] || []) : [];
+    bar.hidden = !list.length;
+    bar.innerHTML = list.map(w => {
+      const on = state.wordsShown.includes(w.part);
+      return `<button type="button" class="btn-inline-ghost live-word-tb" data-word="${w.part}" aria-pressed="${on}" title="${on ? 'Hide' : 'Show'} the Part ${w.part} unlock word">${ICON_KEY}${on
+        ? `<span>Part ${w.part}:</span><strong class="live-word-tb-text">${esc(w.word)}</strong>` : `Show Part ${w.part} word`}</button>`;
+    }).join('');
   }
 
   // Think Town only: how each step of the ghost relay is going, as counts (the board is on the projector).
@@ -754,6 +762,7 @@ export function initLive(deps) {
     }
     $('live-order').hidden = state.view !== 'progress';
     $('live-order').value = state.order;
+    renderWordsBar();
     $('live-compare-row').hidden = state.view !== 'improved' || !state.workId;
     renderDock();
 
@@ -875,6 +884,14 @@ export function initLive(deps) {
     const v = TABS[(TABS.indexOf(state.view) + step + TABS.length) % TABS.length];
     setView(v);
     $(`live-tab-${v}`).focus();
+  });
+  $('live-words-bar').addEventListener('click', e => {
+    const w = e.target.closest('[data-word]');
+    if (!w) return;
+    const part = Number(w.dataset.word);
+    state.wordsShown = state.wordsShown.includes(part) ? state.wordsShown.filter(p => p !== part) : [...state.wordsShown, part];
+    render();
+    $('live-words-bar').querySelector(`[data-word="${part}"]`)?.focus();
   });
   $('live-body').addEventListener('click', e => {
     const b = e.target.closest('[data-board]');
