@@ -680,6 +680,7 @@ function blankState() {
     chainDraft: {},                                  // answer so far in a chain question
     wait: {},                                        // task → { until, text, why, label }: the wait after a wrong answer (survives a refresh)
     wrongRun: {},                                    // task → wrong answers in a row (sets the wait: 5, 10, 15 s)
+    best: {},                                        // task → share of it earned so far (0–1), for the score
     log: { 0: [], 1: [], 2: [], 3: [], 4: [] },
   };
 }
@@ -983,6 +984,7 @@ function checkLadder(i) {
         markDone(i);
       }, reduceMotion ? 300 : 1200);
     } else {
+      submitScore();
       setTimeout(() => renderLadder(i), reduceMotion ? 600 : 1500);
     }
     return;
@@ -1093,6 +1095,7 @@ function chainRight(i, why) {
       markDone(i);
     }, reduceMotion ? 300 : 1200);
   } else {
+    submitScore();
     setTimeout(() => renderChain(i), reduceMotion ? 600 : 1500);
   }
 }
@@ -1152,14 +1155,22 @@ function answerTyped(i) {
 }
 
 // ═══════════════ SCORING AND COMPLETION ═══════════════
-// Mastery scoring: 0–80 for completing tasks, +20 bonus for first-attempt correctness
+// Mastery scoring: 0–80 for tasks done, +20 for tasks right first time. A task part-way through earns its share
+// of the 80 for each step or question right, so the % moves with every right answer (Nick, 2026-12-08).
+// A chain earns its longest run so far: a wrong answer restarts the run but never lowers the score, and a
+// finished task keeps its share during a "Try for Gold" retry. state.best holds each task's share.
+const stepsDone = i => (CHAINS[i] ? state.cp[i].pos / CHAIN_LEN[i] : state.ld[i] ? state.ld[i].step / STEP_COUNT[i] : 0);
+const taskShare = i => (state.completed[i] ? 1 : Math.min(Math.max(state.best[i] || 0, stepsDone(i)), 1));
 function calcScore() {
-  const done     = state.completed.filter(Boolean).length;
+  let done = 0;
+  for (let i = 0; i < TASK_COUNT; i++) done += taskShare(i);
   const mastered = state.completed.filter((c, i) => c && state.firstAttempt[i]).length;
   return Math.round((done / TASK_COUNT * 80) + (mastered / TASK_COUNT * 20));
 }
 
 function submitScore() {
+  for (let i = 0; i < TASK_COUNT; i++) state.best[i] = taskShare(i);
+  save();
   const pct = calcScore();
   window.ActivityUI?.setScore(pct);
   // Tasks done, for the teacher's Live view on the hub (sent with the grade).
@@ -1652,6 +1663,16 @@ document.addEventListener('keydown', e => {
 });
 
 // ═══════════════ START UP ═══════════════
+// Closed between a task's last right answer and it being marked done: finish it now (and send the score it
+// missed), or it would sit on a question past the end with the next task locked.
+if (state.completed.some((c, i) => !c && stepsDone(i) >= 1)) {
+  state.completed.forEach((c, i) => {
+    if (c || stepsDone(i) < 1) return;
+    state.completed[i] = true;
+    if (!state.passed.includes(i)) state.passed.push(i);
+  });
+  submitScore();
+}
 function renderAll() {
   renderLocks();
   for (const i of Object.keys(CHAINS)) renderChain(+i);

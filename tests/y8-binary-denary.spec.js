@@ -181,6 +181,32 @@ test('a wrong chain answer restarts from question 1', async ({ page }) => {
   expect(s.firstAttempt[0]).toBe(false);
 });
 
+test('each right answer sends a score; a wrong chain answer restarts the run but keeps it; a reload after a last step finishes the task', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => { window.__grades = []; window.Classroom.submitGrade = async pct => { window.__grades.push(pct); }; });
+  const card = page.locator('#qc-0');
+  const question = async () => { const id = await card.getAttribute('data-id'); return BASICS_POOL.find(x => x.id === id); };
+  await card.locator(`.cp-opt[data-k="${(await question()).a}"]`).click();
+  await expect(page.locator('#msg-0')).toHaveClass(/good/);
+  expect(await page.evaluate(() => window.__grades)).toEqual([3]);   // 1 of 4 in a row: a quarter of one task's 80/7
+
+  await expect(page.locator('#area-0 .step-head')).toContainText('Question 2 of 4');
+  const q = await question();
+  await card.locator(`.cp-opt[data-k="${q.opts.find(o => o[0] !== q.a)[0]}"]`).click();
+  await expect(page.locator('#msg-0')).toHaveClass(/bad/);
+  const s = await saved(page);
+  expect(s.cp[0].pos).toBe(0);
+  expect(s.best[0]).toBe(0.25);
+  expect(await page.evaluate(() => window.__grades)).toEqual([3]);
+
+  // Closed just after Task 2's last step, before it was marked done
+  await page.evaluate(k => { const st = JSON.parse(localStorage.getItem(k)); st.ld[1] = { step: 5, retry: 0 }; localStorage.setItem(k, JSON.stringify(st)); }, KEY);
+  await page.reload();
+  await openTab(page, 1);
+  await expect(page.locator('#area-1 .cp-done')).toBeVisible();
+  expect((await saved(page)).completed[1]).toBe(true);
+});
+
 test('empty boxes and badly formed answers are not marked wrong', async ({ page }) => {
   await page.goto(URL);
   await openTab(page, 2);

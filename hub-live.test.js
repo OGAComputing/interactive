@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { liveQuery, shortNames, buildRows, sortRows, leaderboards, scoreBoard, mostImproved, usualPositions, compareSet, defaultCompare, ordinal, formatBoard, ago, themeFor, IDLE_MS, loadHidden, saveHidden, withoutHidden, HIDDEN_KEY } from './hub-live.js';
+import { liveQuery, shortNames, buildRows, sortRows, leaderboards, scoreBoard, mostImproved, usualPositions, compareSet, defaultCompare, ordinal, formatBoard, ago, themeFor, IDLE_MS, loadHidden, saveHidden, withoutHidden, HIDDEN_KEY, localPath, checkersPath, unlockWords } from './hub-live.js';
 
 describe('hidden from leaderboards', () => {
   const store = (init = {}) => ({ data: { ...init }, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; } });
@@ -189,6 +189,9 @@ describe('themeFor', () => {
   it('gives the Y9 Python chapters the Station Zero skin', () => {
     expect(themeFor(site + 'Y9/Python/L5_Functions/1_The_Drone_PRIMM.html').skin).toBe('station-zero');
   });
+  it('gives Y7 Computational Thinking the Think Town skin', () => {
+    expect(themeFor(site + 'Y7/Computational_Thinking/L1_Decomposition/1_Decomposition.html?courseId=9').skin).toBe('think-town');
+  });
   it('gives Y9 Digital Forensics the workstation skin', () => {
     expect(themeFor(site + 'Y9/Digital_Forensics/L5_Searching_the_Computer/Searching_the_Computer.html').skin).toBe('workstation');
   });
@@ -370,5 +373,27 @@ describe('Station Zero docking time (L7 evacuation)', () => {
   it('shows only for the Last Stand page', () => {
     expect(DOCK_PAGES.test('https://x.github.io/interactive/Y9/Python/L7_Targeted_Practice/1_Targeted_Practice.html?courseId=1')).toBe(true);
     expect(DOCK_PAGES.test('https://x.github.io/interactive/Y9/Python/L5_Functions/1_The_Drone_PRIMM.html')).toBe(false);
+  });
+});
+
+describe('unlock words', () => {
+  it('takes the page path from its year folder on, without the query', () => {
+    expect(localPath('https://x.github.io/interactive/Y7/Computational_Thinking/L1_Decomposition/1_Decomposition.html?courseId=9'))
+      .toBe('Y7/Computational_Thinking/L1_Decomposition/1_Decomposition.html');
+    expect(localPath('https://x.github.io/interactive/Y11/1.3%20Networks/ClientServerP2P.html')).toBe('Y11/1.3%20Networks/ClientServerP2P.html');
+    expect(localPath('https://example.com/elsewhere')).toBe('');
+    expect(localPath('')).toBe('');
+  });
+  it('finds the checkers module the page imports', () => {
+    expect(checkersPath("import {\n  TASK_COUNT,\n} from './checkers.js';")).toBe('./checkers.js');
+    expect(checkersPath("} from './checkers_readings.js';")).toBe('./checkers_readings.js');
+    expect(checkersPath("import { runPython } from '../../../pyodide-runner.js';")).toBe('');
+  });
+  it('reads UNLOCK by part, or UNLOCK_WORDS as Part 2 (its first word)', () => {
+    expect(unlockWords({ UNLOCK: { 3: 'encore', 2: 'signed' } })).toEqual([{ part: 2, word: 'signed' }, { part: 3, word: 'encore' }]);
+    expect(unlockWords({ UNLOCK_WORDS: ['kickoff', 'outwood'] })).toEqual([{ part: 2, word: 'kickoff' }]);
+    expect(unlockWords({ UNLOCK: {} })).toEqual([]);
+    expect(unlockWords({ TASK_COUNT: 5 })).toEqual([]);
+    expect(unlockWords(null)).toEqual([]);
   });
 });

@@ -156,6 +156,14 @@ test('a wrong answer marks that box red, costs gold, waits through a refresh and
   expect((await saved(page)).firstAttempt[1]).toBe(false);
 });
 
+test('the first step of a task sends a score, so the % moves before the whole task is done', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => { window.__grades = []; window.Classroom.submitGrade = async pct => { window.__grades.push(pct); }; });
+  await fillLadder(page, 0);
+  await expect(page.locator('#msg-0')).toHaveClass(/good/);
+  expect(await page.evaluate(() => window.__grades)).toEqual([3]);   // 1 of 4 steps: a quarter of one task's 80/6
+});
+
 test('wrongly shaped answers get a hint and are not marked wrong', async ({ page }) => {
   await page.goto(URL);
   await openTab(page, 1);

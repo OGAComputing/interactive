@@ -382,6 +382,33 @@ color:  blue
   const TASK_COUNT   = 2;                          // update if you add/remove tasks
   const completed    = new Array(TASK_COUNT).fill(false);
   const firstAttempt = new Array(TASK_COUNT).fill(true);
+  // partDone[i]: share of task i earned so far (0–1). A task in several parts (steps, questions, an N-in-a-row
+  // chain) calls markPart(i, partsRight / parts) after each part right, so the % moves before the whole task is
+  // done (Nick, 2026-12-08). It never goes down: a chain that restarts keeps its best run.
+  const partDone     = new Array(TASK_COUNT).fill(0);
+
+  // Mastery scoring: 0–80 for completing tasks (a task part-way through counts its partDone share),
+  // +20 bonus for first-attempt correctness (whole tasks only)
+  function calcScore() {
+    let done = 0;
+    for (let i = 0; i < TASK_COUNT; i++) done += completed[i] ? 1 : Math.min(partDone[i], 1);
+    const mastered = completed.filter((c, i) => c && firstAttempt[i]).length;
+    return Math.round((done / TASK_COUNT * 80) + (mastered / TASK_COUNT * 20));
+  }
+
+  function submitScore() {
+    const pct = calcScore();
+    updateProgress(pct);
+    window.ActivityUI?.setScore(pct);
+    window.Classroom?.submitGrade(pct, ACTIVITY_TITLE);
+  }
+
+  // A part of a task right (not the last part: that calls markDone). Sends the new % straight away.
+  function markPart(idx, share) {
+    if (completed[idx] || share <= partDone[idx]) return;
+    partDone[idx] = Math.min(share, 1);
+    submitScore();
+  }
 
   // ── Tab switching ──────────────────────────────────────
   document.getElementById('tab-bar').addEventListener('click', e => {
@@ -420,6 +447,7 @@ color:  blue
   function markDone(idx) {
     if (completed[idx]) return;
     completed[idx] = true;
+    partDone[idx] = 1;              // a "Try for Gold" retry keeps the task's share
 
     const isGold = firstAttempt[idx];
     const tab = document.querySelector('.tab-btn[data-idx="' + idx + '"]');
@@ -428,12 +456,7 @@ color:  blue
     const resetBtn = document.getElementById('reset-' + idx);
     if (resetBtn) resetBtn.style.display = isGold ? 'none' : '';
 
-    const done     = completed.filter(Boolean).length;
-    const mastered = completed.filter((c, i) => c && firstAttempt[i]).length;
-    const pct      = Math.round((done / TASK_COUNT * 80) + (mastered / TASK_COUNT * 20));
-    updateProgress(pct);
-    window.ActivityUI?.setScore(pct);
-    window.Classroom?.submitGrade(pct, ACTIVITY_TITLE);
+    submitScore();
 
     if (completed.every(Boolean)) allComplete();
   }
@@ -455,21 +478,12 @@ color:  blue
     if (glow) glow.classList.remove('show', 'gold', 'green');
     window.ActivityUI?.resetCelebration();
 
-    const done     = completed.filter(Boolean).length;
-    const mastered = completed.filter((c, i) => c && firstAttempt[i]).length;
-    const pct      = Math.round((done / TASK_COUNT * 80) + (mastered / TASK_COUNT * 20));
-    updateProgress(pct);
-    window.ActivityUI?.setScore(pct);
-    window.Classroom?.submitGrade(pct, ACTIVITY_TITLE);
+    submitScore();
   }
 
   // ── Progress bar ───────────────────────────────────────
   function updateProgress(pct) {
-    if (pct === undefined) {
-      const done     = completed.filter(Boolean).length;
-      const mastered = completed.filter((c, i) => c && firstAttempt[i]).length;
-      pct = Math.round((done / TASK_COUNT * 80) + (mastered / TASK_COUNT * 20));
-    }
+    if (pct === undefined) pct = calcScore();
     document.getElementById('progress-fill').style.width = pct + '%';
     document.getElementById('progress-pct').textContent  = pct + '%';
   }

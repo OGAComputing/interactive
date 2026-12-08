@@ -143,6 +143,14 @@ test('the whole lesson first time: gold, 100 % and the locks open in order', asy
   await expect(page.locator('#ev-4')).toHaveValue(/Q = .*✓/);
 });
 
+test('the first step of a task sends a score, so the % moves before the whole task is done', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => { window.__grades = []; window.Classroom.submitGrade = async pct => { window.__grades.push(pct); }; });
+  await fillLadder(page, 0);
+  await expect(page.locator('#msg-0')).toHaveClass(/good/);
+  expect(await page.evaluate(() => window.__grades)).toEqual([3]);   // 1 of 4 steps: a quarter of one task's 80/6
+});
+
 test('build by dragging: a gate drops into its box, NOT is refused by a two-input box, the switches light the bulb', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1400 });   // the tray and the circuit both on screen, as a real drag needs
   await page.goto(URL);

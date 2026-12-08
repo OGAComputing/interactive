@@ -5,7 +5,7 @@ import {
   LADDERS, PROBLEMS, jobsOf, checkBuild, clickAnswer, drawnTree, checkClick,
   CITY_SUBS, checkSub, quizSubs, checkSubs, OWN_TREES, ownStart, ownTree, ownBoxes, checkOwnTree,
   TT_KEY, TT_APPLY, TT_RECENT, ttQuestion, ttPick, ttIsRight, ttAnswerText, ttPay, ttLapCoins, ttMove, ttStart,
-  ttNewTag, ttLiveFields, ttGhostsFrom,
+  ttNewTag, ttLiveFields, ttGhostsFrom, isCityPart, isJob,
 } from './checkers.js';
 
 const solvedCols = (prob, order = prob.parts) => order.map(p => ({ label: p.id, jobs: p.jobs.map(j => j.id) }));
@@ -15,16 +15,16 @@ describe('scoring', () => {
     const all = Array(TASK_COUNT).fill(true), none = Array(TASK_COUNT).fill(false);
     expect(calcScore(all, all)).toBe(100);
     expect(calcScore(all, none)).toBe(80);
-    expect(calcScore([true, false, false, false, false], all)).toBe(20);
+    expect(calcScore([true, false, false, false, false, false], all)).toBe(Math.round(80 / 6 + 20 / 6));
     expect(calcScore(none, all)).toBe(0);
   });
   it('counts each step of an unfinished task', () => {
     const none = Array(TASK_COUNT).fill(false), all = Array(TASK_COUNT).fill(true);
-    expect(calcScore(none, all, [0.5, 0, 0, 0, 0])).toBe(8);
-    expect(calcScore(none, all, [0.25, 1 / 3, 0.2, 0.5, 0.4])).toBe(Math.round((0.25 + 1 / 3 + 0.2 + 0.5 + 0.4) * 16));
-    expect(calcScore([true, false, false, false, false], all, [1, 2 / 3, 0, 0, 0])).toBe(Math.round(80 / 5 * (5 / 3) + 4));
-    expect(calcScore(all, all, [0, 0, 0, 0, 0])).toBe(100);   // a finished task counts in full
-    expect([0, 1, 2, 3, 4].map(taskSteps)).toEqual([4, 3, 5, 2, 5]);
+    expect(calcScore(none, all, [0.5, 0, 0, 0, 0, 0])).toBe(Math.round(0.5 * 80 / 6));
+    expect(calcScore(none, all, [0.25, 1 / 3, 0.2, 0.5, 0.4, 0])).toBe(Math.round((0.25 + 1 / 3 + 0.2 + 0.5 + 0.4) * 80 / 6));
+    expect(calcScore([true, false, false, false, false, false], all, [1, 2 / 3, 0, 0, 0, 0])).toBe(Math.round(80 / 6 * (5 / 3) + 20 / 6));
+    expect(calcScore(all, all, [0, 0, 0, 0, 0, 0])).toBe(100);   // a finished task counts in full
+    expect([0, 1, 2, 3, 4, 5].map(taskSteps)).toEqual([4, 3, 5, 2, 5, 1]);   // the City builder is one diagram
   });
   it('waits 10, 20, then 30 s', () => expect([1, 2, 3, 4, 9].map(cooldownSeconds)).toEqual([10, 20, 30, 30, 30]));
 });
@@ -181,13 +181,39 @@ describe('your own diagram (extensions)', () => {
     const j = filled(); j.parts[1].jobs.pop();
     expect(checkOwnTree(j, OWN_TREES.trip).bad).toEqual(['p1']);
   });
+  // A sensible city diagram, as a Y7 might write it.
+  const city = () => ({ parts: [
+    { t: 'Roads', jobs: [{ t: 'Draw the roads', subs: ['Pick where the road goes', 'Join it to other roads'] }, { t: 'Move the cars', subs: [] }] },
+    { t: 'Money', jobs: [{ t: 'Show how much money', subs: [] }, { t: 'Take £100 for a house', subs: [] }] },
+    { t: 'Buildings', jobs: [{ t: 'Place a house', subs: [] }, { t: 'Building the school', subs: [] }] },
+  ] });
   it('a job broken down needs 2 smaller jobs, and the city needs one', () => {
-    const t = filled();
+    const t = city(); t.parts[0].jobs[0].subs = [];
     expect(checkOwnTree(t, OWN_TREES.city).msg).toMatch(/Break one job down/);
-    t.parts[0].jobs[0].subs = ['Find a coach firm'];
+    t.parts[0].jobs[0].subs = ['Pick where the road goes'];
     expect(checkOwnTree(t, OWN_TREES.city).bad).toEqual(['p0j0s0']);
-    t.parts[0].jobs[0].subs.push('Pay the deposit');
+    t.parts[0].jobs[0].subs.push('Join it to other roads');
     expect(checkOwnTree(t, OWN_TREES.city).ok).toBe(true);
+  });
+  it('city parts must be in a city-building game, however they are worded', () => {
+    for (const p of ['Roads', 'Money', 'The screen', 'Happiness', 'Traffic and cars', 'Sounds', 'People', 'The map']) expect(isCityPart(p), p).toBe(true);
+    for (const p of ['Pizza', 'asdf', 'My mum', 'Football']) expect(isCityPart(p), p).toBe(false);
+    const t = city(); t.parts[1].t = 'Pizza';
+    expect(checkOwnTree(t, OWN_TREES.city)).toMatchObject({ ok: false, bad: ['p1'] });
+    expect(checkOwnTree(t, OWN_TREES.city).msg).toMatch(/Pizza/);
+  });
+  it('city jobs must say what to do and what to do it to', () => {
+    for (const j of ['Draw the roads', 'Take £100', 'Player picks a house', 'Building the school', 'Show score', 'Choose where the house goes', 'Make people happy'])
+      expect(isJob(j), j).toBe(true);
+    for (const j of ['roads', 'Money', 'hello', 'Draw it', 'lol', 'Houses and cars']) expect(isJob(j), j).toBe(false);
+    const t = city(); t.parts[2].jobs[1].t = 'Houses';
+    expect(checkOwnTree(t, OWN_TREES.city)).toMatchObject({ ok: false, bad: ['p2j1'] });
+    const s = city(); s.parts[0].jobs[0].subs[1] = 'stuff';
+    expect(checkOwnTree(s, OWN_TREES.city)).toMatchObject({ ok: false, bad: ['p0j0s1'] });
+  });
+  it('the school trip keeps its own, looser check', () => {
+    const t = filled(); t.parts[0].t = 'Pizza';
+    expect(checkOwnTree(t, OWN_TREES.trip).ok).toBe(true);
   });
 });
 

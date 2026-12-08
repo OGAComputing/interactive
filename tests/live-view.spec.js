@@ -293,6 +293,37 @@ test.describe('Hub Live panel', () => {
     expect(patches[1].body.description).toBe('Open the link.');
   });
 
+  test('the Leaderboard shows each lesson part unlock word, hidden until clicked', async ({ page }) => {
+    await mockHubTeacher(page);
+    const CM = { id: 'cw-cm', title: 'What is creative media?', creationTime: '2026-12-08T09:00:00Z', associatedWithDeveloper: true,
+      materials: [{ link: { url: 'https://x.github.io/interactive/Y9/Creative_Media/L1_What_Is_Creative_Media/1_What_Is_Creative_Media.html?courseId=c' } }] };
+    await page.route('https://classroom.googleapis.com/**', r => /\/courseWork\?/.test(r.request().url()) ? r.fulfill({ json: { courseWork: [CM] } }) : r.fallback());
+    await page.goto('/index.html');
+    await page.locator('#btn-live').click();
+    await expect(page.locator('#live-work')).toHaveValue('cw-cm');
+    await page.locator('#live-tab-board').click();
+    const btn2 = page.locator('[data-word="2"]');
+    await expect(btn2).toHaveText(/Show Part 2 word/);
+    await expect(page.locator('[data-word="3"]')).toHaveText(/Show Part 3 word/);
+    await expect(page.locator('.live-words')).toHaveCount(0);   // nothing on the projector until clicked
+    await btn2.click();
+    await expect(page.locator('.live-word-text')).toHaveText(['signed']);
+    await expect(btn2).toHaveAttribute('aria-pressed', 'true');
+    await btn2.click();
+    await expect(page.locator('.live-words')).toHaveCount(0);
+  });
+
+  test('a lesson with no unlock words has no word buttons', async ({ page }) => {
+    await mockHubTeacher(page);
+    await page.goto('/index.html');
+    await page.locator('#btn-live').click();
+    await expect(page.locator('#live-work')).toHaveValue('cw-new');
+    await page.locator('#live-tab-board').click();
+    await expect(page.locator('.live-board-title')).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.locator('[data-word]')).toHaveCount(0);
+  });
+
   test('the docking row stays hidden for other assignments', async ({ page }) => {
     await mockHubTeacher(page);
     await page.goto('/index.html');

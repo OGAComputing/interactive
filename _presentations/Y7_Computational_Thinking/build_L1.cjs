@@ -15,7 +15,7 @@ const K = createDeck({ lesson: 1, title: 'Lesson 1: Decomposition', setup: [
   'Assign "Decomposition" from the hub (Year 7 › Computational Thinking › Lesson 1), so scores and evidence come back to Classroom.',
   'The unlock word for Part 2 is KICK OFF (typed with or without the space). Show it on the Part 2 task slide; tell anyone who was absent.',
   'Mini whiteboards and pens on desks: three Show me questions and the plenary.',
-  'Timings: recap 4 min, question and road 2, Part 1 teaching 6, Part 1 tasks 15, Part 2 teaching 7, Part 2 tasks 18, plenary 4.',
+  'Timings: recap 4 min, question and road 2, Part 1 teaching 6, Part 1 tasks 15, Part 2 teaching 7, Part 2 tasks 25 (with the City builder, Task 5), plenary 4.',
 ] });
 
 // ── Recap & Recall: the first lesson of the unit, and Year 7 arrive knowing no computing (plan, "Prior learning"),
@@ -102,10 +102,10 @@ K.hinge({ title: 'Show me: too big?', question: 'Which job is still too big to p
   answer: 'D',
   notes: 'Whiteboards: one letter. Answer D: building all the worlds is really lots of jobs (each world, its platforms, its enemies). Ask: what smaller jobs would go on the new level under it?' });
 
-K.task({ title: 'Your task: Part 2', mins: 18, unlock: 'kick off',
-  steps: [['Task 3', 'Levels. Read, fix, then add a level.'], ['Task 4', 'No help. The quiz app.'], ['Task 5', 'Plenary. Get 5 in a row.']],
-  extra: 'Finished? Do the ★ City builder: design a game.',
-  notes: 'Type the unlock word on the Levels tab: kick off. Task 3 is the racing game: click the levels, find two jobs under the wrong part and the job still too big, then break it down. The ★ City builder has a made-up game screen and "Stuck?" hints.' });
+K.task({ title: 'Your task: Part 2', mins: 25, unlock: 'kick off',
+  steps: [['Task 3', 'Levels. Read, fix, then add a level.'], ['Task 4', 'No help. The quiz app.'], ['Task 5', 'City builder. Design your own game.'], ['Task 6', 'Plenary. Get 5 in a row.']],
+  extra: 'Finished? Play Think Town.',
+  notes: 'Type the unlock word on the Levels tab: kick off. Task 3 is the racing game: click the levels, find two jobs under the wrong part and the job still too big, then break it down. Task 5, the City builder, has a made-up game screen and "Stuck?" hints. The page checks each part is something in a city game and each job says what to do ("Draw the roads"), so it cannot tell a good idea from a silly one: each diagram is in the work evidence.' });
 
 // ── Plenary ──
 K.plenary({ lesson: LESSON, asks: ['What is decomposition?', 'Why is a big problem easier to solve in parts?'],

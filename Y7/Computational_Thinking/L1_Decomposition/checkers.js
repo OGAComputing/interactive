@@ -9,12 +9,15 @@
 //                       one part's jobs, find the 2 jobs in the wrong place, find the job still too big,
 //                       then break it down into a new level
 //   3  No help          quiz app: build the hierarchy (names + jobs), then add a third level under the right jobs
-//   4  Plenary          5 in a row from both parts
-// Extensions (not scored): ★ School trip (after Task 2) and ★ City builder (after the plenary): the student
-// types their own hierarchy into blank boxes.
+//   4  Plenary          5 in a row from both parts (shown as Task 6, after the City builder)
+//   5  City builder     the student's own diagram for a city-building game (shown as Task 5): checked by
+//                       cityBoxes below; always gold when it passes, since trying again is part of the task
+// Extension (not scored): ★ School trip (after Task 2): the student types their own hierarchy into blank boxes.
+// (Task indexes are kept from when the City builder was an extension, so saved progress still lines up.)
 // 🎮 Think Town (not scored, after the plenary): a board game whose questions mix the key ideas with diagrams.
 
-export const TASK_COUNT = 5;
+export const TASK_COUNT = 6;
+export const CITY_TASK = 5;
 export const UNLOCK_WORDS = ['kickoff', 'outwood'];
 export const COOLDOWNS = [10, 20, 30];
 
@@ -53,7 +56,8 @@ export function calcScore(done, first, progress = []) {
   return Math.round(n / TASK_COUNT * 80 + mastered / TASK_COUNT * 20);
 }
 // Steps in each task: chain answers (Tasks 1 and 5) or ladder steps (Tasks 2–4).
-export const taskSteps = task => CHAINS[task]?.len ?? LADDERS[task].length;
+// The City builder has one step: a diagram that passes the check.
+export const taskSteps = task => CHAINS[task]?.len ?? LADDERS[task]?.length ?? 1;
 export const cooldownSeconds = strikes => COOLDOWNS[Math.min(Math.max(strikes, 1), COOLDOWNS.length) - 1];
 export const isUnlockWord = w => UNLOCK_WORDS.includes(String(w).toLowerCase().replace(/[^a-z]/g, ''));
 
@@ -304,7 +308,7 @@ export function checkSubs(place) {
 // (Level 4). tree = { parts: [{ t, jobs: [{ t, subs: [t] }] }] }. Each box has a path: p0, p0j1, p0j1s0.
 export const OWN_TREES = {
   trip: { top: 'A class trip to the museum', icon: '🏛️', minParts: 3, minJobs: 2, needSubs: false },
-  city: { top: 'Make a city-building game', icon: '🏗️', minParts: 3, minJobs: 2, needSubs: true },
+  city: { top: 'Make a city-building game', icon: '🏗️', minParts: 3, minJobs: 2, needSubs: true, words: true },
 };
 export const OWN_MAX = { parts: 4, jobs: 5, subs: 4 };   // 4 parts still fit across the page
 export const ownStart = t => ({ parts: Array.from({ length: t.minParts }, () => ({ t: '', jobs: Array.from({ length: t.minJobs }, () => ({ t: '', subs: [] })) })) });
@@ -338,6 +342,7 @@ export function checkOwnTree(tree, t) {
   const norm = s => String(s).toLowerCase().replace(/[^a-z]/g, '');
   const dup = boxes.filter(([k, s]) => boxes.some(([o, x]) => o !== k && norm(x) === norm(s))).map(([k]) => k);
   if (dup.length) return { ok: false, msg: 'Each box needs something different.', bad: dup };
+  if (t.words) { const w = cityWords(tree); if (!w.ok) return w; }   // each box first, then the diagram's shape
   if (tree.parts.length < t.minParts) return { ok: false, msg: `Your diagram needs at least ${t.minParts} parts.`, bad: [] };
   const thin = tree.parts.map((p, a) => (p.jobs.length < t.minJobs ? `p${a}` : null)).filter(Boolean);
   if (thin.length) return { ok: false, msg: `Every part needs at least ${t.minJobs} jobs under it.`, bad: thin };
@@ -346,6 +351,69 @@ export function checkOwnTree(tree, t) {
   if (lone.length) return { ok: false, msg: 'A job broken down needs at least 2 smaller jobs. Add another, or remove the one on its own.', bad: lone };
   if (t.needSubs && !tree.parts.some(p => p.jobs.some(j => j.subs.length >= 2)))
     return { ok: false, msg: 'Break one job down again: press "+ Smaller job" under your biggest job.', bad: [] };
+  return { ok: true, msg: '', bad: [] };
+}
+
+// ── The City builder: real parts and real jobs, without judging the ideas ──
+// A part must name something in a city-building game (a wide list, so most sensible parts pass); a job
+// (or smaller job) must say what to do and what to do it to: an action word plus another word.
+// Sensible-but-silly answers still get through: the diagram goes in the evidence for the teacher.
+const CITY_WORDS = new Set(`road street avenue lane path pavement car bus taxi lorry truck van bike cycle vehicle traffic jam junction
+  crossing roundabout signal parking park garage bridge tunnel rail railway train tram station airport port harbour boat ship
+  house home flat apartment building build builder construction crane digger shop store market supermarket mall school college
+  university library museum stadium cinema theatre hospital doctor police fire firefighter ambulance church office factory
+  industry farm garden tree forest grass river lake sea beach water pipe sewer electric electricity power energy plant wind solar
+  rubbish bin waste recycling pollution crime health happy happiness unhappy mood people person citizen resident population worker
+  job jobs work wage family child adult visitor tourist customer money cash coin budget price cost tax bank income profit spend
+  pay bill loan debt economy trade resource material wood stone brick steel food land plot ground grid tile square zone area
+  district neighbourhood city town village map world terrain hill weather rain snow sun sky season day night time clock date
+  calendar year screen menu button toolbar bar panel window icon sound music noise effect graphic picture image sprite animation
+  colour color light lamp sign decoration statue save load setting option control mouse keyboard camera view zoom player game
+  score level goal mission challenge reward achievement unlock upgrade disaster flood earthquake emergency event service
+  transport delivery supply demand stat statistic info information number chart graph report news message tutorial help guide
+  layout design plan border edge wall fence gate`.split(/\s+/).filter(Boolean));
+const ACTIONS = new Set(`add build place put draw show display take give pay charge spend earn collect count check test choose pick
+  select click press tap move drive walk spawn create make set change update keep store save load remove delete destroy demolish
+  knock clear fill plan design decide work calculate subtract increase decrease raise lower grow shrink open close start stop end
+  finish play pause reset win lose warn tell alert flash colour color paint write type name label list sort find search track follow
+  measure time wait repeat connect join link plug power light clean fix repair upgrade unlock buy sell rent hire move travel park
+  block steer turn zoom scroll drag drop rotate cost price tax borrow lend get send receive record remember appear disappear hide
+  spread catch burn flood protect defend train teach learn heal feed live arrive leave enter exit go come run jump help use allow
+  prevent limit generate produce deliver transport carry unload plant water cut dig lay mark highlight play animate sound beep
+  ring announce reward score level spawn manage organise organize control run handle bring fetch return share split divide
+  multiply total sum work out happen begin` .split(/\s+/).filter(Boolean));
+const IRREGULAR = { built: 'build', made: 'make', took: 'take', taken: 'take', gave: 'give', given: 'give', drew: 'draw', drawn: 'draw',
+  shown: 'show', paid: 'pay', spent: 'spend', put: 'put', set: 'set', cut: 'cut', kept: 'keep', sold: 'sell', bought: 'buy',
+  lost: 'lose', won: 'win', went: 'go', ran: 'run', chose: 'choose', chosen: 'choose', found: 'find', told: 'tell', got: 'get',
+  sent: 'send', brought: 'bring', grew: 'grow', grown: 'grow', drove: 'drive', driven: 'drive', wrote: 'write', written: 'write',
+  people: 'people', children: 'child', buses: 'bus', happiness: 'happy', cities: 'city', lorries: 'lorry', factories: 'factory',
+  libraries: 'library', batteries: 'battery' };
+const STOP = new Set('a an the to of for and or in on at it its them they this that these those with from by is are be as all each every some any new up down out off into onto so then when if can will my your their his her our me you we i not no do does more less much many very too also only just'.split(' '));
+// The forms a word could be the plural, -ing or -ed of: "roads" → road, "making" → make, "stopped" → stop.
+function stems(w) {
+  const out = new Set([w]);
+  if (IRREGULAR[w]) out.add(IRREGULAR[w]);
+  const cut = (suf, add = '') => { if (w.length > suf.length + 2 && w.endsWith(suf)) out.add(w.slice(0, -suf.length) + add); };
+  cut('ies', 'y'); cut('es'); cut('s'); cut('ing'); cut('ing', 'e'); cut('ed'); cut('ed', 'e'); cut('ied', 'y'); cut("'s");
+  for (const x of [...out]) if (/([b-df-hj-np-tv-z])\1$/.test(x)) out.add(x.slice(0, -1));   // stopping → stopp → stop
+  return [...out];
+}
+const words = s => String(s).toLowerCase().match(/[a-z']+|£?\d+%?/g) || [];
+const isA = (set, w) => stems(w).some(x => set.has(x));
+export const isCityPart = s => words(s).some(w => isA(CITY_WORDS, w));
+// A job: an action word, and something else that says what it acts on ("Draw the roads", "Take £100").
+export function isJob(s) {
+  const ws = words(s), k = ws.findIndex(w => isA(ACTIONS, w));
+  return k >= 0 && ws.some((w, i) => i !== k && !STOP.has(w) && (w.length > 1 || /\d/.test(w)));
+}
+function cityWords(tree) {
+  for (const [k, s] of ownBoxes(tree)) {
+    const part = !k.includes('j');
+    if (part && !isCityPart(s))
+      return { ok: false, bad: [k], msg: `"${String(s).trim()}" isn't something in a city-building game. Name a part the game needs, like Roads, Money or Buildings.` };
+    if (!part && !isJob(s))
+      return { ok: false, bad: [k], msg: `"${String(s).trim()}" isn't a job yet. Say what to do and what to do it to, like "Draw the roads" or "Take £100 from the money".` };
+  }
   return { ok: true, msg: '', bad: [] };
 }
 

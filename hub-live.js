@@ -259,6 +259,7 @@ export function formatBoard(value, unit) {
 export const SKINS = {
   'station-zero': { match: (y, t) => y === '9' && t === 'Python', title: 'Station Zero · Crew monitor' },
   'workstation':  { match: (y, t) => y === '9' && t === 'Digital_Forensics', title: 'Forensic workstation · Live' },
+  'think-town':   { match: (y, t) => y === '7' && t === 'Computational_Thinking', title: 'Think Town · Live' },
 };
 export function themeFor(url) {
   let parts;
@@ -272,6 +273,33 @@ export function themeFor(url) {
     .replace(/\s+/g, '_');
   const skin = Object.keys(SKINS).find(k => SKINS[k].match(year, topic)) || '';
   return { year, topic, skin };
+}
+
+// ── Unlock words ─────────────────────────────────────────────────────────────
+// A lesson's later parts open with a word the teacher shows on the task slide. The page's own
+// checkers module holds them: UNLOCK = { 2: 'signed', 3: 'encore' } (Y9 Creative Media, Y10) or
+// UNLOCK_WORDS = ['kickoff', 'outwood'] (Y7: opens Part 2; the first is the slide's word). The
+// Leaderboard tab reads them from there, so they're never copied anywhere else.
+// The page's path from its year folder on ('Y7/Topic/L1_X/1_Page.html'), resolved against the hub.
+export function localPath(url) {
+  let path;
+  try { path = new URL(url, 'https://x.invalid/').pathname; } catch (_) { return ''; }
+  const m = path.match(/\/(Y\d+\/.+\.html)$/i);
+  return m ? m[1] : '';
+}
+// The checkers module the page imports ('./checkers.js', './checkers_readings.js'), or ''.
+export function checkersPath(html) {
+  return String(html).match(/from\s*['"](\.\/checkers[\w-]*\.js)['"]/)?.[1] || '';
+}
+export function unlockWords(mod) {
+  if (mod?.UNLOCK && typeof mod.UNLOCK === 'object') {
+    return Object.entries(mod.UNLOCK)
+      .filter(([part, word]) => Number(part) > 0 && typeof word === 'string' && word)
+      .map(([part, word]) => ({ part: Number(part), word }))
+      .sort((a, b) => a.part - b.part);
+  }
+  const first = Array.isArray(mod?.UNLOCK_WORDS) ? mod.UNLOCK_WORDS[0] : '';
+  return typeof first === 'string' && first ? [{ part: 2, word: first }] : [];
 }
 
 // ── Station Zero's evacuation (Y9 Python L7, Last Stand) ─────────────────────
@@ -336,6 +364,7 @@ const MEDALS = ['🥇', '🥈', '🥉'];
 const ICON_TROPHY = '<svg class="live-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
 const ICON_EYE = '<svg class="live-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 const ICON_EYE_OFF = '<svg class="live-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/></svg>';
+const ICON_KEY = '<svg class="live-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/><path d="m19 4 2 2"/></svg>';
 const ICON_TREND = '<svg class="live-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>';
 const shortDate = iso => { const d = new Date(iso); return Number.isNaN(+d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
 
@@ -348,6 +377,7 @@ export function initLive(deps) {
     dockError: '', dockEditing: false,
     courseId: '', works: [], links: {}, workId: '', compareId: '', view: 'progress', order: 'help', board: '', reveal: false, hiddenOpen: false,
     rows: [], total: null, earlier: { rows: {}, loading: false, error: '' }, timer: 0, checking: false, lastOk: 0, error: '',
+    words: {}, wordsShown: [],   // page path → its unlock words (null while loading); parts revealed
   };
   try { state.order = localStorage.getItem('oga_live_order') || 'help'; } catch (_) {}
   state.hidden = loadHidden();
@@ -527,7 +557,7 @@ export function initLive(deps) {
   // own (no places or scores: the whole class can see it), and their row marked if it's on the board.
   function renderReveal(mi) {
     if (!state.compareId) return { banner: '', button: '' };
-    const button = `<div class="live-center"><button type="button" class="live-reveal" data-reveal aria-pressed="${state.reveal}">${ICON_TREND}${state.reveal ? 'Hide most improved' : 'Reveal most improved'}</button></div>`;
+    const button = `<button type="button" class="live-reveal" data-reveal aria-pressed="${state.reveal}">${ICON_TREND}${state.reveal ? 'Hide most improved' : 'Reveal most improved'}</button>`;
     if (!state.reveal) return { banner: '', button };
     let inner;
     if (mi.error) inner = `<span class="live-mi-label">Most improved</span><span class="live-mi-note">${esc(mi.error)}</span>`;
@@ -535,6 +565,36 @@ export function initLive(deps) {
     else if (!mi.result.candidates.length) inner = `<span class="live-mi-label">Most improved</span><span class="live-mi-note">Not decided yet: check again at the end of the lesson.</span>`;
     else inner = `<span class="live-mi-label">${ICON_TREND}Most improved</span><span class="live-mi-name">${esc(mi.result.candidates[0].short)}</span>`;
     return { banner: `<div class="live-mi-banner" role="status">${inner}</div>`, button };
+  }
+
+  // Unlock words, from the linked page's checkers module. Must fail quietly: no words, no buttons.
+  async function loadWords(path) {
+    if (!path || Object.hasOwn(state.words, path)) return;
+    state.words[path] = null;
+    let list = [];
+    try {
+      const pageUrl = new URL(path, location.href);
+      const res = await fetch(pageUrl);
+      const rel = res.ok ? checkersPath(await res.text()) : '';
+      if (rel) list = unlockWords(await import(new URL(rel, pageUrl).href));
+    } catch (_) { /* no words */ }
+    state.words[path] = list;
+    if (list.length && !panel.hidden && state.view === 'board') render();
+  }
+  // A button per part, hidden until clicked (the board is on the projector); the word shows above the board.
+  function renderWords() {
+    const path = localPath(state.links[state.workId] || '');
+    loadWords(path);
+    const list = state.words[path] || [];
+    if (!list.length) return { banner: '', buttons: '' };
+    const shown = list.filter(w => state.wordsShown.includes(w.part));
+    const banner = shown.length ? `<div class="live-words" role="status">${shown.map(w =>
+      `<span class="live-word"><span class="live-word-label">${ICON_KEY}Part ${w.part} unlock word</span><span class="live-word-text">${esc(w.word)}</span></span>`).join('')}</div>` : '';
+    const buttons = list.map(w => {
+      const on = state.wordsShown.includes(w.part);
+      return `<button type="button" class="live-word-btn" data-word="${w.part}" aria-pressed="${on}">${ICON_KEY}${on ? 'Hide' : 'Show'} Part ${w.part} word</button>`;
+    }).join('');
+    return { banner, buttons };
   }
 
   // Every assignment has the Top 10 board; a game adds a board per label (a class code, usually).
@@ -562,7 +622,9 @@ export function initLive(deps) {
         <span class="live-who">${esc(e.short)}${winner && e.who === winner ? '<span class="live-chip mi">Most improved</span>' : ''}</span>
         <span class="live-pts">${formatBoard(e.board, e.unit)}</span></li>`).join('')}</ol>`
       : `<p class="live-empty live-center">No scores yet: the board fills as students save.</p>`;
-    return `${pick}<h3 class="live-board-title">${ICON_TROPHY}<span>${esc(title)}</span></h3>${banner}${list}${button}`;
+    const words = renderWords();
+    const controls = words.buttons || button ? `<div class="live-center live-controls">${words.buttons}${button}</div>` : '';
+    return `${pick}<h3 class="live-board-title">${ICON_TROPHY}<span>${esc(title)}</span></h3>${words.banner}${banner}${list}${controls}`;
   }
 
   function renderImproved() {
@@ -660,7 +722,7 @@ export function initLive(deps) {
 
   async function openCourse() {
     clearTimeout(state.timer);
-    state.works = []; state.links = {}; state.workId = ''; state.compareId = ''; state.board = ''; state.reveal = false;
+    state.works = []; state.links = {}; state.workId = ''; state.compareId = ''; state.board = ''; state.reveal = false; state.wordsShown = [];
     state.rows = []; state.total = null; state.lastOk = 0; state.error = ''; state.earlier = { rows: {}, loading: false, error: '' };
     render();
     try { await loadAssignments(); } catch (e) {
@@ -732,7 +794,7 @@ export function initLive(deps) {
   $('live-work').addEventListener('change', async e => {
     state.workId = e.target.value;
     try { localStorage.setItem(`oga_live_work_${state.courseId}`, state.workId); } catch (_) {}
-    state.rows = []; state.total = null; state.lastOk = 0; state.board = ''; state.reveal = false; state.dockError = ''; state.dockEditing = false;
+    state.rows = []; state.total = null; state.lastOk = 0; state.board = ''; state.reveal = false; state.wordsShown = []; state.dockError = ''; state.dockEditing = false;
     fillCompare();
     render();
     if (state.view === 'improved') loadCompare();
@@ -769,6 +831,13 @@ export function initLive(deps) {
     if (b) { state.board = b.dataset.board; render(); }
     const h = e.target.closest('[data-hide]');
     if (h) toggleHidden(h.dataset.hide, h.dataset.name);
+    const w = e.target.closest('[data-word]');
+    if (w) {
+      const part = Number(w.dataset.word);
+      state.wordsShown = state.wordsShown.includes(part) ? state.wordsShown.filter(p => p !== part) : [...state.wordsShown, part];
+      render();
+      $('live-body').querySelector(`[data-word="${part}"]`)?.focus();
+    }
     if (e.target.closest('[data-retry]')) { state.earlier.error = ''; loadCompare(); }
     if (e.target.closest('[data-reveal]')) {
       state.reveal = !state.reveal;

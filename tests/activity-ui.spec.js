@@ -80,6 +80,20 @@ test.describe('ActivityUI shared helpers', () => {
     await expect.poll(() => page.evaluate(() => window.__count)).toBe(2);
   });
 
+  test('a step celebration plays even with a percent under 100, and leaves the end celebration unused', async ({ page }) => {
+    await loadActivityUI(page);
+    await page.evaluate(() => {
+      window.__ev = [];
+      for (const n of ['activity-ui:celebration-start', 'activity-ui:go-for-gold']) window.addEventListener(n, () => window.__ev.push(n));
+      window.ActivityUI.resetCelebration();
+      // classroom.js adds the last grade as percent to every call
+      window.ActivityUI.launchCelebration({ effectIndex: 1, step: true, percent: 20 });
+      window.ActivityUI.launchCelebration({ effectIndex: 4 });
+    });
+    await expect.poll(() => page.evaluate(() => window.__ev))
+      .toEqual(['activity-ui:celebration-start', 'activity-ui:celebration-start']);
+  });
+
   test('launchCelebration respects reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await loadActivityUI(page);

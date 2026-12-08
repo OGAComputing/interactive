@@ -129,14 +129,17 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  // options.step: a celebration for one task or part along the way. It is never the green/gold
+  // verdict (classroom.js fills in the last grade as percent, which would show "You've gone Green!"
+  // after one task), and it doesn't use up the end-of-activity celebration.
   function launchCelebration(options = {}) {
-    if (options.percent !== undefined && Number(options.percent) < 100) {
+    if (!options.step && options.percent !== undefined && Number(options.percent) < 100) {
       return showGoForGold(options);
     }
-    if (celebrationShown && !options.force) return false;
+    if (!options.step && celebrationShown && !options.force) return false;
     if (prefersReducedMotion()) return false;
 
-    celebrationShown = true;
+    if (!options.step) celebrationShown = true;
     const effects = [
       runConfetti,
       runFireworks,

@@ -29,6 +29,11 @@ when `--fix` was passed or the user asks; then fix, re-run tests, and re-report.
 
 8. **Green/gold:** `firstAttempt[]` per scoreable task, set false on a wrong answer before
    `markDone`, never reset to true. Score = done/TASK_COUNT×80 + mastered/TASK_COUNT×20.
+   **Part credit:** in a task with several parts (steps, questions, an N-in-a-row chain) each part
+   right adds its share to `done` and sends the new % at once (`markPart` in the templates), not
+   only the finished task. The share never goes down: a chain restarted by a wrong answer keeps its
+   best run, and a "Try for Gold" retry keeps the finished task's share. Fail a multi-part task
+   whose % only moves when the whole task is done.
    Code tasks are auto-gold; open-text, PRIMM Predict and Run are excluded. All-done shows the
    banner, `#glow-overlay` (gold/green) and confetti in the matching palette.
    PRIMM pages instead use `calcScore` (Predict 10, Run 5, Investigate 35, Modify 30, Make 15,

@@ -15,6 +15,19 @@ async function patch(page, fn) {
 }
 const openTab = (page, i) => page.locator(`.tab[data-idx="${i}"]`).click();
 
+// Task 5: fill the City builder's starting boxes with a sensible diagram, break one job down, and check it.
+const CITY = { p0: 'Roads', p0j0: 'Draw the roads', p0j1: 'Move the cars', p1: 'Money', p1j0: 'Show the money', p1j1: 'Take £100 for a house',
+  p2: 'Buildings', p2j0: 'Place a house', p2j1: 'Build a school' };
+async function buildCity(page) {
+  await openTab(page, 6);
+  for (const [k, v] of Object.entries(CITY)) await page.locator(`#area-6 textarea[data-k="${k}"]`).fill(v);
+  for (let i = 0; i < 2; i++) await page.locator('#area-6 [data-add="p0j0"]').click();
+  await page.locator('#area-6 textarea[data-k="p0j0s0"]').fill('Pick where the road goes');
+  await page.locator('#area-6 textarea[data-k="p0j0s1"]').fill('Join it to the other roads');
+  await page.locator('#own-save-city').click();
+  await expect(page.locator('#own-msg-city')).toContainText('Done');
+}
+
 async function passChain(page, task, tab) {
   await openTab(page, tab);
   for (let i = 0; i < CHAINS[task].len; i++) {
@@ -156,13 +169,26 @@ test('every task right first time gives gold and 100%', async ({ page }) => {
   await passLadder(page, 1, 1);
   await passLadder(page, 2, 3);
   await passLadder(page, 3, 4);
+  await buildCity(page);
   await passChain(page, 4, 5);
   await expect(page.locator('#done-banner')).toHaveClass(/gold/);
   await expect(page.locator('#glow-overlay')).toHaveClass(/gold/);
   await expect(page.locator('#gold-row')).toBeHidden();
   const s = await saved(page);
-  expect(s.done).toEqual([true, true, true, true, true]);
-  expect(s.first).toEqual([true, true, true, true, true]);
+  expect(s.done).toEqual([true, true, true, true, true, true]);
+  expect(s.first).toEqual([true, true, true, true, true, true]);
+});
+
+test('passing one task plays fireworks, not the "gone Green" popup', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });   // the popup is skipped under reduced motion
+  await page.addInitScript(() => {
+    window.__ev = [];
+    for (const n of ['activity-ui:celebration-start', 'activity-ui:go-for-gold']) window.addEventListener(n, () => window.__ev.push(n));
+  });
+  await page.goto(URL);
+  await passChain(page, 0, 0);
+  await expect.poll(() => page.evaluate(() => window.__ev)).toEqual(['activity-ui:celebration-start']);
+  await expect(page.locator('#activity-ui-score')).toHaveText('Score: 17%');   // 1 of 6 tasks, right first time
 });
 
 test('the extension diagram checks every box', async ({ page }) => {
@@ -241,4 +267,32 @@ test('Think Town ghosts: other players appear anonymously and walk, wrong answer
   await page.evaluate(() => window.__gh(null));
   await expect(page.locator('#tt-ghosts .tt-ghost')).toHaveCount(0);
   await expect(page.locator('#tt-feed')).toBeHidden();
+});
+
+test('City builder (Task 5): rubbish is marked box by box, a real diagram passes and opens the plenary', async ({ page }) => {
+  await patch(page, s => { s.done = [true, true, true, true, false]; s.passed = [0, 1, 2, 3]; s.unlocked = true; });
+  await openTab(page, 5);
+  await expect(page.locator('#area-5 .lock-card')).toContainText('City builder');   // the plenary waits for Task 5
+  await openTab(page, 6);
+  for (const [k, v] of Object.entries(CITY)) await page.locator(`#area-6 textarea[data-k="${k}"]`).fill(v);
+  await page.locator('#area-6 textarea[data-k="p1"]').fill('Pizza');
+  await page.locator('#own-save-city').click();
+  await expect(page.locator('#own-msg-city')).toContainText('Pizza');
+  await expect(page.locator('#area-6 textarea[data-k="p1"]')).toHaveClass(/is-wrong/);
+  await page.locator('#area-6 textarea[data-k="p1"]').fill('Money');
+  await page.locator('#area-6 textarea[data-k="p2j1"]').fill('lol');
+  await page.locator('#own-save-city').click();
+  await expect(page.locator('#area-6 textarea[data-k="p2j1"]')).toHaveClass(/is-wrong/);
+  await page.locator('#area-6 textarea[data-k="p2j1"]').fill('Build a school');
+  for (let i = 0; i < 2; i++) await page.locator('#area-6 [data-add="p0j0"]').click();
+  await page.locator('#area-6 textarea[data-k="p0j0s0"]').fill('Pick where the road goes');
+  await page.locator('#area-6 textarea[data-k="p0j0s1"]').fill('Join it to the other roads');
+  await page.locator('#own-save-city').click();
+  await expect(page.locator('#own-msg-city')).toContainText('Task 6, the plenary');
+  const s = await saved(page);
+  expect(s.done[5]).toBe(true);
+  expect(s.first[5]).toBe(true);   // always gold: trying again is part of the task
+  await expect(page.locator('#ev-6')).toHaveValue(/Roads: Draw the roads \(Pick where the road goes, Join it to the other roads\)/);
+  await openTab(page, 5);
+  await expect(page.locator('#area-5 .q')).toBeVisible();
 });

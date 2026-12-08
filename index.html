@@ -9,6 +9,8 @@
   <!-- Year-group fonts, for the Live view's lesson themes (downloaded only when used). -->
   <link rel="stylesheet" href="fonts/baloo-2.css">
   <link rel="stylesheet" href="fonts/comic-neue.css">
+  <link rel="stylesheet" href="fonts/titan-one.css">
+  <link rel="stylesheet" href="fonts/lexend.css">
   <style>
     /* shared.css's year themes and topic accents dress the Live view in the look of the
        lesson being watched. In a layer, so none of its rules can restyle the hub itself. */
@@ -489,6 +491,22 @@
     }
     .live-reveal:hover { background: color-mix(in srgb, var(--lv-mi) 10%, transparent); }
     .live-reveal[aria-pressed="true"] { border-style: solid; }
+    /* Unlock words (Leaderboard tab): hidden behind a button each, since the board is often on the projector. */
+    .live-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem; margin-top: 1.2rem; }
+    .live-controls .live-reveal { margin-top: 0; }
+    .live-word-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1.1rem;
+      background: transparent; color: var(--lv-text); border: 1px dashed var(--lv-line); border-radius: 999px;
+      font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background-color .15s;
+    }
+    .live-word-btn:hover { background: color-mix(in srgb, var(--lv-text) 8%, transparent); }
+    .live-word-btn[aria-pressed="true"] { border-style: solid; }
+    .live-words { max-width: 760px; margin: 0 auto 0.9rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; animation: live-pop .35s ease-out; }
+    .live-word { flex: 1 1 260px; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.7rem 1.2rem;
+      border: 2px solid var(--lv-line); border-radius: 14px; background: var(--lv-card); }
+    .live-word-label { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--lv-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; }
+    .live-word-text { font-family: var(--lv-font-head); font-weight: 800; font-size: clamp(1.8rem, 4.5vw, 3rem); letter-spacing: 0.04em; }
+    @media (prefers-reduced-motion: reduce) { .live-words { animation: none; } }
     .live-mi-banner {
       max-width: 760px; margin: 0 auto 0.9rem; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.4rem 1rem;
       padding: 0.8rem 1.2rem; border: 2px solid var(--lv-mi); border-radius: 14px;
@@ -597,6 +615,54 @@
     [data-skin="workstation"] :is(.live-chip, .live-board-title, #live-summary) { font-family: var(--lv-font-head); text-transform: uppercase; letter-spacing: 0.08em; }
     [data-skin="workstation"] #live-summary { font-size: 0.8rem; }
     [data-skin="workstation"] :is(.live-name, .live-who) { font-family: var(--lv-font); }
+
+    /* Think Town (Y7 Computational Thinking): the lesson's pop-art look. Aqua page, petal-pink
+       boxes with thick ink outlines and hard shadows, a teal header with the pink/yellow stripe,
+       Titan One + Lexend. Pink, teal and yellow are fills only; text stays ink or the dark tints. */
+    #live-panel[data-skin="think-town"] {
+      --tt-ink: #1E1E24; --tt-pink: #FF5C93; --tt-teal: #2DD4C4; --tt-yellow: #FFD93D;
+      --lv-bg: #DDF6F3; --lv-card: #FFE9F0; --lv-line: var(--tt-ink); --lv-text: var(--tt-ink); --lv-muted: #55524C;
+      --lv-accent: #B0124F; --lv-gold: #8A5A00; --lv-ok: #1B6E35; --lv-warn: #9A4400; --lv-mi: #6d28d9;
+      --lv-head-bg: var(--tt-teal); --lv-head-text: var(--tt-ink); --lv-head-dim: var(--tt-ink); --lv-control: #FFE9F0;
+      --lv-font: 'Lexend', 'Segoe UI', system-ui, sans-serif;
+      --lv-font-head: 'Titan One', 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+    }
+    [data-skin="think-town"] .live-top { border-bottom: 4px solid var(--tt-ink); }
+    [data-skin="think-town"] .live-top::after { content: ''; position: absolute; left: 0; right: 0; bottom: -14px; height: 10px; pointer-events: none;
+      background: linear-gradient(115deg, var(--tt-teal) 0 47%, var(--tt-yellow) 47% 50%, var(--tt-pink) 50% 100%); border-bottom: 3px solid var(--tt-ink); }
+    [data-skin="think-town"] .live-main { padding-top: 1.6rem; }
+    [data-skin="think-town"] .live-head h2 { font-weight: 400; font-size: 1.4rem; letter-spacing: .01em; }
+    [data-skin="think-town"] .live-head h2::before { content: '🏙️'; }
+    [data-skin="think-town"] :is(.live-head select, .live-head .btn-inline-ghost, .live-tabs, #live-dock, #live-dock-row button) {
+      border: 3px solid var(--tt-ink); border-radius: 0; box-shadow: 3px 3px 0 var(--tt-ink); font-weight: 700; }
+    [data-skin="think-town"] .live-tabs { background: var(--lv-card); }
+    [data-skin="think-town"] .live-tabs button + button { border-left: 3px solid var(--tt-ink); }
+    [data-skin="think-town"] .live-tabs button.on { background: var(--tt-pink); color: var(--tt-ink); }
+    [data-skin="think-town"] :is(.live-card, .live-board li, .live-improved li) {
+      border: 3px solid var(--tt-ink); border-radius: 0; box-shadow: 4px 4px 0 var(--tt-ink); }
+    [data-skin="think-town"] .live-card.is-idle { border-style: dashed; }
+    [data-skin="think-town"] :is(.live-card.is-done, .live-card.is-perfect) { border-color: var(--tt-ink); }
+    [data-skin="think-town"] .live-card.is-done { background: #E3F4E8; }
+    [data-skin="think-town"] .live-card.is-perfect { background: #FFF4C7; }
+    [data-skin="think-town"] :is(.live-name, .live-who, .live-mi-name) { font-weight: 400; letter-spacing: .01em; }
+    [data-skin="think-town"] .live-chip { border: 2px solid var(--tt-ink); border-radius: 0; background: #fff; }
+    [data-skin="think-town"] .live-bar { height: 12px; border: 2px solid var(--tt-ink); border-radius: 0; background: #fff; }
+    [data-skin="think-town"] .live-bar span { background: var(--tt-pink); border-radius: 0; }
+    [data-skin="think-town"] .live-card.is-done .live-bar span { background: var(--tt-teal); }
+    [data-skin="think-town"] .live-card.is-perfect .live-bar span { background: var(--tt-yellow); }
+    [data-skin="think-town"] .live-board-pick button { border: 3px solid var(--tt-ink); border-radius: 0; color: var(--tt-ink); font-weight: 700; }
+    [data-skin="think-town"] .live-board-pick button.on { background: var(--tt-pink); border-color: var(--tt-ink); }
+    [data-skin="think-town"] .live-board-title { color: var(--tt-ink); font-weight: 400; }
+    [data-skin="think-town"] :is(.live-board li.top, .live-improved li.lead) { background: #FFF4C7; box-shadow: inset 10px 0 0 var(--tt-yellow), 4px 4px 0 var(--tt-ink); }
+    [data-skin="think-town"] .live-board li.top .live-rank { color: var(--tt-ink); }
+    [data-skin="think-town"] .live-mi-banner { border-width: 3px; border-radius: 0; box-shadow: 4px 4px 0 var(--tt-ink); }
+    [data-skin="think-town"] :is(.live-word-btn, .live-word) { border: 3px solid var(--tt-ink); border-radius: 0; box-shadow: 3px 3px 0 var(--tt-ink); }
+    [data-skin="think-town"] .live-word-btn { border-style: dashed; background: #fff; }
+    [data-skin="think-town"] .live-word-btn[aria-pressed="true"] { border-style: solid; background: var(--tt-yellow); }
+    [data-skin="think-town"] .live-word { background: var(--tt-yellow); }
+    [data-skin="think-town"] .live-word-label { color: var(--tt-ink); }
+    [data-skin="think-town"] .live-word-text { font-weight: 400; }
+    [data-skin="think-town"] .live-reveal { border: 3px dashed var(--lv-mi); border-radius: 0; font-weight: 700; }
 
     @media (max-width: 600px) {
       .live-top, .live-main { padding-left: 1rem; padding-right: 1rem; }

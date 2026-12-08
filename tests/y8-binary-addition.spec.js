@@ -159,6 +159,14 @@ test('a wrong ladder answer marks the bit red, costs gold and gives a new sum', 
   expect((await saved(page)).firstAttempt[0]).toBe(false);
 });
 
+test('the first step of a task sends a score, so the % moves before the whole task is done', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => { window.__grades = []; window.Classroom.submitGrade = async pct => { window.__grades.push(pct); }; });
+  await fillLadder(page, 0);
+  await expect(page.locator('#msg-0')).toHaveClass(/good/);
+  expect(await page.evaluate(() => window.__grades)).toEqual([3]);   // 1 of 5 steps: a fifth of one task's 80/5
+});
+
 test('empty boxes and badly formed answers are not marked wrong', async ({ page }) => {
   await page.goto(URL);
   await openTab(page, 0);
