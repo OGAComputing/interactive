@@ -74,18 +74,18 @@ test('Task 3: cards show their stills; a wrong edit gets arrows; the right edit 
   await page.goto(URL);
   await unlock(page, 2, UNLOCK[2]);
   const panel = page.locator('#panel-2'), right = orderAnswer(ORDERS.edit.lists[0]);
-  await expect(panel.locator('.ocard.has-img .othumb img')).toHaveCount(7);
-  await arrange(panel, ['e7', ...right.filter(id => id !== 'e7')]);
+  await expect(panel.locator('.ocard.has-img .othumb img')).toHaveCount(5);
+  await arrange(panel, ['e5', ...right.filter(id => id !== 'e5')]);
   await page.locator('#check-2').click();
-  await expect(panel.locator('.ocard[data-qw="e7"]')).toHaveClass(/is-wrong/);
-  await expect(panel.locator('.ocard[data-qw="e7"] .ohint')).toHaveText('⬇ goes later');
+  await expect(panel.locator('.ocard[data-qw="e5"]')).toHaveClass(/is-wrong/);
+  await expect(panel.locator('.ocard[data-qw="e5"] .ohint')).toHaveText('⬇ goes later');
 
   await skipCooldown(page);
   await page.locator('.tab[data-idx="2"]').click();
   await arrange(panel, right);
   await page.locator('#check-2').click();
-  await expect(panel.locator('.ocard.is-correct')).toHaveCount(7);
-  await expect(panel.locator('.ocard[data-qw="e6"] .onote')).toContainText('eyeline match');
+  await expect(panel.locator('.ocard.is-correct')).toHaveCount(5);
+  await expect(panel.locator('.ocard[data-qw="e4"] .onote')).toContainText('eyeline match');
   await expect(page.locator('.tab[data-idx="2"]')).toHaveClass(/done/);
 });
 

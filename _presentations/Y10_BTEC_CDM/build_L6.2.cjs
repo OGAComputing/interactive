@@ -149,7 +149,7 @@ K.clip({ title: 'Clip 2: Up', from: '0:00', to: 'end', where: 'Click to play · 
   notes: 'Drive clip "Up - montage and pace.mp4" (0:55, Y10/media.md), from the "Married Life" montage (the sad parts left out): the wedding, cloud gazing, the ties, old Carl and Ellie. Play it twice, tapping the second time. Don\'t explain why it speeds up: Task 4 asks.' });
 
 K.task({ title: 'You\'re the editor', mins: 18, unlock: 'ogre', where: WHERE,
-  steps: ['Task 3 · Edit the scene: put seven shots from Piper in order.',
+  steps: ['Task 3 · Edit the scene: put five shots from Piper in order.',
     'Task 4 · Montage and pace: Clip 2 for questions 2–7, Clip 1 for 8 and 9.',
     'Finished? ★ Plan a montage for a trailer.'],
   criteria: ['Look, then what they see', 'Montage = lots of short shots', 'Short shots feel fast'],

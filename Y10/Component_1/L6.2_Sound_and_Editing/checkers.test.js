@@ -35,7 +35,7 @@ describe('page identity and tabs', () => {
 
   test('every Piper still is inlined, and the page stays under 1 MB', () => {
     const keys = ORDERS.edit.lists.flatMap(l => l.items.map(it => it.img));
-    expect(keys).toHaveLength(7);
+    expect(keys).toHaveLength(5);
     for (const k of keys) expect(html, k).toMatch(new RegExp(`['"]${k}['"]:\\s*['"]data:image/(jpeg|png);base64,`));
     expect(html.length).toBeLessThan(1_000_000);
   });
@@ -133,16 +133,18 @@ describe('Task 3: edit the scene (order)', () => {
     expect(orderDataProblems(ORDERS.edit)).toEqual([]);
     expect(list.credit).toBeTruthy();
   });
-  test('the right order passes, and the looks/wave pair may swap', () => {
+  test('the right order passes; a swap fails', () => {
     const right = orderAnswer(list);
     expect(allCorrect(markOrder('edit', { piper: right }))).toBe(true);
-    const swapped = ['e2', 'e1', ...right.slice(2)];
-    expect(allCorrect(markOrder('edit', { piper: swapped }))).toBe(true);
+    expect(allCorrect(markOrder('edit', { piper: ['e2', 'e1', ...right.slice(2)] }))).toBe(false);
+  });
+  test('every card shows a different shot', () => {
+    expect(new Set(list.items.map(it => it.img)).size).toBe(list.items.length);
   });
   test('a misplaced card fails and gets an arrow', () => {
-    const right = orderAnswer(list), wrong = ['e7', ...right.filter(id => id !== 'e7')];
-    expect(markOrder('edit', { piper: wrong }).e7).toBe(false);
-    expect(orderHints(list, wrong).e7).toBe('down');
+    const right = orderAnswer(list), wrong = ['e5', ...right.filter(id => id !== 'e5')];
+    expect(markOrder('edit', { piper: wrong }).e5).toBe(false);
+    expect(orderHints(list, wrong).e5).toBe('down');
   });
   test('the start order is seeded and less than half right', () => {
     const a = orderStart(list, seededRandom('piper1')), b = orderStart(list, seededRandom('piper1'));
@@ -150,7 +152,8 @@ describe('Task 3: edit the scene (order)', () => {
     expect(Object.values(markOrder('edit', { piper: a })).filter(Boolean).length * 2).toBeLessThan(list.items.length);
   });
   test('the eyeline match note sits on the right shot', () => {
-    expect(list.items.find(it => it.id === 'e6').note).toMatch(/eyeline match/i);
+    expect(list.items.find(it => it.id === 'e4').note).toMatch(/eyeline match/i);
+    expect(list.items.find(it => it.id === 'e3').note).toMatch(/reaction shot/i);
   });
 });
 

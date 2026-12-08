@@ -313,22 +313,22 @@ export const HOTSPOTS = {};
 // data-order="t3"></div> with the usual check, reset and feedback. Put expect(orderDataProblems(ORDERS.t3)).toEqual([])
 // in the page's checkers.test.js. Built for 4.3 (a film's story order; an inverted-pyramid news story); use for 6.2 editing.
 export const ORDERS = {
-  // Task 3: put seven shots from Piper (2016) into continuity order. Students watch the scene itself in Task 5 (Clip 3).
+  // Task 3: put five shots from Piper (2016) into continuity order. Students watch the scene itself in Task 5 (Clip 3).
+  // Five, each a different-looking shot (Nick, 2026-12-08: seven, with three similar close-ups of Piper in the sand,
+  // gave no sense of a story). Labels lead with what happens; the shot type follows.
   edit: {
     lists: [{
       id: 'piper', title: 'Piper (2016): the wave', ends: ['First shot', 'Last shot'],
       credit: 'Piper (2016) · Disney / Pixar · stills from the official clip, shown for teaching',
       items: [
-        { id: 'e1', img: 'p_looks', label: 'Close-up: Piper looks up. She can hear something coming.', at: [1, 2],
-          note: 'A reaction shot: her face first, then what she is reacting to (or the other way round).' },
-        { id: 'e2', img: 'p_wave', label: 'Long shot: a huge wave rises up in front of her.', at: [1, 2],
-          note: 'Shows what she is facing, and how small she is.' },
-        { id: 'e3', img: 'p_crabs', label: 'Medium shot: Piper turns. Behind her, the crabs dig down into the sand.', at: 3 },
-        { id: 'e4', img: 'p_buried', label: 'Close-up: Piper copies them and buries herself, eyes tight shut.', at: 4 },
-        { id: 'e5', img: 'p_eyes', label: 'Close-up: the wave is over her. Piper opens her eyes.', at: 5 },
-        { id: 'e6', img: 'p_under', label: 'What Piper sees: the sea floor, under the wave.', at: 6,
+        { id: 'e1', img: 'p_wave', label: 'A huge wave rises up in front of Piper (long shot).', at: 1,
+          note: 'Shows the danger first, and how small she is next to it.' },
+        { id: 'e2', img: 'p_crabs', label: 'Piper turns. Behind her, the little crabs dig down into the sand (medium shot).', at: 2 },
+        { id: 'e3', img: 'p_eyes', label: 'Piper has buried herself like the crabs. The wave goes over her and she opens her eyes (close-up).', at: 3,
+          note: 'A reaction shot: her face, reacting to the wave going over her.' },
+        { id: 'e4', img: 'p_under', label: 'What Piper sees: the sea floor, under the wave.', at: 4,
           note: 'An eyeline match: one shot shows her looking, the next shows what she sees.' },
-        { id: 'e7', img: 'p_fluffy', label: 'Medium shot: the water drains away. Piper pops up, fluffed up and safe.', at: 7 },
+        { id: 'e5', img: 'p_fluffy', label: 'The water drains away. Piper pops up, fluffed up and safe (medium shot).', at: 5 },
       ],
     }],
   },
