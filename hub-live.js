@@ -80,6 +80,7 @@ export function buildRows(files, now = Date.now()) {
       board: num(p.ogaLboard),
       boardLabel: p.ogaLboardLabel || (num(p.ogaLboard) != null ? 'Leaderboard' : ''),
       boardUnit: p.ogaLboardUnit || '',
+      ghost: p.ogaLttG || '',   // Think Town: how the page's last ghost check went (classroom.js watchGhosts)
       modified,
     });
   }
@@ -244,6 +245,37 @@ export function withoutHidden(rows, hidden) {
   return rows.filter(r => !Object.hasOwn(hidden, r.who));
 }
 
+// ── Think Town's ghost check (Leaderboard, Think Town assignments only) ───────
+// Each student's page reports how its last read of the class's ghost file went (ogaLttG, see
+// classroom.js watchGhosts); the Leaderboard adds them up, without names, so a lesson shows
+// which step of the relay fails. → { parts: [{ label, n }], byId, bySearch, silent }
+const GHOST_WHAT = {
+  ok: 'see the others', empty: 'read an empty file', other: "read another assignment's snapshot",
+  old: 'read a snapshot over 2 minutes old', none: "can't find the file",
+};
+export function ghostCheck(rows) {
+  const counts = new Map();
+  let byId = 0, bySearch = 0, silent = 0;
+  for (const r of rows) {
+    if (!r.ghost) { silent++; continue; }
+    const dot = r.ghost.indexOf('.');
+    const how = dot < 0 ? '' : r.ghost.slice(0, dot), what = dot < 0 ? r.ghost : r.ghost.slice(dot + 1);
+    if (how === 'id') byId++; else if (how === 'search') bySearch++;
+    const label = GHOST_WHAT[what] || (/^e\d+$/.test(what) ? `can't open the file (error ${what.slice(1)})` : `said "${what}"`);
+    counts.set(label, (counts.get(label) || 0) + 1);
+  }
+  return { parts: [...counts].sort((a, b) => b[1] - a[1]).map(([label, n]) => ({ label, n })), byId, bySearch, silent };
+}
+// The hub's own side, from hub-ghosts.js's status(): null when it has sent nothing for this assignment.
+export function hubGhostText(s, now = Date.now()) {
+  const hhmm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  if (s?.error) return `Hub: stopped until ${hhmm(s.offUntil || now)} after an error (${s.error}).`;
+  if (!s?.wrote) return 'Hub: nothing sent yet (no one is in the game).';
+  const file = s.linked ? 'file ID is in the assignment ✓'
+    : s.linkError ? `could not put the file ID in the assignment (${s.linkError})` : 'putting the file ID in the assignment…';
+  return `Hub: sent ${s.players} player${s.players === 1 ? '' : 's'} at ${hhmm(s.wrote)}; ${file}.`;
+}
+
 // 3100 → "3,100"; a time in ms (unit 'ms') → "1:23.4"; a score (unit '%') → "85%".
 export function formatBoard(value, unit) {
   if (unit === '%') return `${Math.round(value)}%`;
@@ -369,7 +401,7 @@ const ICON_TREND = '<svg class="live-icon" viewBox="0 0 24 24" aria-hidden="true
 const shortDate = iso => { const d = new Date(iso); return Number.isNaN(+d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
 
 // deps: { getCourseId(), getCourses(), listAll(url, key), patch(url, body), alert(title, body), onClose(),
-//        onFiles(courseId, workId, files, isHidden) } from index.html.
+//        onFiles(courseId, workId, files, isHidden) (Think Town assignments only), ghostStatus(courseId, workId) } from index.html.
 export function initLive(deps) {
   const $ = id => document.getElementById(id);
   const panel = $('live-panel');
@@ -449,8 +481,9 @@ export function initLive(deps) {
       const mine = files.filter(f => f.appProperties?.ogaCourse === courseId);
       state.rows = buildRows(mine);
       if (subs) state.total = subs.length;
-      // Think Town's ghosts (hub-ghosts.js), without the students the teacher has hidden. Never awaited.
-      deps.onFiles?.(courseId, workId, mine, f => Object.hasOwn(state.hidden, whoOf(f)));
+      // Think Town's ghosts (hub-ghosts.js), without the students the teacher has hidden: Think Town
+      // assignments only, so no other lesson's assignment is ever changed. Never awaited.
+      if (isThinkTown()) deps.onFiles?.(courseId, workId, mine, f => Object.hasOwn(state.hidden, whoOf(f)));
       state.lastOk = Date.now();
       state.error = '';
     } catch (e) {
@@ -597,6 +630,19 @@ export function initLive(deps) {
     return { banner, buttons };
   }
 
+  // Think Town only: how each step of the ghost relay is going, as counts (the board is on the projector).
+  const isThinkTown = () => themeFor(state.links[state.workId] || '').skin === 'think-town';
+  function renderGhostCheck(shown) {
+    if (!isThinkTown()) return '';
+    const g = ghostCheck(shown);
+    const students = g.parts.map(p => `${p.n} ${esc(p.label)}`);
+    if (g.silent) students.push(`${g.silent} not in the game yet`);
+    const found = g.byId || g.bySearch ? ` <span class="live-ghostcheck-how">(found from the assignment: ${g.byId} · by search: ${g.bySearch})</span>` : '';
+    return `<div class="live-ghostcheck" role="status"><strong>👻 Ghost check</strong>
+      <span>Students: ${students.join(' · ') || 'none yet'}${found}</span>
+      <span>${esc(hubGhostText(deps.ghostStatus?.(state.courseId, state.workId)))}</span></div>`;
+  }
+
   // Every assignment has the Top 10 board; a game adds a board per label (a class code, usually).
   function renderBoard() {
     const shown = withoutHidden(state.rows, state.hidden);
@@ -624,7 +670,7 @@ export function initLive(deps) {
       : `<p class="live-empty live-center">No scores yet: the board fills as students save.</p>`;
     const words = renderWords();
     const controls = words.buttons || button ? `<div class="live-center live-controls">${words.buttons}${button}</div>` : '';
-    return `${pick}<h3 class="live-board-title">${ICON_TROPHY}<span>${esc(title)}</span></h3>${words.banner}${banner}${list}${controls}`;
+    return `${pick}<h3 class="live-board-title">${ICON_TROPHY}<span>${esc(title)}</span></h3>${words.banner}${banner}${list}${controls}${renderGhostCheck(shown)}`;
   }
 
   function renderImproved() {

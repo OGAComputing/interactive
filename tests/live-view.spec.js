@@ -42,6 +42,28 @@ test.describe('classroom.js setLive', () => {
     expect(uploads).toHaveLength(1);
   });
 
+  test('watchGhosts opens the file from the ID in the assignment, and says how each check went', async ({ page }) => {
+    let description = 'Play.\n\n👻 Think Town ghosts file: ghostfile_123456';
+    const searches = [];
+    await page.route(/classroom\.googleapis\.com\/v1\/courses\/[^/]+\/courseWork\/mock-cw-123\?fields=description/, r => r.fulfill({ json: { description } }));
+    await page.route('https://www.googleapis.com/drive/v3/files?*', r => { searches.push(r.request().url()); r.fulfill({ json: { files: [] } }); });
+    await page.route('https://www.googleapis.com/drive/v3/files/ghostfile_123456?*', r =>
+      r.fulfill({ json: { appProperties: { ogaGhost: COURSE_ID, ogaGW: 'mock-cw-123', ogaGT: String(Date.now()), ogaGP0: 'ab2.3.0.0' } } }));
+    await page.goto(`${HOST}?courseId=${COURSE_ID}`);
+    await expect(page.locator('#classroom-text')).toContainText('Connected', { timeout: AUTH_TIMEOUT });
+    const firstCheck = () => page.evaluate(() => new Promise(done => {
+      const stop = window.Classroom.watchGhosts((props, why) => { stop(); done({ props, why }); }, 60000);
+    }));
+    const found = await firstCheck();
+    expect(found.why).toBe('id.ok');
+    expect(found.props.ogaGP0).toBe('ab2.3.0.0');
+    expect(searches).toEqual([]);   // no Drive search when the assignment names the file
+    // No line in the assignment and nothing found by search: 'none', with no ghosts.
+    description = 'Play.';
+    expect(await firstCheck()).toEqual({ props: null, why: 'none' });
+    expect(searches).toHaveLength(1);
+  });
+
   test('a live-only update keeps the saved score and waits its turn', async ({ page }) => {
     const uploads = await captureUploads(page);
     await page.goto(`${HOST}?courseId=${COURSE_ID}`);
@@ -330,5 +352,61 @@ test.describe('Hub Live panel', () => {
     await page.locator('#btn-live').click();
     await expect(page.locator('#live-work')).toHaveValue('cw-new');
     await expect(page.locator('#live-dock-row')).toBeHidden();
+  });
+
+  // Think Town's ghosts: the class's file ID goes into the assignment, and the Leaderboard shows
+  // how each step of the relay is going. Only for Y7 Computational Thinking.
+  const ttFile = (sub, name, ghost) => evidence(sub, name, 1, { ogaScore: '40', ogaLtask: '5/5', ogaLboard: '30', ogaLboardLabel: 'Think Town',
+    ogaLtt: '3.0.0.1', ogaLttMe: `1.2.${sub}x`, ...(ghost ? { ogaLttG: ghost } : {}) }, 'cw-tt');
+  async function mockThinkTown(page, link) {
+    await mockHubTeacher(page);
+    const TT = { id: 'cw-tt', title: 'Decomposition', creationTime: '2026-12-08T09:00:00Z', associatedWithDeveloper: true, description: 'Play Think Town.',
+      materials: [{ link: { url: `https://x.github.io/interactive/${link}?courseId=c` } }] };
+    const patches = [];
+    await page.route('https://classroom.googleapis.com/**', r => {
+      const url = r.request().url();
+      if (r.request().method() === 'PATCH') { patches.push(url); TT.description = JSON.parse(r.request().postData()).description; return r.fulfill({ json: { ...TT } }); }
+      if (/\/courseWork\?/.test(url)) return r.fulfill({ json: { courseWork: [TT] } });
+      if (/\/courseWork\/cw-tt\?/.test(url)) return r.fulfill({ json: { description: TT.description } });
+      if (new RegExp(`/courses/${COURSE_ID}\\?`).test(url)) return r.fulfill({ json: { name: '7k/Cs2', courseGroupEmail: '7k@example.invalid' } });
+      return r.fallback();
+    });
+    await page.route('https://www.googleapis.com/drive/**', r => {
+      const req = r.request(), q = new URL(req.url()).searchParams.get('q') || '';
+      if (req.method() === 'POST') return r.fulfill({ json: { id: 'ghostfile_123456' } });
+      if (req.method() === 'PATCH') return r.fulfill({ json: { id: 'ghostfile_123456' } });
+      r.fulfill({ json: { files: q.includes("key='ogaWork'") ? [ttFile('s1', 'Amelia Smith', 'search.ok'), ttFile('s2', 'Ben Jones', 'none'), ttFile('s3', 'Cara Lee', '')] : [] } });
+    });
+    return { TT, patches };
+  }
+
+  test('Think Town: the Leaderboard shows the ghost check, and the file ID goes into the assignment', async ({ page }) => {
+    const { TT, patches } = await mockThinkTown(page, 'Y7/Computational_Thinking/L1_Decomposition/1_Decomposition.html');
+    await page.goto('/index.html');
+    await page.locator('#btn-live').click();
+    await expect(page.locator('#live-work')).toHaveValue('cw-tt');
+    await page.locator('#live-tab-board').click();
+    const check = page.locator('.live-ghostcheck');
+    await expect(check).toContainText('1 see the others · 1 can\'t find the file · 1 not in the game yet');
+    await expect(check).toContainText('by search: 1');
+    await expect.poll(() => patches.length).toBe(1);
+    expect(patches[0]).toContain('/courseWork/cw-tt?updateMask=description');
+    expect(TT.description).toBe('Play Think Town.\n\n👻 Think Town ghosts file: ghostfile_123456');
+    await page.locator('#live-refresh').click();
+    await expect(check).toContainText(/Hub: sent 3 players at .*; file ID is in the assignment ✓/);
+  });
+
+  test('no other lesson gets the ghost check, and its assignment is never changed', async ({ page }) => {
+    // The same Think Town fields, but on a Y9 page: nothing.
+    const { patches } = await mockThinkTown(page, 'Y9/Python/L5_Functions/1_The_Drone_PRIMM.html');
+    await page.goto('/index.html');
+    await page.locator('#btn-live').click();
+    await expect(page.locator('#live-work')).toHaveValue('cw-tt');
+    await page.locator('#live-tab-board').click();
+    await expect(page.locator('.live-board-title')).toBeVisible();
+    await page.locator('#live-refresh').click();
+    await page.waitForTimeout(500);
+    await expect(page.locator('.live-ghostcheck')).toHaveCount(0);
+    expect(patches).toEqual([]);
   });
 });

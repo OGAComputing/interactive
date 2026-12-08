@@ -12,6 +12,9 @@
 //     colour and the random tag their page made up; the class's wrong answers added up per square;
 //     the last few good-news events. No names, emails or IDs; hidden students are left out;
 //   - empties it when the Live view closes. Pages also ignore a snapshot over 2 minutes old.
+//   - puts the file's ID in the assignment's description (ghostLine), so students' pages open it
+//     straight away: a file shared with a group can be missing from its members' Drive searches;
+//   - keeps a status (status()) that the Live view's Leaderboard shows on Think Town assignments.
 // It must fail silently: nothing here may interrupt the Live view. It never runs in ?demo.
 //
 // The pure functions are exported for hub-ghosts.test.js; initGhosts() does the Drive work.
@@ -24,6 +27,17 @@ const FIELD_MAX = 118;                     // bytes of key + value we allow (Dri
 export const RETRY_MS = 5 * 60 * 1000;     // after a failure, try again this much later
 
 const fits = (key, value) => key.length + value.length <= FIELD_MAX;
+
+// The class's file ID, as one line of the assignment's description. classroom.js's watchGhosts
+// reads it with the same pattern (GHOST_LINE_RE there): change both together.
+const GHOST_LINE_RE = /👻 Think Town ghosts file: ([\w-]{10,})/;
+export const ghostLine = id => `👻 Think Town ghosts file: ${id}`;
+export const parseGhostId = description => GHOST_LINE_RE.exec(String(description || ''))?.[1] || '';
+// The description with the line set to id. Everything else is kept.
+export function withGhostLine(description, id) {
+  const rest = String(description || '').split('\n').filter(l => !GHOST_LINE_RE.test(l)).join('\n').replace(/\s+$/, '');
+  return rest ? `${rest}\n\n${ghostLine(id)}` : ghostLine(id);
+}
 
 // One student's game, from their evidence file's appProperties, or null if they aren't playing.
 export function readPlayer(p) {
@@ -110,7 +124,9 @@ export function emptyGhosts(courseId) {
 export function initGhosts(deps) {
   const DRIVE = 'https://www.googleapis.com/drive/v3/files';
   const json = body => ({ method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const state = { courseId: '', workId: '', prev: new Map(), events: [], busy: false, shown: new Set(), off: new Map() };
+  const state = { courseId: '', workId: '', prev: new Map(), events: [], busy: false, shown: new Set(), off: new Map(), linked: new Map(), linkOff: new Map() };
+  // For the Leaderboard's ghost check: what the hub last managed, or why not.
+  let status = { players: 0, wrote: 0, error: '', offUntil: 0, linked: false, linkError: '' };
   const cacheKey = id => 'oga_ghost_file_' + id;
 
   // The class's file: remembered on this computer, else found by its tag, else made. It is shared
@@ -154,10 +170,31 @@ export function initGhosts(deps) {
     const id = await fileFor(courseId);
     try {
       await deps.request(`${DRIVE}/${id}?fields=id`, json({ appProperties: props }));
+      return id;
     } catch (e) {
       // Deleted or no longer ours: forget it, so the next update finds or makes another.
       if (/^40[34] /.test(e.message)) try { localStorage.removeItem(cacheKey(courseId)); } catch (_) {}
       throw e;
+    }
+  }
+
+  // The file's ID into the assignment's description, once per assignment (the hub made it, so it
+  // may change it). A failure leaves the search as the pages' only way in, and is retried later.
+  async function link(courseId, workId, id) {
+    const key = courseId + '/' + workId;
+    if (state.linked.get(key) === id || (state.linkOff.get(key) || 0) > Date.now()) return;
+    try {
+      const url = `https://classroom.googleapis.com/v1/courses/${courseId}/courseWork/${workId}`;
+      const w = await deps.request(`${url}?fields=description`);
+      if (parseGhostId(w?.description) !== id) {
+        await deps.request(`${url}?updateMask=description`, json({ description: withGhostLine(w?.description, id) }));
+      }
+      state.linked.set(key, id);
+      status.linked = true; status.linkError = '';
+    } catch (e) {
+      console.info('Think Town ghosts: could not put the file in the assignment', e);
+      status.linked = false; status.linkError = String(e.message || e).slice(0, 80);
+      state.linkOff.set(key, Date.now() + RETRY_MS);
     }
   }
 
@@ -167,6 +204,7 @@ export function initGhosts(deps) {
       if (deps.isDemo?.() || state.busy || (state.off.get(courseId) || 0) > Date.now()) return;
       if (courseId !== state.courseId || workId !== state.workId) {
         state.courseId = courseId; state.workId = workId; state.prev = new Map(); state.events = [];
+        status = { players: 0, wrote: 0, error: '', offUntil: 0, linked: false, linkError: '' };
       }
       const list = players(files, isHidden);
       if (!list.length) {
@@ -177,12 +215,15 @@ export function initGhosts(deps) {
       state.events = state.events.concat(newEvents(list, state.prev, Math.floor(now / 1000).toString(36).slice(-4))).slice(-MAX_EVENTS);
       state.prev = new Map(list.map(p => [p.tag, p]));
       state.busy = true;
-      await write(courseId, packGhosts({ courseId, workId, now, list, events: state.events }));
+      const id = await write(courseId, packGhosts({ courseId, workId, now, list, events: state.events }));
       state.shown.add(courseId);
+      status.players = list.length; status.wrote = now; status.error = ''; status.offUntil = 0;
+      await link(courseId, workId, id);
     } catch (e) {
       // Sharing refused, no permission yet, Drive down: no ghosts for this class for a few minutes.
       console.info('Think Town ghosts: off for this class for now', e);
       state.off.set(courseId, Date.now() + RETRY_MS);
+      status.error = String(e.message || e).slice(0, 80); status.offUntil = Date.now() + RETRY_MS;
     } finally {
       state.busy = false;
     }
@@ -197,5 +238,8 @@ export function initGhosts(deps) {
     }
   }
 
-  return { update, close };
+  // For the Leaderboard's ghost check, on the assignment the Live view is watching.
+  const getStatus = (courseId, workId) => (courseId === state.courseId && workId === state.workId ? { ...status } : null);
+
+  return { update, close, status: getStatus };
 }

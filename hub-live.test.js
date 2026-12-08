@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { liveQuery, shortNames, buildRows, sortRows, leaderboards, scoreBoard, mostImproved, usualPositions, compareSet, defaultCompare, ordinal, formatBoard, ago, themeFor, IDLE_MS, loadHidden, saveHidden, withoutHidden, HIDDEN_KEY, localPath, checkersPath, unlockWords } from './hub-live.js';
+import { liveQuery, shortNames, buildRows, sortRows, leaderboards, scoreBoard, mostImproved, usualPositions, compareSet, defaultCompare, ordinal, formatBoard, ago, themeFor, IDLE_MS, loadHidden, saveHidden, withoutHidden, HIDDEN_KEY, localPath, checkersPath, unlockWords, ghostCheck, hubGhostText } from './hub-live.js';
 
 describe('hidden from leaderboards', () => {
   const store = (init = {}) => ({ data: { ...init }, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; } });
@@ -395,5 +395,28 @@ describe('unlock words', () => {
     expect(unlockWords({ UNLOCK: {} })).toEqual([]);
     expect(unlockWords({ TASK_COUNT: 5 })).toEqual([]);
     expect(unlockWords(null)).toEqual([]);
+  });
+});
+
+describe("Think Town's ghost check", () => {
+  it("reads each page's report off its evidence file", () => {
+    const [r] = buildRows([{ id: 'f1', modifiedTime: '2026-12-08T10:00:00Z', appProperties: { ogaSub: 's1', ogaLttG: 'id.ok' } }]);
+    expect(r.ghost).toBe('id.ok');
+  });
+  it('adds the reports up without names, worst-off visible', () => {
+    const g = ghostCheck([{ ghost: 'id.ok' }, { ghost: 'id.ok' }, { ghost: 'none' }, { ghost: 'search.e403' }, { ghost: 'id.old' }, { ghost: '' }]);
+    expect(g.parts).toEqual([
+      { label: 'see the others', n: 2 },
+      { label: "can't find the file", n: 1 },
+      { label: "can't open the file (error 403)", n: 1 },
+      { label: 'read a snapshot over 2 minutes old', n: 1 },
+    ]);
+    expect(g).toMatchObject({ byId: 3, bySearch: 1, silent: 1 });
+  });
+  it("says what the hub's side did", () => {
+    expect(hubGhostText(null)).toMatch(/nothing sent yet/);
+    expect(hubGhostText({ players: 3, wrote: Date.parse('2026-12-08T10:04:18'), linked: true })).toMatch(/^Hub: sent 3 players at 10:04:18; file ID is in the assignment ✓\.$/);
+    expect(hubGhostText({ players: 1, wrote: 1, linkError: '403 x' })).toMatch(/1 player at .*could not put the file ID in the assignment \(403 x\)/);
+    expect(hubGhostText({ error: '403 share refused', offUntil: Date.parse('2026-12-08T10:09:00') })).toMatch(/stopped until 10:09:00 after an error \(403 share refused\)/);
   });
 });

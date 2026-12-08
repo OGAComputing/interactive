@@ -550,6 +550,8 @@
     /* Most improved: for the teacher choosing an award, so it shows scores and the reasoning. */
     .live-how { max-width: 760px; margin: 0 auto 0.8rem; font-size: 0.9rem; line-height: 1.5; color: var(--lv-muted); }
     .live-how strong { color: var(--lv-text); }
+    .live-ghostcheck { max-width: 760px; margin: 1rem auto 0; display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.82rem; line-height: 1.45; color: var(--lv-muted); text-align: center; }
+    .live-ghostcheck strong { color: var(--lv-text); }
     .live-improved { list-style: none; max-width: 760px; margin: 0 auto 1rem; display: grid; gap: 0.5rem; }
     .live-improved li {
       display: grid; grid-template-columns: 2.6rem 1fr auto auto; align-items: center; gap: 0.9rem;
@@ -1823,6 +1825,7 @@
     alert: (title, body) => showAssignModal(title, body),
     onClose: () => { Ghosts?.close(); syncGrades('changed'); },   // quiet unless it raises a grade or fails
     onFiles: (...args) => { Ghosts?.update(...args); },
+    ghostStatus: (courseId, workId) => Ghosts?.status(courseId, workId) ?? null,
   });
   // Think Town's ghosts: loaded on their own, so they can never stop the Live view working.
   import('./hub-ghosts.js')

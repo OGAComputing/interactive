@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readPlayer, players, newEvents, wrongCounts, shuffled, packGhosts, emptyGhosts, initGhosts, PLAYER_FIELDS, PER_FIELD, GHOST_KEY } from './hub-ghosts.js';
+import { readPlayer, players, newEvents, wrongCounts, shuffled, packGhosts, emptyGhosts, initGhosts, PLAYER_FIELDS, PER_FIELD, GHOST_KEY, ghostLine, parseGhostId, withGhostLine } from './hub-ghosts.js';
+import { readFileSync } from 'node:fs';
 import { ttLiveFields, ttGhostsFrom } from './Y7/Computational_Thinking/L1_Decomposition/checkers.js';
 
 // An evidence file as the Live view gets it, with the page's own live fields (ogaL + key).
@@ -69,6 +70,20 @@ describe('the snapshot', () => {
   });
 });
 
+describe("the file's ID in the assignment's description", () => {
+  it('reads back what it writes, and replaces an older line', () => {
+    expect(parseGhostId(withGhostLine('', 'abc_DEF-1234567'))).toBe('abc_DEF-1234567');
+    const twice = withGhostLine(withGhostLine('Hello', 'oldfile_1234567'), 'newfile_1234567');
+    expect(twice).toBe(`Hello\n\n${ghostLine('newfile_1234567')}`);
+    expect(parseGhostId('no line here')).toBe('');
+  });
+  it("uses the same line as classroom.js, which students' pages read it with", () => {
+    const src = readFileSync(new URL('./classroom.js', import.meta.url), 'utf8');
+    expect(src).toContain(String.raw`const GHOST_LINE_RE = /👻 Think Town ghosts file: ([\w-]{10,})/;`);
+    expect(ghostLine('x')).toBe('👻 Think Town ghosts file: x');
+  });
+});
+
 describe('the Drive work', () => {
   // A pretend Drive and Classroom: records each request.
   function fake(fail) {
@@ -92,7 +107,33 @@ describe('the Drive work', () => {
     await g.update('c1', 'w1', files, () => false);
     await g.update('c1', 'w1', files, () => false);
     expect(d.calls.filter(c => c.startsWith('POST'))).toEqual(['POST https://www.googleapis.com/drive/v3/files', 'POST https://www.googleapis.com/drive/v3/files/ghostfile/permissions']);
-    expect(d.calls.filter(c => c.startsWith('PATCH'))).toHaveLength(2);
+    expect(d.calls.filter(c => c.startsWith('PATCH https://www.googleapis.com'))).toHaveLength(2);
+  });
+  it("puts the file's ID in the assignment's description once, keeping what was there", async () => {
+    const d = fake();
+    const sent = [];
+    const request = async (u, o = {}) => {
+      if (u.includes('/courseWork/') && (o.method || 'GET') === 'GET') { d.calls.push('GET courseWork'); return { description: 'Play Think Town.' }; }
+      if (u.includes('/courseWork/')) { d.calls.push('PATCH courseWork'); sent.push(JSON.parse(o.body).description); return {}; }
+      return d.request(u, o);
+    };
+    const g = initGhosts({ request });
+    await g.update('c1', 'w1', files, () => false);
+    await g.update('c1', 'w1', files, () => false);
+    expect(d.calls.filter(c => c === 'PATCH courseWork')).toHaveLength(1);
+    expect(sent[0]).toBe(`Play Think Town.\n\n${ghostLine('ghostfile')}`);
+    expect(g.status('c1', 'w1')).toMatchObject({ players: 2, linked: true, error: '' });
+    expect(g.status('c1', 'other')).toBeNull();
+  });
+  it('carries on writing the snapshot when the description cannot be changed, and says why', async () => {
+    const d = fake((m, u) => m === 'PATCH' && u.includes('/courseWork/'));
+    const g = initGhosts({ request: d.request });
+    await g.update('c1', 'w1', files, () => false);
+    expect(g.status('c1', 'w1')).toMatchObject({ players: 2, linked: false, linkError: '403 refused', error: '' });
+    const n = d.calls.filter(c => c.startsWith('PATCH https://www.googleapis.com')).length;
+    await g.update('c1', 'w1', files, () => false);
+    expect(d.calls.filter(c => c.startsWith('PATCH https://www.googleapis.com'))).toHaveLength(n + 1);   // ghosts still go
+    expect(d.calls.filter(c => c.startsWith('PATCH https://classroom'))).toHaveLength(1);                // the description waits
   });
   it('does nothing while no one is playing, and empties the file when the Live view closes', async () => {
     const d = fake();

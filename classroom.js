@@ -1846,17 +1846,25 @@
      * its appProperties to cb(props). cb(null) means no ghosts: no file, the teacher's Live view is
      * on another assignment or closed, or the snapshot is over 2 minutes old. Uses the Drive
      * permissions students already grant. Never throws. Returns a stop function.
-     * @param {(props: object|null) => void} cb
+     *
+     * The file is found from the ID the hub puts in the assignment's description (a file shared
+     * with a group can be missing from its members' searches), else by a Drive search.
+     * cb's second argument says how this check went, for the Live view's ghost check:
+     * 'none' (no file found), or how the file was found ('id' or 'search') and what it held:
+     * '.ok', '.empty' (Live view closed), '.other' (another assignment), '.old' (over 2 minutes),
+     * or '.e<HTTP status>' when it could not be read, e.g. 'id.e403'.
+     * @param {(props: object|null, why: string) => void} cb
      * @param {number} [ms]
      */
     watchGhosts(cb, ms = 20000) {
-      let stopped = false, timer = 0, busy = false, fileId = '';
+      let stopped = false, timer = 0, busy = false, fileId = '', how = '';
       if (!isClassroomContext) return () => {};
       const DRIVE = 'https://www.googleapis.com/drive/v3/files';
+      // Same pattern as hub-ghosts.js's GHOST_LINE_RE: change both together.
+      const GHOST_LINE_RE = /👻 Think Town ghosts file: ([\w-]{10,})/;
       const get = async url => {
         const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
-        if (res.status === 404) { fileId = ''; return null; }
-        return res.ok ? res.json() : null;
+        return { status: res.status, body: res.ok ? await res.json() : null };
       };
       const tick = async () => {
         if (stopped || busy) return;
@@ -1865,14 +1873,28 @@
         try {
           if (accessToken && courseId && courseWorkId && !document.hidden) {
             if (!fileId) {
+              const cw = await get(`https://classroom.googleapis.com/v1/courses/${courseId}/courseWork/${courseWorkId}?fields=description`);
+              fileId = GHOST_LINE_RE.exec(cw.body?.description || '')?.[1] || '';
+              how = 'id';
+            }
+            if (!fileId) {
               const q = `appProperties has { key='ogaGhost' and value='${String(courseId).replace(/['\\]/g, '')}' } and trashed = false`;
               const found = await get(`${DRIVE}?fields=files(id)&pageSize=1&q=${encodeURIComponent(q)}`);
-              fileId = found?.files?.[0]?.id || '';
+              fileId = found.body?.files?.[0]?.id || '';
+              how = 'search';
             }
-            const file = fileId ? await get(`${DRIVE}/${fileId}?fields=appProperties`) : null;
-            const p = file?.appProperties || null;
-            const fresh = p && p.ogaGW === courseWorkId && Math.abs(Date.now() - Number(p.ogaGT)) < 120000;
-            if (!stopped) cb(fresh ? p : null);
+            let p = null, why = 'none';
+            if (fileId) {
+              const file = await get(`${DRIVE}/${fileId}?fields=appProperties`);
+              if (!file.body) {
+                why = `${how}.e${file.status}`;
+                if (file.status === 403 || file.status === 404) fileId = '';   // look again next time
+              } else {
+                p = file.body.appProperties || null;
+                why = `${how}.${!p?.ogaGT ? 'empty' : p.ogaGW !== courseWorkId ? 'other' : Math.abs(Date.now() - Number(p.ogaGT)) >= 120000 ? 'old' : 'ok'}`;
+              }
+            }
+            if (!stopped) cb(why.endsWith('.ok') ? p : null, why);
           }
         } catch (e) {
           console.info('Classroom: could not read the ghosts', e);

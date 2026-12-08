@@ -140,5 +140,7 @@ For whoever checks the hub's DPIA:
 
 ## Trial log
 
-- (Nick to report: did the sign-in ask for the new permission, did the file appear in Drive, did students see ghosts, and how far behind were they?)
+- **2026-12-08, 7k/Cs2 (first lesson): students saw no ghosts.** The hub side worked: "Think Town ghosts · 7k/Cs2" was made at 09:30, shared (reader) with the class's Classroom group, and written until 10:04. So the break was students' pages finding the file. Likeliest cause: a file shared with a group, without notification, is missing from members' Drive searches, and the pages found it only by search. Not proven yet.
+- **Fix and diagnostics (2026-12-08):** the hub now writes the file's ID into the assignment's description (`👻 Think Town ghosts file: <id>`), and pages open it by ID, searching only if the line is missing. Each page reports how its last check went (`ttG` live field: `id.ok`, `none`, `id.e403`, `id.old`…), and the Live view's Leaderboard shows the counts plus the hub's own state ("👻 Ghost check"), on Think Town assignments only. The next lesson's ghost check says which step fails, if any.
+- (Nick to report: what the Leaderboard's ghost check said, did students see ghosts, and how far behind were they?)
 - If students see no ghosts: the hub's browser console says "Think Town ghosts: off for this class for now" with the reason (a refused share is the likeliest).

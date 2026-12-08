@@ -1283,13 +1283,15 @@ function ttShortcut(run) {
 // ── Ghosts: the rest of the class, anonymously, while the teacher's Live view is open ──
 // classroom.js reads the class's ghost file every 20 s (hub-ghosts.js writes it). A ghost is a
 // character and colour, never a name; wrong answers only ever show as a count on a square.
-let ttG = { players: [], wrong: {}, events: [] }, ttGhostStop = null, ttSeen = null, ttFeedHtml = '', ttFeedTimer;
+let ttG = { players: [], wrong: {}, events: [] }, ttGhostStop = null, ttGhostWhy = '', ttSeen = null, ttFeedHtml = '', ttFeedTimer;
 const ttGhostAt = {};   // tag → the square its ghost is drawn on now
 const TT_SPOTS = [[24, -18], [24, 22], [-24, 22], [0, 26], [28, 0], [-28, 0], [-24, -18], [0, -24]];   // top left last: the wrong count sits there
 const TT_EVENT_TEXT = { b: 'got the Decomposition badge', l: 'finished a lap', s: 'got 5 in a row' };
 function ttWatchGhosts() {
   if (ttGhostStop || !window.Classroom?.watchGhosts) return;
-  ttGhostStop = window.Classroom.watchGhosts(props => {
+  ttGhostStop = window.Classroom.watchGhosts((props, why) => {
+    // How the check went ('id.ok', 'none', 'id.e403'…), for the teacher's ghost check on the Leaderboard. Only on a change.
+    if (why && why !== ttGhostWhy) { ttGhostWhy = why; window.Classroom?.setLive?.({ ttG: why }, ACTIVITY_TITLE); }
     ttG = ttGhostsFrom(props, S.tt.tag);
     if (S.tab !== 7) return;
     ttDrawGhosts(); ttGhostFeed();
