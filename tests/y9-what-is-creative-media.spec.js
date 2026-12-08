@@ -120,7 +120,7 @@ test('Task 3: an unfinished artist says what is missing; "Can\'t decide?" fills 
 test('Task 4: the step card is there, and the fix-it answers go green', async ({ page }) => {
   await page.goto(URL);
   await unlock(page, 3);
-  await expect(page.locator('#panel-3 .steps li.sg')).toHaveCount(7);
+  await expect(page.locator('#panel-3 .steps li.sg')).toHaveCount(9);
   for (const [id, c] of Object.entries(CHOICES.fixit)) await page.locator(`input[name="${id}"][value="${c.a}"]`).check();
   await page.locator('#check-3').click();
   await expect(page.locator('#panel-3 .q.is-correct')).toHaveCount(Object.keys(CHOICES.fixit).length);
@@ -129,7 +129,7 @@ test('Task 4: the step card is there, and the fix-it answers go green', async ({
 test('Task 4: "Watch it" plays each step group under its heading, steps through, and closes', async ({ page }) => {
   await page.goto(URL);
   await unlock(page, 3);
-  await expect(page.locator('#panel-3 .watch')).toHaveCount(6);
+  await expect(page.locator('#panel-3 .watch')).toHaveCount(8);
   const blend = page.locator('#panel-3 .watch[data-clip="blend"]');
   await blend.click();
   const player = page.locator('#panel-3 li.anim');
@@ -137,9 +137,9 @@ test('Task 4: "Watch it" plays each step group under its heading, steps through,
   await expect(page.locator('#panel-3 li.sg:has([data-clip="blend"]) + li.anim')).toHaveCount(1);   // right under its heading
   await expect(player.locator('.doc img.masked')).toHaveCount(1);                                   // starts from the cut-out
   await player.locator('[data-do="play"]').click();   // reduced motion (the test default): it waits for Play
-  await expect(player.locator('.ps-cap p')).toContainText('Step 6', { timeout: 5000 });
+  await expect(player.locator('.ps-cap p')).toContainText('Step 7', { timeout: 5000 });
   await player.locator('[data-do="play"]').click();   // pause
-  for (let i = 0; i < 12; i++) await player.locator('[data-do="next"]').click();
+  for (let i = 0; i < 20; i++) await player.locator('[data-do="next"]').click();
   await expect(player.locator('.ps-cap p')).toContainText('double exposure');
   await expect(page.locator('#panel-3 .steps li.now')).toContainText('Create Clipping Mask');
   await blend.click();

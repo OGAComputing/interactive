@@ -123,10 +123,10 @@ K.columns({ title: 'Watch the demo', lead: 'Hands off the mouse. You will do exa
     { head: 'Blend', points: ['1. Place the texture', '2. Change Normal to Screen', '3. Clip it to the artist'] },
     { head: 'Words and grade', points: ['1. Type the name', '2. Add a Color Lookup', '3. Pick a look you like'] }],
   notes: `LIVE DEMO in Photoshop 2024, about 3 minutes. Click to show each group, then do it.
-Set-up: File > New, 2000 x 2000 pixels. File > Save As, Single_Mood1.psd.
-CUT OUT: File > Place Embedded, Kairo's photo, drag the corners until he fills the square, Enter. Select > Subject. Add a layer mask (bottom of the Layers panel).
-BLEND: File > Place Embedded, the city, drag it until it covers him, Enter. Blend mode Normal > Screen. Layer > Create Clipping Mask (Alt + Ctrl + G).
-WORDS AND GRADE: Type tool, his name. New fill or adjustment layer > Color Lookup. Properties > 3DLUT File: try Moonlight, then Crisp_Warm.
+Set-up: File > New. It opens on A4 in Millimeters: change the unit to Pixels FIRST, then 2000 x 2000 (typing 2000 in mm, then switching, gives 23622 px). File > Save As: Home Folder (H:) > New folder 'Creative Media' (every lesson's work goes in it) > L1_Cover_Mood1.
+CUT OUT: File > Place Embedded, Kairo's photo, drag the corners until he fills the square, Enter. Select > Subject. Add a layer mask (bottom of the Layers panel). Click Background > New fill or adjustment layer > Solid Color: pick a colour, OK.
+BLEND: click his layer again (so the city goes on top), File > Place Embedded, the city, drag it until it covers him, Enter. Blend mode Normal > Screen. Layer > Create Clipping Mask (Alt + Ctrl + G).
+WORDS AND GRADE: Type tool, his name; font, size and colour in Properties. New fill or adjustment layer > Color Lookup. Properties > 3DLUT File: try Moonlight, then Crisp_Warm. Then his name layer > fx > Stroke, about 5 px, OK.
 Say the group names aloud as you go: they are the headings on the step card in Task 4.` });
 
 const sExport = K.columns({ title: 'Save it, then export it', lead: 'Two files, two jobs.',

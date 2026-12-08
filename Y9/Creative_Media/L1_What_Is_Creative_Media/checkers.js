@@ -60,6 +60,9 @@ const SECTOR_OPTS = [['ami', 'Audio / moving image'], ['print', 'Print'], ['int'
 export const CHOICES = {
   // Task 4: one problem per step of the double exposure. Students answer while they work in Photoshop.
   fixit: {
+    f_units: { q: 'In File › New you typed Width 2000 and Height 2000, then changed Millimeters to Pixels. Now it says 23622 × 23622. What should you have done?',
+      a: 'units', opts: [['units', 'Set Pixels first, then typed 2000'], ['small', 'Typed 20 in each box instead'],
+        ['a4', 'Picked the A4 preset and started again'], ['res', 'Changed the Resolution to 72']] },
     f_mask: { q: 'You clicked Select › Subject and your artist has a dotted line round them. How do you hide the background without deleting it?',
       a: 'mask', opts: [['mask', 'Click Add a layer mask in Layers'], ['del', 'Press Delete to rub the background out'],
         ['crop', 'Drag the Crop tool in round them'], ['flat', 'Choose Layer › Flatten Image']] },

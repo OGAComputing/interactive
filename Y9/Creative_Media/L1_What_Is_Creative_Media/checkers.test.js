@@ -209,7 +209,7 @@ describe('Task 4 and the tricky cases: questions', () => {
   });
 
   test('the fix-it questions cover every step of the cover: mask, Screen, clipping, export, the second mood', () => {
-    expect(Object.values(CHOICES.fixit).map(c => c.a)).toEqual(expect.arrayContaining(['mask', 'hide', 'screen', 'clip', 'jpg', 'layers', 'grade']));
+    expect(Object.values(CHOICES.fixit).map(c => c.a)).toEqual(expect.arrayContaining(['units', 'mask', 'hide', 'screen', 'clip', 'jpg', 'layers', 'grade']));
   });
 });
 
