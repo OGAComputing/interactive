@@ -174,16 +174,19 @@ describe("Task 4: what's in the frame (hotspot)", () => {
 describe('writing', () => {
   const good = {
     w1: 'The director uses an extreme long shot from a high angle, so he looks tiny above the huge drop and we feel scared for him.',
-    w2: 'The camera is tracking beside the bike, so it feels like we are racing along with him and we feel the speed.',
-    w3: 'The lighting in the real world is low-key, with one lamp, and the set is grey and empty, so it feels gloomy and lonely.',
-    w4: 'In the Other World the lighting is high-key and golden, and the props are a big dinner, so it feels warm and safe.',
+    w2: 'The camera is fixed to a crane arm on a car, tracking beside the bike, so it feels like we are racing along with him.',
+    w3: 'The lighting in the real world is low-key, with one lamp, and the blocking puts Dad with his back to Coraline, so it feels lonely.',
+    w4: 'In the Other World the lighting is high-key and the colours are warm gold, and the props are a big dinner, so it feels safe.',
   };
   test('Task 5 takes real answers and needs each term in its box', () => {
     expect(allCorrect(markWriting('analyse', good))).toBe(true);
     expect(markWriting('analyse', { ...good, w1: 'The director films him from very far away and from above so we feel scared for him on the bike.' }).w1).toBe(false);
     expect(markWriting('analyse', { ...good, w2: 'The camera moves along with the bike, so it feels like we are racing with him and we feel the speed.' }).w2).toBe(false);
+    expect(markWriting('analyse', { ...good, w2: 'The camera is tracking beside the bike the whole way, so it feels like we are racing along with him.' }).w2).toBe(false);
+    expect(markWriting('analyse', { ...good, w4: 'In the Other World the lighting is high-key and golden, and the props are a big dinner, so it feels warm and safe.' }).w4).toBe(false);
     expect(markWriting('analyse', { ...good, w4: good.w3 }).w4).toBe(false);
-    expect(markWriting('analyse', { ...good, w3: 'The lighting in the real world is low-key, with one lamp on the desk, and the set is grey and empty and dull.' }).w3).toBe(false);
+    expect(markWriting('analyse', { ...good, w3: 'The lighting in the real world is low-key, with one lamp on the desk, and the blocking keeps them far apart.' }).w3).toBe(false);
+    expect(markWriting('analyse', { ...good, w3: 'The lighting in the real world is low-key, with one lamp, and the set is grey and empty, so it feels gloomy and lonely.' }).w3).toBe(false);
   });
   test('every box has a prompt, and the non-short ones a minimum length', () => {
     for (const list of Object.values(WRITING)) for (const w of list) {
@@ -193,7 +196,7 @@ describe('writing', () => {
   });
   test('each spec term is needed in two core tasks', () => {
     const core = JSON.stringify([CHOICES.name, CHOICES.angles, FRAMES.cam, HOTSPOTS.scene, WRITING.analyse]);
-    for (const t of ['extreme long shot', 'close-up', 'high angle', 'tracking', 'low-key', 'high-key', 'props', 'costume'])
+    for (const t of ['extreme long shot', 'close-up', 'high angle', 'tracking', 'handheld', 'crane', 'low-key', 'high-key', 'props', 'costume', 'colour', 'blocking'])
       expect(core.toLowerCase(), t).toContain(t);
   });
 });

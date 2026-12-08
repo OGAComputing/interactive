@@ -113,7 +113,7 @@ test('Task 5: a pin in each right zone finishes the task', async ({ page }) => {
     const stage = page.locator(`#panel-4 .hs-pic[data-pic="${p.id}"] .hs-stage`);
     for (const f of p.finds) await clickAt(stage, ...centre(p.zones[f.ok[0]]));
   }
-  await expect(page.locator('#panel-4 .pin[data-pin]')).toHaveCount(6);
+  await expect(page.locator('#panel-4 .pin[data-pin]')).toHaveCount(HOTSPOTS.scene.pics.flatMap(p => p.finds).length);
   await page.locator('#check-4').click();
   await expect(page.locator('#feedback-4')).toContainText('All correct');
   await expect(page.locator('.tab[data-idx="4"]')).toHaveClass(/done/);
@@ -124,9 +124,9 @@ test('Task 6: a box without its term goes red; full answers save', async ({ page
   await unlock(page, 5, UNLOCK[3]);
   const fill = (id, t) => page.locator(`#panel-5 #${id}`).fill(t);
   await fill('w1', 'The director films him from very far away and from above so we feel scared for him on the bike.');
-  await fill('w2', 'The camera is tracking beside the bike, so it feels like we are racing along with him and we feel the speed.');
-  await fill('w3', 'The lighting in the real world is low-key, with one lamp, and the set is grey and empty, so it feels gloomy and lonely.');
-  await fill('w4', 'In the Other World the lighting is high-key and golden, and the props are a big dinner, so it feels warm and safe.');
+  await fill('w2', 'The camera is fixed to a crane arm on a car, tracking beside the bike, so it feels like we are racing along with him.');
+  await fill('w3', 'The lighting in the real world is low-key, with one lamp, and the blocking puts Dad with his back to Coraline, so it feels lonely.');
+  await fill('w4', 'In the Other World the lighting is high-key and the colours are warm gold, and the props are a big dinner, so it feels safe.');
   await page.locator('#check-5').click();
   await expect(page.locator('#panel-5 [data-qw="w1"]')).toHaveClass(/is-wrong/);
   await fill('w1', 'The director uses an extreme long shot from a high angle, so he looks tiny above the huge drop and we feel scared for him.');

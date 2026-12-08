@@ -149,6 +149,12 @@ K.clip({ title: 'Clip 3: Mission: Impossible', from: '0:00', to: 'end', where: '
   questions: ['How do they film the bike from the air?', 'From 0:12: what is the camera fixed to?'],
   notes: 'Drive clip "Mission Impossible - camera movement.mp4" (20 s, Y10/media.md). 0:00–0:12 is the trailer: tracking beside the bike, then from high in the air as Tom Cruise rides off the cliff. 0:12–0:20 is how it was filmed: the crew at monitors, a helicopter and a drone, the crane arm on a camera car, then the tracking shot it made. Task 3 asks about the movement and why. Movement: tracking beside the bike and along the ridge from the air (0:03–0:06); as he falls (0:08–0:11) the camera tracks him down and tilts down together, ending almost overhead.' });
 
+K.info({ title: 'What holds the camera?', standfirst: 'The set-up: how the camera is fixed for the shot.',
+  points: [['Tripod', 'A three-legged stand: the shot stays still and calm.'],
+    ['Crane arm', 'A long arm swings it smoothly, like the one on the car in Clip 3.'],
+    ['Handheld', 'The operator holds it, so it shakes: it feels real, rushed or scary.']],
+  notes: 'One per click. Spec B2: camerawork, set-up (and handheld from Component 2). Point 2: the crane arm on the camera car is what Clip 3 showed at 0:17. Point 3: show it with a phone held in your hand while walking, then propped still on a desk. Ask: why would a horror film or a news report from a riot film handheld? (It feels like we are really there.) Task 3 ends with two questions on a new film; Task 6 asks what held the camera for the bike.' });
+
 K.keyTerm({ term: 'Rule of thirds', say: 'rool ov THURDZ',
   definition: 'Put the subject on a line a third of the way across, not in the middle.',
   example: 'Planet Earth II: the iguana sits on the right-hand third line. The empty space on the left is where the snakes come from, so we watch it nervously.',
@@ -156,18 +162,18 @@ K.keyTerm({ term: 'Rule of thirds', say: 'rool ov THURDZ',
   notes: 'Example on click. Spec B2: framing. Draw two upright lines on the board a third of the way in from each side. A subject on a line looks natural, and the space beside it is where they look or move, or where danger comes from, so the framing affects how we feel. The page\'s viewfinder shows these lines: Task 4 asks for three shots with the subject on one.' });
 
 K.task({ title: 'Angles, moves and thirds', mins: 18, unlock: 'gauntlet', where: WHERE,
-  steps: ['Task 3 · Angles and moves: Clip 2 for the angles, Clip 3 for the movement.',
+  steps: ['Task 3 · Angles and moves: Clip 2 for the angles, Clip 3 for the movement, then set-up.',
     'Task 4 · Rule of thirds: frame three shots with the person on a third line.',
     'Finished? ★ Powerful or small? Plan two shots of one person.'],
   criteria: ['Low angle = looks powerful', 'Tracking = we feel part of the action', 'On a third line, not the middle'],
-  notes: 'Unlock word GAUNTLET opens Tasks 3 and 4 and ★ Powerful or small? Teacher mode or "outwood" opens every part. Task 3: eleven questions; a wrong check costs 10 s. Task 4: the same viewfinder as Task 2; either third line counts.' });
+  notes: 'Unlock word GAUNTLET opens Tasks 3 and 4 and ★ Powerful or small? Teacher mode or "outwood" opens every part. Task 3: thirteen questions (12 and 13: a handheld chase in a new film); a wrong check costs 10 s. Task 4: the same viewfinder as Task 2; either third line counts.' });
 
 // ── Part 3: mise en scène and lighting (Task 5 with Clip 4, Task 6, ★ Remake it) ──
 K.keyTerm({ term: 'Mise en scène', say: 'meez on SEN',
   definition: 'Everything put in front of the camera: the set, props, costume and lighting.',
   example: 'The Batman (2022): a rainy Gotham at night (set), the bat signal (prop), the black armour and mask (costume) and red, shadowy light.',
   img: img('the_batman_2022.jpg'), imgLabel: 'The Batman (2022) poster · Warner Bros.',
-  notes: 'Example on click. Spec B2: mise en scène. French for "put in the scene". Set: the place. Props: objects in it. Costume: what a character wears. Every one of them is chosen. Ask: what would change if Batman wore yellow?' });
+  notes: 'Example on click. Spec B2: mise en scène. French for "put in the scene". Set: the place. Props: objects in it. Costume: what a character wears. Two slides on: colour and blocking, two more parts. Every one of them is chosen. Ask: what would change if Batman wore yellow?' });
 
 const sLk = K.keyTerm({ term: 'Low-key lighting', say: 'loh KEE',
   definition: 'Dark and shadowy: it feels gloomy, tense or scary.',
@@ -176,6 +182,12 @@ const sLk = K.keyTerm({ term: 'Low-key lighting', say: 'loh KEE',
   notes: 'Example on click. Spec B2: lighting. High-key: bright and even, few shadows, feels happy, safe, welcoming (Bake Off, Bluey). Ask: why does a horror film need low-key? (We can\'t see what is in the dark.)' });
 K.isys(sLk, { term: 'Low-key lighting', fact: 'dark and shadowy', check: 'What lighting is dark and shadowy?', reverse: 'What is low-key lighting like?',
   say: 'Low-key lighting is dark and shadowy.' });
+
+K.info({ title: 'Colour and blocking', standfirst: 'Two more parts of mise en scène.',
+  points: [['Warm colours', 'Yellow, orange, gold: they feel cosy and happy.'],
+    ['Cool colours', 'Grey and blue: they feel cold, sad or lonely.'],
+    ['Blocking', 'Where the actors stand and move. Close and facing each other: they get on. Far apart or turned away: something is wrong.']],
+  notes: 'One per click. Spec B2: mise en scène, production design and blocking. Colour: think of the warm, sunny house in Bluey. Blocking: act it with two students: stand side by side facing each other, then one turns their back. Ask what changed: only where they stand. Task 5 asks for a cold colour, a warm colour and who is turned away; Task 6 needs blocking (the office) and colour (the kitchen).' });
 
 K.choice({ title: 'Which part of the scene?', question: 'Paddington always wears his red hat and blue duffle coat. In mise en scène, these are his…',
   options: ['Props', 'Set', 'Lighting', 'Costume'], answer: 'D',
@@ -188,7 +200,7 @@ K.clip({ title: 'Coraline: the whole trailer', from: '0:00', to: 'end', where: '
 
 K.clip({ title: 'Clip 4: Coraline', from: '0:00', to: 'end', where: 'Click to play · also on the page in Task 5', video: CORALINE,
   img: img('coraline_office.jpg'), imgLabel: 'Coraline (2009) · LAIKA / Focus Features',
-  questions: ['How is the real world lit? And the Other World?', 'What changes at the very end?'],
+  questions: ['How is the real world lit? And the Other World?', 'Which colours does each world use?'],
   notes: 'Drive clip "Coraline - lighting and mise en scene.mp4" (22 s, Y10/media.md): the grey real world and Dad\'s office, lit by one lamp (0:00–0:11), then the Other World: the feast, the warm kitchen and the Other Mother (0:11–0:18), then the monster in green low-key light (0:18). The Other World is made to look better so Coraline wants to stay: it is a trap. Task 5 uses stills from it.' });
 
 K.modelAnswer({ title: 'What a good analysis sounds like', question: 'How does The Batman use lighting to make the audience feel?', key: ['Technique', 'Evidence', 'Effect'],
@@ -198,11 +210,11 @@ K.modelAnswer({ title: 'What a good analysis sounds like', question: 'How does T
   notes: 'Read it once, then ask: which word is the technique? What did the writer see? How does it make us feel? Task 6 has four boxes like this, and each needs a word that links the technique to the audience (feel, makes or shows): Mission: Impossible (shot type and angle, then movement) and Coraline (the real world, then the Other World). Moderators reward a link from the technique to its effect on the audience.' });
 
 K.task({ title: 'What is in the frame?', mins: 20, unlock: 'buttons', where: WHERE,
-  steps: ['Task 5 · What\'s in the frame? Watch Clip 4, then place six pins on two stills.',
+  steps: ['Task 5 · What\'s in the frame? Watch Clip 4, then place nine pins on two stills.',
     'Task 6 · Freeze-frame analysis: four boxes on Clips 3 and 4.',
     'Finished? ★ Remake it: make Dad\'s office warm.'],
   criteria: ['Low-key = dark and shadowy', 'Name the technique, then its effect', 'Every Task 6 box uses its words'],
-  notes: 'Unlock word BUTTONS opens Tasks 5 and 6 and ★ Remake it. Task 5: a wrong pin costs 10 s. Task 6 is evidence for Classroom: each box needs its words (extreme long shot or long shot, high angle or overhead, tracking, low-key, high-key, set, props, costume) and a word for the effect (feel, makes or shows). Short of time? Do the Coraline boxes in class.' });
+  notes: 'Unlock word BUTTONS opens Tasks 5 and 6 and ★ Remake it. Task 5: a wrong pin costs 10 s. Task 6 is evidence for Classroom: each box needs its words (extreme long shot or long shot, high angle or overhead, crane, tracking, low-key, blocking, high-key, colour, and set, props or costume) and a word for the effect (feel, makes or shows). Short of time? Do the Coraline boxes in class.' });
 
 K.plenary({ lesson: LESSON, task: 'Pick one shot from today\'s clips. What did the camera or the scene do, and how did it make you feel?',
   starter: '"In ___, the director uses a ___, which makes the audience feel ___."',

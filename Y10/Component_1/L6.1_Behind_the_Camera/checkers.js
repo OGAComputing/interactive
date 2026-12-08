@@ -92,9 +92,14 @@ export const CHOICES = {
     m4: { q: 'Clip 3: why does the camera track right beside the bike?', a: 'c',
       opts: [['a', 'To show the whole valley below'], ['b', 'To make him look small and weak'], ['c', 'So we feel we race with him'], ['d', 'To show who is riding the bike']] },
     m2: { q: 'Clip 3: at 0:17 we go behind the camera. What is the camera fixed to?', a: 'b',
-      opts: [['a', 'A tripod on the ground'], ['b', 'A crane arm on a car'], ['c', "The rider's helmet"], ['d', "A camera operator's shoulder"]] },
+      opts: [['a', 'A tripod on the ground'], ['b', 'A crane arm on a car'], ['c', "The rider's helmet"], ['d', 'Handheld by the crew']] },
     m3: { q: 'Clip 3: why film the bike from high in the air at 0:03 to 0:08?', a: 'a',
       opts: [['a', 'To show how deadly the drop is'], ['b', "To show the rider's face up close"], ['c', 'To make the bike look slow and safe'], ['d', 'To keep the cliff out of view']] },
+    // A new film, not a clip: the camera's set-up (spec B2 camerawork: set-up).
+    h1: { q: 'A horror film follows a girl running through a dark forest. The picture shakes and jolts as she runs. How is the camera set up?', a: 'c',
+      opts: [['a', 'On a tripod'], ['b', 'On a crane arm'], ['c', 'Handheld'], ['d', 'On a drone']] },
+    h2: { q: 'Why would the director film that chase handheld?', a: 'd',
+      opts: [['a', 'So the shot stays still and calm'], ['b', 'So we see the forest from above'], ['c', 'So the girl looks strong and safe'], ['d', 'So we feel we run with her too']] },
   },
 };
 
@@ -131,12 +136,12 @@ export const WRITING = {
   analyse: [
     { id: 'w1', group: 'Mission: Impossible (Clip 3)', prompt: 'The bike on the ridge, 0:03 to 0:08. Name the shot type and the angle, and say what they make the audience feel.',
       ask: 'How big is he in the frame? Where is the camera looking from?', starter: 'The director uses a…', words: [['extreme long shot', 'long shot'], ['high angle', 'overhead'], ['feel', 'makes', 'shows']], minWords: 14 },
-    { id: 'w2', prompt: 'The bike from 0:18 to 0:20. How does the camera move, and why did the director film it like that?',
-      ask: 'What does the movement let us feel?', starter: 'The camera…', words: [['tracking'], ['feel', 'makes', 'shows']], minWords: 12 },
-    { id: 'w3', group: 'Coraline (Clip 4)', prompt: "Dad's office in the real world. How do the lighting and the set make it feel?",
-      ask: 'How much light is there, and where does it come from? What is in the room?', starter: 'The lighting in the real world is…', words: [['low-key'], ['set', 'props'], ['feel', 'makes', 'shows']], minWords: 14 },
-    { id: 'w4', prompt: 'The Other World kitchen. How do the lighting, props and costume make Coraline want to stay?',
-      ask: 'How does it feel compared with Dad’s office?', starter: 'In the Other World,…', words: [['high-key'], ['props', 'costume'], ['feel', 'makes', 'shows']], minWords: 14, differentFrom: 'w3' },
+    { id: 'w2', prompt: 'The bike from 0:17 to 0:20. What is the camera fixed to, how does it move, and why did the director film it like that?',
+      ask: 'What holds the camera? What does the movement let us feel?', starter: 'The camera is fixed to…', words: [['crane'], ['tracking'], ['feel', 'makes', 'shows']], minWords: 14 },
+    { id: 'w3', group: 'Coraline (Clip 4)', prompt: "Dad's office in the real world. How do the lighting and the blocking make it feel?",
+      ask: 'How much light is there? Where are Dad and Coraline placed, and which way does Dad face?', starter: 'The lighting in the real world is…', words: [['low-key'], ['blocking'], ['feel', 'makes', 'shows']], minWords: 16 },
+    { id: 'w4', prompt: 'The Other World kitchen. How do the lighting, the colours and the set or props make Coraline want to stay?',
+      ask: 'How does it feel compared with Dad’s office? Are its colours warm or cool?', starter: 'In the Other World,…', words: [['high-key'], ['colour', 'colours'], ['set', 'props', 'costume'], ['feel', 'makes', 'shows']], minWords: 16, differentFrom: 'w3' },
   ],
   // ★ Part 1: a shot hunt in one of three trailers on the tab (Sonic the Hedgehog 3, Toy Story 5, Avatar: Fire and Ash).
   hunt: [
@@ -153,7 +158,7 @@ export const WRITING = {
   // ★ Part 3: remake the real world as somewhere warm.
   remake: [
     { id: 'r1', prompt: "Make Dad's office feel warm and welcoming instead. How would you change the lighting?", starter: 'I would…', words: [['high-key', 'lighting']], minWords: 12 },
-    { id: 'r2', prompt: 'What would you change in the set or the props?', starter: 'I would add…', words: [['set', 'props']], minWords: 10 },
+    { id: 'r2', prompt: 'What would you change in the set, its colours or the props?', starter: 'I would add…', words: [['set', 'props']], minWords: 10 },
     { id: 'r3', prompt: "What costume would you give Dad, and what would it say about him?", starter: 'Dad would wear…', words: [['costume']], minWords: 10 },
   ],
 };
@@ -291,7 +296,9 @@ export const HOTSPOTS = {
         finds: [
           { id: 's1', q: "The only light in Dad's room", ok: ['lamp', 'lampArm'] },
           { id: 's2', q: 'A prop that shows Dad is busy working', ok: ['computer', 'keyboard', 'notepad', 'mug'] },
-          { id: 's3', q: 'A costume that stands out against the grey set', ok: ['coraline'] },
+          { id: 's3', q: 'A costume in a bright colour that stands out', ok: ['coraline'] },
+          { id: 's7', q: 'Part of the set in a cold, dull colour', ok: ['wallR', 'wallL'] },
+          { id: 's8', q: 'Blocking: who is placed turned away, not looking at the other?', ok: ['dad'] },
         ] },
       { id: 'kitchen', img: 'f_kitchen', label: 'The Other World: the kitchen', alt: 'A warm golden kitchen at night, with the Other Mother holding a mixing bowl beside a table set for dinner',
         credit: 'Coraline (2009) · LAIKA / Focus Features',
@@ -309,11 +316,13 @@ export const HOTSPOTS = {
           herbs: { box: [28, 16, 47, 12], label: 'Dried flowers' },
           cupboards: { box: [80, 22, 20, 57], label: 'Cupboards' },
           floor: { box: [0, 88, 100, 12], label: 'The floor' },
+          wallK: { box: [0, 0, 100, 88], label: 'The warm cream walls' },
         },
         finds: [
           { id: 's4', q: 'A light that makes the kitchen warm and bright', ok: ['lampshade', 'cord', 'undercab'] },
           { id: 's5', q: 'A prop that shows a meal is being made for Coraline', ok: ['bowl', 'table', 'cooker', 'pans'] },
           { id: 's6', q: 'A costume that says "kind, caring mum"', ok: ['mother'] },
+          { id: 's9', q: 'Part of the set in a warm colour', ok: ['wallK', 'cupboards'] },
         ] },
     ],
   },
@@ -475,7 +484,12 @@ export const GLOSSARY = [
   ['tracking', 'The camera moves along beside, behind or in front of what it films.'],
   ['pan', 'The camera turns left or right, staying in one spot.'],
   ['tilt', 'The camera tips up or down, staying in one spot.'],
-  ['mise en scène', 'Everything put in front of the camera: set, props, costume, lighting.'],
+  ['mise en scène', 'Everything in front of the camera: set, props, costume, lighting, colour.'],
+  ['blocking', 'Where the actors stand and move in the frame.'],
+  ['handheld', 'Held by the camera operator, not fixed down, so the picture shakes.'],
+  ['tripod', 'A three-legged stand that holds a camera still.'],
+  ['crane arm', 'A long arm that holds a camera and swings it smoothly through the air.'],
+  ['drone', 'A small flying machine with a camera, steered from the ground.'],
   ['props?', 'Objects used in a scene, like a mug or a mixing bowl.'],
   ['costumes?', 'The clothes, hair and make-up a character wears.'],
   ['low-key|low key', 'Dark and shadowy lighting, with one main light.'],
