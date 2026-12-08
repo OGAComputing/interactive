@@ -532,11 +532,14 @@ export function initLive(deps) {
   function renderProgress() {
     const rows = sortRows(withoutHidden(state.rows, state.hidden), state.order);
     const boards = leaderboards(rows);
+    // The unlock words too: Progress is often what's on the projector when a part opens.
+    const words = renderWords();
+    const top = `${words.buttons ? `<div class="live-center live-controls">${words.buttons}</div>` : ''}${words.banner}`;
     if (!rows.length) {
-      return `<p class="live-empty">No saves yet. Students appear here once they are signed in and save their first score.</p>`;
+      return `${top}<p class="live-empty">No saves yet. Students appear here once they are signed in and save their first score.</p>`;
     }
     const now = Date.now();
-    return `<div class="live-grid">${rows.map(r => {
+    return `${top}<div class="live-grid">${rows.map(r => {
       const pct = r.score ?? 0;
       const status = r.perfect ? '<span class="live-chip perfect" title="Gold on every task">★ 100% perfect</span>'
         : r.done ? `<span class="live-chip done" title="Every task done">✓ ${r.playing && r.score != null ? pct + '%' : 'Done'}</span>`
@@ -612,7 +615,7 @@ export function initLive(deps) {
       if (rel) list = unlockWords(await import(new URL(rel, pageUrl).href));
     } catch (_) { /* no words */ }
     state.words[path] = list;
-    if (list.length && !panel.hidden && state.view === 'board') render();
+    if (list.length && !panel.hidden && state.view !== 'improved') render();
   }
   // A button per part, hidden until clicked (the board is on the projector); the word shows above the board.
   function renderWords() {
