@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  TASK_COUNT, calcScore, cooldownSeconds, isUnlockWord, shuffle,
+  TASK_COUNT, calcScore, taskSteps, cooldownSeconds, isUnlockWord, shuffle,
   CHAINS, drawChain, chainOptions, allChainQuestions,
   LADDERS, PROBLEMS, jobsOf, checkBuild, clickAnswer, drawnTree, checkClick,
   CITY_SUBS, checkSub, quizSubs, checkSubs, OWN_TREES, ownStart, ownTree, ownBoxes, checkOwnTree,
@@ -17,6 +17,14 @@ describe('scoring', () => {
     expect(calcScore(all, none)).toBe(80);
     expect(calcScore([true, false, false, false, false], all)).toBe(20);
     expect(calcScore(none, all)).toBe(0);
+  });
+  it('counts each step of an unfinished task', () => {
+    const none = Array(TASK_COUNT).fill(false), all = Array(TASK_COUNT).fill(true);
+    expect(calcScore(none, all, [0.5, 0, 0, 0, 0])).toBe(8);
+    expect(calcScore(none, all, [0.25, 1 / 3, 0.2, 0.5, 0.4])).toBe(Math.round((0.25 + 1 / 3 + 0.2 + 0.5 + 0.4) * 16));
+    expect(calcScore([true, false, false, false, false], all, [1, 2 / 3, 0, 0, 0])).toBe(Math.round(80 / 5 * (5 / 3) + 4));
+    expect(calcScore(all, all, [0, 0, 0, 0, 0])).toBe(100);   // a finished task counts in full
+    expect([0, 1, 2, 3, 4].map(taskSteps)).toEqual([4, 3, 5, 2, 5]);
   });
   it('waits 10, 20, then 30 s', () => expect([1, 2, 3, 4, 9].map(cooldownSeconds)).toEqual([10, 20, 30, 30, 30]));
 });
@@ -124,6 +132,13 @@ describe('break it down again', () => {
     expect(r.wrong).toEqual(['helmet']);
     expect(r.missing).toEqual(['lights']);
     for (const c of CITY_SUBS.filter(c => !c.belongs)) expect(c.hint).toBeTruthy();
+  });
+  it('each quiz app job names its own part and no other', () => {
+    const word = { questions: 'question', scores: 'score', screens: 'screen' };
+    for (const p of PROBLEMS.QUIZ.parts) for (const j of p.jobs) {
+      const has = Object.values(word).filter(w => j.t.toLowerCase().includes(w));
+      expect(has, j.t).toEqual([word[p.id]]);
+    }
   });
   it('each quiz smaller job must go under its own job', () => {
     const subs = quizSubs();

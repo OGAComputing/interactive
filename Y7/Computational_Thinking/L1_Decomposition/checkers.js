@@ -44,11 +44,16 @@ export function shuffle(arr, seed, salt = '') {
 }
 
 // ── Scoring: 80 for finishing tasks, 20 for getting them right first time ──
-export function calcScore(done, first) {
-  const n = done.filter(Boolean).length;
+// progress[i] (0–1) is how far through task i the student is: every step or chain answer counts,
+// so the score climbs as they go, not only when a whole task is finished (Nick, 2026-12-07).
+export function calcScore(done, first, progress = []) {
+  let n = 0;
+  done.forEach((d, i) => { n += d ? 1 : Math.min(Math.max(progress[i] || 0, 0), 1); });
   const mastered = done.filter((d, i) => d && first[i]).length;
   return Math.round(n / TASK_COUNT * 80 + mastered / TASK_COUNT * 20);
 }
+// Steps in each task: chain answers (Tasks 1 and 5) or ladder steps (Tasks 2–4).
+export const taskSteps = task => CHAINS[task]?.len ?? LADDERS[task].length;
 export const cooldownSeconds = strikes => COOLDOWNS[Math.min(Math.max(strikes, 1), COOLDOWNS.length) - 1];
 export const isUnlockWord = w => UNLOCK_WORDS.includes(String(w).toLowerCase().replace(/[^a-z]/g, ''));
 
@@ -178,19 +183,21 @@ export const CITY_SUBS = [
   { id: 'topspeed', icon: '💨', t: 'Set each car\'s top speed', belongs: false, hint: 'That belongs to Cars, not the city track.' },
   { id: 'magnet2', icon: '🧲', t: 'Choose what a magnet does', belongs: false, hint: 'That belongs to Power-ups, not the city track.' },
 ];
+// Each job names its part (question / score / screen) and no other, so Y7s can see where it goes
+// (Nick, 2026-12-07: "Store the right answers", "Show the score at the end" and "Show each question" fitted two parts).
 export const QUIZ = { top: 'Make a quiz app', icon: '📱', parts: [
   { id: 'questions', icon: '❓', name: 'Questions', jobs: [
-    { id: 'write', icon: '✍️', t: 'Write the questions', subs: [{ id: 'topic', icon: '📚', t: 'Choose a topic' }, { id: 'ten', icon: '🔟', t: 'Write 10 questions' }] },
-    { id: 'answers', icon: '🔑', t: 'Store the right answers' },
-    { id: 'random', icon: '🔀', t: 'Pick questions at random' }] },
+    { id: 'write', icon: '✍️', t: 'Write the questions', subs: [{ id: 'topic', icon: '📚', t: 'Choose a topic for the questions' }, { id: 'ten', icon: '🔟', t: 'Write 10 questions on that topic' }] },
+    { id: 'answers', icon: '🔑', t: 'Give each question its right answer' },
+    { id: 'random', icon: '🔀', t: 'Mix up the order of the questions' }] },
   { id: 'scores', icon: '🔢', name: 'Scores', jobs: [
-    { id: 'point', icon: '➕', t: 'Add a point for a right answer' },
-    { id: 'show', icon: '📊', t: 'Show the score at the end' },
+    { id: 'point', icon: '➕', t: 'Add 1 to the score' },
+    { id: 'show', icon: '📊', t: 'Work out the final score' },
     { id: 'best', icon: '💾', t: 'Save the best score' }] },
   { id: 'screens', icon: '🖥️', name: 'Screens', jobs: [
-    { id: 'start', icon: '🎬', t: 'Draw the start screen', subs: [{ id: 'title', icon: '🔤', t: 'Add the quiz title' }, { id: 'go', icon: '▶️', t: 'Add a start button' }] },
-    { id: 'each', icon: '❔', t: 'Show each question' },
-    { id: 'again', icon: '🔁', t: 'Make a play again button' }] },
+    { id: 'start', icon: '🎬', t: 'Draw the start screen', subs: [{ id: 'title', icon: '🔤', t: 'Put the quiz title on the start screen' }, { id: 'go', icon: '▶️', t: 'Put a Start button on the start screen' }] },
+    { id: 'each', icon: '🏁', t: 'Draw the end screen' },
+    { id: 'again', icon: '🎨', t: 'Pick a colour for every screen' }] },
 ] };
 
 export const jobsOf = prob => prob.parts.flatMap(p => p.jobs.map(j => ({ ...j, part: p.id })));
@@ -212,7 +219,7 @@ export const LADDERS = {
   ],
   2: [
     { kind: 'click', prob: 'RACING', levels: true, ask: 'Click the 4 boxes on Level 2: the parts of the game.', want: 'parts',
-      help: 'Level 1 is the whole problem. Level 2 is its parts. Level 3 is the jobs for each part.' },
+      help: 'The labels down the left side say which level each row is.' },
     { kind: 'click', prob: 'RACING', levels: true, ask: 'Click every job that is one part of "Tracks".', want: 'jobs:tracks',
       help: 'The jobs for a part sit under it, on the level below.' },
     { kind: 'click', prob: 'RACING', levels: false, swap: [['shield', 'cars'], ['face', 'tracks']], ask: 'Two jobs are under the wrong part. Click them both.', want: 'swapped',
@@ -224,7 +231,7 @@ export const LADDERS = {
   ],
   3: [
     { kind: 'build', prob: 'QUIZ', names: false, examples: false, hints: false, levels: false,
-      help: 'Name each part, then put each job under it. No hints this time.' },
+      help: 'Put a name card on each part, then put each job under its part. Look for the word in each job: question, score or screen.' },
     { kind: 'subs', prob: 'QUIZ', levels: true,
       help: 'Two jobs were still too big, so each now has a new level under it. Drag each smaller job under the job it belongs to.' },
   ],
@@ -351,7 +358,7 @@ export const TT_SQUARES = 28;                       // a 10 × 6 loop; square 0 
 export const TT_LAP = 20, TT_FULL = 50;             // coins for passing the town hall; extra with every badge
 export const TT_WAIT = 5;                           // seconds a wrong answer waits, with the answer and why on screen
 export const TT_RECENT = 6;                         // no question comes back within this many turns
-export const TT_SPECIAL = { 3: 'shortcut', 8: 'chest', 12: 'double', 16: 'free', 20: 'shield', 23: 'chest', 25: 'roadworks' };
+export const TT_SPECIAL = { 3: 'shortcut', 8: 'chest', 10: 'roadworks', 12: 'double', 16: 'free', 20: 'shield', 23: 'chest', 25: 'roadworks' };
 export const TT_SHORTCUT = { cost: 20, jump: 5 };
 
 // Key ideas: Task 1 and 5's questions; the definition and the reason come up twice as often as the rest.
