@@ -670,7 +670,8 @@ export function initLive(deps) {
       : `<p class="live-empty live-center">No scores yet: the board fills as students save.</p>`;
     const words = renderWords();
     const controls = words.buttons || button ? `<div class="live-center live-controls">${words.buttons}${button}</div>` : '';
-    return `${pick}<h3 class="live-board-title">${ICON_TROPHY}<span>${esc(title)}</span></h3>${words.banner}${banner}${list}${controls}${renderGhostCheck(shown)}`;
+    // The buttons go above the board: under ten rows they'd be off the bottom of a projector.
+    return `${pick}<h3 class="live-board-title">${ICON_TROPHY}<span>${esc(title)}</span></h3>${controls}${words.banner}${banner}${list}${renderGhostCheck(shown)}`;
   }
 
   function renderImproved() {

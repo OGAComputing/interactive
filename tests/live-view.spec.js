@@ -335,6 +335,21 @@ test.describe('Hub Live panel', () => {
     await expect(page.locator('.live-words')).toHaveCount(0);
   });
 
+  test('Y7 Decomposition: the Leaderboard shows the Part 2 word (UNLOCK_WORDS)', async ({ page }) => {
+    await mockHubTeacher(page);
+    const TT = { id: 'cw-tt', title: 'Decomposition', creationTime: '2026-12-08T09:00:00Z', associatedWithDeveloper: true,
+      materials: [{ link: { url: 'https://x.github.io/interactive/Y7/Computational_Thinking/L1_Decomposition/1_Decomposition.html?courseId=c' } }] };
+    await page.route('https://classroom.googleapis.com/**', r => /\/courseWork\?/.test(r.request().url()) ? r.fulfill({ json: { courseWork: [TT] } }) : r.fallback());
+    await page.goto('/index.html');
+    await page.locator('#btn-live').click();
+    await expect(page.locator('#live-work')).toHaveValue('cw-tt');
+    await page.locator('#live-tab-board').click();
+    const btn2 = page.locator('[data-word="2"]');
+    await expect(btn2).toHaveText(/Show Part 2 word/);
+    await btn2.click();
+    await expect(page.locator('.live-word-text')).toHaveText(['kickoff']);
+  });
+
   test('a lesson with no unlock words has no word buttons', async ({ page }) => {
     await mockHubTeacher(page);
     await page.goto('/index.html');
