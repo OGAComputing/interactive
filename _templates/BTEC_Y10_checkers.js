@@ -9,7 +9,8 @@
 // right version), 'spectrum' (cards placed on a line between
 // two ends), 'hunt' (live research: find a fact, paste its link), 'profile' (an audience profile card) or
 // 'numbers' (questions answered from a real table of statistics), 'hotspot' (click the part of a picture
-// that shows X) or 'order' (put cards into a running order). Vary them: no lesson should run the
+// that shows X), 'order' (put cards into a running order) or 'frame' (drag and zoom a viewfinder to frame a
+// shot). Vary them: no lesson should run the
 // same kind in two tabs in a row (Y10/CLAUDE.md).
 // once: true makes a choice task an assessment (a check of what students remember): it is marked once, every
 // question goes green or red without showing the right option, there is no cooldown or Try for Gold, and it scores
@@ -201,6 +202,79 @@ export const HOTSPOTS = {};
 // data-order="t3"></div> with the usual check, reset and feedback. Put expect(orderDataProblems(ORDERS.t3)).toEqual([])
 // in the page's checkers.test.js. Built for 4.3 (a film's story order; an inverted-pyramid news story); use for 6.2 editing.
 export const ORDERS = {};
+
+// ── Frame (kind 'frame'): you're the camera. Drag and zoom a 16:9 viewfinder over a film still to frame a shot ──
+// { taskKey: { pics: { picId: { img, aspect: width / height, alt?, credit? } },
+//   shots: [{ id, pic, ask, include?: [{ box: [x, y, w, h], msg }], minH?, maxH?, tooTight?, tooWide?,
+//             thirds?: { x, tol?, msg } }] } }
+// A frame is [x, y, w] in percent of the picture (its height follows from the 16:9 shape: frameH). A shot is
+// right when every include box is inside the frame and the frame's height (in percent of the picture's height)
+// is between minH and maxH; thirds puts the point x (percent of the picture's width) on one of the frame's two
+// upright third lines, within tol (a share of the frame's width, default 0.07). Rules are tested in that order
+// and the first one broken gives the hint shown under the shot after a check, so give every rule a msg that says
+// what to change, never the answer. Shots start un-framed; Check needs every one framed. A wrong check costs the
+// cooldown. ?zones=show outlines the include boxes, for setting them. Put
+// expect(frameDataProblems(FRAMES.<key>)).toEqual([]) in the page's checkers.test.js: it checks that every box
+// is on its picture and that each shot can be framed. Markup: <div class="frame" data-frame="cam"></div> with
+// the usual check, reset and feedback. Built for 6.1 (shot types, the rule of thirds); use for any "frame it" task.
+export const FRAMES = {};
+export const FRAME_SHAPE = 16 / 9;
+// The frame's height in percent of the picture's height, for a frame w percent of its width.
+export const frameH = (aspect, w) => w * aspect / FRAME_SHAPE;
+// The widest frame that fits on the picture, in percent of its width.
+export const frameMaxW = aspect => Math.min(100, 100 * FRAME_SHAPE / aspect);
+// '' when the frame f = [x, y, w] gives the shot asked for; otherwise the hint for the first rule it breaks.
+export function frameProblem(shot, f, aspect) {
+  if (!Array.isArray(f) || f.length < 3) return 'Frame this shot first.';
+  const [x, y, w] = f, h = frameH(aspect, w), e = 0.3;
+  for (const inc of shot.include || []) {
+    const [bx, by, bw, bh] = inc.box;
+    if (bx < x - e || by < y - e || bx + bw > x + w + e || by + bh > y + h + e) return inc.msg;
+  }
+  if (shot.minH && h < shot.minH) return shot.tooTight;
+  if (shot.maxH && h > shot.maxH) return shot.tooWide;
+  if (shot.thirds) {
+    const at = (shot.thirds.x - x) / w, tol = shot.thirds.tol ?? 0.07;
+    if (Math.abs(at - 1 / 3) > tol && Math.abs(at - 2 / 3) > tol) return shot.thirds.msg;
+  }
+  return '';
+}
+// given[shotId] = [x, y, w].
+export function markFrame(taskKey, given) {
+  const fr = FRAMES[taskKey];
+  return Object.fromEntries(fr.shots.map(s => [s.id, !frameProblem(s, given[s.id], fr.pics[s.pic].aspect)]));
+}
+// '' once every shot has been framed.
+export const frameBlocker = (fr, given) =>
+  fr.shots.some(s => !Array.isArray(given[s.id])) ? '🎥 Frame every shot first: drag the viewfinder and zoom it.' : '';
+// A frame that gives the shot (searching in steps of 1%), or null: proves each shot can be done.
+export function frameSolution(shot, aspect) {
+  const maxW = frameMaxW(aspect);
+  for (let w = maxW; w >= 3; w -= 0.5) {
+    const h = frameH(aspect, w);
+    for (let x = 0; x + w <= 100.01; x += 1) for (let y = 0; y + h <= 100.01; y += 1)
+      if (!frameProblem(shot, [x, y, w], aspect)) return [x, y, w];
+  }
+  return null;
+}
+// Data mistakes: a box off its picture, an unknown picture, a rule with no hint, or a shot nobody could frame.
+export function frameDataProblems(fr) {
+  const out = [];
+  for (const s of fr.shots) {
+    const pic = fr.pics[s.pic];
+    if (!pic) { out.push(`${s.id}: no picture '${s.pic}'`); continue; }
+    for (const inc of s.include || []) {
+      const [x, y, w, h] = inc.box;
+      if (!(w > 0 && h > 0 && x >= 0 && y >= 0 && x + w <= 100.01 && y + h <= 100.01)) out.push(`${s.id}: box off the picture`);
+      if (!inc.msg) out.push(`${s.id}: an include box has no msg`);
+    }
+    if (s.minH && !s.tooTight) out.push(`${s.id}: minH needs tooTight`);
+    if (s.maxH && !s.tooWide) out.push(`${s.id}: maxH needs tooWide`);
+    if (s.thirds && !s.thirds.msg) out.push(`${s.id}: thirds needs a msg`);
+    if (!frameSolution(s, pic.aspect)) out.push(`${s.id}: no frame gives this shot`);
+  }
+  return out;
+}
 
 // ── Glossary: [pattern, meaning] for every word a typical 13-year-old might not know ──
 // The page underlines each match in the task content (questions, options, clues, paragraphs, prompts,

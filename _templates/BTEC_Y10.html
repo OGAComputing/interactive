@@ -311,6 +311,40 @@ color:  red
   .hs-pic .credit { grid-column: 1 / -1; margin: 0; }
   @media (max-width: 760px) { .hs-pic { grid-template-columns: 1fr; } }
 
+  /* ── Frame: drag and zoom a 16:9 viewfinder over a still to frame a shot (kind 'frame') ── */
+  .fr-shot { background: #fff; border: 1.5px solid var(--text); padding: 12px 14px; margin: 0 0 18px; }
+  .fr-shot h3 { font-family: var(--font-head); font-weight: 600; font-size: 1.35rem; line-height: 1.15; margin: 0 0 10px; }
+  .fr-shot h3 .fr-n { color: var(--accent); margin-right: 8px; }
+  .fr-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); gap: 16px; align-items: start; }
+  .fr-stage { position: relative; line-height: 0; overflow: hidden; cursor: crosshair; touch-action: none; user-select: none; background: #000; }
+  .fr-stage img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
+  .fr-stage:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  /* Outside the viewfinder is dimmed, as on a camera's screen. */
+  .fr-vf { position: absolute; border: 3px solid #fff; box-shadow: 0 0 0 9999px rgba(0,0,0,.55); cursor: move; }
+  .fr-vf::before, .fr-vf::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  .fr-vf::before { background: linear-gradient(90deg, transparent calc(33.33% - .5px), rgba(255,255,255,.55) calc(33.33% - .5px), rgba(255,255,255,.55) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.67% - .5px), rgba(255,255,255,.55) calc(66.67% - .5px), rgba(255,255,255,.55) calc(66.67% + .5px), transparent calc(66.67% + .5px)); }
+  .fr-vf::after { background: linear-gradient(180deg, transparent calc(33.33% - .5px), rgba(255,255,255,.55) calc(33.33% - .5px), rgba(255,255,255,.55) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.67% - .5px), rgba(255,255,255,.55) calc(66.67% - .5px), rgba(255,255,255,.55) calc(66.67% + .5px), transparent calc(66.67% + .5px)); }
+  .fr-vf .rec { position: absolute; top: 4px; left: 6px; font: 800 .7rem/1 var(--font-body); color: #fff; letter-spacing: .1em; text-shadow: 0 1px 2px #000; }
+  .fr-shot:not(.framed) .fr-vf { border-style: dashed; }
+  .fr-shot.is-correct .fr-vf { border-color: var(--green); }
+  .fr-shot.is-wrong .fr-vf { border-color: var(--red); }
+  .fr-shot.done .fr-stage, .fr-shot.done .fr-vf { cursor: default; }
+  .fr-zone { position: absolute; border: 2px dashed #E0218A; background: rgba(224,33,138,.1); pointer-events: none; }
+  .fr-side { display: grid; gap: 8px; }
+  .fr-view { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border: 3px solid var(--text); }
+  .fr-view img { position: absolute; max-width: none; height: auto; display: block; }
+  .fr-view .lbl { position: absolute; left: 0; bottom: 0; background: rgba(22,22,26,.78); color: #fff; font: 700 .72rem/1.3 var(--font-body); padding: 2px 8px; letter-spacing: .08em; text-transform: uppercase; }
+  .fr-zoom { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
+  .fr-zoom button { height: 44px; border: 1.5px solid var(--text); border-radius: 0; background: #fff; color: var(--text); font: 800 1.2rem/1 var(--font-body); cursor: pointer; }
+  .fr-zoom button:hover:not(:disabled), .fr-zoom button:focus-visible { background: var(--text); color: var(--text-inv); }
+  .fr-zoom input { width: 100%; accent-color: var(--accent); }
+  .fr-state { margin: 0; font-size: .85rem; font-weight: 700; color: var(--muted); }
+  .fr-shot.is-correct .fr-state { color: var(--green-dark); }
+  .fr-hint { margin: 0; font-weight: 700; color: var(--red); }
+  .fr-hint:empty { display: none; }
+  .fr-shot .credit { margin: 8px 0 0; }
+  @media (max-width: 760px) { .fr-row { grid-template-columns: 1fr; } }
+
   /* ── Order: put cards into a running order, by drag or ▲ ▼ (kind 'order') ── */
   .order-list { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px 16px; align-items: start; background: #fff;
     border: 1.5px solid var(--text); padding: 12px 14px; margin: 0 0 18px; }
@@ -557,6 +591,7 @@ import {
   binCounts, sortBlocker, unansweredBlocker, overBlocker, tooManyWrong,
   HOTSPOTS, markHotspot, zoneAt, hotspotBlocker,
   ORDERS, markOrder, orderStart, orderBlocker, orderHints, orderMoved, orderAnswer, ordinal,
+  FRAMES, markFrame, frameBlocker, frameProblem, frameH, frameMaxW,
 } from './checkers.js';
 
 // ── Activity identity ──────────────────────────────────
@@ -1020,6 +1055,130 @@ document.addEventListener('keydown', e => {
   renderHotspot(box);
   box.querySelector(`.hs-pic[data-pic="${picId}"] .hs-stage`)?.focus();
 });
+
+// ── Frame: drag and zoom a 16:9 viewfinder over a still; the preview beside it shows what the camera sees ──
+// state.answers[shotId] = [x, y, w] in percent of the picture (absent until the student moves it). A shot's hidden
+// select puts its framing in the Classroom evidence. Drags update the shot in place (no re-render) so they stay smooth.
+const frameData = box => FRAMES[box.dataset.frame];
+const r1 = n => Math.round(n * 10) / 10;
+const frameStart = aspect => { const w = frameMaxW(aspect) * 0.55; return [(100 - w) / 2, (100 - frameH(aspect, w)) / 2, w]; };
+function clampFrame(aspect, [x, y, w]) {
+  w = Math.min(frameMaxW(aspect), Math.max(5, w));
+  const h = frameH(aspect, w);
+  return [Math.min(100 - w, Math.max(0, x)), Math.min(100 - h, Math.max(0, y)), w];
+}
+const frameDesc = (aspect, f) => f ? `Viewfinder ${Math.round(f[2])}% of the picture wide, ${Math.round(frameH(aspect, f[2]))}% of it high, left edge at ${Math.round(f[0])}%, top edge at ${Math.round(f[1])}%` : 'Not framed';
+function renderFrame(box) {
+  const fr = frameData(box), done = state.completed[taskOf(box)];
+  box.innerHTML = fr.shots.map((s, n) => {
+    const pic = fr.pics[s.pic], f = state.answers[s.id] || frameStart(pic.aspect);
+    const zones = SHOW_ZONES ? (s.include || []).map(z => `<div class="fr-zone" style="left:${z.box[0]}%;top:${z.box[1]}%;width:${z.box[2]}%;height:${z.box[3]}%"></div>`).join('') : '';
+    return `<div class="fr-shot${state.answers[s.id] ? ' framed' : ''}${done ? ' done' : ''}" data-shot="${s.id}" data-qw="${s.id}">
+      <h3><span class="fr-n">Shot ${n + 1}</span>${esc(s.ask)}</h3>
+      <div class="fr-row">
+        <div class="fr-stage" tabindex="0" aria-label="${esc(pic.alt || 'Film still')}. Drag the viewfinder to move it; arrow keys move it, plus and minus zoom.">
+          ${imgTag(pic.img, pic.alt || '')}${zones}<div class="fr-vf"><span class="rec">● REC</span></div>
+        </div>
+        <div class="fr-side">
+          <div class="fr-view" aria-hidden="true">${imgTag(pic.img, '')}<span class="lbl">What the camera sees</span></div>
+          <div class="fr-zoom"><button type="button" data-zoom="-1" aria-label="Zoom out: show more" title="Zoom out">−</button>
+            <input type="range" min="5" max="${r1(frameMaxW(pic.aspect))}" step="0.5" value="${r1(frameMaxW(pic.aspect) + 5 - f[2])}" aria-label="Zoom">
+            <button type="button" data-zoom="1" aria-label="Zoom in: get closer" title="Zoom in">+</button></div>
+          <p class="fr-state">${done ? '✓ Framed' : state.answers[s.id] ? '📷 Framed' : 'Not framed yet: drag the viewfinder and zoom'}</p>
+          <p class="fr-hint" role="status"></p>
+          <select class="sr-only" data-q="${s.id}" aria-label="${esc(s.ask)}" tabindex="-1"><option>${esc(frameDesc(pic.aspect, state.answers[s.id]))}</option></select>
+        </div>
+      </div>
+      ${pic.credit ? `<p class="credit">${esc(pic.credit)}</p>` : ''}
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.fr-shot').forEach(card => drawFrame(card, state.answers[card.dataset.shot] || frameStart(frameAspect(card))));
+}
+const frameAspect = card => { const fr = frameData(card.closest('.frame')); return fr.pics[fr.shots.find(s => s.id === card.dataset.shot).pic].aspect; };
+// Place the viewfinder and the preview for frame f.
+function drawFrame(card, f) {
+  const aspect = frameAspect(card), [x, y, w] = f, h = frameH(aspect, w);
+  Object.assign(card.querySelector('.fr-vf').style, { left: x + '%', top: y + '%', width: w + '%', height: h + '%' });
+  Object.assign(card.querySelector('.fr-view img').style, { width: (10000 / w) + '%', left: (-x / w * 100) + '%', top: (-y / h * 100) + '%' });
+  const zoom = card.querySelector('.fr-zoom input');
+  if (zoom) zoom.value = r1(frameMaxW(aspect) + 5 - w);
+}
+function setFrame(card, f) {
+  const box = card.closest('.frame'), i = taskOf(box);
+  if (state.completed[i] || isLocked(box)) return;
+  const aspect = frameAspect(card), c = clampFrame(aspect, f).map(r1);
+  state.answers[card.dataset.shot] = c;
+  save();
+  drawFrame(card, c);
+  card.classList.add('framed');
+  card.classList.remove('is-correct', 'is-wrong');
+  card.querySelector('.fr-hint').textContent = '';
+  card.querySelector('.fr-state').textContent = '📷 Framed';
+  card.querySelector('select option').textContent = frameDesc(aspect, c);
+  document.getElementById('feedback-' + i).textContent = '';
+}
+// Zoom about the viewfinder's centre: by > 0 gets closer.
+function zoomFrame(card, toW) {
+  const aspect = frameAspect(card), [x, y, w] = state.answers[card.dataset.shot] || frameStart(aspect);
+  const nw = Math.min(frameMaxW(aspect), Math.max(5, toW)), cx = x + w / 2, cy = y + frameH(aspect, w) / 2;
+  setFrame(card, [cx - nw / 2, cy - frameH(aspect, nw) / 2, nw]);
+}
+let frDrag = null;
+document.addEventListener('pointerdown', e => {
+  const stage = e.target.closest?.('.fr-stage'), card = stage?.closest('.fr-shot');
+  if (!card || card.classList.contains('done') || isLocked(card.closest('.frame'))) return;
+  e.preventDefault();
+  stage.focus({ preventScroll: true });
+  const aspect = frameAspect(card), r = stage.getBoundingClientRect();
+  let f = state.answers[card.dataset.shot] || frameStart(aspect);
+  const px = (e.clientX - r.left) / r.width * 100, py = (e.clientY - r.top) / r.height * 100;
+  // A press outside the viewfinder moves it there first.
+  if (!e.target.closest('.fr-vf')) { f = [px - f[2] / 2, py - frameH(aspect, f[2]) / 2, f[2]]; setFrame(card, f); f = state.answers[card.dataset.shot]; }
+  frDrag = { card, r, px, py, f, id: e.pointerId };
+  stage.setPointerCapture?.(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (!frDrag || e.pointerId !== frDrag.id) return;
+  const { card, r, px, py, f } = frDrag;
+  setFrame(card, [f[0] + (e.clientX - r.left) / r.width * 100 - px, f[1] + (e.clientY - r.top) / r.height * 100 - py, f[2]]);
+});
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => { frDrag = null; });
+document.addEventListener('wheel', e => {
+  const card = e.target.closest?.('.fr-stage')?.closest('.fr-shot');
+  if (!card || card.classList.contains('done')) return;
+  e.preventDefault();
+  const w = (state.answers[card.dataset.shot] || frameStart(frameAspect(card)))[2];
+  zoomFrame(card, e.deltaY > 0 ? w * 1.08 : w / 1.08);
+}, { passive: false });
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('.fr-zoom button'), card = b?.closest('.fr-shot');
+  if (!card) return;
+  const w = (state.answers[card.dataset.shot] || frameStart(frameAspect(card)))[2];
+  zoomFrame(card, b.dataset.zoom === '1' ? w / 1.15 : w * 1.15);
+});
+document.addEventListener('input', e => {
+  const z = e.target.closest?.('.fr-zoom input'), card = z?.closest('.fr-shot');
+  if (card) zoomFrame(card, frameMaxW(frameAspect(card)) + 5 - Number(z.value));
+});
+document.addEventListener('keydown', e => {
+  const card = e.target.closest?.('.fr-stage')?.closest('.fr-shot');
+  if (!card || card.classList.contains('done')) return;
+  const aspect = frameAspect(card), f = state.answers[card.dataset.shot] || frameStart(aspect);
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (d) { e.preventDefault(); setFrame(card, [f[0] + d[0], f[1] + d[1], f[2]]); return; }
+  if (['+', '=', '-', '_'].includes(e.key)) { e.preventDefault(); zoomFrame(card, ['+', '='].includes(e.key) ? f[2] / 1.08 : f[2] * 1.08); }
+});
+// A wrong check: each red shot says what to change.
+function showFrameHints(i) {
+  document.querySelectorAll(`#panel-${i} .frame`).forEach(box => {
+    const fr = frameData(box);
+    for (const s of fr.shots) {
+      const msg = frameProblem(s, state.answers[s.id], fr.pics[s.pic].aspect);
+      const hint = box.querySelector(`.fr-shot[data-shot="${s.id}"] .fr-hint`);
+      if (hint) hint.textContent = msg ? '✗ ' + msg : '';
+    }
+  });
+}
 
 // ── Order: put cards into a running order (drag, ▲ ▼, or the arrow keys on a focused card) ──
 // state.answers[listId] = the item ids in the student's order, top first (the start order is saved on first
@@ -1572,6 +1731,7 @@ function gatherAndMark(i) {
   if (kind === 'numbers') return markNumbers(key, state.answers);
   if (kind === 'hotspot') return markHotspot(key, state.answers);
   if (kind === 'order') return markOrder(key, state.answers);
+  if (kind === 'frame') return markFrame(key, state.answers);
   return markWriting(key, state.answers);
 }
 
@@ -1625,6 +1785,7 @@ function blocker(i) {
   if (kind === 'numbers') return unansweredBlocker(NUMBERS[key].qs.map(q => q.id), a);
   if (kind === 'hotspot') return hotspotBlocker(HOTSPOTS[key], a);
   if (kind === 'order') return orderBlocker(ORDERS[key], a);
+  if (kind === 'frame') return frameBlocker(FRAMES[key], a);
   if (kind === 'spot') {
     const parts = SPOTS[key].parts;
     return spotStage(key) === 'fix' ? unansweredBlocker(parts.filter(p => p.fix).map(p => p.id + '_fix'), a)
@@ -1713,6 +1874,7 @@ function checkTask(i) {
   if (blind && tooManyWrong(res, blind)) return blindFeedback(i, res, blind, fb);
   highlight(i, res);
   if (kind === 'order') showOrderHints(i);
+  if (kind === 'frame') showFrameHints(i);
   const right = Object.values(res).filter(Boolean).length, total = Object.keys(res).length;
   if (allCorrect(res) && kind === 'spot' && spotStage(key) !== 'fix') {
     // Every slip found and nothing else flagged: now the fixes appear.
@@ -1751,6 +1913,10 @@ function checkTask(i) {
   }
   if (kind === 'pilot') {
     fb.textContent = `❌ ${hardWrong} rewrite${hardWrong === 1 ? '' : 's'} in red still ${hardWrong === 1 ? 'needs' : 'need'} work: read the note under ${hardWrong === 1 ? 'it' : 'each one'}. You can check again in ${secs} seconds.`;
+    return;
+  }
+  if (kind === 'frame') {
+    fb.textContent = `❌ ${hard.length - hardWrong} of ${hard.length} shots right. Each red shot says what to change: you can check again in ${secs} seconds.`;
     return;
   }
   if (kind === 'order') {
@@ -1826,6 +1992,7 @@ function showDone(i) {
   if (TASKS[i].kind === 'hotspot') document.querySelectorAll(`#panel-${i} [data-hotspot]`).forEach(box => { renderHotspot(box); highlight(i, gatherAndMark(i)); });
   // A done order locks its cards and shows each card's note.
   if (TASKS[i].kind === 'order') document.querySelectorAll(`#panel-${i} [data-order]`).forEach(box => { renderOrder(box); highlight(i, gatherAndMark(i)); });
+  if (TASKS[i].kind === 'frame') document.querySelectorAll(`#panel-${i} [data-frame]`).forEach(box => { renderFrame(box); highlight(i, gatherAndMark(i)); });
   if (TASKS[i].kind === 'fix') document.querySelectorAll(`#panel-${i} .fix`).forEach(box => {
     closeFixTray(box);
     box.querySelectorAll('.fix-menu input').forEach(r => { r.disabled = true; });
@@ -1863,6 +2030,7 @@ function resetTask(i) {
     : kind === 'numbers' ? NUMBERS[key].qs.map(q => q.id)
     : kind === 'hotspot' ? HOTSPOTS[key].pics.flatMap(p => p.finds.flatMap(f => [f.id, f.id + '_at']))
     : kind === 'order' ? ORDERS[key].lists.flatMap(l => [l.id, l.id + '_moved'])
+    : kind === 'frame' ? FRAMES[key].shots.map(s => s.id)
     // A hunt keeps the student's research: only the checked facts are cleared, to find again.
     : kind === 'hunt' ? HUNTS[key].rows.filter(r => r.accept).map(r => r.id + '_fact') : [];
   ids.forEach(id => delete state.answers[id]);
@@ -1976,6 +2144,7 @@ function renderTask(i) {
   panel.querySelectorAll('[data-numbers]').forEach(renderNumbers);
   panel.querySelectorAll('[data-hotspot]').forEach(renderHotspot);
   panel.querySelectorAll('[data-order]').forEach(renderOrder);
+  panel.querySelectorAll('[data-frame]').forEach(renderFrame);
   glossify(panel);
 }
 
