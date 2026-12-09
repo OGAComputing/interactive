@@ -33,6 +33,7 @@ Reached by relative path: `../../` from a topic-level page, `../../../` from a l
 | `python-error-hints.js` | Year-8-friendly error explanations; imported only by `code-editor.js` | (indirect) |
 | `pseudocode-transpiler.js` / `pseudocode-editor.js` | OCR pseudocode → Python (procedural subset, file I/O, classes) and its editor (a fork of `code-editor.js`) | Pseudocode pages only |
 | `turtle-canvas.js` | Python's `turtle` in the browser: installs a `turtle` module in Pyodide that records every line drawn (`turtleReady`, `readDrawing`), and `attachTurtle(ta)` adds a screen that draws in step with the step-through replay (`code-editor.js`'s `exec-start` / `exec-step` / `exec-done` events). It takes the output panel's place when the code has no `print`/`input`, and sits under the editor row when it has, or when a run prints or fails | Y9 Python L4 |
+| `psd-reader.js` | Reads a Photoshop .psd's layers in the browser (`readPsd`): canvas, layers top first, text (words, fonts, sizes, colours), masks (share of the canvas shown), fills, adjustments (Color Lookup preset), enabled layer styles, blend mode, clipping, XMP IDs. Pure, no pixels; `PsdError` messages are student-friendly. Tested by `psd-reader.test.js` on cut-down real school files in `tests/fixtures/psd/` (`shrink_psd.py` makes them) | Y9 Creative Media L1 Check Your Cover (planned: L4, L5) |
 | `fonts/<family>.css` + `fonts/<family>/` | Self-hosted web fonts: one stylesheet of `@font-face` rules per family, its `.woff2` files and its licence. Link it in `<head>`: `<link rel="stylesheet" href="../../fonts/outfit.css">` | Pages that want a non-system font (now: Baloo 2, Comic Neue, Fredoka, Outfit) |
 
 These are the only files an activity may reference. They are allowed because activities are always served from the hub/GitHub Pages, and the presentation files degrade gracefully when absent (call them with `?.`).
@@ -154,6 +155,10 @@ The score travels on that file as `appProperties.ogaScore` (plus `ogaCourse`/`og
 - **Score each part, not only each task:** in a task with several parts (steps, questions, an N-in-a-row chain), every part right adds its share of the task and calls `submitGrade` with the new % straight away (`markPart(i, share)` in `_templates/Y8.html` and `Y11.html`; Y8 Data Representation pages keep it in `state.best`). The share never goes down: a chain restarted by a wrong answer keeps its best run, and a "Try for Gold" retry keeps the finished task's share. The first-attempt 20% stays whole-task only.
 - Activities with custom scoring (weighted tasks, the 80 % completion + 20 % first-attempt mastery split in the general templates, PRIMM's `calcScore`) pass the real calculated percentage.
 - Do **not** call `submitGrade` from inside `allComplete()` — `markDone` already fires it for the last task. Calling it twice wastes a Drive upload.
+
+### Handing in a file (optional)
+
+`window.Classroom?.attachFile(file, name, onProgress)` uploads a file the student picked (a Photoshop .psd) to their Drive with a resumable upload and attaches it to the submission **after** the work evidence (the hub's score history reads the first attached file). Re-uploading under the same `name` replaces it in place. It never throws: it resolves `{ ok }` or `{ ok: false, reason }` (`turned-in`, `signed-out`, …) for the page to explain. Used by Y9 Creative Media's Check Your Cover.
 
 ### Live fields (optional)
 

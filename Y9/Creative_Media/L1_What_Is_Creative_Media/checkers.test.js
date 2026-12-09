@@ -4,7 +4,7 @@ import {
   TASKS, TASK_COUNT, SORTS, CHOICES, WRITING, REVEALS, PRODUCTS, SECTORS, SNAP, JOBS, ARTISTS, GENRES, MOOD_BANK,
   ARTIST_KEY, markSort, markChoices, markWriting, markReveal, allCorrect, calcScore, coreDone, sortBlocker,
   tooManyWrong, GLOSSARY, glossaryDef, UNLOCK, unlockedBy, partOf, seededRandom,
-  suggestArtist, cleanMoods, artistProblem, artistAnswers,
+  suggestArtist, cleanMoods, artistProblem, artistAnswers, TEXTURES, driveDownloadUrl, driveViewUrl,
 } from './checkers.js';
 
 const html = readFileSync(new URL('./1_What_Is_Creative_Media.html', import.meta.url), 'utf8');
@@ -246,5 +246,17 @@ describe('glossary', () => {
       expect(p).not.toMatch(/\((?!\?:)/);
       expect(m.length, p).toBeLessThanOrEqual(80);
     }
+  });
+});
+
+describe('Task 4 downloads', () => {
+  test('every bank artist and texture has its Drive file', () => {
+    for (const x of [...ARTISTS, ...TEXTURES]) expect(x.drive, x.id).toMatch(/^[\w-]{25,}$/);
+    expect(new Set([...ARTISTS, ...TEXTURES].map(x => x.drive)).size).toBe(ARTISTS.length + TEXTURES.length);
+    expect(TEXTURES.map(t => t.id)).toEqual(['city', 'forest', 'smoke', 'neon']);
+  });
+  test('download and view links', () => {
+    expect(driveDownloadUrl('abc')).toBe('https://drive.google.com/uc?export=download&id=abc');
+    expect(driveViewUrl('abc')).toBe('https://drive.google.com/file/d/abc/view');
   });
 });

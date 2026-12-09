@@ -19,6 +19,9 @@
  *      in index.html), so there is no per-teacher setup.
  *   7. Exposes window.Classroom.setLive(fields, activityName) — small live
  *      fields (task reached, a game's best score) for the hub's Live view.
+ *   8. Exposes window.Classroom.attachFile(file, name, onProgress) — uploads a
+ *      file the student picked (a Photoshop .psd) to their Drive and attaches it
+ *      to the submission beside the work evidence, replacing it on re-upload.
  *
  * If no courseId URL param is present, nothing is injected and all API calls
  * are no-ops, so activities work identically for students not using Classroom.
@@ -124,6 +127,7 @@
   let pendingClassroomSyncTimer = null;
   let pendingClassroomSyncPayload = null;
   let hasFlushedClassroomSync = false;
+  let lastClassroomSync = Promise.resolve();   // the upload in flight (attachFile waits for it)
   let lastClassroomSyncAt = 0;
   let authExpiresAt = 0;
   let authHealthy = false;
@@ -1249,11 +1253,100 @@
 
     hasFlushedClassroomSync = true;
     lastClassroomSyncAt = Date.now();
-    doClassroomSync(payload.activityName, payload.gradePercent);
+    lastClassroomSync = doClassroomSync(payload.activityName, payload.gradePercent);
   }
 
   async function doClassroomSync(activityName, gradePercent) {
     await doUploadWorkEvidence(activityName, gradePercent);
+  }
+
+  // ── A student's own file (attachFile) ─────────────────────────────────────
+  // A resumable upload, since a PSD is usually far over the 5 MB a multipart upload takes:
+  // one request opens the session (with the metadata), one PUT sends the bytes (XHR, for progress).
+  async function driveResumableUpload(file, fileId, meta, onProgress) {
+    const url = fileId
+      ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=resumable&fields=id`
+      : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id';
+    const type = meta.mimeType || 'application/octet-stream';
+    const res = await fetch(url, {
+      method : fileId ? 'PATCH' : 'POST',
+      headers: {
+        Authorization            : `Bearer ${accessToken}`,
+        'Content-Type'           : 'application/json; charset=UTF-8',
+        'X-Upload-Content-Type'  : type,
+        'X-Upload-Content-Length': String(file.size)
+      },
+      body: JSON.stringify(fileId ? { name: meta.name, appProperties: meta.appProperties } : meta)
+    });
+    if (!res.ok) {
+      noteHttpFailure(res);
+      if (isTokenRejected(res.status)) handleAuthLost('Google sign-in has expired. Sign in again to upload your file.');
+      throw Object.assign(new Error(`Drive upload start ${res.status}: ${await res.text().catch(() => '')}`), { status: res.status });
+    }
+    const session = res.headers.get('Location');
+    if (!session) throw new Error('Drive upload: no session URL');
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', session);
+      xhr.setRequestHeader('Content-Type', type);
+      xhr.upload.onprogress = e => { if (e.lengthComputable) try { onProgress?.(e.loaded / e.total); } catch (_) {} };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try { resolve(JSON.parse(xhr.responseText).id || fileId); } catch (_) { resolve(fileId); }
+        } else reject(Object.assign(new Error(`Drive upload ${xhr.status}`), { status: xhr.status }));
+      };
+      xhr.onerror = () => reject(Object.assign(new Error('Drive upload: network error'), { status: 0 }));
+      xhr.send(file);
+    });
+  }
+
+  async function doAttachFile(file, name, onProgress, extraProps) {
+    if (!isClassroomContext) return { ok: false, reason: 'no-classroom' };
+    for (let i = 0; i < 60 && !(accessToken && submissionId) && !isTeacherMode; i++) await new Promise(r => setTimeout(r, 500));
+    if (isTeacherMode) return { ok: false, reason: 'teacher' };
+    if (!accessToken) return { ok: false, reason: 'signed-out' };
+    if (!courseWorkId || !submissionId) return { ok: false, reason: 'no-submission' };
+
+    // The work evidence goes on first: the hub's score history reads the submission's first file.
+    flushPendingClassroomSync();
+    await lastClassroomSync.catch(() => {});
+
+    const safeName = (name || file.name || 'File').replace(/[^a-z0-9 .\-_]/gi, '_').trim();
+    const storageKey = `oga_file_${courseId}_${courseWorkId}_${safeName}`;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch (_) {}
+    const appProperties = { ogaFile: '1', ogaCourse: courseId, ogaWork: courseWorkId, ogaSub: submissionId };
+    for (const [k, v] of Object.entries(extraProps || {})) {
+      if (/^[a-zA-Z][a-zA-Z0-9]{0,30}$/.test(k) && v != null) appProperties[k] = String(v).slice(0, 100);
+    }
+    const meta = { name: safeName, mimeType: file.type || 'application/octet-stream', appProperties };
+
+    let fileId = saved?.fileId || null, newFile = false;
+    try {
+      if (fileId) {
+        try { await driveResumableUpload(file, fileId, meta, onProgress); }
+        catch (e) { if (e.status === 404 || e.status === 403) fileId = null; else throw e; }
+      }
+      if (!fileId) { fileId = await driveResumableUpload(file, null, meta, onProgress); newFile = true; }
+    } catch (e) {
+      console.error('Classroom: file upload failed', e);
+      authLog('File not uploaded — ' + String(e.message || e).replace(/\s+/g, ' ').slice(0, 200));
+      return { ok: false, reason: 'upload', status: e.status || 0 };
+    }
+
+    if (newFile || !saved?.attached) {
+      try {
+        await classroomAddAttachment(fileId);
+      } catch (e) {
+        try { localStorage.setItem(storageKey, JSON.stringify({ fileId, attached: false })); } catch (_) {}
+        authLog('File not attached — ' + String(e.message || e).replace(/\s+/g, ' ').slice(0, 200));
+        // A turned-in submission takes no attachments until it is unsubmitted.
+        const turnedIn = e.status === 400 && /FAILED_PRECONDITION|turned in|state/i.test(e.message || '');
+        return { ok: false, reason: turnedIn ? 'turned-in' : 'attach', status: e.status || 0, fileId };
+      }
+    }
+    try { localStorage.setItem(storageKey, JSON.stringify({ fileId, attached: true })); } catch (_) {}
+    return { ok: true, fileId, replaced: !newFile };
   }
 
   // ── Per-activity results JSON ──────────────────────────────────────────────
@@ -1696,6 +1789,24 @@
 
   window.Classroom = {
     get isClassroomContext() { return isClassroomContext; },
+
+    /**
+     * Upload a file the student picked (e.g. their Photoshop .psd) to their Drive and attach it
+     * to this assignment's submission, after the work evidence. Uploading again under the same
+     * name replaces the earlier copy in place, so there is only ever one. Waits up to 30 s for
+     * sign-in. Never throws: resolves { ok: true, fileId, replaced } or { ok: false, reason },
+     * reason one of 'no-classroom', 'teacher', 'signed-out', 'no-submission', 'upload',
+     * 'attach', 'turned-in'.
+     *
+     * @param {File|Blob} file
+     * @param {string} name          The Drive file name, e.g. 'L1_Cover_Mood1.psd'
+     * @param {(share: number) => void} [onProgress]  0–1 while the bytes upload
+     * @param {object} [props]       Small extra appProperties for the hub (e.g. { ogaPsdDoc: id })
+     */
+    async attachFile(file, name, onProgress, props) {
+      try { return await doAttachFile(file, name, onProgress, props); }
+      catch (e) { console.error('Classroom: attachFile', e); return { ok: false, reason: 'upload' }; }
+    },
     get isAuthenticated()    { return !!accessToken; },
     get isTeacher()          { return isTeacherMode; },
 

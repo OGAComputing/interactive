@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { PRODUCTS, REVEALS, CHOICES, UNLOCK, ARTIST_KEY } from '../Y9/Creative_Media/L1_What_Is_Creative_Media/checkers.js';
+import { PRODUCTS, REVEALS, CHOICES, UNLOCK, ARTIST_KEY, ARTISTS, TEXTURES } from '../Y9/Creative_Media/L1_What_Is_Creative_Media/checkers.js';
 
 const URL = '/Y9/Creative_Media/L1_What_Is_Creative_Media/1_What_Is_Creative_Media.html';
 const bin = Object.fromEntries(PRODUCTS.map(p => [p.id, p.bin]));
@@ -108,13 +108,34 @@ test('Task 3: an unfinished artist says what is missing; "Can\'t decide?" fills 
   expect(picked.from).toBe(picked.photo);
   await expect(page.locator('.preview-art b')).toHaveText(picked.name);
   await unlock(page, 3);
-  await expect(page.locator('#assets')).toContainText(`AI_`);
-  await expect(page.locator('#assets')).toContainText(picked.name);
+  await expect(page.locator(`#assets input[name="dl-art"][value="${picked.photo}"]`)).toBeChecked();   // Task 4 starts on their photo
 
   // A reload keeps it.
   await page.reload();
   await page.locator('.tab[data-idx="2"]').click();
   await expect(page.locator('#art-name')).toHaveValue(picked.name);
+});
+
+test('Task 4: click a photo and a texture, and one button downloads both from Drive', async ({ page }) => {
+  const asked = [];
+  await page.route('https://drive.google.com/**', route => { asked.push(route.request().url()); route.fulfill({ status: 204, body: '' }); });
+  await page.goto(URL);
+  await unlock(page, 3);
+  await expect(page.locator('#dl-both')).toBeDisabled();
+  await page.locator('#assets .dl-pick', { hasText: 'Kairo' }).click();
+  await expect(page.locator('#dl-both')).toBeDisabled();                 // still needs a texture
+  await page.locator('#assets .dl-pick.tex', { hasText: 'Neon' }).click();
+  await expect(page.locator('#dl-msg')).toHaveText('AI_Kairo_studio.jpg and neon.jpg');
+  await page.locator('#dl-both').click();
+  const kairo = ARTISTS.find(a => a.id === 'kairo').drive, neon = TEXTURES.find(t => t.id === 'neon').drive;
+  await expect.poll(() => asked.length).toBe(2);
+  expect(asked[0]).toContain(`export=download&id=${kairo}`);
+  expect(asked[1]).toContain(`export=download&id=${neon}`);
+  await expect(page.locator(`#assets a[href*="${neon}/view"]`)).toHaveCount(1);   // the way in if nothing downloads
+  // The picks are remembered.
+  await page.reload();
+  await page.locator('.tab[data-idx="3"]').click();
+  await expect(page.locator('#assets input[name="dl-tex"][value="neon"]')).toBeChecked();
 });
 
 test('Task 4: the step card is there, and the fix-it answers go green', async ({ page }) => {

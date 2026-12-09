@@ -174,19 +174,31 @@ export const MOOD_BANK = ['bright', 'dark', 'dreamy', 'fierce', 'playful', 'mood
 // The ten made-up artists of the AI artist bank (MTP table): the "can't decide" choices, and the photos everyone picks from.
 // photo = the studio shot in the students' asset folder (cut out with Select Subject in Part 2).
 export const ARTISTS = [
-  { id: 'lumina', name: 'LUMI.NA', genre: 'pop', moods: ['bright', 'playful', 'dreamy'], photo: 'AI_LUMINA_studio.jpg', look: 'Five-member girl group in pastel and silver' },
-  { id: 'vanta7', name: 'VANTA7', genre: 'electronic', moods: ['dark', 'electric', 'fierce'], photo: 'AI_VANTA7_studio.jpg', look: 'Seven-member boy group in black and white streetwear' },
-  { id: 'novarae', name: 'Nova Rae', genre: 'pop', moods: ['fierce', 'bright', 'wild'], photo: 'AI_NovaRae_studio.jpg', look: 'Solo singer with pink hair and a sequinned jacket' },
-  { id: 'kairo', name: 'Kairo', genre: 'hiphop', moods: ['dark', 'moody', 'cool'], photo: 'AI_Kairo_studio.jpg', look: 'Rapper in a green puffer jacket, arms folded' },
-  { id: 'statichearts', name: 'The Static Hearts', genre: 'rock', moods: ['rebellious', 'warm', 'moody'], photo: 'AI_StaticHearts_studio.jpg', look: 'Four-piece indie band with guitars' },
-  { id: 'papersatellites', name: 'Paper Satellites', genre: 'rock', moods: ['wild', 'playful', 'rebellious'], photo: 'AI_PaperSatellites_studio.jpg', look: 'Pop-punk trio, jumping' },
-  { id: 'duskwave', name: 'DUSKWAVE', genre: 'electronic', moods: ['electric', 'mysterious', 'cool'], photo: 'AI_Duskwave_studio.jpg', look: 'DJ duo in glowing visors' },
-  { id: 'amarasol', name: 'Amara Sol', genre: 'hiphop', moods: ['warm', 'calm', 'dreamy'], photo: 'AI_AmaraSol_studio.jpg', look: 'R&B singer in a cream coat with a vintage mic' },
-  { id: 'tobiade', name: 'Tobi Ade', genre: 'pop', moods: ['bright', 'warm', 'playful'], photo: 'AI_TobiAde_studio.jpg', look: 'Afrobeats singer, mid-dance, patterned shirt' },
-  { id: 'harbourpine', name: 'Harbour & Pine', genre: 'pop', moods: ['calm', 'hopeful', 'warm'], photo: 'AI_HarbourPine_studio.jpg', look: 'Folk-pop duo with a guitar and a banjo' },
+  { id: 'lumina', name: 'LUMI.NA', genre: 'pop', moods: ['bright', 'playful', 'dreamy'], photo: 'AI_LUMINA_studio.jpg', look: 'Five-member girl group in pastel and silver', drive: '1tCSKqR38LRIaGJxD0ss4FaiJA5bWrx7W' },
+  { id: 'vanta7', name: 'VANTA7', genre: 'electronic', moods: ['dark', 'electric', 'fierce'], photo: 'AI_VANTA7_studio.jpg', look: 'Seven-member boy group in black and white streetwear', drive: '1p7f26Ct7Q6VigXmJz0s_GDG38z4clqoy' },
+  { id: 'novarae', name: 'Nova Rae', genre: 'pop', moods: ['fierce', 'bright', 'wild'], photo: 'AI_NovaRae_studio.jpg', look: 'Solo singer with pink hair and a sequinned jacket', drive: '1K3Yt6ozv6YXMtc0e4FDowAcZH_lCj1wA' },
+  { id: 'kairo', name: 'Kairo', genre: 'hiphop', moods: ['dark', 'moody', 'cool'], photo: 'AI_Kairo_studio.jpg', look: 'Rapper in a green puffer jacket, arms folded', drive: '1ul7w2GZ19gb0hXiZJdJUiZ-_IFbCVs7m' },
+  { id: 'statichearts', name: 'The Static Hearts', genre: 'rock', moods: ['rebellious', 'warm', 'moody'], photo: 'AI_StaticHearts_studio.jpg', look: 'Four-piece indie band with guitars', drive: '1x1tbu4w_CdqZ-w40TLdL6-e9kCCpN_o8' },
+  { id: 'papersatellites', name: 'Paper Satellites', genre: 'rock', moods: ['wild', 'playful', 'rebellious'], photo: 'AI_PaperSatellites_studio.jpg', look: 'Pop-punk trio, jumping', drive: '1SpaEtNzccPGBRBb24GgcQoGyB-T66sn9' },
+  { id: 'duskwave', name: 'DUSKWAVE', genre: 'electronic', moods: ['electric', 'mysterious', 'cool'], photo: 'AI_Duskwave_studio.jpg', look: 'DJ duo in glowing visors', drive: '1bHzVUHINVBSRkCe3ZwEo9pX8Lb1-Ym5l' },
+  { id: 'amarasol', name: 'Amara Sol', genre: 'hiphop', moods: ['warm', 'calm', 'dreamy'], photo: 'AI_AmaraSol_studio.jpg', look: 'R&B singer in a cream coat with a vintage mic', drive: '1YlDJ1L2Egi31-ublNZZ9qLWVT6HUzwfr' },
+  { id: 'tobiade', name: 'Tobi Ade', genre: 'pop', moods: ['bright', 'warm', 'playful'], photo: 'AI_TobiAde_studio.jpg', look: 'Afrobeats singer, mid-dance, patterned shirt', drive: '1RKXY5nfoJX3KX7Z6cKdIf-q9JQ1k8zAz' },
+  { id: 'harbourpine', name: 'Harbour & Pine', genre: 'pop', moods: ['calm', 'hopeful', 'warm'], photo: 'AI_HarbourPine_studio.jpg', look: 'Folk-pop duo with a guitar and a banjo', drive: '1bjwJa4L2BWZaYdjYlfYnUVXZIQ0QbKGg' },
 ];
 // The suggestion for the n-th click of "Can't decide?": a seeded run through all ten, so neighbours get different ones
 // and nobody sees the same artist twice in a row.
+// The four textures for the double exposure, in the asset folder's Textures/ (Pexels, credits in Credits.txt there).
+export const TEXTURES = [
+  { id: 'city', name: 'City', file: 'city.jpg', drive: '1CixnIkNJJ_NYA02E2X8mNZm4xXCxq6dx' },
+  { id: 'forest', name: 'Forest', file: 'forest.jpg', drive: '1LXdxEIZXZHosIwxjRi2niiBmDGqHPwlu' },
+  { id: 'smoke', name: 'Smoke', file: 'smoke.jpg', drive: '1CmSp_prcuC1blqv5gC3xymAWh7H1_j3z' },
+  { id: 'neon', name: 'Neon', file: 'neon.jpg', drive: '1YgHVBjIgZRuQ7CAZI2LC_28q7mCG53We' },
+];
+// Task 4's Download button fetches the full-size files from the asset folder (Outwood accounts only, so a student must be
+// signed in to Google in Chrome); drive = each file's Drive ID. The /view link is the fallback if nothing downloads.
+export const driveDownloadUrl = id => `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`;
+export const driveViewUrl = id => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+
 export function suggestArtist(rnd, n) {
   const order = shuffled(ARTISTS, rnd);
   return order[((n % order.length) + order.length) % order.length];
