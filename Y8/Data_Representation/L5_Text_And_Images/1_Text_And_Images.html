@@ -264,6 +264,26 @@ color:  indigo
   table.tt.build td { padding: 6px 8px; }
   table.tt.build th { text-align: left; }
   table.tt.build .src { color: var(--muted); }
+  /* Column 1 is modelled one move at a time (data-stage 0–6); the new bit in front is highlighted. */
+  .nb { font-style: normal; background: #FFE08A; color: #5A3B00; border-radius: 4px; padding: 0 2px; margin-right: 1px; }
+  table.tt.build .dm { display: inline-block; min-width: 74px; padding: 6px 4px; border: 2px dashed var(--accent); border-radius: 8px; color: var(--accent-dark); letter-spacing: .08em; }
+  table.tt.build .dm .nb, table.tt.build .dm .cp { display: inline-block; transition: opacity .45s, transform .45s; }
+  table.tt.build td.c0.src { border-radius: 8px; transition: background .3s, box-shadow .3s; }
+  table.tt.build[data-stage="1"] td.c0.src, table.tt.build[data-stage="2"] td.c0.src, table.tt.build[data-stage="4"] td.c0.src {
+    background: #FFF3C4; color: #5A3B00; box-shadow: 0 0 0 3px #F2B705 inset; }
+  table.tt.build[data-stage="0"] .dm .cp, table.tt.build[data-stage="1"] .dm .cp, table.tt.build[data-stage="2"] .dm.o .cp,
+  table.tt.build[data-stage="3"] .dm.o .cp { opacity: 0; transform: translateY(-38px); }
+  table.tt.build[data-stage="0"] .dm .nb, table.tt.build[data-stage="1"] .dm .nb, table.tt.build[data-stage="2"] .dm .nb,
+  table.tt.build[data-stage="3"] .dm.o .nb, table.tt.build[data-stage="4"] .dm.o .nb { opacity: 0; transform: scale(.2); }
+  table.tt.build[data-stage="3"] .dm.z .nb, table.tt.build[data-stage="5"] .dm.o .nb { animation: nb-pop .6s; }
+  @keyframes nb-pop { 50% { transform: scale(1.6); } }
+  table.tt.build[data-stage="6"] td.c1 .num-in { animation: next-col 1s 2; }
+  @keyframes next-col { 50% { box-shadow: 0 0 0 4px #F2B705; } }
+  .demo-cap { min-height: 1.6em; margin: 4px 0 2px; font-weight: 700; color: var(--accent-dark); }
+  .demo-btn { font: 700 .85rem var(--font-body); padding: 4px 12px; border-radius: 8px; border: 2px solid var(--accent); background: #fff; color: var(--accent-dark); cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) {
+    table.tt.build .dm .nb, table.tt.build .dm .cp { transition: none; transform: none !important; }
+    table.tt.build .dm .nb, table.tt.build td.c1 .num-in { animation: none !important; } }
   .fld .num-in.b3 { width: 74px; letter-spacing: .08em; text-align: center; }
   .lad-step { margin: 0 0 0 46px; padding: 3px 0; font: 700 .9rem var(--font-body); color: var(--accent-dark); }
   .size-bar { height: 16px; width: 260px; max-width: 100%; border-radius: 8px; background: #D5E3F0; overflow: hidden; margin: 5px 0; }
@@ -1005,15 +1025,45 @@ const bitcountBody = (q, d, i) => `<div class="pics3">${q.pics.map((p, k) => `<d
 // Step 3: make every 3-bit code from the 2-bit ones, so the doubling is seen, not told.
 const BUILD_WORKED = `<div class="worked"><b>Example: from 1 bit to 2 bits</b>
   <div>1 bit has 2 codes: ${['0', '1'].map(c => pxCode(c)).join('')}</div>
-  <div>Put a 0 in front of each: ${['00', '01'].map(c => pxCode(c)).join('')} Then a 1 in front of each: ${['10', '11'].map(c => pxCode(c)).join('')}</div>
+  <div>Put a 0 in front of each: ${['0', '1'].map(c => pxCode('<i class="nb">0</i>' + c)).join('')} Then a 1 in front of each: ${['0', '1'].map(c => pxCode('<i class="nb">1</i>' + c)).join('')}</div>
   <b>2 codes became 4 codes, so 2 bits per pixel = 4 colours.</b></div>`;
-const buildBody = (q, d, i) => `${BUILD_WORKED}<p><b>Your turn: from 2 bits to 3 bits.</b> 2 bits has 4 codes. Make the 3-bit codes.</p>
-  <table class="tt build"><tbody>
-    <tr><th>2-bit code</th>${q.src.map(c => `<td class="src">${c}</td>`).join('')}</tr>
-    <tr><th>0 in front</th>${q.src.map((c, k) => `<td>${box(i, 'z' + k, d, '', 'b3', 3)}</td>`).join('')}</tr>
-    <tr><th>1 in front</th>${q.src.map((c, k) => `<td>${box(i, 'o' + k, d, '', 'b3', 3)}</td>`).join('')}</tr>
+// Column 1 is done for them, one move at a time (playBuildDemo), and stays as the model for the other three.
+const buildCell = (i, d, c, k, row) => k
+  ? `<td class="c${k}">${box(i, row + k, d, '', 'b3', 3)}</td>`
+  : `<td class="c0"><span class="dm ${row}" aria-label="${row === 'z' ? 0 : 1}${c}"><i class="nb">${row === 'z' ? 0 : 1}</i><span class="cp">${c}</span></span></td>`;
+const buildBody = (q, d, i) => `${BUILD_WORKED}<p><b>Your turn: from 2 bits to 3 bits.</b> 2 bits has 4 codes. Watch the first one, then make the rest.</p>
+  <table class="tt build" id="build-${i}" data-stage="6"><tbody>
+    <tr><th>2-bit code</th>${q.src.map((c, k) => `<td class="src c${k}">${c}</td>`).join('')}</tr>
+    <tr><th>0 in front</th>${q.src.map((c, k) => buildCell(i, d, c, k, 'z')).join('')}</tr>
+    <tr><th>1 in front</th>${q.src.map((c, k) => buildCell(i, d, c, k, 'o')).join('')}</tr>
   </tbody></table>
-  <div class="row">${box(i, 'col', d, 'Count your 3-bit codes. So 3 bits per pixel gives how many colours?', '', 3)}</div>`;
+  <p class="demo-cap" id="build-cap-${i}" aria-live="polite">${buildCaps(q)[6]}</p>
+  <button type="button" class="demo-btn" data-action="build-demo" data-task="${i}">▶ Watch the first one again</button>
+  <div class="row">${box(i, 'col', d, 'Count all your 3-bit codes, the first column too. So 3 bits per pixel gives how many colours?', '', 3)}</div>`;
+const buildCaps = q => {
+  const c = q.src[0];
+  return ['', `Here is the first 2-bit code: ${c}.`, `Copy ${c} into the middle row…`, `…and put a 0 in front: 0${c}.`,
+    `Copy ${c} again into the bottom row…`, `…and put a 1 in front: 1${c}.`,
+    `One 2-bit code made two 3-bit codes. Now do the same for ${q.src.slice(1).join(', ')}.`];
+};
+// Plays once when the step first shows (and on ▶), then stays on the finished column.
+const buildSeen = new Set();
+let buildRun = 0;
+function playBuildDemo(i, q, force) {
+  const tbl = $('build-' + i), cap = $('build-cap-' + i);
+  if (!tbl || (!force && buildSeen.has(i + '|' + q.key))) return;
+  buildSeen.add(i + '|' + q.key);
+  const run = String(++buildRun), caps = buildCaps(q);
+  tbl.dataset.run = run;
+  const go = n => {
+    if (!tbl.isConnected || tbl.dataset.run !== run) return;
+    tbl.dataset.stage = n;
+    cap.textContent = caps[n];
+    if (n < 6) setTimeout(() => go(n + 1), n ? 1700 : 500);
+  };
+  go(0);
+}
+
 // Rows 1 to 5 bits, each one more bit than the row above; 1 bit and the depth not asked are filled in.
 const coloursBody = (q, d, i) => `<div class="worked">Remember: putting a 0 or a 1 in front of every code doubles the codes.
   <b>So each extra bit doubles the colours.</b> Double the row above each time.</div><div class="lad">${[1, 2, 3, 4, 5].map(x => {
@@ -1117,6 +1167,7 @@ function renderLadder(i, focusSel) {
   busy[i] = false;
   area.querySelectorAll('canvas.scene').forEach(drawScene);
   glossify(area.querySelector('.help'));
+  if (q.kind === 'build') playBuildDemo(i, q);
   paintPick();
   if (focusSel) area.querySelector(focusSel)?.focus();
 }
@@ -1955,6 +2006,7 @@ document.addEventListener('click', e => {
   const i = +btn.dataset.task;
   const act = btn.dataset.action;
   if (act === 'ladder-check') checkLadder(i);
+  if (act === 'build-demo')   playBuildDemo(i, ladderQ(i), true);
   if (act === 'flip')         flipBit(i, btn.dataset.k);
   if (act === 'brush')        pickBrush(i, btn.dataset.k);
   if (act === 'depth-stop') {

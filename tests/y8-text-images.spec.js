@@ -193,6 +193,24 @@ test('picture to binary (2 bits, required): the picture builds as the binary is 
   await expect(page.locator('#pix-typed .px.empty')).toHaveCount(14);
 });
 
+test('making the 3-bit codes: the first column is modelled one move at a time, then the student does the rest', async ({ page }) => {
+  await page.goto(URL);
+  const at = LADDERS[2].findIndex(st => st.kind === 'build');
+  await patch(page, new Function('s', `s.completed[0] = s.completed[1] = true; s.tab = 2; s.ld[2] = { step: ${at}, retry: 0 };`));
+  const q = await currentQ(page, 2);
+  const tbl = page.locator('#build-2');
+  await expect(tbl).toHaveAttribute('data-stage', /[0-2]/);   // it starts with the column empty
+  await expect(tbl).toHaveAttribute('data-stage', '6', { timeout: 15000 });
+  await expect(page.locator('#build-cap-2')).toContainText(q.src.slice(1).join(', '));
+  await expect(page.locator('#build-2 .dm.z')).toHaveText('0' + q.src[0]);
+  await expect(page.locator('#build-2 .dm.o')).toHaveText('1' + q.src[0]);
+  await expect(page.locator('#qc-2 [data-txt="z0"]')).toHaveCount(0);
+  await page.locator('#qc-2 [data-action="build-demo"]').click();
+  await expect(tbl).not.toHaveAttribute('data-stage', '6');
+  await fillLadder(page, 2);
+  await expect(page.locator('#msg-2')).toHaveClass(/good/);
+});
+
 test('the first step sends a score, so the student joins the leaderboard; a reload after a last step still finishes the task', async ({ page }) => {
   await page.goto(URL);
   await page.evaluate(() => { window.__grades = []; window.Classroom.submitGrade = async pct => { window.__grades.push(pct); }; });

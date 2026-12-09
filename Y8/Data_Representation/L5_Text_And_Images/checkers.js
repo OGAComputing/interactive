@@ -137,7 +137,7 @@ export const LADDERS = {
     { kind: 'depthplay', keep: true, help: 'Move the slider to each of its 4 stops (or tap 1, 2, 3, 4) and count the colours in the strip. It stops at 4 bits, so use the pattern for 5.' },
     // Broken down after the L5 lesson (Nick, 2026-12-07): count bits per pixel first, then see why a bit doubles the codes.
     { kind: 'bitcount', keep: true, prove: true, fold: true, help: 'Each box is one pixel. Count the boxes to get the pixels. Then count the 0s and 1s inside just ONE box: that is the bits per pixel.' },
-    { kind: 'build', keep: true, fold: true, help: 'See why one more bit doubles the colours. Write each 2-bit code with a 0 in front, then with a 1 in front. Then count your codes.' },
+    { kind: 'build', keep: true, fold: true, help: 'See why one more bit doubles the colours. Watch the first column being done, then do the same for the other 2-bit codes: copy it with a 0 in front, then with a 1 in front. Then count your codes.' },
     { kind: 'colours', keep: true, prove: true, fold: true, help: 'Go down the ladder. Each row has one more bit than the row above, so it has double the colours of the row above.' },
     { kind: 'codes', fold: true, help: 'Each box is one pixel. Count the bits in one box: that is the bit depth. Then work out the colours.' },
   ],
@@ -233,7 +233,8 @@ function makeQuestion(task, step, s, rnd) {
   }
   if (s.kind === 'build') {
     const src = shuffled(['00', '01', '10', '11'], rnd);
-    src.forEach((c, k) => { want['z' + k] = ['0' + c, 'bits3']; want['o' + k] = ['1' + c, 'bits3']; });
+    // The first column is done for them, step by step on screen, as the model (Nick, 2026-12-08: students stuck here).
+    src.forEach((c, k) => { if (k) { want['z' + k] = ['0' + c, 'bits3']; want['o' + k] = ['1' + c, 'bits3']; } });
     want.col = ['8', 'num'];
     return { ...base, src, want, key: src.join() };
   }
@@ -375,7 +376,7 @@ export function fixHint(q, d) {
     pixcode: 'Go along the row one pixel at a time: find its colour in the key and write its 2 bits. Check your picture against the one you are copying.',
     depthplay: 'Count the colours in the strip again. For 5 bits, double the 4-bit answer.',
     bitcount: 'Each box is one pixel: count the boxes for pixels. For bits per pixel, count the 0s and 1s in one box.',
-    build: 'Copy each 2-bit code and put a 0 in front of it in the top row, and a 1 in front of it in the bottom row. Then count every code you made.',
+    build: 'Do what the first column does: copy the 2-bit code above, with a 0 in front in the middle row and a 1 in front in the bottom row. Then count every code, the first column too.',
     colours: 'Find the row above the red box and double its colours. One more bit = double the colours.',
     mix: `11111111 turns a colour fully on and 00000000 turns it off.${q.target?.tip ? ` Mix ${q.target.tip}.` : ''}`,
     rgb: 'Split each code into two groups of 4 bits. Use 8 4 2 1 on each group, then turn 10–15 into A–F.',

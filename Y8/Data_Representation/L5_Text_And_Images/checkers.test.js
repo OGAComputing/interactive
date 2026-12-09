@@ -118,9 +118,10 @@ describe('bit depth', () => {
     const at = LADDERS[2].findIndex(s => s.kind === 'build');
     const q = ladderQuestion(2, at, SEEDS[0]);
     const txt = { col: '8' };
-    q.src.forEach((c, k) => { txt['z' + k] = '0' + c; txt['o' + k] = '1' + c; });
+    q.src.forEach((c, k) => { if (k) { txt['z' + k] = '0' + c; txt['o' + k] = '1' + c; } });
     expect(checkLadder(q, { txt }).ok).toBe(true);
-    expect(checkLadder(q, { txt: { ...txt, z0: '1' + q.src[0] } }).results.z0).toBe(false);
+    expect(checkLadder(q, { txt: { ...txt, z1: '1' + q.src[1] } }).results.z1).toBe(false);
+    expect(Object.keys(q.want)).not.toContain('z0');   // column 1 is the worked example, shown filled in
     expect(checkLadder(q, { txt: { ...txt, col: '6' } }).ok).toBe(false);
   });
   it('spots bits × 2 and names it, without giving the answer', () => {
