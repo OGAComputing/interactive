@@ -66,7 +66,9 @@ test('in Classroom: the evidence goes first, then the PSD is uploaded and attach
         'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Location' } });
     }
     if (url.includes('upload_id=session-1')) {
-      calls.push(`bytes ${req.method()} ${req.headers()['content-type']}`);   // (Playwright can't see a File body)
+      // The type is the browser's guess: none on Windows (application/octet-stream), image/vnd.adobe.photoshop on Linux
+      const type = /^(application\/octet-stream|image\/vnd\.adobe\.photoshop)$/.test(req.headers()['content-type']) ? 'psd-type' : req.headers()['content-type'];
+      calls.push(`bytes ${req.method()} ${type}`);   // (Playwright can't see a File body)
       return route.fulfill({ json: { id: 'psd-file-1' }, headers: { 'Access-Control-Allow-Origin': '*' } });
     }
     calls.push('evidence');
@@ -87,7 +89,7 @@ test('in Classroom: the evidence goes first, then the PSD is uploaded and attach
 
   await page.locator('#psd-file').setInputFiles(FIX('cover_complete.psd'));
   await expect(page.locator('#status')).toHaveText(/Handed in: your file is attached/, { timeout: 15000 });
-  expect(calls).toEqual(['evidence', 'attach evidence-file-1', 'start POST L1_Cover_Mood1.psd', 'bytes PUT application/octet-stream', 'attach psd-file-1']);
+  expect(calls).toEqual(['evidence', 'attach evidence-file-1', 'start POST L1_Cover_Mood1.psd', 'bytes PUT psd-type', 'attach psd-file-1']);
 
   // A worse file: checked, scored, but Classroom keeps the better one.
   calls.length = 0;
