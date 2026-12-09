@@ -12,7 +12,7 @@ const LESSON = 'What do people who make media actually make, and could you?';
 
 const K = createDeck({ lesson: 1, title: 'Lesson 1: What Is Creative Media?', setup: [
   'Assign "What Is Creative Media?" from the hub, so scores and evidence come back to Classroom.',
-  'Check students can open the asset folder: Artists (10 photos) and Textures (city, forest, smoke, neon).',
+  'Check a student account can download from the asset folder (the Download both button in Task 4 fetches the artist photo and texture from it).',
   'Open Photoshop 2024 before the lesson: the first start is slow. Have Kairo\'s photo and the city texture ready for the demo.',
   'Unlock words: SIGNED opens Part 2 (create your artist), after the artist slide; ENCORE opens Part 3 (Photoshop), after the demo. ENCORE opens Part 2 as well, so tell it to anyone who was absent.',
   'Timings: recap 4 min, sectors and jobs 8, Part 1 tasks 8, the artist 8, cover and demo 8, Part 3 tasks 21, sharing and exit 3.',
@@ -141,9 +141,9 @@ K.hinge({ title: 'Fix the mask', question: 'Your layer mask has hidden your arti
   notes: 'Whiteboards: one letter. Answer B: white shows. A thinks a mask deletes; C has black and white the wrong way round. If many say A or C, go back to the layer mask slide before the task.' });
 
 K.task({ title: 'Part 3: make your cover', mins: 21, unlock: 'ENCORE',
-  steps: [['Task 4', 'Follow the steps. Make your cover.'], ['Task 5', 'Upload both moods and explain them.']],
+  steps: [['Task 4', 'Follow the steps. Make your cover.'], ['Task 5', 'Check your PSD. Fix anything red.'], ['Task 6', 'Upload both moods and explain them.']],
   extra: '★ Finished? Make a third mood.',
-  notes: 'Everyone should see their double exposure within 10 minutes of opening Photoshop. If not, stop and show Screen and the clipping mask again. The "Stuck? Fix it" questions under the steps cover the likely problems. Give a 5-minute warning to export.' });
+  notes: 'Everyone should see their double exposure within 10 minutes of opening Photoshop. If not, stop and show Screen and the clipping mask again. Task 5 reads their saved PSD and says exactly what to fix; it hands the PSD in to Classroom. Give a 5-minute warning to export.' });
 
 // ── Feedback and exit ──
 K.pictures({ title: 'Same picture, two moods', lead: 'Show a partner your covers. Can they guess your three mood words?', pillar: 'feedback', reveal: false,

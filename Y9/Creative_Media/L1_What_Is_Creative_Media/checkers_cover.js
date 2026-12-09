@@ -1,10 +1,8 @@
-// checkers_cover.js for Y9 Creative Media L1, 2 · Check Your Cover: the checks run on a student's
+// checkers_cover.js for Y9 Creative Media L1, Task 5 (Check your cover) on 1_What_Is_Creative_Media.html: the checks run on a student's
 // L1_Cover_Mood1.psd, read by psd-reader.js. Pure (no DOM): checkers_cover.test.js runs them on cut-down copies of
 // real school Photoshop 2024 files (tests/fixtures/psd/). One point per check (Nick, 2026-12-09); each check
-// matches a step group on page 1's Task 4 step card, so a failed check names the step to go back to.
+// matches a step group on Task 4's step card, so a failed check names the step to go back to.
 
-export const ACTIVITY_TITLE = 'Check Your Cover';
-export const ARTIST_KEY = 'oga_y9cm_artist';   // the same key as page 1's checkers.js (every taster page shares it)
 export const PSD_LIMIT_MB = 400;
 
 // In the order students build the cover. step = the step group on page 1's Task 4.
@@ -142,12 +140,4 @@ export function fileFacts(psd) {
     id: (x.originalDocumentID || x.documentID || '').replace(/^xmp\.did:/, '') || null,
     app: x.creatorTool || null,
   };
-}
-
-// Page 1's saved artist, or null. Never throws.
-export function savedArtist(storage) {
-  try {
-    const a = JSON.parse(storage.getItem(ARTIST_KEY));
-    return a && typeof a === 'object' && typeof a.name === 'string' ? a : null;
-  } catch { return null; }
 }

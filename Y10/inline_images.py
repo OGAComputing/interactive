@@ -7,6 +7,7 @@ Each is shrunk (600 px wide by default, the size agreed for public pages) and sa
 
 @fit<size> fits the image inside a size × size square instead, so portrait posters and
 wide screenshots come out equally readable (sort cards use @fit440, so the zoom view is sharp).
+Add q<n> to set the JPEG quality (default 78), e.g. @fit400q62, to fit a page under its size budget.
 
 Files are read from _presentations/Y10_BTEC_CDM/images/ (git-ignored originals), or from the folder given
 with --src <folder> (relative to the repo root) before the page, e.g. --src _presentations/Y9_Creative_Media for Y9.
@@ -29,6 +30,8 @@ BLOCK = re.compile(r'<!-- IMG-DATA:.*?<!-- /IMG-DATA -->', re.S)
 
 
 def encode(path, width):
+    width, _, q = width.partition('q')
+    quality = int(q) if q else 78
     if path.suffix.lower() == '.svg':
         return 'data:image/svg+xml;base64,' + base64.b64encode(path.read_bytes()).decode()
     im = Image.open(path)
@@ -43,7 +46,7 @@ def encode(path, width):
     if scale < 1:
         im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
     buf = io.BytesIO()
-    im.save(buf, 'JPEG', quality=78, optimize=True, progressive=True)
+    im.save(buf, 'JPEG', quality=quality, optimize=True, progressive=True)
     return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
 
 

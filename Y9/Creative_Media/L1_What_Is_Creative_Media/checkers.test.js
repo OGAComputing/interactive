@@ -30,7 +30,9 @@ describe('page identity and tabs', () => {
   });
 
   test('no two core tabs in a row use the same kind, and at most one core sort', () => {
-    const core = TASKS.filter(t => !t.level);
+    // In the order students meet them: the tab bar's order, not TASKS' (Task 5 was added at the end of TASKS).
+    const core = [...html.matchAll(/class="tab[^"]*" data-idx="(\d+)"/g)].map(m => TASKS[+m[1]]).filter(t => !t.level);
+    expect(core).toHaveLength(TASKS.filter(t => !t.level).length);
     for (let i = 1; i < core.length; i++) expect(core[i].kind, core[i].key).not.toBe(core[i - 1].kind);
     expect(core.filter(t => t.kind === 'sort').length).toBeLessThanOrEqual(1);
   });
@@ -63,7 +65,7 @@ describe('parts', () => {
     expect(inPart(2)).toEqual(['artist']);
     expect(inPart(3).some(k => TASKS.find(t => t.key === k).level === 'challenge')).toBe(true);
     // Photoshop is demonstrated before Part 3, so no Photoshop task is earlier.
-    for (const k of [...inPart(1), ...inPart(2)]) expect(['fixit', 'moods', 'third']).not.toContain(k);
+    for (const k of [...inPart(1), ...inPart(2)]) expect(['make', 'moods', 'third', 'cover']).not.toContain(k);
   });
 });
 
@@ -208,9 +210,6 @@ describe('Task 4 and the tricky cases: questions', () => {
     expect(longest.length).toBeLessThan(all.length / 5);
   });
 
-  test('the fix-it questions cover every step of the cover: mask, Screen, clipping, export, the second mood', () => {
-    expect(Object.values(CHOICES.fixit).map(c => c.a)).toEqual(expect.arrayContaining(['units', 'mask', 'hide', 'screen', 'clip', 'jpg', 'layers', 'grade']));
-  });
 });
 
 describe('writing', () => {
@@ -229,11 +228,11 @@ describe('writing', () => {
 describe('scoring', () => {
   const core = TASKS.map((t, i) => (t.level ? -1 : i)).filter(i => i >= 0);
 
-  test('optional tabs never count: all core done first time is 100, all core done with slips is 80', () => {
+  test('optional tabs never count: all core done first time is 100, all core done with slips is 80 (the cover check, done at 9/9, is always 100)', () => {
     const done = TASKS.map(t => !t.level), first = TASKS.map(() => true);
     expect(coreDone(done)).toBe(true);
     expect(calcScore(done, first)).toBe(100);
-    expect(calcScore(done, TASKS.map(() => false))).toBe(80);
+    expect(calcScore(done, TASKS.map(() => false))).toBe(Math.round((4 * 80 + 100) / 5));
     expect(core).toHaveLength(5);
   });
 });

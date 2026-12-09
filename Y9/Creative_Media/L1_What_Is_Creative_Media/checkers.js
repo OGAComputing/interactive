@@ -26,11 +26,16 @@ export const TASKS = [
   { key: 'sectors', kind: 'sort' },                                       // 0 · Task 1
   { key: 'jobs', kind: 'reveal' },                                        // 1 · Task 2
   { key: 'artist', kind: 'write', part: 2 },                              // 2 · Task 3 (custom form: PAGE block)
-  { key: 'fixit', kind: 'choice', part: 3 },                              // 3 · Task 4 (beside the step card)
+  // 3 · Task 4, the step card: a guide to follow in Photoshop, not marked (no dot); Task 5 marks the file it makes.
+  // Its "Stuck? Fix it" questions were taken out (Nick, 2026-12-09). The entry stays so saved progress keeps its indexes.
+  { key: 'make', kind: 'guide', level: 'guide', part: 3 },
   { key: 'moods', kind: 'write', part: 3 },                               // 4 · Task 5
   { key: 'snap', kind: 'sort', level: 'support' },                        // 5 · Warm-up
   { key: 'tricky', kind: 'choice', level: 'challenge' },                  // 6 · ★ Tricky cases (part 1)
   { key: 'third', kind: 'write', level: 'challenge', part: 3 },           // 7 · ★ Third mood (part 3)
+  // 8 · Task 5, Check your cover (part 3): the student's .psd is read in the browser and marked on the nine checks in
+  // checkers_cover.js. Added after the others so students' saved progress keeps its indexes (Nick, 2026-12-09).
+  { key: 'cover', kind: 'cover', part: 3 },
 ];
 export const TASK_COUNT = TASKS.length;
 
@@ -58,33 +63,6 @@ export function unlockedBy(word) {
 // Keep the options a similar length: the right answer must not be the longest.
 const SECTOR_OPTS = [['ami', 'Audio / moving image'], ['print', 'Print'], ['int', 'Interactive']];
 export const CHOICES = {
-  // Task 4: one problem per step of the double exposure. Students answer while they work in Photoshop.
-  fixit: {
-    f_units: { q: 'In File › New you typed Width 2000 and Height 2000, then changed Millimeters to Pixels. Now it says 23622 × 23622. What should you have done?',
-      a: 'units', opts: [['units', 'Set Pixels first, then typed 2000'], ['small', 'Typed 20 in each box instead'],
-        ['a4', 'Picked the A4 preset and started again'], ['res', 'Changed the Resolution to 72']] },
-    f_mask: { q: 'You clicked Select › Subject and your artist has a dotted line round them. How do you hide the background without deleting it?',
-      a: 'mask', opts: [['mask', 'Click Add a layer mask in Layers'], ['del', 'Press Delete to rub the background out'],
-        ['crop', 'Drag the Crop tool in round them'], ['flat', 'Choose Layer › Flatten Image']] },
-    f_black: { q: 'You paint black with the Brush on a layer mask. What happens to that part of the layer?',
-      a: 'hide', opts: [['hide', 'It is hidden, but still there'], ['gone', 'It is deleted for good'],
-        ['paint', 'It turns black in the picture'], ['fade', 'It goes see-through for export only']] },
-    f_screen: { q: 'You dragged the city photo on top. Now you can only see the city: your artist has vanished under it.',
-      a: 'screen', opts: [['screen', 'Set the city blend mode to Screen'], ['size', 'Make the canvas bigger in Image › Canvas Size'],
-        ['lookup', 'Add a Color Lookup layer on top'], ['type', 'Click on it with the Type tool']] },
-    f_clip: { q: 'The city now shows across the whole square, not only inside your artist. Which step did you miss?',
-      a: 'clip', opts: [['clip', 'Layer › Create Clipping Mask'], ['subject', 'Select › Subject on the city photo'],
-        ['normal', 'Blend mode back to Normal'], ['export', 'File › Export › Export As']] },
-    f_jpg: { q: 'Your cover is finished. Which file do you upload to Google Classroom?',
-      a: 'jpg', opts: [['jpg', 'The JPG from Export As'], ['psd', 'The PSD from File › Save'],
-        ['shot', 'A photo of the screen'], ['png', 'The city photo you used']] },
-    f_save: { q: 'Why save the PSD as well as exporting the JPG?',
-      a: 'layers', opts: [['layers', 'It keeps the layers, to change later'], ['small', 'A PSD is smaller, so it uploads faster'],
-        ['need', 'Classroom only takes PSD files'], ['print', 'A JPG cannot be printed']] },
-    f_mood: { q: 'Mood 2 is the same picture with a different feel. What do you change?',
-      a: 'grade', opts: [['grade', 'The Color Lookup and headline'], ['photo', 'Start again with a new photo'],
-        ['canvas', 'The canvas size and resolution'], ['name', 'Only the file name you save it as']] },
-  },
   // ★ Part 1: products that are harder to sort. The picture decides nothing: what you do with the product does.
   tricky: {
     k_poster: { q: 'The Inside Out 2 card showed the film\'s poster. That poster, printed on a bus stop, is in which sector?',
@@ -804,10 +782,14 @@ export function cooldownSeconds() {
 export function calcScore(completed, firstAttempt, answers = {}) {
   const idx = coreTasks(), w = i => TASKS[i].weight || 1;
   const total = idx.reduce((sum, i) => sum + w(i), 0);
-  const pts = idx.filter(i => completed[i]).reduce((sum, i) =>
-    sum + w(i) * (TASKS[i].once ? onceShare(TASKS[i].key, answers) * 100 : 80 + (firstAttempt[i] ? 20 : 0)), 0);
+  const pts = idx.filter(i => completed[i] || TASKS[i].kind === 'cover').reduce((sum, i) =>
+    sum + w(i) * (TASKS[i].kind === 'cover' ? (completed[i] ? 100 : coverShare(answers))
+      : TASKS[i].once ? onceShare(TASKS[i].key, answers) * 100 : 80 + (firstAttempt[i] ? 20 : 0)), 0);
   return Math.round(pts / total);
 }
+// Check your cover scores its best upload (0–100): each of the nine checks passed adds its share at once, and a worse
+// file later never takes it away. It is done (and gold) at 9 out of 9.
+export const coverShare = answers => Math.max(0, Math.min(100, Number(answers?._coverBest) || 0));
 // The share (0–1) of an assessment choice task's questions answered right.
 export function onceShare(taskKey, given) {
   const v = Object.values(markChoices(taskKey, given));

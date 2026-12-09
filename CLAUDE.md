@@ -33,7 +33,7 @@ Reached by relative path: `../../` from a topic-level page, `../../../` from a l
 | `python-error-hints.js` | Year-8-friendly error explanations; imported only by `code-editor.js` | (indirect) |
 | `pseudocode-transpiler.js` / `pseudocode-editor.js` | OCR pseudocode → Python (procedural subset, file I/O, classes) and its editor (a fork of `code-editor.js`) | Pseudocode pages only |
 | `turtle-canvas.js` | Python's `turtle` in the browser: installs a `turtle` module in Pyodide that records every line drawn (`turtleReady`, `readDrawing`), and `attachTurtle(ta)` adds a screen that draws in step with the step-through replay (`code-editor.js`'s `exec-start` / `exec-step` / `exec-done` events). It takes the output panel's place when the code has no `print`/`input`, and sits under the editor row when it has, or when a run prints or fails | Y9 Python L4 |
-| `psd-reader.js` | Reads a Photoshop .psd's layers in the browser (`readPsd`): canvas, layers top first, text (words, fonts, sizes, colours), masks (share of the canvas shown), fills, adjustments (Color Lookup preset), enabled layer styles, blend mode, clipping, XMP IDs. Pure, no pixels; `PsdError` messages are student-friendly. Tested by `psd-reader.test.js` on cut-down real school files in `tests/fixtures/psd/` (`shrink_psd.py` makes them) | Y9 Creative Media L1 Check Your Cover (planned: L4, L5) |
+| `psd-reader.js` | Reads a Photoshop .psd's layers in the browser (`readPsd`): canvas, layers top first, text (words, fonts, sizes, colours), masks (share of the canvas shown), fills, adjustments (Color Lookup preset), enabled layer styles, blend mode, clipping, XMP IDs. Pure, no pixels; `PsdError` messages are student-friendly. Tested by `psd-reader.test.js` on cut-down real school files in `tests/fixtures/psd/` (`shrink_psd.py` makes them) | Y9 Creative Media L1 (Task 5, Check your cover) (planned: L4, L5) |
 | `fonts/<family>.css` + `fonts/<family>/` | Self-hosted web fonts: one stylesheet of `@font-face` rules per family, its `.woff2` files and its licence. Link it in `<head>`: `<link rel="stylesheet" href="../../fonts/outfit.css">` | Pages that want a non-system font (now: Baloo 2, Comic Neue, Fredoka, Outfit) |
 
 These are the only files an activity may reference. They are allowed because activities are always served from the hub/GitHub Pages, and the presentation files degrade gracefully when absent (call them with `?.`).
@@ -158,7 +158,7 @@ The score travels on that file as `appProperties.ogaScore` (plus `ogaCourse`/`og
 
 ### Handing in a file (optional)
 
-`window.Classroom?.attachFile(file, name, onProgress)` uploads a file the student picked (a Photoshop .psd) to their Drive with a resumable upload and attaches it to the submission **after** the work evidence (the hub's score history reads the first attached file). Re-uploading under the same `name` replaces it in place. It never throws: it resolves `{ ok }` or `{ ok: false, reason }` (`turned-in`, `signed-out`, …) for the page to explain. Used by Y9 Creative Media's Check Your Cover.
+`window.Classroom?.attachFile(file, name, onProgress)` uploads a file the student picked (a Photoshop .psd) to their Drive with a resumable upload and attaches it to the submission **after** the work evidence (the hub's score history reads the first attached file). Re-uploading under the same `name` replaces it in place. It never throws: it resolves `{ ok }` or `{ ok: false, reason }` (`turned-in`, `signed-out`, …) for the page to explain. Used by Y9 Creative Media L1's Task 5 (Check your cover).
 
 ### Live fields (optional)
 

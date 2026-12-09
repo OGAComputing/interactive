@@ -108,7 +108,8 @@ test('Task 3: an unfinished artist says what is missing; "Can\'t decide?" fills 
   expect(picked.from).toBe(picked.photo);
   await expect(page.locator('.preview-art b')).toHaveText(picked.name);
   await unlock(page, 3);
-  await expect(page.locator(`#assets input[name="dl-art"][value="${picked.photo}"]`)).toBeChecked();   // Task 4 starts on their photo
+  await expect(page.locator('#assets .dl-artist b')).toHaveText(picked.name);   // Task 4 shows the artist they made
+  await expect(page.locator('#assets .dl-artist img')).toHaveAttribute('src', /^data:image/);
 
   // A reload keeps it.
   await page.reload();
@@ -116,15 +117,22 @@ test('Task 3: an unfinished artist says what is missing; "Can\'t decide?" fills 
   await expect(page.locator('#art-name')).toHaveValue(picked.name);
 });
 
-test('Task 4: click a photo and a texture, and one button downloads both from Drive', async ({ page }) => {
+test('Task 4: no artist yet sends them to Task 3; with one, pick a texture and one button downloads both from Drive', async ({ page }) => {
   const asked = [];
   await page.route('https://drive.google.com/**', route => { asked.push(route.request().url()); route.fulfill({ status: 204, body: '' }); });
   await page.goto(URL);
   await unlock(page, 3);
+  await expect(page.locator('#assets .dl-artist')).toContainText('Create your artist in Task 3 first');
   await expect(page.locator('#dl-both')).toBeDisabled();
-  await page.locator('#assets .dl-pick', { hasText: 'Kairo' }).click();
+  await page.locator('#assets [data-goto-task="2"]').click();
+  await expect(page.locator('#panel-2')).toBeVisible();
+
+  await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ v: 1, name: 'Kai', genre: 'hiphop', moods: ['dark'], photo: 'kairo', from: null })), ARTIST_KEY);
+  await page.reload();
+  await page.locator('.tab[data-idx="3"]').click();
+  await expect(page.locator('#assets .dl-artist b')).toHaveText('Kai');
   await expect(page.locator('#dl-both')).toBeDisabled();                 // still needs a texture
-  await page.locator('#assets .dl-pick.tex', { hasText: 'Neon' }).click();
+  await page.locator('#assets .dl-pick', { hasText: 'Neon' }).click();
   await expect(page.locator('#dl-msg')).toHaveText('AI_Kairo_studio.jpg and neon.jpg');
   await page.locator('#dl-both').click();
   const kairo = ARTISTS.find(a => a.id === 'kairo').drive, neon = TEXTURES.find(t => t.id === 'neon').drive;
@@ -138,13 +146,14 @@ test('Task 4: click a photo and a texture, and one button downloads both from Dr
   await expect(page.locator('#assets input[name="dl-tex"][value="neon"]')).toBeChecked();
 });
 
-test('Task 4: the step card is there, and the fix-it answers go green', async ({ page }) => {
+test('Task 4: the step card is there, with no questions and no dot; it points to Task 5', async ({ page }) => {
   await page.goto(URL);
   await unlock(page, 3);
   await expect(page.locator('#panel-3 .steps li.sg')).toHaveCount(9);
-  for (const [id, c] of Object.entries(CHOICES.fixit)) await page.locator(`input[name="${id}"][value="${c.a}"]`).check();
-  await page.locator('#check-3').click();
-  await expect(page.locator('#panel-3 .q.is-correct')).toHaveCount(Object.keys(CHOICES.fixit).length);
+  await expect(page.locator('#panel-3 .q')).toHaveCount(0);
+  await expect(page.locator('#dot-3')).toBeHidden();
+  await page.locator('#panel-3 [data-goto-task="8"]').click();
+  await expect(page.locator('#panel-8')).toBeVisible();
 });
 
 test('Task 4: "Watch it" plays each step group under its heading, steps through, and closes', async ({ page }) => {

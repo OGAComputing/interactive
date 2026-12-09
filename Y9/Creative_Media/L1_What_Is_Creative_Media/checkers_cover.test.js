@@ -2,9 +2,9 @@ import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { readPsd } from '../../../psd-reader.js';
 import {
-  CHECKS, CHECK_COUNT, ARTIST_KEY, checkCover, coverScore, bestScore, passedCount, fileFacts, savedArtist, artistLayer, nameLayer,
+  CHECKS, CHECK_COUNT, checkCover, coverScore, bestScore, passedCount, fileFacts, artistLayer, nameLayer,
 } from './checkers_cover.js';
-import { ARTIST_KEY as PAGE1_KEY } from './checkers.js';
+import { TASKS, calcScore, coverShare } from './checkers.js';
 
 const load = name => readPsd(readFileSync(new URL(`../../../tests/fixtures/psd/${name}`, import.meta.url)));
 const complete = load('cover_complete.psd'), half = load('cover_half.psd');
@@ -13,10 +13,23 @@ const msg = (results, id) => results.find(r => r.id === id).msg;
 // A deep copy to change one thing in.
 const edit = (psd, fn) => { const p = structuredClone(psd); fn(p, n => p.layers.find(l => l.name === n)); return p; };
 
-test('nine checks, one point each, sharing page 1\'s artist key', () => {
+test('nine checks, one point each', () => {
   expect(CHECK_COUNT).toBe(9);
   expect(new Set(CHECKS.map(c => c.id)).size).toBe(9);
-  expect(ARTIST_KEY).toBe(PAGE1_KEY);
+});
+
+test('Task 5 on the lesson page scores its best upload as it goes, before it is done', () => {
+  const core = TASKS.map((t, i) => i).filter(i => !TASKS[i].level), cover = TASKS.findIndex(t => t.kind === 'cover');
+  expect(core).toHaveLength(5);
+  expect(TASKS[cover]).toMatchObject({ key: 'cover', part: 3 });
+  const none = TASKS.map(() => false), first = TASKS.map(() => true);
+  // 8 of 9 checks on the cover alone: its share of one core task out of the five.
+  expect(calcScore(none, first, { _coverBest: 89 })).toBe(Math.round(89 / 5));
+  const rest = TASKS.map((t, i) => core.includes(i) && i !== cover);
+  expect(calcScore(rest, first, { _coverBest: 22 })).toBe(Math.round((4 * 100 + 22) / 5));
+  expect(calcScore(rest.map((d, i) => d || i === cover), first, { _coverBest: 22 })).toBe(100);   // done means 9 of 9
+  expect(coverShare({ _coverBest: 'x' })).toBe(0);
+  expect(coverShare({ _coverBest: 250 })).toBe(100);
 });
 
 describe("Nick's finished cover", () => {
@@ -118,11 +131,4 @@ test('the score never goes down', () => {
 
 test("the file's facts, for the teacher", () => {
   expect(fileFacts(complete)).toEqual({ made: '2026-12-07T13:08:25Z', saved: '2026-12-09T12:33:29Z', id: 'aaf4b251-ad75-4846-911f-ba30f14459aa', app: 'Adobe Photoshop 25.7 (Windows)' });
-});
-
-test('the saved artist, never throwing', () => {
-  const store = v => ({ getItem: () => v });
-  expect(savedArtist(store(JSON.stringify({ v: 1, name: 'Kairo' }))).name).toBe('Kairo');
-  expect(savedArtist(store('not json'))).toBe(null);
-  expect(savedArtist(store(null))).toBe(null);
 });
