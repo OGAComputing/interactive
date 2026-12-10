@@ -14,8 +14,8 @@ const K = createDeck({ lesson: 1, title: 'Lesson 1: What Is Creative Media?', se
   'Assign "What Is Creative Media?" from the hub, so scores and evidence come back to Classroom.',
   'Check a student account can download from the asset folder (the Download both button in Task 4 fetches the artist photo and texture from it).',
   'Open Photoshop 2024 before the lesson: the first start is slow. Have Kairo\'s photo and the city texture ready for the demo.',
-  'Unlock words: SIGNED opens Part 2 (create your artist), after the artist slide; ENCORE opens Part 3 (Photoshop), after the demo. ENCORE opens Part 2 as well, so tell it to anyone who was absent.',
-  'Timings: recap 4 min, sectors and jobs 8, Part 1 tasks 8, the artist 8, cover and demo 8, Part 3 tasks 21, sharing and exit 3.',
+  'Unlock words: SIGNED opens Part 2 (create your artist), after the artist slide; ENCORE opens Part 3 (Photoshop), straight after the SOUR cover; teach layer masks, the demo and export while they work. ENCORE opens Part 2 as well, so tell it to anyone who was absent.',
+  'Timings: recap 4 min, sectors and jobs 8, Part 1 tasks 8, the artist 8, SOUR cover 3, Part 3 tasks 26 (with the layer mask, demo and export pauses), sharing and exit 3.',
 ] });
 
 // ── Recap & Recall: the first lesson of a new subject, so it recalls what students already do with media on their
@@ -102,6 +102,12 @@ K.look({ title: 'What does this cover make you feel?', img: 'deck_sour.jpg',
 3. The title is in stickers on her tongue.
 Take away: one person, one colour, one word, one clear mood. Show the cover only: the album has an Explicit label, so don't play it.` });
 
+K.task({ title: 'Part 3: make your cover', mins: 26, unlock: 'ENCORE',
+  steps: [['Task 4', 'Follow the steps. Make your cover.'], ['Task 5', 'Check your PSD. Fix anything red.'], ['Task 6', 'Upload both moods and explain them.']],
+  extra: '★ Finished? Make a third mood.',
+  notes: 'Everyone should see their double exposure within 10 minutes of opening Photoshop. If not, stop and show Screen and the clipping mask again. Task 5 reads their saved PSD and says exactly what to fix; it hands the PSD in to Classroom. Give a 5-minute warning to export. This slide comes straight after the SOUR cover (Nick, 2026-12-10): get them going in Photoshop with the Watch it clips on the step card, then teach the next slides (double exposure, layer mask, demo, export, Fix the mask) to the class as short hands-off pauses.' });
+
+// Taught once students are working: hands off the mouse for each one.
 K.pictures({ title: 'One photo + one texture = a cover', lead: 'This look is a double exposure: two photos in one.',
   pics: [{ img: 'ex_photo.jpg', alt: 'A rapper in a green jacket on an orange background', cap: 'A photo' },
     { img: 'deck_city.jpg', alt: 'A city at night', cap: 'A texture', link: '+' },
@@ -118,7 +124,7 @@ const sMask = K.pictures({ title: 'A layer mask hides without deleting', lead: '
 K.isys(sMask, { term: 'Layer mask', fact: 'hides without deleting', check: 'What hides without deleting?', reverse: 'What does a layer mask do?',
   say: 'A layer mask hides without deleting.' });
 
-K.columns({ title: 'Watch the demo', lead: 'Hands off the mouse. You will do exactly this next.',
+K.columns({ title: 'Watch the demo', lead: 'Hands off the mouse. Watch, then carry on.',
   cols: [{ head: 'Cut out', points: ['1. Place the photo', '2. Select the subject', '3. Add a layer mask'] },
     { head: 'Blend', points: ['1. Place the texture', '2. Change Normal to Screen', '3. Clip it to the artist'] },
     { head: 'Words and grade', points: ['1. Type the name', '2. Add a Color Lookup', '3. Pick a look you like'] }],
@@ -138,12 +144,7 @@ K.isys(sExport, { term: 'Export', fact: 'save for sharing', check: 'What word me
 
 K.hinge({ title: 'Fix the mask', question: 'Your layer mask has hidden your artist\'s hand as well. How do you get it back?',
   options: ['Start again: the hand is gone', 'Paint white on the mask', 'Paint black on the mask'], answer: 'B',
-  notes: 'Whiteboards: one letter. Answer B: white shows. A thinks a mask deletes; C has black and white the wrong way round. If many say A or C, go back to the layer mask slide before the task.' });
-
-K.task({ title: 'Part 3: make your cover', mins: 21, unlock: 'ENCORE',
-  steps: [['Task 4', 'Follow the steps. Make your cover.'], ['Task 5', 'Check your PSD. Fix anything red.'], ['Task 6', 'Upload both moods and explain them.']],
-  extra: '★ Finished? Make a third mood.',
-  notes: 'Everyone should see their double exposure within 10 minutes of opening Photoshop. If not, stop and show Screen and the clipping mask again. Task 5 reads their saved PSD and says exactly what to fix; it hands the PSD in to Classroom. Give a 5-minute warning to export.' });
+  notes: 'Whiteboards: one letter. Answer B: white shows. A thinks a mask deletes; C has black and white the wrong way round. If many say A or C, go back to the layer mask slide before they carry on.' });
 
 // ── Feedback and exit ──
 K.pictures({ title: 'Same picture, two moods', lead: 'Show a partner your covers. Can they guess your three mood words?', pillar: 'feedback', reveal: false,
