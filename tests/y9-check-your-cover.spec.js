@@ -3,7 +3,7 @@ import path from 'node:path';
 import { mockAsStudent } from './helpers/mockClassroom.js';
 import { ARTIST_KEY, UNLOCK, TASKS } from '../Y9/Creative_Media/L1_What_Is_Creative_Media/checkers.js';
 
-// Task 5 (Check your cover) on the lesson page. The checks themselves are in checkers_cover.test.js; this covers the
+// Task 4 (Check your cover) on the lesson page. The checks themselves are in checkers_cover.test.js; this covers the
 // tab: upload, results, best score, the page's score, hand-in.
 const PAGE = '/Y9/Creative_Media/L1_What_Is_Creative_Media/1_What_Is_Creative_Media.html';
 const COVER = TASKS.findIndex(t => t.kind === 'cover');
@@ -11,7 +11,7 @@ const FIX = name => path.join(import.meta.dirname, 'fixtures', 'psd', name);
 const artist = name => `localStorage.setItem('${ARTIST_KEY}', JSON.stringify({ v: 1, name: '${name}', genre: 'electronic', moods: [], photo: 'duskwave', from: null }))`;
 async function openTask(page) {
   await page.locator(`.tab[data-idx="${COVER}"]`).click();
-  await expect(page.locator('.tab.active')).toHaveText(/5 · Check your cover/);
+  await expect(page.locator('.tab.active')).toHaveText(/4 · Check your cover/);
   await page.locator(`#panel-${COVER} .unlock-word`).fill(UNLOCK[3]);
   await page.locator(`#panel-${COVER} .unlock-form button`).click();
   await expect(page.locator('#cv-drop')).toBeVisible();
@@ -21,20 +21,20 @@ test('reads a PSD, marks each check, shows its layers, and keeps the best score'
   await page.addInitScript(artist('Artist Name'));
   await page.goto(PAGE);
   await openTask(page);
-  await expect(page.locator('#cv-name')).toHaveValue('Artist Name');   // from Task 3
+  await expect(page.locator('#cv-name')).toHaveValue('Artist Name');   // from Task 2
 
   await page.locator('#cv-file').setInputFiles(FIX('cover_complete.psd'));
   await expect(page.locator('#cv-now')).toHaveText('8 / 9');
   await expect(page.locator('.cv-check.is-correct')).toHaveCount(8);
   await expect(page.locator('.cv-check.is-wrong')).toHaveCount(1);
   await expect(page.locator('.cv-check.is-wrong textarea')).toHaveValue(/Lorem Ipsum.*outside the picture/);
-  await expect(page.locator('.cv-check.is-wrong .step')).toHaveText(/Task 4 › Words/i);
+  await expect(page.locator('.cv-check.is-wrong .step')).toHaveText(/Task 3 › Words/i);
   await expect(page.locator('#cv-layers li')).toHaveCount(7);
   await expect(page.locator('#cv-layers li.flag')).toHaveText(/Lorem Ipsum/);
   await expect(page.locator('#cv-best')).toHaveText('Your best: 89%');
   await expect(page.locator('#cv-status')).toContainText('Open this page from your Classroom assignment');
-  // Part credit straight away: 8 of 9 is 89% of one of the page's five core tasks.
-  await expect(page.locator('#activity-ui-score')).toContainText(`${Math.round(89 / 5)}%`);
+  // Part credit straight away: 8 of 9 is 89% of one of the page's four core tasks.
+  await expect(page.locator('#activity-ui-score')).toContainText(`${Math.round(89 / 4)}%`);
 
   // A worse file doesn't lower the best.
   await page.locator('#cv-file').setInputFiles(FIX('cover_half.psd'));
@@ -42,7 +42,7 @@ test('reads a PSD, marks each check, shows its layers, and keeps the best score'
   await expect(page.locator('#cv-best')).toHaveText('Your best: 89%');
   await expect(page.locator('.cv-check.is-wrong textarea').first()).toHaveValue(/Solid Color/);
 
-  // Changing the artist's name re-checks the same file; Task 3's artist is left alone.
+  // Changing the artist's name re-checks the same file; Task 2's artist is left alone.
   await page.locator('#cv-file').setInputFiles(FIX('cover_complete.psd'));
   await page.locator('#cv-name').fill('Duskwave');
   await page.locator('#cv-name').blur();
