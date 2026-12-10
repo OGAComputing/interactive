@@ -12,10 +12,10 @@ const LESSON = 'What do people who make media actually make, and could you?';
 
 const K = createDeck({ lesson: 1, title: 'Lesson 1: What Is Creative Media?', setup: [
   'Assign "What Is Creative Media?" from the hub, so scores and evidence come back to Classroom.',
-  'Check a student account can download from the asset folder (the Download both button in Task 4 fetches the artist photo and texture from it).',
+  'Check a student account can download from the asset folder (the Download both button in Task 3 fetches the artist photo and texture from it).',
   'Open Photoshop 2024 before the lesson: the first start is slow. Have Kairo\'s photo and the city texture ready for the demo.',
   'Unlock words: SIGNED opens Part 2 (create your artist), after the artist slide; ENCORE opens Part 3 (Photoshop), straight after the SOUR cover; teach layer masks, the demo and export while they work. ENCORE opens Part 2 as well, so tell it to anyone who was absent.',
-  'Timings: recap 4 min, sectors and jobs 8, Part 1 tasks 8, the artist 8, SOUR cover 3, Part 3 tasks 26 (with the layer mask, demo and export pauses), sharing and exit 3.',
+  'Timings: recap 4 min, sectors 5, Part 1 tasks 5, the artist 8, SOUR cover 3, Part 3 tasks 26 (with the layer mask, demo and export pauses), sharing and exit 3; about 6 minutes spare. The jobs and Year 10 slides were cut and Who made it? became a ★ (Nick, 2026-12-10: too much to get through).',
 ] });
 
 // ── Recap & Recall: the first lesson of a new subject, so it recalls what students already do with media on their
@@ -37,7 +37,7 @@ K.cover({ line: 'What Is Creative Media?', standfirst: 'By the end of today you 
 K.questions({ topic: 'How do media teams get people to notice something new?', lesson: LESSON,
   notes: 'The topic question runs through the whole unit: students launch a new music artist. Today\'s question comes back in the exit ticket.' });
 
-// ── Part 1: sectors, jobs, the course ──
+// ── Part 1: sectors ──
 // One story in all three sectors (Nick, 2026-12-04: real examples; Spider-Man, not Minecraft, which felt like a
 // computing lesson). None of these is in the hub page's sort, which students do themselves.
 const sSector = K.columns({ title: 'Media has three sectors', lead: 'A sector is part of an industry. Ask: what do you do with it?',
@@ -59,25 +59,11 @@ K.hinge({ title: 'Which sector?', question: 'You watch a YouTuber play Spider-Ma
   options: ['Audio / moving image', 'Print', 'Interactive'], answer: 'A',
   notes: 'Whiteboards: one letter. Answer A: you only watch it. Anyone who says C is going by the game, not by what they do. Ask: what if you pick up the controller and play? (Then it is C.) And the Spider-Verse poster at the bus stop? (B: print.)' });
 
-K.columns({ title: 'Somebody is paid to make it', lead: 'Each sector needs different people.',
-  cols: [{ head: 'Audio / moving image', points: ['Video editor: cuts the film', 'Animator: makes characters move', 'Sound engineer: looks after the sound'] },
-    { head: 'Print', points: ['Photographer: takes the pictures', 'Graphic designer: puts words and pictures together'] },
-    { head: 'Interactive', points: ['Games artist: designs how a game looks'] }],
-  notes: 'One click per sector. These are the six jobs in Task 2. Ask: which would you do for a week? Jobs cross sectors too: photographers also work for websites.' });
-
-K.columns({ title: 'You could take this in Year 10', lead: 'BTEC Tech Award in Creative Media Production. It has three components (parts).',
-  cols: [{ head: '1  Explore', points: ['Exploring Media Products', 'Take real films, games and magazines apart.'] },
-    { head: '2  Build skills', points: ['Developing Digital Media Production Skills', 'Get good at making media.'] },
-    { head: '3  Make', points: ['Create a Media Product in Response to a Brief', 'Make your own for a client.'] }],
-  foot: 'Year 10 right now: they have made a magazine cover, and are taking real products apart.',
-  notes: 'The options message. Be honest about the balance: Component 1 has a lot of looking closely and writing; 2 and 3 are mostly making. If the options video is finished, show it here. Never mention the live Component 1 assignment or its theme.' });
-
 const ART = [['LUMINA', 'LUMI.NA'], ['VANTA7', 'VANTA7'], ['NovaRae', 'Nova Rae'], ['Kairo', 'Kairo'], ['StaticHearts', 'The Static Hearts'],
   ['PaperSatellites', 'Paper Satellites'], ['Duskwave', 'DUSKWAVE'], ['AmaraSol', 'Amara Sol'], ['TobiAde', 'Tobi Ade'], ['HarbourPine', 'Harbour & Pine']];
-K.task({ title: 'Part 1: sort and match', mins: 8,
-  steps: [['Warm-up', 'New to sectors? Start here.'], ['Task 1', 'Sort 16 products into their sectors.'],
-    ['Task 2', 'Read the clues. Whose job is it?']],
-  extra: '★ Finished? Do Tricky cases while you wait for Part 2.',
+K.task({ title: 'Part 1: sort the media', mins: 5,
+  steps: [['Warm-up', 'New to sectors? Start here.'], ['Task 1', 'Sort 16 products into their sectors.']],
+  extra: '★ Finished? Who made it? and Tricky cases, while you wait for Part 2.',
   notes: 'Open the page from the Classroom assignment. A wrong check costs 10 seconds, so reading beats guessing.' });
 
 // ── Part 2: the artist, a part of its own: students spend a long time on it (Nick, 2026-12-05) ──
@@ -89,7 +75,7 @@ K.task({ title: 'Part 2: create your artist', mins: 8, unlock: 'SIGNED',
   steps: [['Name', 'Give your artist a name and a genre.'], ['Moods', 'Pick three mood words for their music.'],
     ['Photo', 'Pick the photo closest to your artist.']],
   extra: 'Save it! Your artist stays with you all unit.',
-  notes: 'Task 3 on the page. Everyone needs a saved artist before Part 3: their photo is the one they cut out. "Can\'t decide?" suggests one. With 2 minutes left, check every screen has the artist saved. Anyone who finished Task 2 late can go back to it after saving.' });
+  notes: 'Task 2 on the page. Everyone needs a saved artist before Part 3: their photo is the one they cut out. "Can\'t decide?" suggests one. With 2 minutes left, check every screen has the artist saved.' });
 
 // ── Part 3: the cover ──
 K.look({ title: 'What does this cover make you feel?', img: 'deck_sour.jpg',
@@ -103,9 +89,9 @@ K.look({ title: 'What does this cover make you feel?', img: 'deck_sour.jpg',
 Take away: one person, one colour, one word, one clear mood. Show the cover only: the album has an Explicit label, so don't play it.` });
 
 K.task({ title: 'Part 3: make your cover', mins: 26, unlock: 'ENCORE',
-  steps: [['Task 4', 'Follow the steps. Make your cover.'], ['Task 5', 'Check your PSD. Fix anything red.'], ['Task 6', 'Upload both moods and explain them.']],
+  steps: [['Task 3', 'Follow the steps. Make your cover.'], ['Task 4', 'Check your PSD. Fix anything red.'], ['Task 5', 'Upload both moods and explain them.']],
   extra: '★ Finished? Make a third mood.',
-  notes: 'Everyone should see their double exposure within 10 minutes of opening Photoshop. If not, stop and show Screen and the clipping mask again. Task 5 reads their saved PSD and says exactly what to fix; it hands the PSD in to Classroom. Give a 5-minute warning to export. This slide comes straight after the SOUR cover (Nick, 2026-12-10): get them going in Photoshop with the Watch it clips on the step card, then teach the next slides (double exposure, layer mask, demo, export, Fix the mask) to the class as short hands-off pauses.' });
+  notes: 'Everyone should see their double exposure within 10 minutes of opening Photoshop. If not, stop and show Screen and the clipping mask again. Task 4 reads their saved PSD and says exactly what to fix; it hands the PSD in to Classroom. Give a 5-minute warning to export. This slide comes straight after the SOUR cover (Nick, 2026-12-10): get them going in Photoshop with the Watch it clips on the step card, then teach the next slides (double exposure, layer mask, demo, export, Fix the mask) to the class as short hands-off pauses.' });
 
 // Taught once students are working: hands off the mouse for each one.
 K.pictures({ title: 'One photo + one texture = a cover', lead: 'This look is a double exposure: two photos in one.',
@@ -133,7 +119,7 @@ Set-up: File > New. It opens on A4 in Millimeters: change the unit to Pixels FIR
 CUT OUT: File > Place Embedded, Kairo's photo, drag the corners until he fills the square, Enter. Select > Subject. Add a layer mask (bottom of the Layers panel). Click Background > New fill or adjustment layer > Solid Color: pick a colour, OK.
 BLEND: click his layer again (so the city goes on top), File > Place Embedded, the city, drag it until it covers him, Enter. Blend mode Normal > Screen. Layer > Create Clipping Mask (Alt + Ctrl + G).
 WORDS AND GRADE: Type tool, his name; font, size and colour in Properties. New fill or adjustment layer > Color Lookup. Properties > 3DLUT File: try Moonlight, then Crisp_Warm. Then his name layer > fx > Stroke, about 5 px, OK.
-Say the group names aloud as you go: they are the headings on the step card in Task 4.` });
+Say the group names aloud as you go: they are the headings on the step card in Task 3.` });
 
 const sExport = K.columns({ title: 'Save it, then export it', lead: 'Two files, two jobs.',
   cols: [{ head: 'Save: a PSD', points: ['Keeps every layer, so you can change it later.', 'Opens in Photoshop.'] },
@@ -153,8 +139,8 @@ K.pictures({ title: 'Same picture, two moods', lead: 'Show a partner your covers
   foot: `Kairo: ${AI}`,
   notes: 'Ask first: what changed? (The colours and the font; the photo is the same.) Then pairs, 2 minutes. If a partner guesses other moods, change the Color Lookup or the font.' });
 
-K.plenary({ lesson: LESSON, ask: 'Write one thing you made today, the sector it belongs to, and the job you would pick.',
-  starter: 'I made …, which is in the … sector. I would be a … because …',
+K.plenary({ lesson: LESSON, ask: 'Write one thing you made today, and the sector it belongs to.',
+  starter: 'I made …, which is in the … sector because …',
   notes: 'Take three answers. A printed cover is print; accept other sectors with a good reason. Next lesson: Premiere Pro, and why a music video shows you that shot.' });
 
 K.write(OUT);

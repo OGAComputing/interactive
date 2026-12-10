@@ -48,7 +48,7 @@ test('Task 1: the 16 cards are dealt one at a time; a right sort goes gold', asy
   await expect(page.locator('.tab[data-idx="0"]')).toHaveClass(/gold/);
 });
 
-test('Task 2: the next clue comes on a timer; a wrong guess starts the cooldown but shows no extra clue; right guesses solve every round', async ({ page }) => {
+test('★ Who made it?: the next clue comes on a timer; a wrong guess starts the cooldown but shows no extra clue; right guesses solve every round', async ({ page }) => {
   await page.goto(URL);
   await page.locator('.tab[data-idx="1"]').click();
   const box = page.locator('#panel-1 .reveal-game');
@@ -82,7 +82,7 @@ test('Task 2: the next clue comes on a timer; a wrong guess starts the cooldown 
   await expect(box.locator('.file')).toHaveCount(REVEALS.jobs.rounds.length);
 });
 
-test('Task 3: an unfinished artist says what is missing; "Can\'t decide?" fills it; it is saved for the whole unit', async ({ page }) => {
+test('Task 2: an unfinished artist says what is missing; "Can\'t decide?" fills it; it is saved for the whole unit', async ({ page }) => {
   await page.goto(URL);
   await unlock(page, 2, UNLOCK[2]);
   await expect(page.locator('#panel-2 .ai-note')).toHaveCount(1);   // the AI notice once, above the photos
@@ -102,7 +102,7 @@ test('Task 3: an unfinished artist says what is missing; "Can\'t decide?" fills 
   const saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), ARTIST_KEY);
   expect(saved).toMatchObject({ v: 1, name: 'Midnight Static', genre: 'rock', moods: ['dark', 'wild', 'retro'], photo: 'statichearts' });
 
-  // "Can't decide?" swaps in a bank artist, and Task 4 names that artist's photo.
+  // "Can't decide?" swaps in a bank artist, and Task 3 names that artist's photo.
   await page.locator('#art-suggest').click();
   const picked = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), ARTIST_KEY);
   expect(picked.from).toBe(picked.photo);
@@ -117,12 +117,12 @@ test('Task 3: an unfinished artist says what is missing; "Can\'t decide?" fills 
   await expect(page.locator('#art-name')).toHaveValue(picked.name);
 });
 
-test('Task 4: no artist yet sends them to Task 3; with one, pick a texture and one button downloads both from Drive', async ({ page }) => {
+test('Task 3: no artist yet sends them to Task 2; with one, pick a texture and one button downloads both from Drive', async ({ page }) => {
   const asked = [];
   await page.route('https://drive.google.com/**', route => { asked.push(route.request().url()); route.fulfill({ status: 204, body: '' }); });
   await page.goto(URL);
   await unlock(page, 3);
-  await expect(page.locator('#assets .dl-artist')).toContainText('Create your artist in Task 3 first');
+  await expect(page.locator('#assets .dl-artist')).toContainText('Create your artist in Task 2 first');
   await expect(page.locator('#dl-both')).toBeDisabled();
   await page.locator('#assets [data-goto-task="2"]').click();
   await expect(page.locator('#panel-2')).toBeVisible();
@@ -146,7 +146,7 @@ test('Task 4: no artist yet sends them to Task 3; with one, pick a texture and o
   await expect(page.locator('#assets input[name="dl-tex"][value="neon"]')).toBeChecked();
 });
 
-test('Task 4: the step card is there, with no questions and no dot; it points to Task 5', async ({ page }) => {
+test('Task 3: the step card is there, with no questions and no dot; it points to Task 4', async ({ page }) => {
   await page.goto(URL);
   await unlock(page, 3);
   await expect(page.locator('#panel-3 .steps li.sg')).toHaveCount(9);
@@ -156,7 +156,7 @@ test('Task 4: the step card is there, with no questions and no dot; it points to
   await expect(page.locator('#panel-8')).toBeVisible();
 });
 
-test('Task 4: "Watch it" plays each step group under its heading, steps through, and closes', async ({ page }) => {
+test('Task 3: "Watch it" plays each step group under its heading, steps through, and closes', async ({ page }) => {
   await page.goto(URL);
   await unlock(page, 3);
   await expect(page.locator('#panel-3 .watch')).toHaveCount(8);

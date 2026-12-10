@@ -232,8 +232,8 @@ describe('scoring', () => {
     const done = TASKS.map(t => !t.level), first = TASKS.map(() => true);
     expect(coreDone(done)).toBe(true);
     expect(calcScore(done, first)).toBe(100);
-    expect(calcScore(done, TASKS.map(() => false))).toBe(Math.round((4 * 80 + 100) / 5));
-    expect(core).toHaveLength(5);
+    expect(calcScore(done, TASKS.map(() => false))).toBe(Math.round((3 * 80 + 100) / 4));
+    expect(core).toHaveLength(4);   // sort, artist, cover check, moods (Who made it? is a ★ since 2026-12-10)
   });
 });
 

@@ -24,8 +24,10 @@
 // the cover, hand in the two moods. Kinds never repeat in two core tabs in a row.
 export const TASKS = [
   { key: 'sectors', kind: 'sort' },                                       // 0 · Task 1
-  { key: 'jobs', kind: 'reveal' },                                        // 1 · Task 2
-  { key: 'artist', kind: 'write', part: 2 },                              // 2 · Task 3 (custom form: PAGE block)
+  // 1 · ★ Who made it? Was Task 2; a ★ challenge in Part 1 since 2026-12-10 (Nick: too much to get through). It keeps its
+  // index, so saved progress still lines up.
+  { key: 'jobs', kind: 'reveal', level: 'challenge' },
+  { key: 'artist', kind: 'write', part: 2 },                              // 2 · Task 2 (custom form: PAGE block)
   // 3 · Task 4, the step card: a guide to follow in Photoshop, not marked (no dot); Task 5 marks the file it makes.
   // Its "Stuck? Fix it" questions were taken out (Nick, 2026-12-09). The entry stays so saved progress keeps its indexes.
   { key: 'make', kind: 'guide', level: 'guide', part: 3 },
