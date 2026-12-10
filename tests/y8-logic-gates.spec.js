@@ -263,7 +263,10 @@ test('Logic Rush: logic only to start, a class challenge, game over and the best
   // The first questions are logic only (hex, adding and denary join later).
   for (let i = 0; i < GAME_LEVELS[1].from; i++) expect(isLogic(gameQuestion('LG4', i).type)).toBe(true);
   const q0 = gameQuestion('LG4', 0);
-  expect(q0.type).toBe('trio');
+  expect(q0.type).toBe('sym');
+  // The gate is drawn as a symbol only: its name is not on the screen.
+  await expect(page.locator('#rush-show svg.gsym')).toBeVisible();
+  await expect(page.locator('#rush-show')).not.toContainText(q0.g);
   await page.locator('#rush-in').fill(itemAnswer(q0));
   await page.locator('#rush-in').press('Enter');
   await expect(page.locator('#verdict')).toContainText('Right');
@@ -274,7 +277,7 @@ test('Logic Rush: logic only to start, a class challenge, game over and the best
     await expect(page.locator('#hud-q')).toHaveText(String(i + 1), { timeout: 10_000 });
     const q = gameQuestion('LG4', i);
     const a = itemAnswer(q);
-    const wrongAnswer = q.type === 'name' ? (a === 'AND' ? 'OR' : 'AND') : a.slice(0, -1) + (a.at(-1) === '1' ? '0' : '1');
+    const wrongAnswer = ['name', 'sym'].includes(q.type) ? (a === 'AND' ? 'OR' : 'AND') : a.slice(0, -1) + (a.at(-1) === '1' ? '0' : '1');
     await page.locator('#rush-in').fill(wrongAnswer);
     await page.locator('#rush-in').press('Enter');
     await expect(page.locator('#verdict')).toContainText('The answer is');

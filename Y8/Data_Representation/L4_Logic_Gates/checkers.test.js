@@ -290,6 +290,22 @@ describe('typed questions', () => {
     expect(itemShown(c2)).toBe('NOT (A OR B)');
     expect(itemWorking(c2)).toContain('NOT P');
   });
+  it('gate symbols and circuits drawn with symbols', () => {
+    const sym = { type: 'sym', g: 'NOT' };
+    expect(itemAnswer(sym)).toBe('NOT');
+    expect(checkTyped(sym, ' not ')).toBe('ok');
+    expect(checkTyped(sym, 'OR')).toBe('wrong');
+    expect(checkTyped(sym, 'NAND')).toBe('format');
+    expect(itemWorking(sym)).toMatch(/triangle/);
+    expect(isLogic('sym')).toBe(true);
+    const circ = { type: 'circ', layout: 'notIn', build: { g1: 'NOT', g2: 'AND' } };
+    expect(itemAnswer(circ)).toBe('0100');
+    expect(itemRows(circ)).toHaveLength(4);
+    expect(checkTyped(circ, '0100')).toBe('ok');
+    expect(checkTyped(circ, '010')).toBe('format');
+    expect(itemWorking(circ)).toMatch(/first gate is NOT and the second is AND, so Q = \(NOT A\) AND B/);
+    expect(itemRows({ type: 'circ', layout: 'three', build: { g1: 'OR', g2: 'AND' } })).toHaveLength(8);
+  });
   it('the Lesson 1–3 types still work', () => {
     expect(itemAnswer({ type: 'b2h', n: 0xB5 })).toBe('B5');
     expect(checkTyped({ type: 'add4', a: 7, b: 9, n: 16 }, '10000')).toBe('ok');
@@ -312,7 +328,7 @@ describe('Logic Rush builds over the unit', () => {
   const kinds = (seed, from, to) => Array.from({ length: to - from }, (_, k) => gameQuestion(seed, from + k).type);
   it('opens with one of each logic kind, and the first 12 are logic only (about two minutes)', () => {
     for (const seed of SEEDS) {
-      expect(kinds(seed, 0, 3)).toEqual(['trio', 'col', 'name']);
+      expect(kinds(seed, 0, 4)).toEqual(['sym', 'trio', 'col', 'name']);
       expect(kinds(seed, 0, GAME_LEVELS[1].from).every(isLogic)).toBe(true);
       const firstTwoMinutes = kinds(seed, 0, GAME_LEVELS[1].from).reduce((s, t) => s + TYPE_TIME[t], 0);
       expect(firstTwoMinutes).toBeGreaterThanOrEqual(120);
@@ -325,8 +341,10 @@ describe('Logic Rush builds over the unit', () => {
     expect(lv(2).some(t => t.startsWith('add'))).toBe(true);
     expect(lv(2).some(t => /b2d|d2b/.test(t))).toBe(false);
     expect(lv(3).some(t => /b2d|d2b/.test(t))).toBe(true);
-    // Logic stays in every level.
+    // Logic stays in every level, and circuits drawn with symbols from Level 2.
     for (let n = 0; n < GAME_LEVELS.length; n++) expect(lv(n).some(isLogic)).toBe(true);
+    expect(lv(0)).toContain('sym');
+    for (let n = 1; n < GAME_LEVELS.length; n++) expect(lv(n)).toContain('circ');
   });
   it('a class code gives the same run, and two in a row are never the same kind', () => {
     for (let i = 0; i < 40; i++) {

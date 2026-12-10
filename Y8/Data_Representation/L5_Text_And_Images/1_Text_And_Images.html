@@ -406,6 +406,21 @@ color:  indigo
   .ladder { list-style: none; margin: 14px auto; max-width: 340px; text-align: left; font-size: .85rem; }
   .ladder li { display: flex; justify-content: space-between; padding: 4px 10px; border-radius: 6px; color: #B8CCE0; }
   .ladder li.me { background: rgba(251,191,36,.18); color: #fff; font-weight: 700; }
+  /* Gate symbols and circuits in Rush ('sym' and 'circ', drawn as in Lesson 4) */
+  svg.gsym { display: block; overflow: visible; }
+  .gbody { fill: #fff; stroke: var(--surface); stroke-width: 3; stroke-linejoin: round; }
+  .gstub { stroke: var(--surface); stroke-width: 3; }
+  .rush-show svg.rush-sym { width: 180px; height: 122px; margin: 6px 0 2px; }
+  .rush-circ { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; letter-spacing: 0; }
+  .rush-circ .circ-scroll { flex: 1 1 400px; min-width: 0; overflow-x: auto; }
+  .rush-circ .circ { width: 100%; max-width: 680px; min-width: 400px; }
+  .rush-circ .circ > svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .rush-circ .wire { fill: none; stroke: #8FA9C4; stroke-width: 3; stroke-linejoin: round; }
+  .rush-circ .term circle, .rush-circ .bulb circle { fill: #fff; stroke: var(--surface); stroke-width: 2.5; }
+  .rush-circ .term text, .rush-circ .bulb text, .rush-circ .plabel { font-family: var(--font-mono); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .rush-circ .term text, .rush-circ .bulb text { font-size: 14px; fill: var(--surface); }
+  .rush-circ .plabel { font-size: 15px; fill: var(--accent-dark); }
+  .missed svg.gsym { display: inline-block; width: 54px; height: 36px; vertical-align: middle; margin-right: 4px; }
   .missed { text-align: left; max-width: 640px; margin: 10px auto; font-size: .86rem; }
   .missed li { margin: 6px 0 6px 18px; line-height: 1.45; }
 
@@ -693,7 +708,7 @@ import {
   LAB_PIXELS, LAB_DEPTHS, toDenary, toBinary,
   STEP_COUNT, LADDERS, isExtStep, fixHint, caseSlips, ladderQuestion, checkLadder as markLadder, shapeHint, workingFor, cooldownSeconds,
   PLENARY_LENGTH, drawPlenary, plenaryQuestion, optionOrder,
-  gateColumn, itemShown, itemAnswer, itemWorking, itemRows, checkTyped, formatHint, textType,
+  gateColumn, LAYOUTS, itemShown, itemAnswer, itemWorking, itemRows, checkTyped, formatHint, textType,
   gameQuestion, gameLevel, gamePoints, multiplier, GAME_LIVES, RANKS, rankFor,
   GAME_BADGES, runBadges, cleanCode, seededRandom, shuffled,
   GLOSSARY, glossaryDef, NO_GLOSS,
@@ -1693,6 +1708,8 @@ const ASK = {
   trio2: 'Work out each one (brackets first). Type the 3 answers in order:',
   col:   'Type the output for each row, top to bottom:',
   name:  'Which gate makes this table? Type AND, OR or NOT:',
+  sym:   'Which gate is this? Type AND, OR or NOT:',
+  circ:  'Trace the circuit. Type Q for each row, top to bottom:',
   nib2h: 'Turn these 4 bits into one hex digit:',
   h2nib: 'Turn this hex digit into 4 bits:',
   b2h:   'Convert to hex:',
@@ -1706,6 +1723,49 @@ const ASK = {
 };
 
 
+// ═══════════════ GATE SYMBOLS AND CIRCUITS (from Lesson 4, for 'sym' and 'circ' questions) ═══════════════
+// Each gate is drawn in a box 84 × 60 centred on (0, 0): input wires on the left, output on the right.
+const GATE_SVG = {
+  AND: `<line class="gstub" x1="-42" y1="-15" x2="-28" y2="-15"/><line class="gstub" x1="-42" y1="15" x2="-28" y2="15"/>
+        <path class="gbody" d="M-28,-24 H2 A24,24 0 0 1 2,24 H-28 Z"/><line class="gstub" x1="26" y1="0" x2="42" y2="0"/>`,
+  OR:  `<line class="gstub" x1="-42" y1="-15" x2="-24" y2="-15"/><line class="gstub" x1="-42" y1="15" x2="-24" y2="15"/>
+        <path class="gbody" d="M-30,-24 Q2,-24 26,0 Q2,24 -30,24 Q-16,0 -30,-24 Z"/><line class="gstub" x1="26" y1="0" x2="42" y2="0"/>`,
+  NOT: `<line class="gstub" x1="-42" y1="0" x2="-26" y2="0"/>
+        <path class="gbody" d="M-26,-22 L14,0 L-26,22 Z"/><circle class="gbody" cx="20" cy="0" r="6"/><line class="gstub" x1="26" y1="0" x2="42" y2="0"/>`,
+};
+const symbolSvg = (g, cls = '') => `<svg class="gsym ${cls}" viewBox="-44 -30 88 60" role="img" aria-label="A logic gate symbol">${GATE_SVG[g]}</svg>`;
+// Positions in a 640-wide drawing; an input letter sits 34 to the left of its gate. Symbols only, no names.
+const CIRC_GEO = {
+  notIn:  { H: 185, g: { g1: [190, 60], g2: [410, 100] } },
+  notOut: { H: 170, g: { g1: [230, 85], g2: [430, 85] } },
+  three:  { H: 195, g: { g1: [210, 70], g2: [430, 112] } },
+};
+function circuitSvg(id, build) {
+  const L = LAYOUTS[id], G = CIRC_GEO[id], GW = 42, BULB_X = 592;
+  const inYs = (y, n) => (n === 1 ? [y] : [y - 15, y + 15]);
+  let svg = '';
+  for (const [g, ins] of Object.entries(L.slots)) {
+    const [x, y] = G.g[g], ys = inYs(y, ins.length);
+    ins.forEach((src, k) => {
+      if (/^g\d$/.test(src)) {
+        const [sx, sy] = G.g[src];
+        const x1 = sx + GW, x2 = x - GW, mid = Math.round((x1 + x2) / 2) + (k ? 14 : -6);
+        svg += `<path class="wire" d="M${x1},${sy} H${mid} V${ys[k]} H${x2}"/><text class="plabel" x="${mid + 12}" y="${(sy + ys[k]) / 2}">P</text>`;
+      } else {
+        // The two inputs of a gate are spread apart, so their circles don't touch; the wire bends in.
+        const tx = x - GW - 34, ty = ins.length === 1 ? ys[k] : ys[k] + (k ? 12 : -12);
+        svg += `<path class="wire" d="M${tx},${ty} H${x - GW - 12} V${ys[k]} H${x - GW}"/>
+          <g class="term"><circle cx="${tx}" cy="${ty}" r="12"/><text x="${tx}" y="${ty}">${src}</text></g>`;
+      }
+    });
+    svg += `<g transform="translate(${x},${y})">${GATE_SVG[build[g]]}</g>`;
+  }
+  const [ox, oy] = G.g[L.out];
+  svg += `<path class="wire" d="M${ox + GW},${oy} H${BULB_X - 20}"/>
+    <g class="bulb"><circle cx="${BULB_X}" cy="${oy}" r="19"/><text x="${BULB_X}" y="${oy}">Q</text></g>`;
+  return `<div class="circ-scroll"><div class="circ"><svg viewBox="0 0 640 ${G.H}" role="img" aria-label="A logic circuit of two gates">${svg}</svg></div></div>`;
+}
+
 function showQuestion(q) {
   const el = $('rush-show');
   el.classList.toggle('lg', q.type.startsWith('trio') || q.type === 'rgb3');
@@ -1715,9 +1775,16 @@ function showQuestion(q) {
     return;
   }
   if (q.type === 'txt') { el.innerHTML = `${itemShown(q)}<div style="letter-spacing:0">${asciiTable(false)}</div>`; return; }
+  if (q.type === 'sym') { el.innerHTML = symbolSvg(q.g, 'rush-sym'); return; }
   const rows = itemRows(q);
   if (q.type === 'cod') { el.innerHTML = q.codes.map(c => pxCode(c)).join(''); return; }
   if (!rows) { el.textContent = itemShown(q); return; }
+  if (q.type === 'circ') {
+    // Symbols only: the student names each gate from its shape, then traces it.
+    el.innerHTML = `<div class="rush-circ">${circuitSvg(q.layout, q.build)}`
+      + tableHtml(LAYOUTS[q.layout].inputs, rows, [{ head: 'Q', cls: 'outh', cell: () => '?' }]) + '</div>';
+    return;
+  }
   const given = q.type === 'name' ? gateColumn(q.g) : null;
   el.innerHTML = `<div class="rush-expr">${given ? 'Q = ? gate' : `Q = ${esc(itemShown(q))}`}</div>`
     + tableHtml(rows[0].length === 1 ? ['A'] : ['A', 'B'], rows, [{ head: 'Q', cls: 'outh', cell: k => (given ? given[k] : '?') }]);
@@ -1907,7 +1974,7 @@ function rushOver() {
     `<li class="${name === mine ? 'me' : ''}"><span>${name}</span><span>${fmt(min)}+</span></li>`).join('');
   $('over-missed').innerHTML = g.missed.length
     ? `<div class="rush-sub">📚 Learn from the ones you missed</div><ul class="missed">${g.missed.slice(-4).map(q =>
-        `<li><b>${esc(itemShown(q))} → ${esc(itemAnswer(q))}</b><br><span class="muted">${esc(itemWorking(q))}</span></li>`).join('')}</ul>`
+        `<li><b>${q.type === 'sym' ? symbolSvg(q.g) : esc(itemShown(q))} → ${esc(itemAnswer(q))}</b><br><span class="muted">${esc(itemWorking(q))}</span></li>`).join('')}</ul>`
     : '';
   rushShow('rush-over');
   if (fresh.length) window.ActivityUI?.showToast('🏅 New badge: ' + fresh.map(k => GAME_BADGES.find(b => b[0] === k)[1]).join(', '));

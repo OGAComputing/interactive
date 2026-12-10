@@ -470,6 +470,47 @@ export function tableWorking(g) {
   return inputRows(arity(g)).map(([a, b]) => (g === 'NOT' ? `NOT ${a} = ${1 - a}` : `${a} ${g} ${b} = ${gate(g, a, b)}`)).join(', ') + '.';
 }
 
+// Symbols and two-gate circuits, copied from Lesson 4 (the page draws them; 'sym' and 'circ' questions).
+export const SHAPES = {
+  AND: 'flat back, round front (a D shape)',
+  OR:  'curved back, pointed front',
+  NOT: 'a triangle with a small circle on its tip',
+};
+// Each slot is a gate box; its inputs are input letters or earlier slots, listed so every slot's inputs come first.
+export const LAYOUTS = {
+  notIn:  { inputs: ['A', 'B'],      slots: { g1: ['A'], g2: ['g1', 'B'] },      out: 'g2' },
+  notOut: { inputs: ['A', 'B'],      slots: { g1: ['A', 'B'], g2: ['g1'] },      out: 'g2' },
+  three:  { inputs: ['A', 'B', 'C'], slots: { g1: ['A', 'B'], g2: ['g1', 'C'] }, out: 'g2' },
+};
+const isSlot = src => /^g\d$/.test(src);
+const envFor = (id, row) => Object.fromEntries(LAYOUTS[id].inputs.map((x, k) => [x, row[k]]));
+function slotValues(id, build, env) {
+  const vals = {};
+  for (const [g, ins] of Object.entries(LAYOUTS[id].slots)) vals[g] = gate(build[g], ...ins.map(src => (isSlot(src) ? vals[src] : env[src])));
+  return vals;
+}
+// One slot's value on every row (the output slot by default), e.g. '0100'.
+export const circuitColumn = (id, build, slot = LAYOUTS[id].out) =>
+  inputRows(LAYOUTS[id].inputs.length).map(r => slotValues(id, build, envFor(id, r))[slot]).join('');
+// The circuit written out, with brackets round every inner gate: "(NOT A) AND B".
+export function exprString(id, build, slot = LAYOUTS[id].out, top = true) {
+  const ins = LAYOUTS[id].slots[slot];
+  const part = src => (isSlot(src) ? exprString(id, build, src, false) : src);
+  const s = ins.length === 1 ? `NOT ${part(ins[0])}` : `${part(ins[0])} ${build[slot]} ${part(ins[1])}`;
+  return top ? s : `(${s})`;
+}
+// The last gate written with the first gate's output called P: "P AND B", "NOT P".
+function outWithP(id, build) {
+  const L = LAYOUTS[id], ins = L.slots[L.out];
+  const part = src => (src === 'g1' ? 'P' : src);
+  return ins.length === 1 ? `NOT ${part(ins[0])}` : `${part(ins[0])} ${build[L.out]} ${part(ins[1])}`;
+}
+function circWorking(item) {
+  const { layout: id, build } = item;
+  return `The first gate is ${build.g1} and the second is ${build.g2}, so Q = ${exprString(id, build)}. `
+    + `P = ${exprString(id, build, 'g1')} gives ${circuitColumn(id, build, 'g1')}. Then Q = ${outWithP(id, build)} gives ${circuitColumn(id, build)}.`;
+}
+
 // ═══════════════ BINARY, HEX AND ADDING (Lessons 1–3, for Pixel Rush) ═══════════════
 // Copied from the earlier pages (activities keep their own logic).
 export const HEADINGS4 = [8, 4, 2, 1];
@@ -554,10 +595,11 @@ function d2bWorking(n, width) {
 
 // ═══════════════ TYPED QUESTIONS (Pixel Rush, and two in the plenary) ═══════════════
 // This lesson: 'txt' ASCII code → letter, 'dep' bit depth → colours, 'cod' pixel codes → colours, 'rgb3' three bytes → hex.
-// Logic: 'trio' three one-gate sums, 'trio2' two-gate sums, 'col' a gate's output column, 'name' which gate made it.
+// Logic: 'trio' three one-gate sums, 'trio2' two-gate sums, 'col' a gate's output column, 'name' which gate made it,
+// 'sym' name the gate from its symbol, 'circ' a two-gate circuit drawn with symbols only: Q for each row.
 // Hex: 'nib2h', 'h2nib', 'b2h', 'h2b'. Adding: 'add4', 'add8'. Denary: 'b2d4', 'b2d8', 'd2b4', 'd2b8'.
 export const isNew = t => ['txt', 'dep', 'cod', 'rgb3'].includes(t);
-const isLogic = t => ['trio', 'trio2', 'col', 'name'].includes(t);
+export const isLogic = t => ['trio', 'trio2', 'col', 'name', 'sym', 'circ'].includes(t);
 export const typeWidth = t => (t === 'nib2h' || t === 'h2nib' || t.endsWith('4') ? 4 : 8);
 const isAdd = t => t.startsWith('add');
 
@@ -590,7 +632,8 @@ export function itemAnswer(item) {
   if (t === 'rgb3') return hexCode(item.bytes);
   if (t.startsWith('trio')) return item.sums.map(sumValue).join('');
   if (t === 'col') return gateColumn(item.g);
-  if (t === 'name') return item.g;
+  if (t === 'circ') return circuitColumn(item.layout, item.build);
+  if (t === 'name' || t === 'sym') return item.g;
   if (t === 'b2h') return toHex(item.n);
   if (t === 'nib2h') return hexDigit(item.n);
   if (isAdd(t)) return addAnswer(item.a, item.b, w);
@@ -606,14 +649,20 @@ export function itemShown(item) {
   if (t.startsWith('trio')) return item.sums.map(sumText).join('  ·  ');
   if (t === 'col') return item.g === 'NOT' ? 'NOT A' : `A ${item.g} B`;
   if (t === 'name') return `Q = ${gateColumn(item.g)}`;
+  if (t === 'circ') return exprString(item.layout, item.build);
+  if (t === 'sym') return `Symbol: ${SHAPES[item.g]}`;
   if (t === 'h2b') return toHex(item.n);
   if (t === 'h2nib') return hexDigit(item.n);
   if (isAdd(t)) return `${toBinary(item.a, w)} + ${toBinary(item.b, w)}`;
   if (t.startsWith('d2b')) return String(item.n);
   return toBinary(item.n, w);   // b2h, nib2h, b2d
 }
-export const textType = t => ['txt', 'rgb3', 'b2h', 'nib2h', 'name'].includes(t);
-export const itemRows = item => (item.type === 'col' || item.type === 'name' ? inputRows(arity(item.g)) : null);
+export const textType = t => ['txt', 'rgb3', 'b2h', 'nib2h', 'name', 'sym'].includes(t);
+export function itemRows(item) {
+  if (item.type === 'col' || item.type === 'name') return inputRows(arity(item.g));
+  if (item.type === 'circ') return inputRows(LAYOUTS[item.layout].inputs.length);
+  return null;
+}
 
 // 'ok' | 'wrong' | 'format'. A wrongly shaped answer isn't marked wrong.
 export function checkTyped(item, text) {
@@ -621,7 +670,7 @@ export function checkTyped(item, text) {
   const v = String(text ?? '').replace(/[\s,#]+/g, '').toUpperCase();
   const is = re => (!re.test(v) ? 'format' : v === want ? 'ok' : 'wrong');
   if (t === 'txt') return is(/^[A-Z]$/);
-  if (t === 'name') return is(/^(AND|OR|NOT)$/);
+  if (t === 'name' || t === 'sym') return is(/^(AND|OR|NOT)$/);
   if (t === 'b2h' || t === 'nib2h' || t === 'rgb3') return is(new RegExp(`^[0-9A-F]{${want.length}}$`));
   if (t === 'dep' || t === 'cod' || t.startsWith('b2d')) return !/^\d+$/.test(v) ? 'format' : String(+v) === want ? 'ok' : 'wrong';
   if (isAdd(t)) {
@@ -638,8 +687,8 @@ export function formatHint(item) {
   if (t === 'dep' || t === 'cod' || t.startsWith('b2d')) return 'Type a number, using the digits 0–9.';
   if (t === 'rgb3') return 'Type 6 hex digits, two for each colour, like FF8800.';
   if (t.startsWith('trio')) return 'Type 3 bits, one answer for each sum, left to right, like 101.';
-  if (t === 'col') return `Type ${itemAnswer(item).length} bits: the output for each row, top to bottom.`;
-  if (t === 'name') return 'Type the gate\'s name: AND, OR or NOT.';
+  if (t === 'col' || t === 'circ') return `Type ${itemAnswer(item).length} bits: the output for each row, top to bottom.`;
+  if (t === 'name' || t === 'sym') return 'Type the gate\'s name: AND, OR or NOT.';
   if (t === 'b2h') return 'Type two hex digits, one for each group of 4 bits (0–9 or A–F), like B5.';
   if (t === 'nib2h') return 'Type one hex digit: 0–9 or A–F.';
   if (isAdd(t)) return `Type the answer in bits (1s and 0s): ${w} bits, or ${w + 1} if there is a final carry.`;
@@ -657,6 +706,8 @@ export function itemWorking(item) {
   if (t.startsWith('trio')) return item.sums.map(sumWorking).join('. ') + '.';
   if (t === 'col') return `${item.g}: ${RULES[item.g]} ${tableWorking(item.g)}`;
   if (t === 'name') return `${gateColumn(item.g)} is ${item.g}: ${RULES[item.g]}`;
+  if (t === 'sym') return `${item.g}: ${SHAPES[item.g]}. ${RULES[item.g]}`;
+  if (t === 'circ') return circWorking(item);
   if (t === 'b2h') return b2hWorking(item.n);
   if (t === 'h2b') return h2bWorking(item.n);
   if (t === 'nib2h') return nibbleWorking(item.n);
@@ -689,22 +740,22 @@ export const GAME_POOLS = {
 // Seconds per question type.
 export const TYPE_TIME = {
   dep: 18, cod: 22, txt: 45, rgb3: 75,
-  name: 15, trio: 20, col: 20, trio2: 30,
+  sym: 12, name: 15, trio: 20, col: 20, trio2: 30, circ: 40,
   nib2h: 20, h2nib: 25, b2d4: 25, d2b4: 30, add4: 35,
   b2h: 35, h2b: 40, b2d8: 45, d2b8: 50, add8: 60,
 };
 export const GAME_LEVELS = [
   { from: 0,  name: 'Level 1', base: 100, opener: ['dep', 'txt', 'cod'], mix: ['dep', 'cod', 'txt'] },
   { from: 8,  name: 'Level 2', base: 120, intro: 'Level 2: logic gates from last lesson join in',
-    mix: ['txt', 'dep', 'trio', 'col', 'name'] },
+    mix: ['txt', 'dep', 'trio', 'col', 'sym', 'name'] },
   { from: 16, name: 'Level 3', base: 150, intro: 'Level 3: hex joins in',
     mix: ['txt', 'cod', 'trio', 'nib2h:nibAny', 'h2nib:nibAny'] },
   { from: 24, name: 'Level 4', base: 180, intro: 'Level 4: binary adding joins in. Watch the carries!',
-    mix: ['txt', 'cod', 'trio2', 'b2h:anyLetter', 'add4:add4easy'] },
+    mix: ['txt', 'cod', 'trio2', 'circ', 'b2h:anyLetter', 'add4:add4easy'] },
   { from: 32, name: 'Level 5', base: 200, intro: 'Level 5: binary ↔ denary joins in',
-    mix: ['txt', 'dep', 'trio2', 'h2b:anyLetter', 'add4:add4', 'b2d4:b2d4', 'd2b4:d2b4'] },
+    mix: ['txt', 'dep', 'trio2', 'circ', 'h2b:anyLetter', 'add4:add4', 'b2d4:b2d4', 'd2b4:d2b4'] },
   { from: 40, name: 'Level 6', base: 240, intro: 'Level 6: everything, 8 bits, and it speeds up',
-    mix: ['txt', 'rgb3', 'trio2', 'b2h:anyLetter', 'h2b:anyLetter', 'add8:add8', 'b2d8:b2d8', 'd2b8:d2b8'] },
+    mix: ['txt', 'rgb3', 'trio2', 'circ', 'b2h:anyLetter', 'h2b:anyLetter', 'add8:add8', 'b2d8:b2d8', 'd2b8:d2b8'] },
 ];
 export const GAME_LIVES = 3;
 
@@ -745,7 +796,12 @@ function typedItem(type, rnd) {
       if (new Set(sums.map(sumValue)).size > 1) return { type, sums };
     }
   }
-  return { type, g: pick(GATE_NAMES, rnd) };   // col, name
+  if (type === 'circ') {
+    const layout = pick(Object.keys(LAYOUTS), rnd);
+    const build = Object.fromEntries(Object.entries(LAYOUTS[layout].slots).map(([g, ins]) => [g, ins.length === 1 ? 'NOT' : pick(['AND', 'OR'], rnd)]));
+    return { type, layout, build };
+  }
+  return { type, g: pick(GATE_NAMES, rnd) };   // col, name, sym
 }
 
 function rawQ(seed, i, salt) {

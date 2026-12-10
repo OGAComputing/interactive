@@ -337,6 +337,11 @@ color:  indigo
   .rush-show .rush-expr { font-size: 1.3rem; margin-bottom: 4px; }
   .rush-show table.tt { letter-spacing: 0; }
   .rush-show table.tt td { font-size: 1rem; padding: 2px 12px; }
+  .rush-show svg.rush-sym { width: 180px; height: 122px; margin: 6px 0 2px; }
+  .rush-circ { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; letter-spacing: 0; }
+  .rush-circ .circ-scroll { flex: 1 1 400px; min-width: 0; margin: 0; }
+  .rush-circ .circ { min-width: 400px; }
+  .missed svg.gsym { display: inline-block; width: 54px; height: 36px; vertical-align: middle; margin-right: 4px; }
   .rush-sum { display: inline-grid; justify-items: end; line-height: 1.25; }
   .rush-sum > span:last-child { border-bottom: 3px solid currentColor; padding-bottom: 2px; }
   .rush-sum i { font-style: normal; margin-right: .5em; }
@@ -1565,6 +1570,8 @@ const ASK = {
   col:   'Type the output for each row, top to bottom:',
   col2:  'Type Q for each row, top to bottom:',
   name:  'Which gate makes this table? Type AND, OR or NOT:',
+  sym:   'Which gate is this? Type AND, OR or NOT:',
+  circ:  'Trace the circuit. Type Q for each row, top to bottom:',
   nib2h: 'Turn these 4 bits into one hex digit:',
   h2nib: 'Turn this hex digit into 4 bits:',
   b2h:   'Convert to hex:',
@@ -1585,8 +1592,16 @@ function showQuestion(q) {
     el.innerHTML = `<span class="rush-sum"><span>${a}</span><span><i>+</i>${b}</span></span>`;
     return;
   }
+  if (q.type === 'sym') { el.innerHTML = symbolSvg(q.g).replace('class="gsym"', 'class="gsym rush-sym"'); return; }
   const rows = itemRows(q);
   if (!rows) { el.textContent = itemShown(q); return; }
+  if (q.type === 'circ') {
+    // Symbols only: the student names each gate from its shape, then traces it.
+    el.innerHTML = `<div class="rush-circ">${circuitHtml(q.layout, { mode: 'fixed', build: q.build, names: 'hide', pLabel: true })
+      .replace(/aria-label="Logic circuit: [^"]*"/, 'aria-label="A logic circuit of two gates"')}`
+      + tableHtml(LAYOUTS[q.layout].inputs, rows, [{ head: 'Q', cls: 'outh', cell: () => '?' }]) + '</div>';
+    return;
+  }
   const heads = q.type === 'col2' ? LAYOUTS[q.layout].inputs : rows[0].length === 1 ? ['A'] : ['A', 'B'];
   const given = q.type === 'name' ? gateColumn(q.g) : null;
   el.innerHTML = `<div class="rush-expr">${q.type === 'name' ? 'Q = ? gate' : `Q = ${esc(itemShown(q))}`}</div>`
@@ -1674,7 +1689,7 @@ function rushNext() {
   input.disabled = false;
   input.classList.remove('is-right', 'is-wrong');
   input.maxLength = itemAnswer(q).length + (q.type.startsWith('add') ? 3 : 4);
-  input.inputMode = (toHexType(q.type) || q.type === 'name') ? 'text' : 'numeric';
+  input.inputMode = (toHexType(q.type) || q.type === 'name' || q.type === 'sym') ? 'text' : 'numeric';
   $('rush-go').disabled = false;
   input.focus();
   $('verdict').innerHTML = '';
@@ -1776,7 +1791,7 @@ function rushOver() {
     `<li class="${name === mine ? 'me' : ''}"><span>${name}</span><span>${fmt(min)}+</span></li>`).join('');
   $('over-missed').innerHTML = g.missed.length
     ? `<div class="rush-sub">📚 Learn from the ones you missed</div><ul class="missed">${g.missed.slice(-4).map(q =>
-        `<li><b>${esc(itemShown(q))} → ${esc(itemAnswer(q))}</b><br><span class="muted">${esc(itemWorking(q))}</span></li>`).join('')}</ul>`
+        `<li><b>${q.type === 'sym' ? symbolSvg(q.g) : esc(itemShown(q))} → ${esc(itemAnswer(q))}</b><br><span class="muted">${esc(itemWorking(q))}</span></li>`).join('')}</ul>`
     : '';
   rushShow('rush-over');
   if (fresh.length) window.ActivityUI?.showToast('🏅 New badge: ' + fresh.map(k => GAME_BADGES.find(b => b[0] === k)[1]).join(', '));

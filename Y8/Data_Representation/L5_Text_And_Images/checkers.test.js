@@ -184,6 +184,27 @@ describe('plenary', () => {
 });
 
 describe('Pixel Rush', () => {
+  it('gate symbols and circuits drawn with symbols come in once logic has joined', () => {
+    const sym = { type: 'sym', g: 'OR' };
+    expect(checkTyped(sym, 'or')).toBe('ok');
+    expect(checkTyped(sym, 'AND')).toBe('wrong');
+    expect(checkTyped(sym, 'XOR')).toBe('format');
+    expect(itemWorking(sym)).toMatch(/curved back/);
+    const circ = { type: 'circ', layout: 'notOut', build: { g1: 'OR', g2: 'NOT' } };
+    expect(itemAnswer(circ)).toBe('1000');
+    expect(itemShown(circ)).toBe('NOT (A OR B)');
+    expect(checkTyped(circ, '1000')).toBe('ok');
+    expect(checkTyped(circ, '100')).toBe('format');
+    expect(itemWorking(circ)).toMatch(/first gate is OR and the second is NOT.*P = A OR B gives 0111.*NOT P gives 1000/);
+    expect(itemAnswer({ type: 'circ', layout: 'three', build: { g1: 'AND', g2: 'OR' } })).toBe('01010111');
+    const mixes = GAME_LEVELS.map(l => l.mix.map(m => m.split(':')[0]));
+    const firstLogic = mixes.findIndex(m => m.includes('trio'));
+    expect(mixes[firstLogic]).toContain('sym');
+    expect(mixes.slice(0, firstLogic).flat()).not.toContain('circ');
+    expect(mixes.at(-1)).toContain('circ');
+    const seen = new Set(SEEDS.flatMap(seed => Array.from({ length: 70 }, (_, i) => gameQuestion(seed, i).type)));
+    expect(seen.has('sym') && seen.has('circ')).toBe(true);
+  });
   it('every question accepts its own answer, refuses a badly shaped one and explains itself', () => {
     for (const seed of SEEDS) for (let i = 0; i < 48; i++) {
       const q = gameQuestion(seed, i);
