@@ -58,7 +58,7 @@ test('★ Who made it?: the next clue comes on a timer; a wrong guess starts the
   await page.locator('#zoom-dlg .close').click();
   // First round: one clue and the countdown to the next.
   await expect(box.locator('.clues li')).toHaveCount(1);
-  await expect(box.locator('.clue-next')).toHaveText(/Clue 2 in \d s/);
+  await expect(box.locator('.clue-next')).toHaveText(/Clue 2 in \d+ s/);
   // Guess wrong once.
   const firstId = await box.locator('.round').getAttribute('data-qw');
   const first = REVEALS.jobs.rounds.find(r => r.id === firstId);
@@ -149,7 +149,7 @@ test('Task 3: no artist yet sends them to Task 2; with one, pick a texture and o
 test('Task 3: the step card is there, with no questions and no dot; it points to Task 4', async ({ page }) => {
   await page.goto(URL);
   await unlock(page, 3);
-  await expect(page.locator('#panel-3 .steps li.sg')).toHaveCount(9);
+  await expect(page.locator('#panel-3 .steps li.sg')).toHaveCount(8);   // ends at Export (Mood 2 is the ★ Two moods)
   await expect(page.locator('#panel-3 .q')).toHaveCount(0);
   await expect(page.locator('#dot-3')).toBeHidden();
   await page.locator('#panel-3 [data-goto-task="8"]').click();
@@ -167,11 +167,31 @@ test('Task 3: "Watch it" plays each step group under its heading, steps through,
   await expect(page.locator('#panel-3 li.sg:has([data-clip="blend"]) + li.anim')).toHaveCount(1);   // right under its heading
   await expect(player.locator('.doc img.masked')).toHaveCount(1);                                   // starts from the cut-out
   await player.locator('[data-do="play"]').click();   // reduced motion (the test default): it waits for Play
-  await expect(player.locator('.ps-cap p')).toContainText('Step 7', { timeout: 5000 });
+  await expect(player.locator('.wi-cap p')).toContainText('Step 7', { timeout: 5000 });
   await player.locator('[data-do="play"]').click();   // pause
   for (let i = 0; i < 20; i++) await player.locator('[data-do="next"]').click();
-  await expect(player.locator('.ps-cap p')).toContainText('double exposure');
+  await expect(player.locator('.wi-cap p')).toContainText('double exposure');
   await expect(page.locator('#panel-3 .steps li.now')).toContainText('Create Clipping Mask');
   await blend.click();
   await expect(player).toHaveCount(0);
+});
+
+test('Task 3: "Watch it" fits in the window, and beside Photoshop (half the screen) it zooms in and follows the mouse', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(URL);
+  await unlock(page, 3);
+  await page.locator('#panel-3 .watch[data-clip="cut"]').click();
+  const player = page.locator('#panel-3 li.anim'), stage = player.locator('.wi-stage');
+  const big = await stage.boundingBox();
+  expect(big.height).toBeLessThanOrEqual(720 - 150 + 1);   // never taller than the window, with room for the controls
+  expect(big.width).toBeLessThanOrEqual(721);
+  await expect(player.locator('.wi-zoom')).toBeHidden();    // wide enough to read: the whole screen
+  // Half of a 1366 px screen: the drawing zooms in on the cursor; the button shows the whole screen instead.
+  await page.setViewportSize({ width: 683, height: 720 });
+  await expect(player.locator('.wi-zoom')).toBeVisible();
+  await expect(player.locator('.wi-cam')).toHaveAttribute('style', /scale\(/);
+  await player.locator('[data-do="next"]').click();
+  await player.locator('.wi-zoom').click();
+  await expect(player.locator('.wi-cam')).not.toHaveAttribute('style', /scale\(/);
+  await expect(player.locator('.wi-zoom')).toHaveText(/Follow the mouse/);
 });

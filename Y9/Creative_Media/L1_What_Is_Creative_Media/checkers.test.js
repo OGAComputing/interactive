@@ -121,9 +121,8 @@ describe('Task 2: who made it?', () => {
     }
   });
 
-  test('clues come on a timer, faster than the 10 s a wrong guess costs', () => {
-    expect(game.auto).toBeGreaterThan(0);
-    expect(game.auto).toBeLessThan(10);
+  test('clues come on a timer, slow enough to read (Nick, 2026-12-10: 7 s was too quick)', () => {
+    expect(game.auto).toBe(14);
   });
 
   test('no clue names the job it describes', () => {
@@ -232,8 +231,8 @@ describe('scoring', () => {
     const done = TASKS.map(t => !t.level), first = TASKS.map(() => true);
     expect(coreDone(done)).toBe(true);
     expect(calcScore(done, first)).toBe(100);
-    expect(calcScore(done, TASKS.map(() => false))).toBe(Math.round((3 * 80 + 100) / 4));
-    expect(core).toHaveLength(4);   // sort, artist, cover check, moods (Who made it? is a ★ since 2026-12-10)
+    expect(calcScore(done, TASKS.map(() => false))).toBe(Math.round((2 * 80 + 100) / 3));
+    expect(core).toHaveLength(3);   // sort, artist, cover check (Who made it? and Two moods are ★s since 2026-12-10)
   });
 });
 

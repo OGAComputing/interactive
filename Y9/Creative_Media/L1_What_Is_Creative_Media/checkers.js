@@ -31,7 +31,8 @@ export const TASKS = [
   // 3 · Task 4, the step card: a guide to follow in Photoshop, not marked (no dot); Task 5 marks the file it makes.
   // Its "Stuck? Fix it" questions were taken out (Nick, 2026-12-09). The entry stays so saved progress keeps its indexes.
   { key: 'make', kind: 'guide', level: 'guide', part: 3 },
-  { key: 'moods', kind: 'write', part: 3 },                               // 4 · Task 5
+  // 4 · ★ Two moods: was Task 5, a ★ since 2026-12-10 (Nick: nobody reached the text in Photoshop). Keeps its index.
+  { key: 'moods', kind: 'write', level: 'challenge', part: 3 },
   { key: 'snap', kind: 'sort', level: 'support' },                        // 5 · Warm-up
   { key: 'tricky', kind: 'choice', level: 'challenge' },                  // 6 · ★ Tricky cases (part 1)
   { key: 'third', kind: 'write', level: 'challenge', part: 3 },           // 7 · ★ Third mood (part 3)
@@ -230,7 +231,8 @@ const round = (id, pid, a, clues, note) => ({ id, a, clues, note, label: product
 export const REVEALS = {
   jobs: {
     showFirst: true,
-    auto: 7,   // a new clue every 7 s (Nick, 2026-12-05), under the 10 s a wrong guess costs, so waiting beats a wild guess
+    auto: 14,  // a new clue every 14 s (Nick, 2026-12-10: 7 s was too quick to read). Longer than the 10 s a wrong guess
+               // costs, but a wrong guess still loses stars and gold, and it is a ★ challenge now, so reading is what pays
     prompt: 'Whose job is this?',
     opts: JOBS,
     rounds: [

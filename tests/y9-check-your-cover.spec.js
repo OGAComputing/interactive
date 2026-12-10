@@ -33,8 +33,8 @@ test('reads a PSD, marks each check, shows its layers, and keeps the best score'
   await expect(page.locator('#cv-layers li.flag')).toHaveText(/Lorem Ipsum/);
   await expect(page.locator('#cv-best')).toHaveText('Your best: 89%');
   await expect(page.locator('#cv-status')).toContainText('Open this page from your Classroom assignment');
-  // Part credit straight away: 8 of 9 is 89% of one of the page's four core tasks.
-  await expect(page.locator('#activity-ui-score')).toContainText(`${Math.round(89 / 4)}%`);
+  // Part credit straight away: 8 of 9 is 89% of one of the page's three core tasks.
+  await expect(page.locator('#activity-ui-score')).toContainText(`${Math.round(89 / 3)}%`);
 
   // A worse file doesn't lower the best.
   await page.locator('#cv-file').setInputFiles(FIX('cover_half.psd'));

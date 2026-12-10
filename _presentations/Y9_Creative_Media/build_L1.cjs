@@ -14,8 +14,8 @@ const K = createDeck({ lesson: 1, title: 'Lesson 1: What Is Creative Media?', se
   'Assign "What Is Creative Media?" from the hub, so scores and evidence come back to Classroom.',
   'Check a student account can download from the asset folder (the Download both button in Task 3 fetches the artist photo and texture from it).',
   'Open Photoshop 2024 before the lesson: the first start is slow. Have Kairo\'s photo and the city texture ready for the demo.',
-  'Unlock words: SIGNED opens Part 2 (create your artist), after the artist slide; ENCORE opens Part 3 (Photoshop), straight after the SOUR cover; teach layer masks, the demo and export while they work. ENCORE opens Part 2 as well, so tell it to anyone who was absent.',
-  'Timings: recap 4 min, sectors 5, Part 1 tasks 5, the artist 8, SOUR cover 3, Part 3 tasks 26 (with the layer mask, demo and export pauses), sharing and exit 3; about 6 minutes spare. The jobs and Year 10 slides were cut and Who made it? became a ★ (Nick, 2026-12-10: too much to get through).',
+  'Unlock words: SIGNED opens Part 2 (create your artist), after the artist slide; ENCORE opens Part 3 (Photoshop), straight after the artist is saved; teach layer masks, the demo and export while they work. ENCORE opens Part 2 as well, so tell it to anyone who was absent.',
+  'Timings: recap 4 min, sectors 5, Part 1 tasks 5, the artist 8, Part 3 tasks 30 (with the layer mask, demo and export pauses), sharing and exit 3; about 5 minutes spare. Cut on 2026-12-10 (Nick: too much, nobody reached the text): the jobs, Year 10 and SOUR slides; Who made it? and Two moods became ★s.',
 ] });
 
 // ── Recap & Recall: the first lesson of a new subject, so it recalls what students already do with media on their
@@ -78,20 +78,10 @@ K.task({ title: 'Part 2: create your artist', mins: 8, unlock: 'SIGNED',
   notes: 'Task 2 on the page. Everyone needs a saved artist before Part 3: their photo is the one they cut out. "Can\'t decide?" suggests one. With 2 minutes left, check every screen has the artist saved.' });
 
 // ── Part 3: the cover ──
-K.look({ title: 'What does this cover make you feel?', img: 'deck_sour.jpg',
-  alt: 'SOUR album cover: Olivia Rodrigo, arms folded, with stickers on her face and tongue, on a plain purple background',
-  credit: 'Olivia Rodrigo, SOUR (2021), Geffen Records',
-  points: [['One person', 'Is she happy, bored or fed up?'], ['One colour', 'Purple can feel moody, dreamy or sad. Which fits?'], ['One word', 'The title is hidden. Can you find it?']],
-  notes: `The model cover. One click per question; pairs talk for 20 seconds each. Each question offers words, so nobody is stuck for one.
-1. Fed up, sulky, a bit "whatever": arms folded, no smile.
-2. Moody (or sad): purple feels moody and a bit bruised, like her face. Then ask: why PLAIN? Nothing else to look at, so your eyes go straight to her. Colours carry moods: red = angry or love, blue = sad or calm, yellow = happy, black = serious. They'll pick their own colour for their cover.
-3. The title is in stickers on her tongue.
-Take away: one person, one colour, one word, one clear mood. Show the cover only: the album has an Explicit label, so don't play it.` });
-
-K.task({ title: 'Part 3: make your cover', mins: 26, unlock: 'ENCORE',
-  steps: [['Task 3', 'Follow the steps. Make your cover.'], ['Task 4', 'Check your PSD. Fix anything red.'], ['Task 5', 'Upload both moods and explain them.']],
-  extra: '★ Finished? Make a third mood.',
-  notes: 'Everyone should see their double exposure within 10 minutes of opening Photoshop. If not, stop and show Screen and the clipping mask again. Task 4 reads their saved PSD and says exactly what to fix; it hands the PSD in to Classroom. Give a 5-minute warning to export. This slide comes straight after the SOUR cover (Nick, 2026-12-10): get them going in Photoshop with the Watch it clips on the step card, then teach the next slides (double exposure, layer mask, demo, export, Fix the mask) to the class as short hands-off pauses.' });
+K.task({ title: 'Part 3: make your cover', mins: 30, unlock: 'ENCORE',
+  steps: [['Task 3', 'Follow the steps. Make your cover.'], ['Task 4', 'Check your PSD. Fix anything red.']],
+  extra: '★ Finished? Make a second mood, then a third.',
+  notes: 'Everyone should see their double exposure within 10 minutes of opening Photoshop. If not, stop and show Screen and the clipping mask again. Task 4 reads their saved PSD and says exactly what to fix; it hands the PSD in to Classroom. Give a 5-minute warning to export. This slide comes straight after Part 2 (Nick, 2026-12-10; the SOUR cover slide was cut to save time): get them going in Photoshop with the Watch it clips on the step card, then teach the next slides (double exposure, layer mask, demo, export, Fix the mask) to the class as short hands-off pauses.' });
 
 // Taught once students are working: hands off the mouse for each one.
 K.pictures({ title: 'One photo + one texture = a cover', lead: 'This look is a double exposure: two photos in one.',
@@ -133,11 +123,11 @@ K.hinge({ title: 'Fix the mask', question: 'Your layer mask has hidden your arti
   notes: 'Whiteboards: one letter. Answer B: white shows. A thinks a mask deletes; C has black and white the wrong way round. If many say A or C, go back to the layer mask slide before they carry on.' });
 
 // ── Feedback and exit ──
-K.pictures({ title: 'Same picture, two moods', lead: 'Show a partner your covers. Can they guess your three mood words?', pillar: 'feedback', reveal: false,
+K.pictures({ title: 'Same picture, two moods', lead: 'Show a partner your cover. Can they guess your three mood words?', pillar: 'feedback', reveal: false,
   pics: [{ img: 'ex_mood1.jpg', alt: 'The Kairo cover in warm cream and red, with a bold name in capitals', cap: 'Warm and bold' },
     { img: 'ex_mood2.jpg', alt: 'The same cover in cold blue, with a thin lower-case name', cap: 'Cold and lonely' }],
   foot: `Kairo: ${AI}`,
-  notes: 'Ask first: what changed? (The colours and the font; the photo is the same.) Then pairs, 2 minutes. If a partner guesses other moods, change the Color Lookup or the font.' });
+  notes: 'Ask first: what changed? (The colours and the font; the photo is the same.) That is the ★ Two moods, for anyone who finished. Then pairs, 2 minutes. If a partner guesses other moods, change the Color Lookup or the font.' });
 
 K.plenary({ lesson: LESSON, ask: 'Write one thing you made today, and the sector it belongs to.',
   starter: 'I made …, which is in the … sector because …',

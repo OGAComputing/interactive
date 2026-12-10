@@ -20,13 +20,13 @@ test('nine checks, one point each', () => {
 
 test('Task 4 (Check your cover) on the lesson page scores its best upload as it goes, before it is done', () => {
   const core = TASKS.map((t, i) => i).filter(i => !TASKS[i].level), cover = TASKS.findIndex(t => t.kind === 'cover');
-  expect(core).toHaveLength(4);
+  expect(core).toHaveLength(3);
   expect(TASKS[cover]).toMatchObject({ key: 'cover', part: 3 });
   const none = TASKS.map(() => false), first = TASKS.map(() => true);
-  // 8 of 9 checks on the cover alone: its share of one core task out of the four.
-  expect(calcScore(none, first, { _coverBest: 89 })).toBe(Math.round(89 / 4));
+  // 8 of 9 checks on the cover alone: its share of one core task out of the three.
+  expect(calcScore(none, first, { _coverBest: 89 })).toBe(Math.round(89 / 3));
   const rest = TASKS.map((t, i) => core.includes(i) && i !== cover);
-  expect(calcScore(rest, first, { _coverBest: 22 })).toBe(Math.round((3 * 100 + 22) / 4));
+  expect(calcScore(rest, first, { _coverBest: 22 })).toBe(Math.round((2 * 100 + 22) / 3));
   expect(calcScore(rest.map((d, i) => d || i === cover), first, { _coverBest: 22 })).toBe(100);   // done means 9 of 9
   expect(coverShare({ _coverBest: 'x' })).toBe(0);
   expect(coverShare({ _coverBest: 250 })).toBe(100);

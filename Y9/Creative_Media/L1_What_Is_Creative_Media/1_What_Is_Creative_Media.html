@@ -661,17 +661,10 @@ color:  purple
   /* Task 4: "Watch it" walkthroughs. A drawing of Photoshop 2024 as it looks on the school PCs (not a screenshot), on the
      1082 × 868 grid of Nick's screen recordings; every position is measured in _drafts/Y9_Creative_Media/ps_reference/layout.md.
      The canvas is real layers (photo, mask, texture) blended by the browser, so it shows the real result. */
-  .steps li.sg .watch { margin-left: 8px; padding: 3px 12px; border: 1.5px solid var(--accent); border-radius: 999px; background: transparent;
-    color: var(--accent-light); font: 700 .85rem var(--font-body); cursor: pointer; vertical-align: 1px; }
-  .steps li.sg .watch:hover, .steps li.sg .watch[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); }
-  .steps li.sg .watch:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 2px; }
-  .steps li.now { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
-  .steps li.anim { counter-increment: none; padding: 10px; background: var(--well); }
-  .steps li.anim::before { content: none; }
-  .psw { position: relative; aspect-ratio: 1082 / 868; container-type: inline-size; overflow: hidden; border-radius: 6px; background: #535353;
-    color: #e3e3e3; font-family: 'Segoe UI', Arial, sans-serif; user-select: none; --u: calc(100cqw / 1082); line-height: 1.25; }
+  /* The player (size, zoom, cursor, controls) is the shared watch-it.js; these style the Photoshop drawing inside it. */
+  .psw { background: #535353; color: #e3e3e3; font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.25; }
   .psw * { box-sizing: border-box; }
-  .psw .ps-live { font-size: calc(var(--u) * 12); }   /* not on .psw itself: cqw there would measure the page, not the drawing */
+  .psw .wi-live { font-size: calc(var(--u) * 12); }   /* not on .psw itself: cqw there would measure the page, not the drawing */
   .psw .a { position: absolute; }
   .psw .nw { white-space: nowrap; }
   .psw .g { color: #8c8c8c; }
@@ -732,37 +725,7 @@ color:  purple
   .psw .dtip { z-index: 4; background: #3a3a3a; border: 1px solid #6a6a6a; padding: calc(var(--u) * 3) calc(var(--u) * 6); font-size: calc(var(--u) * 11); line-height: 1.35; white-space: nowrap; }
   .psw .rtip { z-index: 4; background: #3a3a3a; border: 1px solid #5a5a5a; box-shadow: -4px 4px 14px rgba(0,0,0,.5); overflow: hidden; }
   .psw .toast { position: absolute; z-index: 7; left: 6%; bottom: 5%; padding: calc(var(--u) * 8) calc(var(--u) * 14); border-radius: 6px; background: #047857; color: #fff; font-size: calc(var(--u) * 14); }
-  .psw .key { position: absolute; z-index: 9; padding: calc(var(--u) * 6) calc(var(--u) * 12); border: 2px solid #ccc; border-bottom-width: 4px; border-radius: 6px; background: #1f1f1f;
-    color: #fff; font: 700 calc(var(--u) * 15) 'Segoe UI', sans-serif; }
-  /* The pointer: the cursor, a gold dot while the mouse button is held down, and a label saying what the hand does */
-  .psw .pointer { position: absolute; width: 0; height: 0; z-index: 9; transition: left .65s ease-in-out, top .65s ease-in-out; pointer-events: none; }
-  .psw .cursor { position: absolute; left: 0; top: 0; width: calc(var(--u) * 20); transform-origin: 10% 7%; transition: transform .12s; filter: drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
-  .psw .pointer.down .cursor { transform: scale(.8); }
-  .psw .pointer .dot { position: absolute; width: calc(var(--u) * 26); height: calc(var(--u) * 26); margin: calc(var(--u) * -13) 0 0 calc(var(--u) * -13); border: 3px solid #ffd27a; border-radius: 50%;
-    background: rgba(255,210,122,.35); opacity: 0; transition: opacity .12s; }
-  .psw .pointer.down .dot { opacity: 1; }
-  .psw .ctag { position: absolute; left: calc(var(--u) * 18); top: calc(var(--u) * 26); padding: calc(var(--u) * 3) calc(var(--u) * 9); border-radius: 999px; background: #ffd27a; color: #1f1f1f;
-    font: 800 calc(var(--u) * 13) 'Segoe UI', sans-serif; white-space: nowrap; opacity: 0; transition: opacity .2s; }
-  .psw .ctag.on { opacity: 1; }
-  .psw .ring { position: absolute; width: calc(var(--u) * 32); height: calc(var(--u) * 32); margin: calc(var(--u) * -16) 0 0 calc(var(--u) * -16); border: 3px solid #ffd27a; border-radius: 50%;
-    z-index: 8; animation: ps-ring .45s ease-out forwards; pointer-events: none; }
-  @keyframes ps-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
-  .psw .trail { position: absolute; height: 0; border-top: calc(var(--u) * 3) dashed #ffd27a; z-index: 8; transform-origin: 0 50%; animation: ps-trail .65s ease-in-out forwards; pointer-events: none; }
-  @keyframes ps-trail { from { transform: rotate(var(--a)) scaleX(0); } to { transform: rotate(var(--a)) scaleX(1); } }
-  .ps-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
-  .ps-cap p { flex: 1 1 260px; margin: 0; font-weight: 600; }
-  .ps-cap p b { color: var(--accent-light); }
-  .ps-cap button { min-width: 44px; min-height: 40px; padding: 4px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card);
-    color: var(--text); font: 700 .95rem var(--font-body); cursor: pointer; }
-  .ps-cap button:hover { border-color: var(--accent); }
-  .ps-cap button:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 2px; }
-  .ps-cap .ps-dots { display: flex; gap: 4px; }
-  .ps-cap .ps-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
-  .ps-cap .ps-dots i.on { background: var(--accent); }
-  @media (prefers-reduced-motion: reduce) {
-    .psw .pointer, .psw .cursor { transition: none; }
-    .psw .ants, .psw .caret, .psw .ring, .psw .trail { animation: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .psw .ants, .psw .caret { animation: none; } }
 
   /* ═══════════ Light mode (theme-toggle.js sets html[data-theme="light"]; dark is the default), as in Station Zero.
      A white "press kit" look: the same pink accent, deepened so text in it passes 4.5:1 on white. The Photoshop
@@ -819,7 +782,7 @@ color:  purple
   <button class="tab" data-idx="2">2 · Create your artist</button>
   <button class="tab" data-idx="3">3 · Make the cover</button>
   <button class="tab" data-idx="8">4 · Check your cover</button>
-  <button class="tab" data-idx="4">5 · Two moods</button>
+  <button class="tab challenge" data-idx="4">★ Two moods</button>
   <button class="tab challenge" data-idx="7">★ A third mood</button>
 </nav>
 
@@ -875,7 +838,7 @@ color:  purple
 <section class="panel" id="panel-1">
   <span class="level challenge">★ Challenge · optional</span>
   <div class="task-head"><span class="task-num">★</span><h2 class="task-title">Who made it?</h2></div>
-  <p class="goal">🎯 Every product needs a team. A new clue about one person's work appears every 7 seconds: pick their job as soon as you know it. Guess early for more stars, but a wrong guess costs you 10 seconds.</p>
+  <p class="goal">🎯 Every product needs a team. A new clue about one person's work appears every 14 seconds: pick their job as soon as you know it. Guess early for more stars, but a wrong guess costs you 10 seconds.</p>
   <details class="help"><summary>💡 The six jobs</summary>
     <p><b>Video editor</b> cuts filmed footage into the finished video · <b>Photographer</b> takes the pictures ·
     <b>Graphic designer</b> puts words and pictures together on a page or poster · <b>Games artist</b> designs how a game looks ·
@@ -950,10 +913,6 @@ color:  purple
     <li><span class="path">File › Save</span> (the PSD keeps your layers). If it asks about <b>Maximize Compatibility</b>, leave it ticked and click <b>OK</b>.</li>
     <li><span class="path">File › Export › Export As</span>. Change Format from PNG to <b>JPG</b> → <b>Export</b>. It is already called <code>L1_Cover_Mood1</code>: check it is going into <code>Creative Media</code>, then <b>Save</b>.</li>
 
-    <li class="sg"><b>Mood 2</b> ① save a copy ② change the look ③ export</li>
-    <li><span class="path">File › Save As</span> → <code>L1_Cover_Mood2</code>. Do this first, so Mood 1 stays safe.</li>
-    <li>Pick a different Color Lookup, and change the background colour (double-click its little square) and the headline's colour or font to match the new mood.</li>
-    <li><span class="path">File › Save</span>, then <span class="path">File › Export › Export As</span> → <code>L1_Cover_Mood2</code>.</li>
   </ol>
   <p class="next-check">✅ Saved <code>L1_Cover_Mood1.psd</code>? Check it in <button type="button" class="link-btn" data-goto-task="8">Task 4 · Check your cover</button>: upload it, and it marks your layers and tells you exactly what to fix.</p>
   <div class="feedback" id="feedback-3" role="status"></div>
@@ -986,16 +945,23 @@ color:  purple
   <div class="feedback" id="feedback-8" role="status"></div>
 </section>
 
-<!-- ── Task 5 (part 3): hand in the two moods ─── -->
+<!-- ── ★ Challenge, part 3 (optional): a second mood. Was core Task 5; a ★ since 2026-12-10 (Nick: nobody reached the
+     text in Photoshop), so the step card ends at Export. ─── -->
 <section class="panel" id="panel-4">
-  <div class="task-head"><span class="task-num">5</span><h2 class="task-title">Two moods</h2></div>
-  <p class="goal">🎯 One image, two moods. Upload <code>L1_Cover_Mood1.jpg</code> and <code>L1_Cover_Mood2.jpg</code> to the Classroom assignment, then explain what you did. Full sentences: your teacher reads these.</p>
+  <span class="level challenge">★ Challenge · optional</span>
+  <div class="task-head"><span class="task-num">★</span><h2 class="task-title">Two moods</h2></div>
+  <p class="goal">🎯 One image, two moods. Make a second version of your cover with a different mood, upload <code>L1_Cover_Mood1.jpg</code> and <code>L1_Cover_Mood2.jpg</code> to the Classroom assignment, then explain what you did. Full sentences: your teacher reads these.</p>
+  <ol class="steps">
+    <li>In <code>L1_Cover_Mood1.psd</code>: <span class="path">File › Save As</span> → <code>L1_Cover_Mood2</code>. Do this first, so Mood 1 stays safe.</li>
+    <li>Pick a different Color Lookup, and change the background colour (double-click its little square) and the headline's colour or font to match the new mood.</li>
+    <li><span class="path">File › Save</span>, then <span class="path">File › Export › Export As</span> → <code>L1_Cover_Mood2</code>.</li>
+  </ol>
   <div class="write" data-write="moods"></div>
   <div class="row"><button class="ac-btn" id="check-4">Save my answers</button></div>
   <div class="feedback" id="feedback-4" role="status"></div>
 </section>
 
-<!-- ── ★ Challenge, part 2 (optional): a third mood ─── -->
+<!-- ── ★ Challenge, part 3 (optional): a third mood ─── -->
 <section class="panel" id="panel-7">
   <span class="level challenge">★ Challenge · optional</span>
   <div class="task-head"><span class="task-num">★</span><h2 class="task-title">A third mood</h2></div>
@@ -1058,8 +1024,9 @@ color:  purple
 <script src="../../../activity-ui.js"></script>
 <script src="../../../classroom.js"></script>
 
+<script src="../../../watch-it.js"></script>
 <script>
-// ═══════════ Task 4: "Watch it" walkthroughs ═══════════
+// ═══════════ Task 3: "Watch it" walkthroughs (played by the shared watch-it.js; how to make them: /watch-it) ═══════════
 // Short looping animations of each step group on the step card, played in a drawing of Photoshop 2024 as it looks on
 // the school PCs. Positions are on the 1082 × 868 grid of Nick's screen recordings (Photoshop's window, not maximised),
 // measured in _drafts/Y9_Creative_Media/ps_reference/layout.md. Every clip follows a recording (SetUp, CutOut, Fill, Blend, Words,
@@ -1316,9 +1283,6 @@ color:  purple
       { at: [790, 573], click: true, step: 15, cap: `…so <b>Save</b>. <b>${PSD}.jpg</b> is the one you hand in.`, set: (S) => { close(S); S.toast = `✓ ${PSD}.jpg exported`; }, wait: 2400 },
     ],
   };
-  const ORDER = Object.keys(CLIPS);
-  // The picture each clip starts from: every earlier clip played to its end.
-  const startOf = (clip) => { const S = start(); for (const k of ORDER) { if (k === clip) break; CLIPS[k].forEach((a) => a.set?.(S)); } close(S); S.toast = ''; S.tip = null; return S; };
 
   // ── Drawing ──
   // Each look: a filter for the picture, and a colour multiplied over it (so white turns that colour, as the real LUTs do)
@@ -1711,138 +1675,28 @@ color:  purple
     const tip = S.tip === 'mask' ? B(958, 690, 124, 172, '', `<div style="height:42%;background:linear-gradient(135deg,#6b7a8f,#c9b38a);display:grid;place-items:center;color:#fff;${fs(20)}">▶</div>
       <div style="padding:calc(var(--u)*8)"><b style="${fs(13)}">Layer masks</b><p style="margin:calc(var(--u)*6) 0 0;${fs(11)}line-height:1.3">A layer mask allows you to hide parts of your image and bring them back at any time.</p></div>`, 'rtip') : '';
     const dlg = !S.dlg ? '' : S.dlg.kind === 'new' ? newDocHtml(S.dlg, S) : S.dlg.kind === 'export' ? exportHtml(S.dlg, S) : S.dlg.kind === 'compat' ? compatHtml() : S.dlg.kind === 'picker' ? pickerHtml(S.dlg) : S.dlg.kind === 'style' ? styleHtml(S) : winHtml(S.dlg);
-    el.querySelector('.ps-live').innerHTML = menuBar + body + tip + dlg + menuHtml(S.menu, S) + menuHtml(S.sub, S) + (S.toast ? `<div class="toast">${S.toast}</div>` : '');
+    el.innerHTML = menuBar + body + tip + dlg + menuHtml(S.menu, S) + menuHtml(S.sub, S) + (S.toast ? `<div class="toast">${S.toast}</div>` : '');
     if (S.screen === 'doc') place(el, S);
   }
 
-  const FRAME = `<div class="psw" role="img" aria-label="An animation of the steps in Photoshop 2024">
-    <div class="ps-live a" style="inset:0"></div>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ps-ants-f" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+  const lerp = (a, b, t) => (a && b ? { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, w: a.w + (b.w - a.w) * t, h: a.h + (b.h - a.h) * t } : b);
+  WatchIt.mount({
+    list, grid: [GW, GH], clips: CLIPS, start, stageClass: 'psw', rest: [541, 434],
+    label: 'An animation of the steps in Photoshop 2024',
+    settle: (S) => { close(S); S.toast = ''; S.tip = null; },
+    draw,
+    // A drag slides the photo / texture box, the headline, the opacity or stroke slider from S0 to S1 with the cursor
+    move: (el, S0, S1, k, corner) => {
+      const text = S0.text && S1.text ? { ...S1.text, x: S0.text.x + (S1.text.x - S0.text.x) * k, y: S0.text.y + (S1.text.y - S0.text.y) * k } : S1.text;
+      place(el, { ...S1, ph: lerp(S0.ph, S1.ph, k), ct: lerp(S0.ct, S1.ct, k), text, op: S0.op + (S1.op - S0.op) * k, stroke: S0.stroke + (S1.stroke - S0.stroke) * k }, corner);
+    },
+    // Marching ants: a thin ring round the mask's edge (used by .ants)
+    extras: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ps-ants-f" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
       <feImage href="${img('ps_mask')}" preserveAspectRatio="xMidYMid slice" result="m"/><feColorMatrix in="m" type="luminanceToAlpha" result="a"/>
       <feComponentTransfer in="a" result="b"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
       <feMorphology in="b" operator="dilate" radius="1.5" result="d"/><feComposite in="d" in2="b" operator="out" result="ring"/>
-      <feComposite in="SourceGraphic" in2="ring" operator="in"/></filter></svg>
-    <div class="pointer" aria-hidden="true"><i class="dot"></i><svg class="cursor" viewBox="0 0 20 28"><path d="M2 2 L2 22 L7 17 L11 26 L14 24.5 L10 16 L17 16 Z" fill="#fff" stroke="#000" stroke-width="1.5"/></svg><span class="ctag"></span></div>
-  </div>
-  <div class="ps-cap"><p aria-live="polite"></p><span class="ps-dots" aria-hidden="true"></span>
-    <button type="button" data-do="back" aria-label="Back one step">⏮</button><button type="button" data-do="play"></button>
-    <button type="button" data-do="next" aria-label="Forward one step">⏭</button></div>`;
-
-  // ── Player ──
-  const li = document.createElement('li');
-  li.className = 'anim';
-  li.innerHTML = FRAME;
-  const pointer = li.querySelector('.pointer'), tag = li.querySelector('.ctag'), cap = li.querySelector('.ps-cap p'), dots = li.querySelector('.ps-dots'), playBtn = li.querySelector('[data-do="play"]');
-  const cards = [...list.children].filter((x) => !x.classList.contains('sg'));
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let clip = null, idx = 0, cur = -1, playing = false, timer = 0, run = 0, tagTimer = 0;
-  const sleep = (ms) => new Promise((r) => { timer = setTimeout(r, ms); });
-  const cursorTo = ([x, y]) => { pointer.style.left = x / GW * 100 + '%'; pointer.style.top = y / GH * 100 + '%'; };
-  // What the hand does, in words beside the cursor (so it isn't shown by the gold ring alone)
-  const say = (t, ms) => { clearTimeout(tagTimer); tag.textContent = t; tag.classList.add('on'); if (ms) tagTimer = setTimeout(() => tag.classList.remove('on'), ms); };
-  const quiet = () => { clearTimeout(tagTimer); tag.classList.remove('on'); pointer.classList.remove('down'); li.querySelectorAll('.trail').forEach((t) => t.remove()); };
-  function click(at, label = 'Click') { pointer.classList.add('down'); say(label, 800); ring(at); setTimeout(() => pointer.classList.remove('down'), 160); }
-  function trail([x1, y1], [x2, y2]) {
-    const t = document.createElement('div');
-    t.className = 'trail';
-    t.style.cssText = pc(x1, y1) + `width:${Math.hypot(x2 - x1, y2 - y1) / GW * 100}cqw;--a:${Math.atan2(y2 - y1, x2 - x1)}rad`;
-    li.querySelector('.psw').append(t);
-    return t;
-  }
-  const lerp = (a, b, t) => (a && b ? { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, w: a.w + (b.w - a.w) * t, h: a.h + (b.h - a.h) * t } : b);
-  const ease = (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
-  function tween(S0, S1, ms, corner) {   // slides the photo / texture box, the headline, the opacity or stroke slider from S0 to S1 with the cursor
-    return new Promise((resolve) => {
-      const t0 = performance.now();
-      const frame = (now) => {
-        const t = Math.min(1, (now - t0) / ms), k = ease(t);
-        const text = S0.text && S1.text ? { ...S1.text, x: S0.text.x + (S1.text.x - S0.text.x) * k, y: S0.text.y + (S1.text.y - S0.text.y) * k } : S1.text;
-        place(li, { ...S1, ph: lerp(S0.ph, S1.ph, k), ct: lerp(S0.ct, S1.ct, k), text, op: S0.op + (S1.op - S0.op) * k, stroke: S0.stroke + (S1.stroke - S0.stroke) * k }, t < 1 ? corner : null);
-        if (t < 1) requestAnimationFrame(frame); else resolve();
-      };
-      requestAnimationFrame(frame);
-    });
-  }
-  function stateAt(i) { const S = startOf(clip); CLIPS[clip].slice(0, i + 1).forEach((a) => a.set?.(S)); return S; }
-  function show(i, S = stateAt(i)) {
-    const a = CLIPS[clip][i];
-    draw(li, S);
-    const n = a.step;
-    cap.innerHTML = `<b>Step ${n}</b>  ${a.cap}`;
-    cards.forEach((c, k) => c.classList.toggle('now', k === n - 1));
-    const steps = [...new Set(CLIPS[clip].map((x) => x.step))];
-    dots.innerHTML = steps.map((s) => `<i class="${s === n ? 'on' : ''}"></i>`).join('');
-  }
-  function lastCursor(i) { for (let k = i; k >= 0; k--) if (CLIPS[clip][k].at) return CLIPS[clip][k].at; return [541, 434]; }
-  function setPlaying(on) {
-    playing = on;
-    playBtn.textContent = on ? '⏸ Pause' : '▶ Play';
-    playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
-    if (on) loop(++run); else { clearTimeout(timer); quiet(); }
-  }
-  async function loop(me) {
-    const acts = CLIPS[clip];
-    while (playing && me === run) {
-      if (!li.offsetParent) { setPlaying(false); return; }   // the student moved to another task
-      if (idx >= acts.length) { await sleep(1500); if (me !== run) return; idx = 0; draw(li, startOf(clip)); cursorTo([541, 434]); await sleep(600); continue; }
-      const a = acts[idx], S = stateAt(idx - 1);
-      if (idx === 0) draw(li, S);
-      if (a.drag) {   // press where the cursor is, hold, move to `at` with the picture following, let go
-        const from = lastCursor(idx - 1);
-        pointer.classList.add('down'); say('Hold and drag');
-        await sleep(still ? 250 : 500);
-        if (me !== run) return;
-        const tr = still ? null : trail(from, a.at), S1 = stateAt(idx);
-        show(idx, S1); cur = idx; cursorTo(a.at);
-        if (!still) await tween(S, S1, 650, a.corner);
-        await sleep(still ? 250 : 200);
-        if (me !== run) return;
-        pointer.classList.remove('down'); tr?.remove(); say('Let go', 800);
-        await sleep(a.wait ?? 900);
-        if (me !== run) return;
-        idx++;
-        continue;
-      }
-      if (a.at) { cursorTo(a.at); await sleep(still ? 250 : 750); }
-      if (me !== run) return;
-      if (a.click) click(a.at);
-      if (a.dbl) { click(a.at, 'Double-click'); await sleep(180); ring(a.at); }
-      if (a.key) keycap(a.key);
-      await sleep(a.click || a.dbl || a.key ? 250 : 0);
-      if (me !== run) return;
-      show(idx); cur = idx;
-      await sleep(still && a.typing ? 0 : a.wait ?? 900);
-      if (me !== run) return;
-      idx++;
-    }
-  }
-  function ring([x, y]) { const r = document.createElement('i'); r.className = 'ring'; r.style.left = x / GW * 100 + '%'; r.style.top = y / GH * 100 + '%'; li.querySelector('.psw').append(r); setTimeout(() => r.remove(), 500); }
-  function keycap(k) { const r = document.createElement('div'); r.className = 'key'; r.textContent = k; r.style.cssText = pc(500, 760); li.querySelector('.psw').append(r); setTimeout(() => r.remove(), 900); }
-  function step(d) {
-    setPlaying(false);
-    const acts = CLIPS[clip], last = acts.length - 1;
-    cur = Math.max(0, Math.min(last, cur + d));
-    while (acts[cur].typing && cur > 0 && cur < last && acts[cur + 1].typing) cur = Math.max(0, Math.min(last, cur + (d || 1)));   // a whole word is one step
-    if (d < 0) while (cur > 0 && acts[cur].typing && acts[cur - 1].typing) cur--;
-    show(cur); cursorTo(lastCursor(cur)); idx = cur + 1;
-  }
-  li.querySelector('[data-do="back"]').addEventListener('click', () => step(-1));
-  li.querySelector('[data-do="next"]').addEventListener('click', () => step(+1));
-  playBtn.addEventListener('click', () => setPlaying(!playing));
-
-  function open(btn) {
-    const k = btn.dataset.clip, same = clip === k && li.isConnected;
-    list.querySelectorAll('.watch').forEach((b) => { b.setAttribute('aria-expanded', 'false'); b.textContent = '▶ Watch it'; });
-    setPlaying(false);
-    if (same) { li.remove(); clip = null; cards.forEach((c) => c.classList.remove('now')); return; }
-    clip = k; idx = 0; cur = -1;
-    btn.closest('li').after(li);
-    btn.setAttribute('aria-expanded', 'true'); btn.textContent = '✕ Close';
-    draw(li, startOf(clip)); cursorTo([541, 434]);
-    cap.innerHTML = 'Press <b>Play</b>, or step through with ⏮ ⏭.';
-    setPlaying(!still);   // plays at once, like a GIF; with reduced motion it waits for Play
-  }
-  list.addEventListener('click', (e) => { const b = e.target.closest('.watch'); if (b) open(b); });
+      <feComposite in="SourceGraphic" in2="ring" operator="in"/></filter></svg>`,
+  });
 })();
 </script>
 
