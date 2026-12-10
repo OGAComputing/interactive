@@ -3,10 +3,9 @@ import {
   TASK_COUNT, quantise, degrade, bitsPerSecond, tuneSamples, toneSamples, loopSamples, curveThrough, snapLevel, sampleTimes,
   LADDERS, STEP_COUNT, isExtStep, demoCaptions, headingSteps, bitcountSlip, ladderQuestion, checkLadder, shapeHint, fixHint, timesTwoSlip, workingFor, unplayed, cooldownSeconds,
   SCENARIOS, RANKS_SET, PLENARY_POOL, PLENARY_LENGTH, drawPlenary, optionOrder,
-  itemAnswer, itemShown, itemWorking, checkTyped, formatHint, isNew,
-  GAME_LEVELS, TYPE_TIME, gameQuestion, gameLevel, runBadges, GAME_BADGES, cleanCode,
-  GLOSSARY, glossaryDef, NO_GLOSS,
+  RUSH, GLOSSARY, glossaryDef, NO_GLOSS,
 } from './checkers.js';
+import { gameQuestion, gameLevel, runBadges } from '../data-rush-questions.js';
 
 const SEEDS = ['a1', 'k3j9x', 'zz9', 'q', 'sound', 'm7'];
 const allQuestions = () => SEEDS.flatMap(seed => Object.keys(LADDERS).flatMap(t =>
@@ -258,68 +257,28 @@ describe('plenary', () => {
   });
 });
 
-describe('typed questions', () => {
-  it('sound questions', () => {
-    expect(itemAnswer({ type: 'lev', n: 3 })).toBe('8');
-    expect(itemAnswer({ type: 'smp', n: 5 })).toBe('5');
-    expect(itemShown({ type: 'smp', n: 5 })).toBe('101');
-    expect(checkTyped({ type: 'eff', n: 0 }, 'b')).toBe('ok');
-    expect(checkTyped({ type: 'eff', n: 0 }, 'bigger')).toBe('ok');
-    expect(checkTyped({ type: 'eff', n: 1 }, 'B')).toBe('wrong');
-    expect(checkTyped({ type: 'eff', n: 1 }, 'small')).toBe('format');
-    expect(checkTyped({ type: 'lev', n: 3 }, 'eight')).toBe('format');
-    expect(itemWorking({ type: 'smp', n: 6 })).toContain('4 + 2 = 6');
-    expect(formatHint({ type: 'eff', n: 0 })).toContain('BIGGER');
+describe('Sound Rush (settings for the shared game: data-rush-questions.test.js tests the game)', () => {
+  const { levels } = RUSH;
+  const SOUND = ['lev', 'smp', 'eff'];
+  it('opens with this lesson only, then brings in a lesson at a time', () => {
+    for (const seed of SEEDS) {
+      expect([0, 1, 2].map(i => gameQuestion(levels, seed, i).type)).toEqual(['eff', 'smp', 'lev']);
+      for (let i = 0; i < levels[1].from; i++) expect(SOUND).toContain(gameQuestion(levels, seed, i).type);
+    }
+    expect(levels).toHaveLength(7);
+    expect(gameLevel(levels, levels[6].from).name).toBe('Level 7');
   });
-});
-
-describe('Sound Rush', () => {
-  it('gate symbols and circuits drawn with symbols come in once logic has joined', () => {
-    const sym = { type: 'sym', g: 'OR' };
-    expect(checkTyped(sym, 'or')).toBe('ok');
-    expect(checkTyped(sym, 'AND')).toBe('wrong');
-    expect(checkTyped(sym, 'XOR')).toBe('format');
-    expect(itemWorking(sym)).toMatch(/curved back/);
-    const circ = { type: 'circ', layout: 'notOut', build: { g1: 'OR', g2: 'NOT' } };
-    expect(itemAnswer(circ)).toBe('1000');
-    expect(itemShown(circ)).toBe('NOT (A OR B)');
-    expect(checkTyped(circ, '1000')).toBe('ok');
-    expect(checkTyped(circ, '100')).toBe('format');
-    expect(itemWorking(circ)).toMatch(/first gate is OR and the second is NOT.*P = A OR B gives 0111.*NOT P gives 1000/);
-    expect(itemAnswer({ type: 'circ', layout: 'three', build: { g1: 'AND', g2: 'OR' } })).toBe('01010111');
-    const mixes = GAME_LEVELS.map(l => l.mix.map(m => m.split(':')[0]));
+  it('gate symbols come in with logic; circuits drawn with symbols after that', () => {
+    const mixes = levels.map(l => l.mix.map(m => m.split(':')[0]));
     const firstLogic = mixes.findIndex(m => m.includes('trio'));
     expect(mixes[firstLogic]).toContain('sym');
-    expect(mixes.slice(0, firstLogic).flat()).not.toContain('circ');
+    expect(mixes.slice(0, firstLogic + 1).flat()).not.toContain('circ');
     expect(mixes.at(-1)).toContain('circ');
-    const seen = new Set(SEEDS.flatMap(seed => Array.from({ length: 70 }, (_, i) => gameQuestion(seed, i).type)));
-    expect(seen.has('sym') && seen.has('circ')).toBe(true);
   });
-  it('opens with this lesson only, then brings in a lesson at a time', () => {
-    for (const seed of SEEDS) for (let i = 0; i < GAME_LEVELS[1].from; i++) expect(isNew(gameQuestion(seed, i).type)).toBe(true);
-    expect(GAME_LEVELS).toHaveLength(7);
-    expect(gameLevel(GAME_LEVELS[6].from).name).toBe('Level 7');
-  });
-  it('every question has an answer, working and a time, and never repeats its type back to back', () => {
-    for (const seed of SEEDS) {
-      let prev = null;
-      for (let i = 0; i < 70; i++) {
-        const q = gameQuestion(seed, i);
-        expect(checkTyped(q, itemAnswer(q)), q.type).toBe('ok');
-        expect(itemWorking(q).length).toBeGreaterThan(5);
-        expect(TYPE_TIME[q.type]).toBeGreaterThan(0);
-        if (prev) expect(q.type).not.toBe(prev);
-        prev = q.type;
-      }
-    }
-  });
-  it('the same class code gives the same questions', () => {
-    expect(gameQuestion(cleanCode('ab 1'), 30)).toEqual(gameQuestion('AB1', 30));
-  });
-  it('badges', () => {
-    const b = runBadges({ played: 50, maxStreak: 10, fast: 5, perfect: true, score: 12000 });
-    expect(GAME_BADGES.every(([id]) => b[id])).toBe(true);
-    expect(runBadges({ played: 3, maxStreak: 0, fast: 0, perfect: false, score: 0 }).pics).toBe(false);
+  it('keeps the badge names students have already earned', () => {
+    expect(runBadges(levels, { played: 3, maxStreak: 0, fast: 0, perfect: false, overflow: 0, score: 0 }).pics).toBe(false);
+    const b = runBadges(levels, { played: 50, maxStreak: 10, fast: 5, perfect: true, overflow: 1, score: 12000 });
+    for (const id of ['pics', 'hex', 'unit']) expect(b[id]).toBe(true);
   });
   it('cooldowns grow 5, 10, 15', () => {
     expect([1, 2, 3, 9].map(cooldownSeconds)).toEqual([5, 10, 15, 15]);

@@ -313,119 +313,26 @@ export function drawPlenary(seed, attempt) {
   return shuffled([...mcq, ...adds], rnd);
 }
 
-// ── Extension game: Carry Rush ──
-// Not scored for Classroom. Sums get bigger as the run goes on (by sum number, not score,
-// so a class challenge code gives everyone the same sums in the same order).
-
-// Levels 2–3 carry with 1 + 1 only; 1 + 1 + 1 comes in at Level 4.
-const plain = (a, b) => !hasTriple(a, b, 4);
-export const GAME_POOLS = {
-  carry2: [...POOLS.onecarry4, ...carry4.filter(([a, b]) => plain(a, b))],
-  over2:  over4.filter(([a, b]) => plain(a, b)),
-  add6:  pairs(range(8, 63), range(8, 63), (a, b) =>
-           a + b <= 63 && ones(a) >= 2 && ones(b) >= 2 && carryCount(a, b, 6) >= 2),
-  over8: pairs(range(129, 250), range(129, 250), (a, b) =>
-           a + b >= 256 && ones(a) >= 3 && ones(b) >= 3 && carryCount(a, b, 8) <= 5),
+// ═══════════════ CARRY RUSH (extension game, not scored) ═══════════════
+// The game and its questions are shared by the whole unit (../data-rush.js); these are this lesson's settings.
+// The sums grow: no carries, then 1 + 1, then a final carry, then 1 + 1 + 1, then 6 bits and 8 bits.
+export const RUSH = {
+  name: 'Carry Rush',
+  key: 'y8_datarep_l2_carry_rush',
+  blurb: 'Sums are coming at you.',
+  ranks: ['Adder', 'Carry Cadet', 'Column Captain', 'Binary Boss', 'Overflow Legend', 'Carry Champion'],
+  levels: [
+    { from: 0,  base: 100, time: 45, path: 'No carries', mix: ['add4:nocarry4'] },
+    { from: 5,  base: 100, time: 40, path: '1 + 1', intro: 'Level 2: 1 + 1 = 0, carry 1', mix: ['add4:carry2'] },
+    { from: 12, base: 120, time: 40, path: 'A final carry', intro: 'Level 3: watch for a final carry!', mix: ['add4:carry2', 'add4:over2'] },
+    { from: 20, base: 140, time: 40, path: '1 + 1 + 1', intro: 'Level 4: 1 + 1 + 1 = 1, carry 1', mix: ['add4:triple4', 'add4:over4'] },
+    { from: 28, base: 160, time: 45, path: '6 bits', intro: 'Level 5: 6-bit sums', mix: ['add6:add6'] },
+    { from: 36, base: 200, time: 60, path: '8 bits', intro: 'Level 6: 8-bit sums',
+      badge: ['eight', '🧮 Eight Columns', 'Reach the 8-bit sums (Level 6)'], mix: ['add8:add8'] },
+    { from: 46, base: 250, time: 55, path: '8 bits, faster', intro: 'Level 7: 8-bit final carries, and it speeds up',
+      mix: ['add8:add8', 'add8:over8'] },
+  ],
 };
-const gamePool = name => POOLS[name] ?? GAME_POOLS[name];
-
-// from: the first sum (0-based) at this level. Each sum picks one of the level's pools at random.
-export const GAME_LEVELS = [
-  { from: 0,  name: 'Level 1', width: 4, pools: ['nocarry4'],              time: 45, base: 100 },  // no carries
-  { from: 5,  name: 'Level 2', width: 4, pools: ['carry2'],                time: 40, base: 100 },  // 1 + 1 = 0, carry 1
-  { from: 12, name: 'Level 3', width: 4, pools: ['carry2', 'over2'],       time: 40, base: 120 },  // + a final carry
-  { from: 20, name: 'Level 4', width: 4, pools: ['triple4', 'over4'],      time: 40, base: 140 },  // 1 + 1 + 1 = 1, carry 1
-  { from: 28, name: 'Level 5', width: 6, pools: ['add6'],                  time: 45, base: 160 },
-  { from: 36, name: 'Level 6', width: 8, pools: ['add8'],                  time: 60, base: 200 },
-  { from: 46, name: 'Level 7', width: 8, pools: ['add8', 'over8'],         time: 55, base: 250 },
-];
-
-export const GAME_LIVES = 3;
-
-export function gameLevel(i) {
-  let lvl = GAME_LEVELS[0];
-  for (const l of GAME_LEVELS) if (i >= l.from) lvl = l;
-  return lvl;
-}
-
-// Seconds for sum i: the level's time, and at the last level it shrinks by 3 s every 5 sums, never below 25.
-export function gameTime(i) {
-  const lvl = gameLevel(i);
-  if (lvl !== GAME_LEVELS.at(-1)) return lvl.time;
-  return Math.max(25, lvl.time - 3 * Math.floor((i - lvl.from) / 5));
-}
-
-function rawSum(seed, i, salt = 0) {
-  const lvl = gameLevel(i);
-  const rnd = seededRandom(`${seed}|rush|${i}|${salt}`);
-  const pool = gamePool(lvl.pools[Math.floor(rnd() * lvl.pools.length)]);
-  const [a, b] = pool[Math.floor(rnd() * pool.length)];
-  return { i, a, b, width: lvl.width, level: lvl.name };
-}
-
-// Sum i of a run. The same seed (a class code) always gives the same sum; never the same sum twice running.
-export function gameSum(seed, i) {
-  const prev = i > 0 ? rawSum(seed, i - 1) : null;
-  for (let salt = 0; ; salt++) {
-    const s = rawSum(seed, i, salt);
-    if (!prev || s.a !== prev.a || s.b !== prev.b) return s;
-  }
-}
-
-// Streak multiplier: x1, then x2 from 3 in a row, x3 from 6, x4 from 10.
-export function multiplier(streak) {
-  if (streak >= 10) return 4;
-  if (streak >= 6) return 3;
-  if (streak >= 3) return 2;
-  return 1;
-}
-
-// A right answer: the level's base points plus a speed bonus (up to the base again,
-// in proportion to the time left), times the streak multiplier.
-export function gamePoints(i, secondsLeft, limit, streak) {
-  const { base } = gameLevel(i);
-  const speed = Math.round(base * Math.max(0, Math.min(1, secondsLeft / limit)));
-  return (base + speed) * multiplier(streak);
-}
-
-export const RANKS = [
-  [0, 'Trainee'], [1000, 'Adder'], [3000, 'Carry Cadet'], [6000, 'Column Captain'],
-  [12000, 'Binary Boss'], [25000, 'Overflow Legend'], [50000, 'Carry Champion'],
-];
-
-export function rankFor(score) {
-  let r = RANKS[0][1];
-  for (const [min, name] of RANKS) if (score >= min) r = name;
-  return r;
-}
-
-export const GAME_BADGES = [
-  ['first',    '🎖 First Run',      'Finish a run'],
-  ['streak5',  '🔥 On a Roll',      '5 right in a row'],
-  ['streak10', '⚡ Unstoppable',    '10 right in a row'],
-  ['overflow', '🚀 Overflow',       'Get a sum with a final carry right'],
-  ['eight',    '🧮 Eight Columns',  'Reach the 8-bit sums (Level 6)'],
-  ['speed',    '🏎 Lightning',      '5 sums right in under 5 seconds each, in one run'],
-  ['perfect',  '💎 Flawless 20',    'The first 20 sums all right'],
-  ['score10k', '🏛 10,000 Club',    '10,000+ points in one run'],
-];
-
-// run = { played, maxStreak, fast, perfect, overflow, score }: the badges this run earned.
-export function runBadges(run) {
-  return {
-    first: true,
-    streak5: run.maxStreak >= 5,
-    streak10: run.maxStreak >= 10,
-    overflow: run.overflow > 0,
-    eight: run.played > GAME_LEVELS.find(l => l.width === 8).from,
-    speed: run.fast >= 5,
-    perfect: run.played >= 20 && run.perfect,
-    score10k: run.score >= 10000,
-  };
-}
-
-// A class challenge code: letters and digits only, upper case, at most 8.
-export const cleanCode = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 
 // ── Hover definitions ──
 // [pattern, meaning]: the page dotted-underlines these words in task text and shows the meaning on hover, focus or tap.

@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { expectPageTitle, expectNoClassroomBanner, recordLiveCalls, lastLiveCall } from './helpers/activityHelpers.js';
 import {
-  ladderQuestion, LADDERS, rowCodes, PLENARY_POOL, drawPlenary, gameQuestion, itemAnswer,
+  ladderQuestion, LADDERS, rowCodes, PLENARY_POOL, drawPlenary, RUSH,
 } from '../Y8/Data_Representation/L5_Text_And_Images/checkers.js';
+import { itemAnswer } from '../Y8/Data_Representation/data-rush-questions.js';
+import { startRush, answerRush } from './helpers/rushHelpers.js';
 
 const URL = '/Y8/Data_Representation/L5_Text_And_Images/1_Text_And_Images.html';
 const KEY = 'y8_datarep_l5_text_images';
@@ -152,16 +154,14 @@ test('Pixel Lab: typing binary changes the picture, tapping a pixel changes the 
   await expect(row).toHaveValue('000 001 001 001 001 001 001 001');
 });
 
-test('Pixel Rush: a class challenge starts with this lesson and sends its best to the Live view', async ({ page }) => {
+test('Pixel Rush: starts with this lesson and sends its best to the Live view', async ({ page }) => {
   await page.goto(URL);
   await patch(page, s => { s.completed = s.completed.map(() => true); s.passed = [0, 1, 2, 3, 4, 5]; s.tab = 6; });
   await recordLiveCalls(page);
-  await page.locator('#rush-code').fill('px5');
-  await page.locator('[data-rush="challenge"]').click();
-  await page.locator('#rush-in').fill(itemAnswer(gameQuestion('PX5', 0)));
-  await page.locator('#rush-in').press('Enter');
-  await expect(page.locator('#verdict')).toContainText('Right');
-  expect(await lastLiveCall(page)).toMatchObject({ boardLabel: 'Pixel Rush PX5' });
+  const q = await startRush(page, RUSH.levels);
+  expect(q(0).type).toBe('dep');
+  await answerRush(page, q(0));
+  expect(await lastLiveCall(page)).toMatchObject({ boardLabel: 'Pixel Rush' });
 });
 
 test('capitals matter: a letter in the wrong case gets a reminder and another go, not a wrong answer', async ({ page }) => {

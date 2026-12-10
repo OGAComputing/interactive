@@ -221,12 +221,11 @@ addSlide({ section: 'Eight bits', title: 'Adding two 8-bit numbers', mode: 'WE D
     + '32 + 16 + 8 = 56 = 45 + 11. Task 4\'s last step asks for exactly this check.' });
 taskSlide({ section: 'Eight bits', time: '15 MIN',
   tasks: [[4, '8 bits', 'line up, add, check in denary'], [5, 'Plenary', '5 in a row'],
-    ['★', 'Carry Rush', 'the class challenge: type code BIN7']],
-  note: 'Carry Rush opens when Task 5 is done. The same code gives everyone the same sums: highest score wins.',
-  notes: 'Tasks 4 and 5 open one after the other. Carry Rush is the extension: it opens when Task 5 is passed. Write a class code on '
-    + 'the board (BIN7, or any code up to 8 letters and digits): everyone on that code gets the same sums in the same order, so scores '
-    + 'compare fairly. Each student\'s best shows in a gold chip at the top of the page on every tab, so at the end ask for chips up '
-    + 'to find the class winner. The game does not change their grade.' });
+    ['★', 'Carry Rush', 'beat your best score']],
+  note: 'Carry Rush opens when Task 5 is done. Highest score in the class wins.',
+  notes: 'Tasks 4 and 5 open one after the other. Carry Rush is the extension: it opens when Task 5 is passed. Each run gives new '
+    + 'sums, filled in column by column as in the tasks. Each student\'s best shows in a gold chip at the top of the page on every tab '
+    + 'and on the hub\'s Live leaderboard, so the class winner is on the board. The game does not change their grade.' });
 
 // 16 · Plenary
 {

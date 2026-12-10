@@ -320,80 +320,15 @@ color:  indigo
   .lock-card { background: #fff; border: 2px dashed #B9CCE0; color: var(--muted); }
   .lock-card p { font-family: var(--font-body); font-weight: 400; font-size: .95rem; margin-top: 6px; color: var(--text); }
 
-  /* ── Carry Rush (extension game) ─────────────────────── */
+  /* ── Carry Rush: the best score in the header (the game styles itself: ../data-rush.js) ── */
 
   .best-chip {
     display: none; margin-left: 10px; padding: 3px 12px; border-radius: 999px;
     background: var(--gold); color: #1a1a1a; font-family: var(--font-head); font-weight: 700; font-size: .85rem;
   }
   .best-chip.show { display: inline-block; }
-  .rush {
-    border: 2px solid var(--gold); border-radius: 14px; padding: 22px; color: #fff;
-    background: radial-gradient(ellipse at top, rgba(251,191,36,.16), transparent 60%), var(--surface);
-  }
-  .rush h2 { font-family: var(--font-head); color: var(--gold); letter-spacing: 3px; font-size: 1.3rem; margin-bottom: 8px; }
-  .rush p { line-height: 1.5; }
-  .rush .muted { color: #B8CCE0; }
-  .rush-screen { display: none; }
-  .rush-screen.on { display: block; animation: ac-fade-in .25s; }
-  .rush-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 16px; }
-  .rush-stat { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); border-radius: 8px; padding: 8px 10px; text-align: center; }
-  .rush-stat .v { font: 700 1.25rem var(--font-head); }
-  .rush-stat .k { font-size: .68rem; color: #B8CCE0; text-transform: uppercase; letter-spacing: .08em; }
-  .rush-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
-  .rush-mode { border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 14px; background: rgba(255,255,255,.04); }
-  .rush-mode h3 { font-size: 1rem; margin-bottom: 4px; }
-  .rush-mode p { font-size: .86rem; color: #B8CCE0; margin-bottom: 10px; }
-  .rush-mode input {
-    padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.3); background: #0d1b2e; color: #fff;
-    font: 700 1rem var(--font-mono); text-transform: uppercase; letter-spacing: 2px; width: 130px;
-  }
-  .rush-sub { font-family: var(--font-head); font-weight: 700; margin: 6px 0 8px; }
-  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
-  .badge { border: 1px solid rgba(255,255,255,.25); border-radius: 20px; padding: 5px 11px; font-size: .8rem; color: #B8CCE0; opacity: .55; }
-  .badge.got { opacity: 1; color: #fff; border-color: var(--gold); background: rgba(251,191,36,.15); }
-  .badge.new { animation: ac-pulse-gold 1.2s 2; }
-  .rush-rules { font-size: .8rem; color: #B8CCE0; margin-top: 14px; }
 
-  .hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--font-head); margin-bottom: 12px; }
-  .hud .score { font-size: 1.6rem; color: var(--gold); font-weight: 700; }
-  .hud .mult { padding: 3px 10px; border-radius: 12px; background: rgba(255,255,255,.12); }
-  .hud .mult.hot { background: var(--gold); color: #111; animation: ac-pulse-gold 1s infinite; }
-  .hud .lvl { font-size: .75rem; letter-spacing: 2px; padding: 3px 10px; border-radius: 12px; border: 1px solid #B8CCE0; color: #B8CCE0; }
-  .hud .lives { font-size: 1.15rem; letter-spacing: 3px; }
-  .hud .hud-best { font-size: .8rem; color: #B8CCE0; }
-  .rush-card { background: #fff; color: var(--surface); border-radius: 12px; padding: 16px 18px; }
-  .rush-card .bgrid { margin: 0 0 10px; }
-  .rush-card .bgrid .rl { min-width: 64px; }   /* the sum stays put when the worked answer adds a row */
-  .rush-card button.rans { height: 46px; font: 700 1.15rem var(--font-mono); }
-  .rush-card button.rans.is-right { border: 2px solid var(--green); }
-  .rush-card button.rans.is-wrong { border: 2px solid var(--red); }
-  .rush-card button.rans.extra { border-color: #C9D6E4; }
-  .rush-card button.rans.cur { border-style: solid; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
-  .rush-card button.rans:disabled, .rush-card button.rc:disabled { cursor: default; }
-  .rush-how { font-size: .82rem; color: var(--muted); margin: 0; }
-  .tbar { height: 8px; border-radius: 4px; background: #D5E3F0; overflow: hidden; margin-bottom: 12px; }
-  .tbar > div { height: 100%; width: 100%; background: var(--gold); }
-  .tbar > div.low { background: var(--red); }
-  .keypad { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .keypad button { min-width: 54px; height: 44px; font: 700 1.1rem var(--font-mono); border-radius: 8px; border: 2px solid var(--surface); background: #F3F7FB; color: var(--surface); cursor: pointer; }
-  .keypad button.go { background: var(--accent); border-color: var(--accent-dark); color: #fff; font-family: var(--font-body); padding: 0 16px; }
-  .verdict { min-height: 3.2em; margin-top: 12px; font-weight: 600; line-height: 1.5; }
-  .verdict .pts { font-family: var(--font-head); color: var(--gold); }
-  .verdict .why { display: block; font-weight: 400; color: #D5E3F0; font-size: .9rem; }
-  .final { text-align: center; }
-  .final .big { font: 700 3rem var(--font-head); color: var(--gold); }
-  .final .rank { font-size: 1.2rem; font-weight: 700; margin: 4px 0; }
-  .final .pb { color: var(--accent-light); font-weight: 700; min-height: 1.4em; }
-  .ladder { list-style: none; margin: 14px auto; max-width: 340px; text-align: left; font-size: .85rem; }
-  .ladder li { display: flex; justify-content: space-between; padding: 4px 10px; border-radius: 6px; color: #B8CCE0; }
-  .ladder li.me { background: rgba(251,191,36,.18); color: #fff; font-weight: 700; }
-  .missed { text-align: left; max-width: 640px; margin: 10px auto; font-size: .86rem; }
-  .missed li { margin: 6px 0 6px 18px; line-height: 1.45; }
   @media (max-width: 560px) {
-    .rush { padding: 14px 10px; }
-    .rush-stats { grid-template-columns: 1fr 1fr; }
-    .rush-modes { grid-template-columns: 1fr; }
   }
 
   /* Phones: 9 columns must fit beside the row labels */
@@ -554,85 +489,7 @@ color:  indigo
     <div class="task-title">Carry Rush</div>
   </div>
   <div id="rush-lock"></div>
-  <div class="rush" id="rush">
-    <!-- Menu -->
-    <div class="rush-screen on" id="rush-menu">
-      <h2>⚡ CARRY RUSH</h2>
-      <p>Sums are coming at you. Type each answer in binary before the timer runs out. Build a streak to multiply your score. Three wrong and you're out.</p>
-      <div class="rush-stats">
-        <div class="rush-stat"><div class="v" id="rush-best">0</div><div class="k">Solo best</div></div>
-        <div class="rush-stat"><div class="v" id="rush-rank">Trainee</div><div class="k">Rank</div></div>
-        <div class="rush-stat"><div class="v" id="rush-streak">0</div><div class="k">Best streak</div></div>
-        <div class="rush-stat"><div class="v" id="rush-runs">0</div><div class="k">Runs played</div></div>
-      </div>
-      <div class="rush-modes">
-        <div class="rush-mode">
-          <h3>🎲 Solo run</h3>
-          <p>New sums every time. Climb the ranks and beat your personal best.</p>
-          <button type="button" class="ac-btn" data-rush="solo">Start solo run</button>
-        </div>
-        <div class="rush-mode">
-          <h3>🏆 Class challenge</h3>
-          <p>Type the code on the board. Everyone with the same code gets the <b>same sums in the same order</b>, so it's a fair race for the top score.</p>
-          <input id="rush-code" maxlength="8" placeholder="CODE" aria-label="Class challenge code" autocomplete="off">
-          <button type="button" class="ac-btn" data-rush="challenge">Start challenge</button>
-          <p class="muted" id="rush-code-best" style="margin-top:8px;font-size:.8rem"></p>
-        </div>
-      </div>
-      <div class="rush-sub">🏅 Badges</div>
-      <div class="badges" id="rush-badges"></div>
-      <p class="rush-rules">Scoring: a right answer scores the level's points plus a speed bonus (the faster, the more), × your streak (×2 at 3 in a row, ×3 at 6, ×4 at 10). The sums grow: no carries, then 1 + 1, then a final carry, then 1 + 1 + 1, then 6 bits and 8 bits. Type <b>0</b> and <b>1</b> from the right, the way you work the sum; <b>C</b> marks a carry; <b>Enter</b> checks. A final carry goes in the box on the far left.</p>
-    </div>
-
-    <!-- Game -->
-    <div class="rush-screen" id="rush-game">
-      <div class="hud">
-        <div class="score" id="hud-score">0</div>
-        <div class="mult" id="hud-mult">×1</div>
-        <div class="muted">Sum <b id="hud-sum">1</b> · Streak <b id="hud-streak">0</b></div>
-        <div class="lvl" id="hud-lvl">LEVEL 1</div>
-        <div class="lives" id="hud-lives">❤️❤️❤️</div>
-        <div class="hud-best" id="hud-best"></div>
-      </div>
-      <div class="rush-card">
-        <div class="tbar"><div id="tbar"></div></div>
-        <div id="rush-sum"></div>
-        <p class="rush-how" id="rush-how">Type <b>0</b> or <b>1</b>: each one goes in the next column to the left. <b>C</b> (or a tap) marks a carry. <b>Enter</b> to check.</p>
-        <div class="keypad" aria-hidden="true">
-          <button type="button" data-key="0" tabindex="-1">0</button>
-          <button type="button" data-key="1" tabindex="-1">1</button>
-          <button type="button" data-key="carry" tabindex="-1">Carry</button>
-          <button type="button" data-key="back" tabindex="-1">⌫</button>
-          <button type="button" class="go" data-key="go" tabindex="-1">Go ⏎</button>
-        </div>
-      </div>
-      <div class="verdict" id="verdict" aria-live="polite"></div>
-    </div>
-
-    <!-- Game over -->
-    <div class="rush-screen" id="rush-over">
-      <div class="final">
-        <div class="muted" id="over-mode">SOLO RUN</div>
-        <div class="big" id="over-score">0</div>
-        <div class="rank" id="over-rank"></div>
-        <div class="pb" id="over-pb"></div>
-        <div class="rush-stats">
-          <div class="rush-stat"><div class="v" id="over-sums">0</div><div class="k">Sums faced</div></div>
-          <div class="rush-stat"><div class="v" id="over-acc">0%</div><div class="k">Right</div></div>
-          <div class="rush-stat"><div class="v" id="over-streak">0</div><div class="k">Longest streak</div></div>
-          <div class="rush-stat"><div class="v" id="over-next">—</div><div class="k">To next rank</div></div>
-        </div>
-        <div class="badges" id="over-badges" style="justify-content:center"></div>
-        <ol class="ladder" id="over-ladder"></ol>
-        <div id="over-missed"></div>
-        <div class="row" style="justify-content:center">
-          <button type="button" class="ac-btn" data-rush="again">↻ Play again</button>
-          <button type="button" class="ac-btn ac-btn-secondary" data-rush="menu">Menu</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <input type="text" class="ev" id="ev-rush" readonly tabindex="-1" data-title="Carry Rush (extension game): best scores">
+  <div id="rush-host"></div>
 </div>
 
 <div class="ac-toast" id="toast"></div>
@@ -648,11 +505,9 @@ import {
   checkTyped, formatHint, workingFor, cooldownSeconds,
   NOHELP_LENGTH, drawNoHelp,
   PLENARY_LENGTH, drawPlenary, plenaryQuestion,
-  optionOrder, addColumns, fullAnswer, addWorking,
-  gameSum, gameLevel, gameTime, gamePoints, multiplier, GAME_LIVES, RANKS, rankFor,
-  GAME_BADGES, runBadges, cleanCode,
-  GLOSSARY, glossaryDef, NO_GLOSS,
+  optionOrder, RUSH, GLOSSARY, glossaryDef, NO_GLOSS,
 } from './checkers.js';
+import { mountRush } from '../data-rush.js';
 
 // ── Activity identity ──────────────────────────────────
 const STORAGE_KEY    = 'y8_datarep_l2_binary_addition_v2';   // v2: the Lesson 1 and four-rules tasks went to the starter, so tasks renumbered
@@ -718,7 +573,7 @@ function logAnswer(i, line) {
 // ── Tabs ───────────────────────────────────────────────
 function showTab(idx) {
   // Leaving Carry Rush mid-run ends it (not recorded), so the timer can't take lives in the background.
-  if (idx !== RUSH_TAB && game && !game.over) rushMenu();
+  if (idx !== RUSH_TAB) rushGame.leave();
   state.tab = idx;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', +t.dataset.idx === idx));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + idx));
@@ -1240,316 +1095,13 @@ function allComplete() {
 }
 
 // ═══════════════ CARRY RUSH (extension game, not scored) ═══════════════
-// Saved apart from the lesson, so "Try for Gold" never wipes a high score.
-const RUSH_KEY = 'y8_datarep_l2_carry_rush';
-const rush = { best: 0, bestStreak: 0, runs: 0, codes: {}, badges: {}, lastCode: '' };
-try { Object.assign(rush, JSON.parse(localStorage.getItem(RUSH_KEY)) || {}); } catch (e) {}
-const rushSave = () => { try { localStorage.setItem(RUSH_KEY, JSON.stringify(rush)); } catch (e) {} };
-
-let game = null;
-const fmt = n => n.toLocaleString('en-GB');
-
-function rushShow(id) {
-  document.querySelectorAll('.rush-screen').forEach(s => s.classList.toggle('on', s.id === id));
-}
-function rushStop() {
-  if (game) { cancelAnimationFrame(game.raf); clearTimeout(game.next); game.over = true; }
-}
-
-// The best score stays in the page header on every tab, so the teacher can see it at a glance.
-// It shows the class challenge best if the student last played a code, otherwise the solo best.
-function renderBestChip() {
-  const code = rush.lastCode;
-  const best = code ? rush.codes[code] || 0 : rush.best;
-  const chip = $('best-chip');
-  chip.classList.toggle('show', rush.runs > 0);
-  chip.textContent = code ? `🏆 Carry Rush ${code}: ${fmt(best)}` : `🏆 Carry Rush best: ${fmt(best)}`;
-  const codes = Object.entries(rush.codes).map(([c, s]) => `${c} ${fmt(s)}`).join(', ');
-  $('ev-rush').value = rush.runs
-    ? `Solo best ${fmt(rush.best)} (${rankFor(rush.best)}), best streak ${rush.bestStreak}, ${rush.runs} runs${codes ? `. Class challenges: ${codes}` : ''}`
-    : '';
-}
-
-function badgeHtml(fresh = []) {
-  return GAME_BADGES.map(([id, name, how]) =>
-    `<span class="badge ${rush.badges[id] ? 'got' : ''} ${fresh.includes(id) ? 'new' : ''}" title="${esc(how)}">${name}</span>`).join('');
-}
-
-function rushMenu() {
-  rushStop();
-  $('rush-best').textContent = fmt(rush.best);
-  $('rush-rank').textContent = rankFor(rush.best);
-  $('rush-streak').textContent = rush.bestStreak;
-  $('rush-runs').textContent = rush.runs;
-  $('rush-badges').innerHTML = badgeHtml();
-  const codes = Object.entries(rush.codes);
-  $('rush-code-best').textContent = codes.length
-    ? 'Your challenge bests: ' + codes.slice(-3).map(([c, s]) => `${c} ${fmt(s)}`).join(' · ') : '';
-  if (rush.lastCode && !$('rush-code').value) $('rush-code').value = rush.lastCode;
-  rushShow('rush-menu');
-}
-
+// The unit's shared game (../data-rush.js) with this lesson's settings (RUSH in checkers.js).
+const rushGame = mountRush($('rush-host'), { ...RUSH, activityTitle: ACTIVITY_TITLE, chip: $('best-chip') });
 function renderRush() {
   const locked = isLocked(RUSH_TAB);
   $('rush-lock').innerHTML = locked ? lockHtml(RUSH_TAB) : '';
-  $('rush').style.display = locked ? 'none' : '';
-  if (locked) rushStop();
-  else if (!game || game.over) rushMenu();
-  renderBestChip();
+  rushGame.refresh(locked);
 }
-
-function rushStart(code) {
-  rushStop();
-  game = {
-    code, seed: code || Math.random().toString(36).slice(2, 10),
-    i: 0, score: 0, lives: GAME_LIVES, streak: 0, maxStreak: 0, right: 0, fast: 0, perfect: true, overflow: 0,
-    missed: [], locked: false, over: false, raf: 0, next: 0,
-  };
-  rush.lastCode = code;
-  rushSave();
-  rushShow('rush-game');
-  rushNext();
-}
-
-function rushHud() {
-  $('hud-score').textContent = fmt(game.score);
-  const m = multiplier(game.streak);
-  $('hud-mult').textContent = '×' + m;
-  $('hud-mult').classList.toggle('hot', m >= 2);
-  $('hud-sum').textContent = game.i + 1;
-  $('hud-streak').textContent = game.streak;
-  $('hud-lvl').textContent = gameLevel(game.i).name.toUpperCase();
-  $('hud-lives').textContent = '❤️'.repeat(game.lives) + '🖤'.repeat(GAME_LIVES - game.lives);
-  const best = game.code ? rush.codes[game.code] || 0 : rush.best;
-  $('hud-best').textContent = `Best: ${fmt(best)}`;
-}
-
-// The answer boxes sit under the columns: box 0 is the extra column on the left (for a final carry),
-// boxes 1..W line up with the bits. Typing fills them right to left, the way the sum is worked.
-// Carry boxes are the student's own working: they are never marked.
-function rushSumHtml(s, solved = false) {
-  const W = s.width;
-  const r = addColumns(s.a, s.b, W);
-  const cell = (v, cls = 'bit') => `<div class="cell ${v === '' ? 'none' : cls}">${v}</div>`;
-  const carryRow = solved
-    ? r.carryIn.map(c => `<div class="cell carry ${c ? 'lit' : ''}">${c ? '1' : ''}</div>`).join('')
-    : r.carryIn.map((_, k) => k < W - 1
-        ? `<button type="button" class="carry-toggle slim rc" data-c="${k}" aria-label="Carry above column ${k + 1}"></button>`
-        : cell('')).join('');
-  const boxes = game.ans.map((v, j) =>
-    `<button type="button" class="bit-toggle rans ${j === 0 ? 'extra' : ''}" data-a="${j}" ${solved ? 'disabled' : ''}
-       aria-label="${j === 0 ? 'Extra column for a final carry' : `Answer column ${j}`}">${v}</button>`).join('');
-  const right = fullAnswer(s.a, s.b, W).padStart(W + 1, ' ');
-  return `<div class="bgrid" style="${gridStyle(W + 1, W)}">
-      <span class="rl">Carry</span>${cell('')}${carryRow}
-      <span class="rl"></span>${cell('')}${[...r.A].map(c => cell(c)).join('')}
-      <span class="rl op">+</span>${cell('')}${[...r.B].map(c => cell(c)).join('')}
-      <div class="sum-line"></div>
-      <span class="rl">${solved ? 'You' : 'Answer'}</span>${boxes}
-      ${solved ? `<span class="rl">Answer</span>${[...right].map(c => c === ' ' ? cell('') : `<div class="cell carry lit">${c}</div>`).join('')}` : ''}
-    </div>`;
-}
-
-// Redraw the answer boxes and carry marks after a key press (the grid itself stays).
-function rushPaint() {
-  document.querySelectorAll('#rush-sum .rans').forEach(b => {
-    const j = +b.dataset.a;
-    b.textContent = game.ans[j];
-    b.classList.toggle('set', game.ans[j] !== '');
-    b.classList.toggle('cur', j === game.cur && !game.locked);
-  });
-  document.querySelectorAll('#rush-sum .rc').forEach(b => {
-    const on = game.carries[+b.dataset.c];
-    b.textContent = on ? '1' : '';
-    b.classList.toggle('set', on);
-  });
-}
-
-// One key: '0', '1', 'carry', 'back', 'left', 'right' or 'go'.
-function rushKey(key) {
-  if (!game || game.locked || game.over) return;
-  const W = game.sum.width;
-  if (key === 'go') return rushAnswer();
-  if (key === '0' || key === '1') {
-    game.ans[game.cur] = key;
-    if (game.cur > 0) game.cur--;
-  } else if (key === 'back') {
-    if (game.ans[game.cur] === '' && game.cur < W) game.cur++;
-    game.ans[game.cur] = '';
-  } else if (key === 'carry') {
-    const k = game.cur - 1;                    // the carry sits above the column about to be written
-    if (k >= 0 && k < W - 1) game.carries[k] = !game.carries[k];
-  } else if (key === 'left') game.cur = Math.max(0, game.cur - 1);
-  else if (key === 'right') game.cur = Math.min(W, game.cur + 1);
-  $('verdict').innerHTML = '';
-  rushPaint();
-}
-
-function rushNext() {
-  const s = game.sum = gameSum(game.seed, game.i);
-  game.limit = gameTime(game.i);
-  game.locked = false;
-  game.ans = new Array(s.width + 1).fill('');
-  game.cur = s.width;
-  game.carries = new Array(s.width).fill(false);
-  $('rush-sum').innerHTML = rushSumHtml(s);
-  rushPaint();
-  $('verdict').innerHTML = '';
-  rushHud();
-  game.start = performance.now();
-  const bar = $('tbar');
-  const tick = () => {
-    if (game.over || game.locked) return;
-    const left = game.limit - (performance.now() - game.start) / 1000;
-    bar.style.width = Math.max(0, left / game.limit * 100) + '%';
-    bar.classList.toggle('low', left < 5);
-    if (left <= 0) { rushAnswer(true); return; }
-    game.raf = requestAnimationFrame(tick);
-  };
-  tick();
-}
-
-function rushAnswer(timedOut = false) {
-  if (!game || game.locked || game.over) return;
-  const s = game.sum;
-  if (!timedOut && game.ans.slice(1).includes('')) {
-    $('verdict').innerHTML = `<span class="why">Fill every column under the sum: write 0 where a column makes 0. The box on the far left is only for a final carry.</span>`;
-    return;
-  }
-  const verdict = timedOut ? 'wrong' : checkTyped({ type: 'add', ...s }, game.ans.join(''));
-  game.locked = true;
-  cancelAnimationFrame(game.raf);
-  const used = (performance.now() - game.start) / 1000;
-  const v = $('verdict');
-  const answer = fullAnswer(s.a, s.b, s.width);
-  // Mark each box: the extra column is right when it's empty or 0 without a final carry.
-  const markBoxes = () => {
-    const want = answer.padStart(s.width + 1, '0');
-    document.querySelectorAll('#rush-sum .rans').forEach(b => {
-      const j = +b.dataset.a;
-      const ok = (game.ans[j] || '0') === want[j];
-      b.disabled = true;
-      b.classList.remove('cur');
-      if (game.ans[j] !== '' || !ok) b.classList.add(ok ? 'is-right' : 'is-wrong');
-    });
-  };
-  if (verdict === 'ok') {
-    game.streak++;
-    game.right++;
-    game.maxStreak = Math.max(game.maxStreak, game.streak);
-    if (used < 5) game.fast++;
-    if (answer.length > s.width) game.overflow++;
-    const pts = gamePoints(game.i, game.limit - used, game.limit, game.streak);
-    game.score += pts;
-    rushLive(game.code, game.score);
-    markBoxes();
-    v.innerHTML = `✅ Right! <span class="pts">+${fmt(pts)}</span>`;
-  } else {
-    game.streak = 0;
-    game.lives--;
-    if (game.i < 20) game.perfect = false;
-    game.missed.push(s);
-    $('rush-sum').innerHTML = rushSumHtml(s, true);
-    markBoxes();
-    v.innerHTML = `${timedOut ? '⏱ Too slow!' : '💥 Not quite.'} You lose a life. The answer is <b>${answer}</b>.
-      <span class="why">${esc(addWorking(s.a, s.b, s.width))}</span>`;
-  }
-  rushHud();
-  game.next = setTimeout(() => {
-    if (game.lives <= 0) return rushOver();
-    game.i++;
-    rushNext();
-  }, verdict === 'ok' ? (reduceMotion ? 500 : 900) : 4500);
-}
-
-// The hub's Live view ranks each board separately: solo runs on one, each class challenge code on its own.
-// Sent after every right answer too (the run's score once it beats the best), so the board moves during
-// a run; classroom.js uploads at most once every 20 s.
-function rushLive(code, score = 0) {
-  window.Classroom?.setLive?.({
-    board: Math.max(score, code ? rush.codes[code] || 0 : rush.best),
-    boardLabel: code ? `Carry Rush ${code}` : 'Carry Rush',
-  }, ACTIVITY_TITLE);
-}
-
-function rushOver() {
-  rushStop();
-  const g = game;
-  const played = g.i + 1;
-  const earned = runBadges({ played, maxStreak: g.maxStreak, fast: g.fast, perfect: g.perfect, overflow: g.overflow, score: g.score });
-  const fresh = Object.keys(earned).filter(k => earned[k] && !rush.badges[k]);
-  fresh.forEach(k => { rush.badges[k] = true; });
-  rush.runs++;
-  rush.bestStreak = Math.max(rush.bestStreak, g.maxStreak);
-  let pb;
-  if (g.code) {
-    const prev = rush.codes[g.code] || 0;
-    if (g.score > prev) { rush.codes[g.code] = g.score; pb = prev ? `🏆 New best on challenge ${g.code}!` : `Challenge ${g.code}: score recorded`; }
-    else pb = `Your best on ${g.code}: ${fmt(prev)}`;
-  } else if (g.score > rush.best) {
-    pb = rush.best ? '🏆 New personal best!' : 'First score recorded!';
-    rush.best = g.score;
-  } else pb = `Personal best: ${fmt(rush.best)}`;
-  rushSave();
-  renderBestChip();
-  rushLive(g.code);
-
-  $('over-mode').textContent = g.code ? `CLASS CHALLENGE · ${g.code}` : 'SOLO RUN';
-  $('over-score').textContent = fmt(g.score);
-  $('over-rank').textContent = rankFor(g.score);
-  $('over-pb').textContent = pb;
-  $('over-sums').textContent = played;
-  $('over-acc').textContent = Math.round(g.right / played * 100) + '%';
-  $('over-streak').textContent = g.maxStreak;
-  const next = RANKS.find(([min]) => min > g.score);
-  $('over-next').textContent = next ? fmt(next[0] - g.score) : 'MAX';
-  $('over-badges').innerHTML = badgeHtml(fresh);
-  const mine = rankFor(g.score);
-  $('over-ladder').innerHTML = RANKS.slice().reverse().map(([min, name]) =>
-    `<li class="${name === mine ? 'me' : ''}"><span>${name}</span><span>${fmt(min)}+</span></li>`).join('');
-  $('over-missed').innerHTML = g.missed.length
-    ? `<div class="rush-sub">📚 Learn from the ones you missed</div><ul class="missed">${g.missed.slice(-4).map(s =>
-        `<li><b>${toBinary(s.a, s.width)} + ${toBinary(s.b, s.width)} = ${fullAnswer(s.a, s.b, s.width)}</b><br>
-         <span class="muted">${esc(addWorking(s.a, s.b, s.width))}</span></li>`).join('')}</ul>`
-    : '';
-  rushShow('rush-over');
-  if (fresh.length) window.ActivityUI?.showToast('🏅 New badge: ' + fresh.map(k => GAME_BADGES.find(b => b[0] === k)[1]).join(', '));
-}
-
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-rush], [data-key]');
-  if (!b) return;
-  const act = b.dataset.rush;
-  if (act === 'solo') rushStart('');
-  if (act === 'challenge') {
-    const code = cleanCode($('rush-code').value);
-    if (!code) { window.ActivityUI?.showToast('Type the challenge code from the board first'); return; }
-    rushStart(code);
-  }
-  if (act === 'again') rushStart(game?.code || '');
-  if (act === 'menu') rushMenu();
-  if (b.dataset.key) rushKey(b.dataset.key);
-});
-// Tapping an answer box moves the cursor there; tapping a carry box marks or clears it.
-$('rush-sum').addEventListener('click', e => {
-  if (!game || game.locked || game.over) return;
-  const box = e.target.closest('.rans, .rc');
-  if (!box) return;
-  if (box.dataset.a !== undefined) game.cur = +box.dataset.a;
-  else game.carries[+box.dataset.c] = !game.carries[+box.dataset.c];
-  rushPaint();
-});
-const RUSH_KEYS = { '0': '0', '1': '1', c: 'carry', C: 'carry', Backspace: 'back', Delete: 'back',
-                    ArrowLeft: 'left', ArrowRight: 'right', Enter: 'go' };
-document.addEventListener('keydown', e => {
-  if (!game || game.over || !$('rush-game').classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target.closest?.('input, textarea')) return;
-  const key = RUSH_KEYS[e.key];
-  if (!key) return;
-  e.preventDefault();
-  rushKey(key);
-});
-$('rush-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('rush').querySelector('[data-rush="challenge"]').click(); });
 
 // ═══════════════ HOVER DEFINITIONS ═══════════════
 // Words from GLOSSARY get a dotted underline and show their meaning on hover, focus or tap: once per word in each

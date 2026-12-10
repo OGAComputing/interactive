@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { expectPageTitle, expectNoClassroomBanner, recordLiveCalls, lastLiveCall } from './helpers/activityHelpers.js';
 import {
-  ladderQuestion, hexDigit, hi, lo, toHex, toBinary, SPLIT_GAP, itemAnswer, PLENARY_POOL, gameQuestion,
+  ladderQuestion, hexDigit, hi, lo, toHex, toBinary, SPLIT_GAP, itemAnswer, PLENARY_POOL, RUSH,
 } from '../Y8/Data_Representation/L3_Hexadecimal/checkers.js';
+import { startRush, answerRush } from './helpers/rushHelpers.js';
 
 const URL = '/Y8/Data_Representation/L3_Hexadecimal/1_Hexadecimal.html';
 const KEY = 'y8_datarep_l3_hexadecimal';
@@ -199,7 +200,7 @@ test('the split step: tapping the wrong gap marks it red', async ({ page }) => {
   await expect(card.locator('[data-part="ans"]')).toHaveClass(/is-right/);
 });
 
-test('Hex Rush: a class challenge, game over and the best score in the header', async ({ page }) => {
+test('Hex Rush: solo run only, game over and the best score in the header', async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto(URL);
   await page.evaluate(k => {
@@ -210,33 +211,22 @@ test('Hex Rush: a class challenge, game over and the best score in the header', 
   }, KEY);
   await page.reload();
   await openTab(page, 6);
+  await expect(page.locator('#rush-code')).toHaveCount(0);
   await recordLiveCalls(page);
-  await page.locator('#rush-code').fill('hex-1');
-  await page.locator('[data-rush="challenge"]').click();
-  const q0 = gameQuestion('HEX1', 0);
-  await expect(page.locator('#rush-show')).toHaveText(toBinary(q0.n, 4));
-  await page.locator('#rush-in').fill(itemAnswer(q0).toLowerCase());
-  await page.locator('#rush-in').press('Enter');
-  await expect(page.locator('#verdict')).toContainText('Right');
+  const q = await startRush(page, RUSH.levels);
+  await expect(page.locator('#rush-show')).toHaveText(toBinary(q(0).n, 4));
+  await answerRush(page, q(0));
   // The score goes to the Live view during the run, not only at game over.
-  expect(await lastLiveCall(page)).toMatchObject({ boardLabel: 'Hex Rush HEX1' });
+  expect(await lastLiveCall(page)).toMatchObject({ boardLabel: 'Hex Rush' });
   expect((await lastLiveCall(page)).board).toBeGreaterThan(0);
-
-  for (const i of [1, 2, 3]) {
-    await expect(page.locator('#hud-q')).toHaveText(String(i + 1));
-    const q = gameQuestion('HEX1', i);
-    // Q2 hex → 4 bits, Q3 a 4-bit sum, Q4 4 bits → denary: a wrong answer of the right shape for each.
-    const a = itemAnswer(q);
-    const wrong = q.type.startsWith('b2d') ? String(+a + 1) : a.slice(0, -1) + (a.at(-1) === '1' ? '0' : '1');
-    await page.locator('#rush-in').fill(wrong);
-    await page.locator('#rush-in').press('Enter');
-    await expect(page.locator('#verdict')).toContainText('The answer is');
-  }
+  // Q2 hex → 4 bits, Q3 a 4-bit sum (in its columns), Q4 4 bits → denary.
+  await answerRush(page, q(1), { right: false });
+  await expect(page.locator('#rush-sum .rans')).toHaveCount(5, { timeout: 10_000 });
+  for (const i of [2, 3]) await answerRush(page, q(i), { right: false });
   await expect(page.locator('#rush-over')).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('#over-mode')).toContainText('HEX1');
   const score = (await page.locator('#over-score').textContent()).trim();
-  await expect(page.locator('#best-chip')).toContainText(`HEX1: ${score}`);
-  expect(await lastLiveCall(page)).toEqual({ board: +score.replace(/,/g, ''), boardLabel: 'Hex Rush HEX1' });
+  await expect(page.locator('#best-chip')).toContainText(`Hex Rush best: ${score}`);
+  expect(await lastLiveCall(page)).toEqual({ board: +score.replace(/,/g, ''), boardLabel: 'Hex Rush' });
   const r = await page.evaluate(() => JSON.parse(localStorage.getItem('y8_datarep_l3_hex_rush')));
-  expect(r.codes.HEX1).toBe(+score.replace(/,/g, ''));
+  expect(r.best).toBe(+score.replace(/,/g, ''));
 });

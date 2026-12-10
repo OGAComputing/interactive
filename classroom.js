@@ -1846,7 +1846,7 @@
      * never change the grade. Call setLive before submitGrade to send both together.
      *
      * Known fields: task ('3/5', furthest task reached), board (a number for the
-     * leaderboard) and boardLabel (which board, e.g. 'Carry Rush' or 'Carry Rush X7'
+     * leaderboard) and boardLabel (which board, e.g. 'Hex Rush' or 'Breach Defence X7'
      * for a class challenge code: the hub ranks each label separately) and
      * boardUnit ('ms' for a time in milliseconds: lowest wins, shown as m:ss.s).
      *

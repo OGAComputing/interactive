@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { expectPageTitle, expectNoClassroomBanner, recordLiveCalls, lastLiveCall } from './helpers/activityHelpers.js';
 import {
-  ladderQuestion, LADDERS, keepsOnRetry, slotIds, pinKeys, buildItem, PLENARY_POOL, drawPlenary, tcolAnswer, gameQuestion, itemAnswer, isLogic, GAME_LEVELS,
+  ladderQuestion, LADDERS, keepsOnRetry, slotIds, pinKeys, buildItem, PLENARY_POOL, drawPlenary, tcolAnswer, RUSH,
 } from '../Y8/Data_Representation/L4_Logic_Gates/checkers.js';
+import { itemAnswer, isLogic } from '../Y8/Data_Representation/data-rush-questions.js';
+import { startRush, answerRush } from './helpers/rushHelpers.js';
 
 const URL = '/Y8/Data_Representation/L4_Logic_Gates/1_Logic_Gates.html';
 const KEY = 'y8_datarep_l4_logic_gates';
@@ -253,40 +255,31 @@ test('Task 4 passes after three steps; the three-input trace is a ★ extension 
   expect((await saved(page)).firstAttempt[3]).toBe(true);
 });
 
-test('Logic Rush: logic only to start, a class challenge, game over and the best in the header', async ({ page }) => {
+test('Logic Rush: logic only to start, gate questions answered with buttons, game over and the best in the header', async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto(URL);
   await patch(page, s => { s.completed = s.completed.map(() => true); s.passed = [0, 1, 2, 3, 4, 5]; s.tab = 6; });
   await recordLiveCalls(page);
-  await page.locator('#rush-code').fill('lg-4');
-  await page.locator('[data-rush="challenge"]').click();
+  const q = await startRush(page, RUSH.levels);
   // The first questions are logic only (hex, adding and denary join later).
-  for (let i = 0; i < GAME_LEVELS[1].from; i++) expect(isLogic(gameQuestion('LG4', i).type)).toBe(true);
-  const q0 = gameQuestion('LG4', 0);
-  expect(q0.type).toBe('sym');
-  // The gate is drawn as a symbol only: its name is not on the screen.
+  for (let i = 0; i < RUSH.levels[1].from; i++) expect(isLogic(q(i).type)).toBe(true);
+  expect(q(0).type).toBe('sym');
+  // The gate is drawn as a symbol only: its name is not in the question, and the answer is a button, not a box.
   await expect(page.locator('#rush-show svg.gsym')).toBeVisible();
-  await expect(page.locator('#rush-show')).not.toContainText(q0.g);
-  await page.locator('#rush-in').fill(itemAnswer(q0));
-  await page.locator('#rush-in').press('Enter');
-  await expect(page.locator('#verdict')).toContainText('Right');
-  expect(await lastLiveCall(page)).toMatchObject({ boardLabel: 'Logic Rush LG4' });
+  await expect(page.locator('#rush-show')).not.toContainText(q(0).g);
+  await expect(page.locator('#rush-in')).toBeHidden();
+  await expect(page.locator('.rush-choice')).toHaveText([/AND/, /OR/, /NOT/]);
+  await answerRush(page, q(0));
+  await expect(page.locator(`.rush-choice[data-choice="${q(0).g}"]`)).toHaveClass(/is-right/);
+  expect(await lastLiveCall(page)).toMatchObject({ boardLabel: 'Logic Rush' });
 
-  for (const i of [1, 2, 3]) {
-    // A wrong answer stays on screen for 4.5 s before the next question.
-    await expect(page.locator('#hud-q')).toHaveText(String(i + 1), { timeout: 10_000 });
-    const q = gameQuestion('LG4', i);
-    const a = itemAnswer(q);
-    const wrongAnswer = ['name', 'sym'].includes(q.type) ? (a === 'AND' ? 'OR' : 'AND') : a.slice(0, -1) + (a.at(-1) === '1' ? '0' : '1');
-    await page.locator('#rush-in').fill(wrongAnswer);
-    await page.locator('#rush-in').press('Enter');
-    await expect(page.locator('#verdict')).toContainText('The answer is');
-  }
+  // A wrong answer stays on screen for 4.5 s before the next question.
+  for (const i of [1, 2, 3]) await answerRush(page, q(i), { right: false });
   await expect(page.locator('#rush-over')).toBeVisible({ timeout: 10_000 });
   const score = (await page.locator('#over-score').textContent()).trim();
-  await expect(page.locator('#best-chip')).toContainText(`LG4: ${score}`);
+  await expect(page.locator('#best-chip')).toContainText(`Logic Rush best: ${score}`);
   const r = await page.evaluate(() => JSON.parse(localStorage.getItem('y8_datarep_l4_logic_rush')));
-  expect(r.codes.LG4).toBe(+score.replace(/,/g, ''));
+  expect(r.best).toBe(+score.replace(/,/g, ''));
 });
 
 test('a build from a table can have working columns: named, filled, saved and not marked', async ({ page }) => {

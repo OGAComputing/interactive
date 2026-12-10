@@ -4,9 +4,10 @@ import {
   LADDERS, STEP_COUNT, ladderQuestion, checkAdd, fullAnswer,
   checkTyped, formatHint, workingFor, addWorking, columnWorking, cooldownSeconds,
   NOHELP_LENGTH, drawNoHelp, PLENARY_POOL, PLENARY_LENGTH, drawPlenary, optionOrder,
-  GAME_POOLS, gameSum, gameTime, gamePoints, multiplier, RANKS, rankFor, GAME_BADGES, runBadges, cleanCode,
+  RUSH,
   GLOSSARY, glossaryDef, NO_GLOSS,
 } from './checkers.js';
+import { gameQuestion, gameTime, runBadges, typeWidth, itemAnswer } from '../data-rush-questions.js';
 
 // The draft a student who answers q correctly would have.
 function rightDraft(q) {
@@ -211,70 +212,41 @@ describe('multiple-choice questions', () => {
   });
 });
 
-describe('Carry Rush (extension game)', () => {
-  it('a class code gives everyone the same sums; never the same sum twice running', () => {
-    for (let i = 0; i < 60; i++) {
-      expect(gameSum('BIN7', i)).toEqual(gameSum('BIN7', i));
-      if (i) expect(`${gameSum('BIN7', i).a}+${gameSum('BIN7', i).b}`).not.toBe(`${gameSum('BIN7', i - 1).a}+${gameSum('BIN7', i - 1).b}`);
-    }
-    const a = Array.from({ length: 10 }, (_, i) => gameSum('BIN7', i));
-    const b = Array.from({ length: 10 }, (_, i) => gameSum('OTHER', i));
-    expect(a).not.toEqual(b);
+describe('Carry Rush (settings for the shared game: data-rush-questions.test.js tests the game)', () => {
+  const { levels } = RUSH;
+  const at = i => gameQuestion(levels, 'x', i);
+  const width = q => typeWidth(q.type);
+  it('never the same sum twice running', () => {
+    for (let i = 1; i < 60; i++) expect(`${at(i).a}+${at(i).b}`).not.toBe(`${at(i - 1).a}+${at(i - 1).b}`);
   });
   it('sums grow: no carries, then 1 + 1, then a final carry, then 1 + 1 + 1, then 6 and 8 bits', () => {
-    const at = i => gameSum('x', i);
-    const final = s => s.a + s.b >= 2 ** s.width;
+    const final = q => q.a + q.b >= 2 ** width(q);
     for (let i = 0; i < 5; i++) expect(carryCount(at(i).a, at(i).b, 4)).toBe(0);
     for (let i = 5; i < 12; i++) expect(carryCount(at(i).a, at(i).b, 4)).toBeGreaterThan(0);
     for (let i = 5; i < 20; i++) expect(hasTriple(at(i).a, at(i).b, 4)).toBe(false);
     for (let i = 5; i < 12; i++) expect(final(at(i))).toBe(false);
-    for (let i = 0; i < 28; i++) expect(at(i).width).toBe(4);
-    expect(Array.from({ length: 8 }, (_, k) => at(20 + k)).some(s => hasTriple(s.a, s.b, 4))).toBe(true);
-    for (let i = 28; i < 36; i++) expect(at(i).width).toBe(6);
-    for (let i = 36; i < 80; i++) expect(at(i).width).toBe(8);
+    for (let i = 0; i < 28; i++) expect(width(at(i))).toBe(4);
+    expect(Array.from({ length: 8 }, (_, k) => at(20 + k)).some(q => hasTriple(q.a, q.b, 4))).toBe(true);
+    for (let i = 28; i < 36; i++) expect(width(at(i))).toBe(6);
+    for (let i = 36; i < 80; i++) expect(width(at(i))).toBe(8);
     for (let i = 0; i < 80; i++) {
-      const s = at(i);
-      expect(s.a).toBeLessThan(2 ** s.width);
-      expect(s.b).toBeLessThan(2 ** s.width);
-      expect(checkTyped({ type: 'add', ...s }, fullAnswer(s.a, s.b, s.width))).toBe('ok');
+      const q = at(i);
+      expect(q.a).toBeLessThan(2 ** width(q));
+      expect(q.b).toBeLessThan(2 ** width(q));
+      expect(fullAnswer(q.a, q.b, width(q))).toBe(itemAnswer(q));   // the game and the lesson agree
     }
     expect(Array.from({ length: 40 }, (_, k) => at(46 + k)).some(final)).toBe(true);
   });
-  it('game pools fit their widths', () => {
-    for (const [a, b] of GAME_POOLS.carry2) { expect(a + b).toBeLessThan(16); expect(hasTriple(a, b, 4)).toBe(false); }
-    for (const [a, b] of GAME_POOLS.over2) { expect(a + b).toBeGreaterThanOrEqual(16); expect(hasTriple(a, b, 4)).toBe(false); }
-    expect(GAME_POOLS.carry2.length).toBeGreaterThan(10);
-    expect(GAME_POOLS.over2.length).toBeGreaterThan(5);
-    for (const [a, b] of GAME_POOLS.add6) expect(a + b).toBeLessThan(64);
-    for (const [a, b] of GAME_POOLS.over8) { expect(a).toBeLessThan(256); expect(a + b).toBeGreaterThanOrEqual(256); }
+  it('generous time at the start; it shrinks only at the last level', () => {
+    expect(gameTime(levels, 0, 'add4')).toBe(45);
+    expect(gameTime(levels, 36, 'add8')).toBe(60);
+    expect(gameTime(levels, 46, 'add8')).toBe(55);
+    expect(gameTime(levels, 500, 'add8')).toBe(33);
   });
-  it('generous time at the start; it shrinks only at the last level, never below 25 s', () => {
-    expect(gameTime(0)).toBe(45);
-    expect(gameTime(36)).toBe(60);
-    expect(gameTime(46)).toBe(55);
-    expect(gameTime(51)).toBe(52);
-    expect(gameTime(500)).toBe(25);
-  });
-  it('points: base + speed bonus, times the streak', () => {
-    expect(gamePoints(0, 20, 20, 1)).toBe(200);         // full speed bonus
-    expect(gamePoints(0, 0, 20, 1)).toBe(100);
-    expect(gamePoints(0, 10, 20, 3)).toBe(300);         // ×2 at 3 in a row
-    expect(gamePoints(36, 60, 60, 10)).toBe(1600);      // 8 bits, ×4
-    expect([0, 2, 3, 6, 10].map(multiplier)).toEqual([1, 1, 2, 3, 4]);
-  });
-  it('ranks and badges', () => {
-    expect(rankFor(0)).toBe('Trainee');
-    expect(rankFor(3000)).toBe('Carry Cadet');
-    expect(RANKS.every(([m], k) => k === 0 || m > RANKS[k - 1][0])).toBe(true);
-    const b = runBadges({ played: 37, maxStreak: 5, fast: 5, perfect: true, overflow: 1, score: 10000 });
-    expect(b).toMatchObject({ first: true, streak5: true, streak10: false, overflow: true, eight: true, speed: true, perfect: true, score10k: true });
-    expect(runBadges({ played: 36, maxStreak: 0, fast: 0, perfect: true, overflow: 0, score: 0 }).eight).toBe(false);
-    expect(runBadges({ played: 10, maxStreak: 0, fast: 0, perfect: true, overflow: 0, score: 0 }).perfect).toBe(false);
-    expect(new Set(GAME_BADGES.map(g => g[0]))).toEqual(new Set(Object.keys(b)));
-  });
-  it('class codes are cleaned', () => {
-    expect(cleanCode(' bin-7 ')).toBe('BIN7');
-    expect(cleanCode('abcdefghijk')).toBe('ABCDEFGH');
+  it('keeps the badge names students have already earned', () => {
+    const b = runBadges(levels, { played: 37, maxStreak: 5, fast: 5, perfect: true, overflow: 1, score: 10000 });
+    expect(b).toMatchObject({ overflow: true, eight: true });
+    expect(runBadges(levels, { played: 36, maxStreak: 0, fast: 0, perfect: true, overflow: 0, score: 0 }).eight).toBe(false);
   });
 });
 

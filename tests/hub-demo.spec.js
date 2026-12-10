@@ -18,7 +18,7 @@ test('demo mode fills the Live view without Google and leaves the real hub alone
   await expect(page.locator('.live-chip.idle').first()).toBeVisible();   // the two stuck students
 
   await page.locator('#live-tab-board').click();
-  await expect(page.locator('.live-board-title')).toHaveText('Hex Rush X7');
+  await expect(page.locator('.live-board-title')).toHaveText('Hex Rush');
   await expect.poll(() => page.locator('.live-board li').count()).toBeGreaterThan(1);   // 12 minutes in: the first few playing
 
   // Students 3 and 11 turned a corner this week.

@@ -295,56 +295,11 @@ color:  indigo
   .lock-card { background: #fff; border: 2px dashed #B9CCE0; color: var(--muted); }
   .lock-card p { font-family: var(--font-body); font-weight: 400; font-size: .95rem; margin-top: 6px; color: var(--text); }
 
-  /* ── Logic Rush (extension game) ─────────────────────── */
+  /* ── Logic Rush: the best score in the header (the game styles itself: ../data-rush.js) ── */
 
   .best-chip { display: none; margin-left: 10px; padding: 3px 12px; border-radius: 999px; background: var(--gold); color: #1a1a1a; font-family: var(--font-head); font-weight: 700; font-size: .85rem; }
   .best-chip.show { display: inline-block; }
-  .rush { border: 2px solid var(--gold); border-radius: 14px; padding: 22px; color: #fff; background: radial-gradient(ellipse at top, rgba(251,191,36,.16), transparent 60%), var(--surface); }
-  .rush h2 { font-family: var(--font-head); color: var(--gold); letter-spacing: 3px; font-size: 1.3rem; margin-bottom: 8px; }
-  .rush p { line-height: 1.5; }
-  .rush .muted { color: #B8CCE0; }
-  .rush-screen { display: none; }
-  .rush-screen.on { display: block; animation: ac-fade-in .25s; }
-  .rush-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 16px; }
-  .rush-stat { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); border-radius: 8px; padding: 8px 10px; text-align: center; }
-  .rush-stat .v { font: 700 1.25rem var(--font-head); }
-  .rush-stat .k { font-size: .68rem; color: #B8CCE0; text-transform: uppercase; letter-spacing: .08em; }
-  .rush-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
-  .rush-mode { border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 14px; background: rgba(255,255,255,.04); }
-  .rush-mode h3 { font-size: 1rem; margin-bottom: 4px; }
-  .rush-mode p { font-size: .86rem; color: #B8CCE0; margin-bottom: 10px; }
-  .rush-mode input { padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.3); background: #0d1b2e; color: #fff; font: 700 1rem var(--font-mono); text-transform: uppercase; letter-spacing: 2px; width: 130px; }
-  .rush-sub { font-family: var(--font-head); font-weight: 700; margin: 6px 0 8px; }
-  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
-  .badge { border: 1px solid rgba(255,255,255,.25); border-radius: 20px; padding: 5px 11px; font-size: .8rem; color: #B8CCE0; opacity: .55; }
-  .badge.got { opacity: 1; color: #fff; border-color: var(--gold); background: rgba(251,191,36,.15); }
-  .badge.new { animation: ac-pulse-gold 1.2s 2; }
-  .rush-rules { font-size: .8rem; color: #B8CCE0; margin-top: 14px; }
-  .rush-path { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; font-size: .8rem; }
-  .rush-path span { border: 1px solid rgba(255,255,255,.25); border-radius: 6px; padding: 3px 8px; color: #D5E3F0; }
 
-  .hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--font-head); margin-bottom: 12px; }
-  .hud .score { font-size: 1.6rem; color: var(--gold); font-weight: 700; }
-  .hud .mult { padding: 3px 10px; border-radius: 12px; background: rgba(255,255,255,.12); }
-  .hud .mult.hot { background: var(--gold); color: #111; animation: ac-pulse-gold 1s infinite; }
-  .hud .lvl { font-size: .75rem; letter-spacing: 2px; padding: 3px 10px; border-radius: 12px; border: 1px solid #B8CCE0; color: #B8CCE0; }
-  .hud .lives { font-size: 1.15rem; letter-spacing: 3px; }
-  .hud .hud-best { font-size: .8rem; color: #B8CCE0; }
-  .rush-card { background: #fff; color: var(--surface); border-radius: 12px; padding: 16px 18px; }
-  .rush-ask { font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
-  .rush-show { font: 700 2.2rem var(--font-mono); letter-spacing: .08em; color: var(--accent-dark); margin: 4px 0 12px; }
-  .rush-show.lg { font-size: 1.5rem; letter-spacing: .02em; }
-  .rush-show .rush-expr { font-size: 1.3rem; margin-bottom: 4px; }
-  .rush-show table.tt { letter-spacing: 0; }
-  .rush-show table.tt td { font-size: 1rem; padding: 2px 12px; }
-  .rush-show svg.rush-sym { width: 180px; height: 122px; margin: 6px 0 2px; }
-  .rush-circ { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; letter-spacing: 0; }
-  .rush-circ .circ-scroll { flex: 1 1 400px; min-width: 0; margin: 0; }
-  .rush-circ .circ { min-width: 400px; }
-  .missed svg.gsym { display: inline-block; width: 54px; height: 36px; vertical-align: middle; margin-right: 4px; }
-  .rush-sum { display: inline-grid; justify-items: end; line-height: 1.25; }
-  .rush-sum > span:last-child { border-bottom: 3px solid currentColor; padding-bottom: 2px; }
-  .rush-sum i { font-style: normal; margin-right: .5em; }
   .num-in {
     height: 44px; padding: 0 10px; border: 2px solid #B9CCE0; border-radius: 8px; background: #fff;
     font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; color: var(--surface); text-transform: uppercase;
@@ -354,21 +309,6 @@ color:  indigo
   .is-right.num-in { border-color: var(--green); background: var(--green-bg); }
   .is-wrong.num-in { border-color: var(--red);   background: var(--red-bg); }
   .answer-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 600; margin-top: 8px; }
-  .tbar { height: 8px; border-radius: 4px; background: #D5E3F0; overflow: hidden; margin-bottom: 12px; }
-  .tbar > div { height: 100%; width: 100%; background: var(--gold); }
-  .tbar > div.low { background: var(--red); }
-  .verdict { min-height: 3.2em; margin-top: 12px; font-weight: 600; line-height: 1.5; }
-  .verdict .pts { font-family: var(--font-head); color: var(--gold); }
-  .verdict .why { display: block; font-weight: 400; color: #D5E3F0; font-size: .9rem; }
-  .final { text-align: center; }
-  .final .big { font: 700 3rem var(--font-head); color: var(--gold); }
-  .final .rank { font-size: 1.2rem; font-weight: 700; margin: 4px 0; }
-  .final .pb { color: var(--accent-light); font-weight: 700; min-height: 1.4em; }
-  .ladder { list-style: none; margin: 14px auto; max-width: 340px; text-align: left; font-size: .85rem; }
-  .ladder li { display: flex; justify-content: space-between; padding: 4px 10px; border-radius: 6px; color: #B8CCE0; }
-  .ladder li.me { background: rgba(251,191,36,.18); color: #fff; font-weight: 700; }
-  .missed { text-align: left; max-width: 640px; margin: 10px auto; font-size: .86rem; }
-  .missed li { margin: 6px 0 6px 18px; line-height: 1.45; }
 
   @media (max-width: 560px) {
     .panel { padding: 20px 12px 40px; }
@@ -377,10 +317,6 @@ color:  indigo
     .sym-tile svg.gsym { width: 90px; height: 58px; }
     .circ .drop.pin { width: 34px; height: 34px; font-size: .9rem; }
     .circ .drop.name { min-width: 48px; font-size: .8rem; }
-    .rush { padding: 14px 10px; }
-    .rush-stats { grid-template-columns: 1fr 1fr; }
-    .rush-modes { grid-template-columns: 1fr; }
-    .rush-show { font-size: 1.6rem; }
     .num-in.wide { width: 170px; }
   }
 
@@ -557,82 +493,7 @@ color:  indigo
     <div class="task-title">Logic Rush</div>
   </div>
   <div id="rush-lock"></div>
-  <div class="rush" id="rush">
-    <div class="rush-screen on" id="rush-menu">
-      <h2>⚡ LOGIC RUSH</h2>
-      <p>Logic questions are coming at you, then the rest of the unit joins in. Type each answer before the timer runs out. Build a streak to multiply your score. Three wrong and you're out.</p>
-      <div class="rush-path" aria-label="How a run builds up">
-        <span>1 · Logic gates</span><span>2 · + Hex</span><span>3 · + Binary adding</span><span>4 · + Binary ↔ denary</span><span>5 · Everything, 8 bits</span>
-      </div>
-      <div class="rush-stats">
-        <div class="rush-stat"><div class="v" id="rush-best">0</div><div class="k">Solo best</div></div>
-        <div class="rush-stat"><div class="v" id="rush-rank">Trainee</div><div class="k">Rank</div></div>
-        <div class="rush-stat"><div class="v" id="rush-streak">0</div><div class="k">Best streak</div></div>
-        <div class="rush-stat"><div class="v" id="rush-runs">0</div><div class="k">Runs played</div></div>
-      </div>
-      <div class="rush-modes">
-        <div class="rush-mode">
-          <h3>🎲 Solo run</h3>
-          <p>New questions every time. Climb the ranks and beat your personal best.</p>
-          <button type="button" class="ac-btn" data-rush="solo">Start solo run</button>
-        </div>
-        <div class="rush-mode">
-          <h3>🏆 Class challenge</h3>
-          <p>Type the code on the board. Everyone with the same code gets the <b>same questions in the same order</b>, so it's a fair race for the top score.</p>
-          <input id="rush-code" maxlength="8" placeholder="CODE" aria-label="Class challenge code" autocomplete="off">
-          <button type="button" class="ac-btn" data-rush="challenge">Start challenge</button>
-          <p class="muted" id="rush-code-best" style="margin-top:8px;font-size:.8rem"></p>
-        </div>
-      </div>
-      <div class="rush-sub">🏅 Badges</div>
-      <div class="badges" id="rush-badges"></div>
-      <p class="rush-rules">Scoring: a right answer scores the level's points plus a speed bonus (the faster, the more), × your streak (×2 at 3 in a row, ×3 at 6, ×4 at 10). For three sums, type the three answers in order (like <b>101</b>). For a table, type the output for each row, top to bottom. At Level 5 it speeds up. <b>Enter</b> checks.</p>
-    </div>
-
-    <div class="rush-screen" id="rush-game">
-      <div class="hud">
-        <div class="score" id="hud-score">0</div>
-        <div class="mult" id="hud-mult">×1</div>
-        <div class="muted">Question <b id="hud-q">1</b> · Streak <b id="hud-streak">0</b></div>
-        <div class="lvl" id="hud-lvl">LEVEL 1</div>
-        <div class="lives" id="hud-lives">❤️❤️❤️</div>
-        <div class="hud-best" id="hud-best"></div>
-      </div>
-      <div class="rush-card">
-        <div class="tbar"><div id="tbar"></div></div>
-        <div class="rush-ask" id="rush-ask"></div>
-        <div class="rush-show" id="rush-show"></div>
-        <div class="answer-line">
-          <input class="num-in wide" id="rush-in" autocomplete="off" aria-label="Your answer" data-title="Logic Rush answer">
-          <button type="button" class="ac-btn" id="rush-go">Go ⏎</button>
-        </div>
-      </div>
-      <div class="verdict" id="verdict" aria-live="polite"></div>
-    </div>
-
-    <div class="rush-screen" id="rush-over">
-      <div class="final">
-        <div class="muted" id="over-mode">SOLO RUN</div>
-        <div class="big" id="over-score">0</div>
-        <div class="rank" id="over-rank"></div>
-        <div class="pb" id="over-pb"></div>
-        <div class="rush-stats">
-          <div class="rush-stat"><div class="v" id="over-qs">0</div><div class="k">Questions</div></div>
-          <div class="rush-stat"><div class="v" id="over-acc">0%</div><div class="k">Right</div></div>
-          <div class="rush-stat"><div class="v" id="over-streak">0</div><div class="k">Longest streak</div></div>
-          <div class="rush-stat"><div class="v" id="over-next">—</div><div class="k">To next rank</div></div>
-        </div>
-        <div class="badges" id="over-badges" style="justify-content:center"></div>
-        <ol class="ladder" id="over-ladder"></ol>
-        <div id="over-missed"></div>
-        <div class="row" style="justify-content:center">
-          <button type="button" class="ac-btn" data-rush="again">↻ Play again</button>
-          <button type="button" class="ac-btn ac-btn-secondary" data-rush="menu">Menu</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <input type="text" class="ev" id="ev-rush" readonly tabindex="-1" data-title="Logic Rush (extension game): best scores">
+  <div id="rush-host"></div>
 </div>
 
 <div class="ac-toast" id="toast"></div>
@@ -649,11 +510,9 @@ import {
   STEP_COUNT, LADDERS, isExtStep, keepsOnRetry, pExpr, outWithP, fixHint,
   ladderQuestion, checkLadder as markLadder, shapeHint, workingFor, cooldownSeconds,
   PLENARY_LENGTH, drawPlenary, plenaryQuestion, optionOrder, tcolAnswer, tableWorking,
-  itemShown, itemAnswer, itemWorking, itemRows, checkTyped, formatHint, toHexType,
-  gameQuestion, gameLevel, gamePoints, multiplier, GAME_LIVES, RANKS, rankFor,
-  GAME_BADGES, runBadges, cleanCode, seededRandom, shuffled,
-  GLOSSARY, glossaryDef, NO_GLOSS,
+  seededRandom, shuffled, RUSH, GLOSSARY, glossaryDef, NO_GLOSS,
 } from './checkers.js';
+import { mountRush } from '../data-rush.js';
 
 // ── Activity identity ──────────────────────────────────
 const STORAGE_KEY    = 'y8_datarep_l4_logic_gates';
@@ -722,7 +581,7 @@ function logAnswer(i, line) {
 
 // ── Tabs ───────────────────────────────────────────────
 function showTab(idx) {
-  if (idx !== RUSH_TAB && game && !game.over) rushMenu();
+  if (idx !== RUSH_TAB) rushGame.leave();
   state.tab = idx;
   clearPick();
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', +t.dataset.idx === idx));
@@ -1556,264 +1415,13 @@ function allComplete() {
 }
 
 // ═══════════════ LOGIC RUSH (extension game, not scored) ═══════════════
-// Saved apart from the lesson, so "Try for Gold" never wipes a high score.
-const RUSH_KEY = 'y8_datarep_l4_logic_rush';
-const rush = { best: 0, bestStreak: 0, runs: 0, codes: {}, badges: {}, lastCode: '' };
-try { Object.assign(rush, JSON.parse(localStorage.getItem(RUSH_KEY)) || {}); } catch (e) {}
-const rushSave = () => { try { localStorage.setItem(RUSH_KEY, JSON.stringify(rush)); } catch (e) {} };
-
-let game = null;
-const fmt = n => n.toLocaleString('en-GB');
-const ASK = {
-  trio:  'Work out each one. Type the 3 answers in order:',
-  trio2: 'Work out each one (brackets first). Type the 3 answers in order:',
-  col:   'Type the output for each row, top to bottom:',
-  col2:  'Type Q for each row, top to bottom:',
-  name:  'Which gate makes this table? Type AND, OR or NOT:',
-  sym:   'Which gate is this? Type AND, OR or NOT:',
-  circ:  'Trace the circuit. Type Q for each row, top to bottom:',
-  nib2h: 'Turn these 4 bits into one hex digit:',
-  h2nib: 'Turn this hex digit into 4 bits:',
-  b2h:   'Convert to hex:',
-  h2b:   'Convert to binary (8 bits):',
-  add4:  'Add these binary numbers:',
-  add8:  'Add these binary numbers:',
-  b2d4:  'Convert to denary:',
-  b2d8:  'Convert to denary:',
-  d2b4:  'Convert to binary (4 bits):',
-  d2b8:  'Convert to binary (8 bits):',
-};
-
-function showQuestion(q) {
-  const el = $('rush-show');
-  el.classList.toggle('lg', q.type.startsWith('trio'));
-  if (q.type.startsWith('add')) {
-    const [a, b] = itemShown(q).split(' + ');
-    el.innerHTML = `<span class="rush-sum"><span>${a}</span><span><i>+</i>${b}</span></span>`;
-    return;
-  }
-  if (q.type === 'sym') { el.innerHTML = symbolSvg(q.g).replace('class="gsym"', 'class="gsym rush-sym"'); return; }
-  const rows = itemRows(q);
-  if (!rows) { el.textContent = itemShown(q); return; }
-  if (q.type === 'circ') {
-    // Symbols only: the student names each gate from its shape, then traces it.
-    el.innerHTML = `<div class="rush-circ">${circuitHtml(q.layout, { mode: 'fixed', build: q.build, names: 'hide', pLabel: true })
-      .replace(/aria-label="Logic circuit: [^"]*"/, 'aria-label="A logic circuit of two gates"')}`
-      + tableHtml(LAYOUTS[q.layout].inputs, rows, [{ head: 'Q', cls: 'outh', cell: () => '?' }]) + '</div>';
-    return;
-  }
-  const heads = q.type === 'col2' ? LAYOUTS[q.layout].inputs : rows[0].length === 1 ? ['A'] : ['A', 'B'];
-  const given = q.type === 'name' ? gateColumn(q.g) : null;
-  el.innerHTML = `<div class="rush-expr">${q.type === 'name' ? 'Q = ? gate' : `Q = ${esc(itemShown(q))}`}</div>`
-    + tableHtml(heads, rows, [{ head: 'Q', cls: 'outh', tdCls: given ? 'given' : '', cell: k => (given ? given[k] : '?') }]);
-}
-
-function rushShow(id) { document.querySelectorAll('.rush-screen').forEach(s => s.classList.toggle('on', s.id === id)); }
-function rushStop() { if (game) { cancelAnimationFrame(game.raf); clearTimeout(game.next); game.over = true; } }
-
-function renderBestChip() {
-  const code = rush.lastCode;
-  const best = code ? rush.codes[code] || 0 : rush.best;
-  const chip = $('best-chip');
-  chip.classList.toggle('show', rush.runs > 0);
-  chip.textContent = code ? `🏆 Logic Rush ${code}: ${fmt(best)}` : `🏆 Logic Rush best: ${fmt(best)}`;
-  const codes = Object.entries(rush.codes).map(([c, s]) => `${c} ${fmt(s)}`).join(', ');
-  $('ev-rush').value = rush.runs
-    ? `Solo best ${fmt(rush.best)} (${rankFor(rush.best)}), best streak ${rush.bestStreak}, ${rush.runs} runs${codes ? `. Class challenges: ${codes}` : ''}`
-    : '';
-}
-
-function badgeHtml(fresh = []) {
-  return GAME_BADGES.map(([id, name, how]) =>
-    `<span class="badge ${rush.badges[id] ? 'got' : ''} ${fresh.includes(id) ? 'new' : ''}" title="${esc(how)}">${name}</span>`).join('');
-}
-
-function rushMenu() {
-  rushStop();
-  $('rush-best').textContent = fmt(rush.best);
-  $('rush-rank').textContent = rankFor(rush.best);
-  $('rush-streak').textContent = rush.bestStreak;
-  $('rush-runs').textContent = rush.runs;
-  $('rush-badges').innerHTML = badgeHtml();
-  const codes = Object.entries(rush.codes);
-  $('rush-code-best').textContent = codes.length ? 'Your challenge bests: ' + codes.slice(-3).map(([c, s]) => `${c} ${fmt(s)}`).join(' · ') : '';
-  if (rush.lastCode && !$('rush-code').value) $('rush-code').value = rush.lastCode;
-  rushShow('rush-menu');
-}
-
+// The unit's shared game (../data-rush.js) with this lesson's settings (RUSH in checkers.js).
+const rushGame = mountRush($('rush-host'), { ...RUSH, activityTitle: ACTIVITY_TITLE, chip: $('best-chip') });
 function renderRush() {
   const locked = isLocked(RUSH_TAB);
   $('rush-lock').innerHTML = locked ? lockHtml(RUSH_TAB) : '';
-  $('rush').style.display = locked ? 'none' : '';
-  if (locked) rushStop();
-  else if (!game || game.over) rushMenu();
-  renderBestChip();
+  rushGame.refresh(locked);
 }
-
-function rushStart(code) {
-  rushStop();
-  game = {
-    code, seed: code || Math.random().toString(36).slice(2, 10),
-    i: 0, score: 0, lives: GAME_LIVES, streak: 0, maxStreak: 0, right: 0, fast: 0, perfect: true,
-    missed: [], locked: false, over: false, raf: 0, next: 0,
-  };
-  rush.lastCode = code;
-  rushSave();
-  rushShow('rush-game');
-  rushNext();
-}
-
-function rushHud() {
-  $('hud-score').textContent = fmt(game.score);
-  const m = multiplier(game.streak);
-  $('hud-mult').textContent = '×' + m;
-  $('hud-mult').classList.toggle('hot', m >= 2);
-  $('hud-q').textContent = game.i + 1;
-  $('hud-streak').textContent = game.streak;
-  $('hud-lvl').textContent = gameLevel(game.i).name.toUpperCase();
-  $('hud-lives').textContent = '❤️'.repeat(game.lives) + '🖤'.repeat(GAME_LIVES - game.lives);
-  const best = game.code ? rush.codes[game.code] || 0 : rush.best;
-  $('hud-best').textContent = `Best: ${fmt(best)}`;
-}
-
-function rushNext() {
-  const q = game.q = gameQuestion(game.seed, game.i);
-  game.limit = q.time;
-  game.locked = false;
-  const lvl = gameLevel(game.i);
-  if (game.i === lvl.from && lvl.intro) window.ActivityUI?.showToast('⬆ ' + lvl.intro);
-  $('rush-ask').textContent = ASK[q.type];
-  showQuestion(q);
-  const input = $('rush-in');
-  input.value = '';
-  input.disabled = false;
-  input.classList.remove('is-right', 'is-wrong');
-  input.maxLength = itemAnswer(q).length + (q.type.startsWith('add') ? 3 : 4);
-  input.inputMode = (toHexType(q.type) || q.type === 'name' || q.type === 'sym') ? 'text' : 'numeric';
-  $('rush-go').disabled = false;
-  input.focus();
-  $('verdict').innerHTML = '';
-  rushHud();
-  game.start = performance.now();
-  const bar = $('tbar');
-  const tick = () => {
-    if (game.over || game.locked) return;
-    const left = game.limit - (performance.now() - game.start) / 1000;
-    bar.style.width = Math.max(0, left / game.limit * 100) + '%';
-    bar.classList.toggle('low', left < 5);
-    if (left <= 0) { rushAnswer(true); return; }
-    game.raf = requestAnimationFrame(tick);
-  };
-  tick();
-}
-
-function rushAnswer(timedOut = false) {
-  if (!game || game.locked || game.over) return;
-  const q = game.q;
-  const input = $('rush-in');
-  const verdict = timedOut ? 'wrong' : checkTyped(q, input.value);
-  if (verdict === 'format') { $('verdict').innerHTML = `<span class="why">${esc(formatHint(q))}</span>`; return; }
-  game.locked = true;
-  cancelAnimationFrame(game.raf);
-  input.disabled = true;
-  $('rush-go').disabled = true;
-  const used = (performance.now() - game.start) / 1000;
-  const v = $('verdict');
-  if (verdict === 'ok') {
-    game.streak++;
-    game.right++;
-    game.maxStreak = Math.max(game.maxStreak, game.streak);
-    if (used < 5) game.fast++;
-    const pts = gamePoints(game.i, game.limit - used, game.limit, game.streak);
-    game.score += pts;
-    rushLive(game.code, game.score);
-    input.classList.add('is-right');
-    v.innerHTML = `✅ Right! <span class="pts">+${fmt(pts)}</span>`;
-  } else {
-    game.streak = 0;
-    game.lives--;
-    if (game.i < 20) game.perfect = false;
-    game.missed.push(q);
-    input.classList.add('is-wrong');
-    v.innerHTML = `${timedOut ? '⏱ Too slow!' : '💥 Not quite.'} You lose a life. The answer is <b>${esc(itemAnswer(q))}</b>.
-      <span class="why">${esc(itemWorking(q))}</span>`;
-  }
-  rushHud();
-  game.next = setTimeout(() => {
-    if (game.lives <= 0) return rushOver();
-    game.i++;
-    rushNext();
-  }, verdict === 'ok' ? (reduceMotion ? 500 : 900) : 4500);
-}
-
-// The hub's Live view ranks each board separately: solo runs on one, each class challenge code on its own.
-function rushLive(code, score = 0) {
-  window.Classroom?.setLive?.({
-    board: Math.max(score, code ? rush.codes[code] || 0 : rush.best),
-    boardLabel: code ? `Logic Rush ${code}` : 'Logic Rush',
-  }, ACTIVITY_TITLE);
-}
-
-function rushOver() {
-  rushStop();
-  const g = game;
-  const played = g.i + 1;
-  const earned = runBadges({ played, maxStreak: g.maxStreak, fast: g.fast, perfect: g.perfect, score: g.score });
-  const fresh = Object.keys(earned).filter(k => earned[k] && !rush.badges[k]);
-  fresh.forEach(k => { rush.badges[k] = true; });
-  rush.runs++;
-  rush.bestStreak = Math.max(rush.bestStreak, g.maxStreak);
-  let pb;
-  if (g.code) {
-    const prev = rush.codes[g.code] || 0;
-    if (g.score > prev) { rush.codes[g.code] = g.score; pb = prev ? `🏆 New best on challenge ${g.code}!` : `Challenge ${g.code}: score recorded`; }
-    else pb = `Your best on ${g.code}: ${fmt(prev)}`;
-  } else if (g.score > rush.best) {
-    pb = rush.best ? '🏆 New personal best!' : 'First score recorded!';
-    rush.best = g.score;
-  } else pb = `Personal best: ${fmt(rush.best)}`;
-  rushSave();
-  renderBestChip();
-  rushLive(g.code);
-
-  $('over-mode').textContent = g.code ? `CLASS CHALLENGE · ${g.code}` : 'SOLO RUN';
-  $('over-score').textContent = fmt(g.score);
-  $('over-rank').textContent = rankFor(g.score);
-  $('over-pb').textContent = pb;
-  $('over-qs').textContent = played;
-  $('over-acc').textContent = Math.round(g.right / played * 100) + '%';
-  $('over-streak').textContent = g.maxStreak;
-  const next = RANKS.find(([min]) => min > g.score);
-  $('over-next').textContent = next ? fmt(next[0] - g.score) : 'MAX';
-  $('over-badges').innerHTML = badgeHtml(fresh);
-  const mine = rankFor(g.score);
-  $('over-ladder').innerHTML = RANKS.slice().reverse().map(([min, name]) =>
-    `<li class="${name === mine ? 'me' : ''}"><span>${name}</span><span>${fmt(min)}+</span></li>`).join('');
-  $('over-missed').innerHTML = g.missed.length
-    ? `<div class="rush-sub">📚 Learn from the ones you missed</div><ul class="missed">${g.missed.slice(-4).map(q =>
-        `<li><b>${q.type === 'sym' ? symbolSvg(q.g) : esc(itemShown(q))} → ${esc(itemAnswer(q))}</b><br><span class="muted">${esc(itemWorking(q))}</span></li>`).join('')}</ul>`
-    : '';
-  rushShow('rush-over');
-  if (fresh.length) window.ActivityUI?.showToast('🏅 New badge: ' + fresh.map(k => GAME_BADGES.find(b => b[0] === k)[1]).join(', '));
-}
-
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-rush]');
-  if (!b) return;
-  const act = b.dataset.rush;
-  if (act === 'solo') rushStart('');
-  if (act === 'challenge') {
-    const code = cleanCode($('rush-code').value);
-    if (!code) { window.ActivityUI?.showToast('Type the challenge code from the board first'); return; }
-    rushStart(code);
-  }
-  if (act === 'again') rushStart(game?.code || '');
-  if (act === 'menu') rushMenu();
-});
-$('rush-go').addEventListener('click', () => rushAnswer());
-$('rush-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); rushAnswer(); } });
-$('rush-in').addEventListener('input', () => { $('verdict').innerHTML = ''; });
-$('rush-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('rush').querySelector('[data-rush="challenge"]').click(); });
 
 // ═══════════════ HOVER DEFINITIONS ═══════════════
 // Words from GLOSSARY get a dotted underline and show their meaning on hover, focus or tap: once per word in each

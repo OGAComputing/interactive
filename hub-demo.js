@@ -67,7 +67,7 @@
     { id: 'demo-8x', name: '8X Computing (demo)', size: 26, works: [
       { id: 'demo-8x-1', title: 'Binary and Denary', ago: 14, url: 'Y8/Data_Representation/L1_Binary_And_Denary/1_Binary_And_Denary.html' },
       { id: 'demo-8x-2', title: 'Binary Addition', ago: 7, url: 'Y8/Data_Representation/L2_Binary_Addition/1_Binary_Addition.html' },
-      { id: 'demo-8x-3', title: 'Hexadecimal', ago: 0, url: 'Y8/Data_Representation/L3_Hexadecimal/1_Hexadecimal.html', game: 'Hex Rush X7' },
+      { id: 'demo-8x-3', title: 'Hexadecimal', ago: 0, url: 'Y8/Data_Representation/L3_Hexadecimal/1_Hexadecimal.html', game: 'Hex Rush' },
     ] },
     { id: 'demo-9y', name: '9Y Computing (demo)', size: 24, works: [
       { id: 'demo-9y-1', title: 'Locked In', ago: 14, url: 'Y9/Python/L3_While_Loops/1_Locked_In_PRIMM.html' },

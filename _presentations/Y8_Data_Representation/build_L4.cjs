@@ -525,10 +525,10 @@ taskSlide({ section: 'Trace a circuit', time: '10 MIN',
 }
 taskSlide({ section: 'Build it', time: '20 MIN',
   tasks: [[5, 'Build it', 'drag in the gates and inputs, test with the switches, then check'], [6, 'Plenary', '5 in a row'],
-    ['★', 'Logic Rush', 'the class challenge: type code GATES1']],
+    ['★', 'Logic Rush', 'beat your best score']],
   notes: 'Task 5: Check tries every row of the truth table, so any circuit that works is right; a wrong one shows which rows are wrong. '
     + 'Step 3 is a table only: remind them about the working column. Task 6: one wrong answer starts it again. '
-    + 'Logic Rush is the extension: write a class code on the board (GATES1, or any code up to 8 letters and digits). The first couple of '
+    + 'Logic Rush is the extension: new questions every run; gate names are answered with buttons. The first couple of '
     + 'minutes are logic only, then hex, binary adding and denary join in. Best scores show at the top of the page and on the hub\'s Live '
     + 'leaderboard. The game does not change their grade.' });
 

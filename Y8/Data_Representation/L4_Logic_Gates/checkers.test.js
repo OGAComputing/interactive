@@ -5,10 +5,10 @@ import {
   SCENARIOS, scenario, gapText, scenarioGate, BUILDS, buildItem,
   LADDERS, STEP_COUNT, isExtStep, keepsOnRetry, pExpr, fixHint, ladderQuestion, checkLadder, shapeHint, workingFor, cooldownSeconds,
   PLENARY_POOL, PLENARY_LENGTH, drawPlenary, tcolAnswer, optionOrder,
-  itemAnswer, itemShown, itemWorking, itemRows, checkTyped, formatHint, sumValue, sumText,
-  GAME_LEVELS, TYPE_TIME, gameQuestion, gameLevel, gameTime, gamePoints, multiplier, rankFor, runBadges, cleanCode, isLogic,
+  RUSH,
   GLOSSARY, glossaryDef, NO_GLOSS,
 } from './checkers.js';
+import { TYPE_TIME, gameQuestion, runBadges, isLogic } from '../data-rush-questions.js';
 
 const SEEDS = ['a1', 'k3j9x', 'zz9', 'q', 'logic'];
 
@@ -265,112 +265,32 @@ describe('plenary', () => {
   });
 });
 
-describe('typed questions', () => {
-  it('logic sums', () => {
-    expect(sumValue({ f: 'notOf', g: 'AND', a: 1, b: 1 })).toBe(0);
-    expect(sumValue({ f: 'notIn', g: 'OR', a: 1, b: 0 })).toBe(0);
-    expect(sumValue({ f: 'two', g: 'AND', g2: 'OR', a: 1, b: 0, c: 1 })).toBe(1);
-    expect(sumText({ f: 'notIn', g: 'OR', a: 1, b: 0 })).toBe('(NOT 1) OR 0');
-    const trio = { type: 'trio', sums: [{ f: 'g', g: 'AND', a: 1, b: 0 }, { f: 'g', g: 'OR', a: 1, b: 0 }, { f: 'g', g: 'NOT', a: 1 }] };
-    expect(itemAnswer(trio)).toBe('010');
-    expect(itemShown(trio)).toBe('1 AND 0  ·  1 OR 0  ·  NOT 1');
-    expect(checkTyped(trio, '0 1 0')).toBe('ok');
-    expect(checkTyped(trio, '011')).toBe('wrong');
-    expect(checkTyped(trio, '01')).toBe('format');
-  });
-  it('columns and names', () => {
-    expect(itemAnswer({ type: 'col', g: 'OR' })).toBe('0111');
-    expect(itemRows({ type: 'col', g: 'NOT' })).toHaveLength(2);
-    expect(checkTyped({ type: 'col', g: 'NOT' }, '1010')).toBe('format');
-    expect(checkTyped({ type: 'name', g: 'OR' }, ' or ')).toBe('ok');
-    expect(checkTyped({ type: 'name', g: 'OR' }, 'and')).toBe('wrong');
-    expect(checkTyped({ type: 'name', g: 'OR' }, 'XOR')).toBe('format');
-    const c2 = { type: 'col2', layout: 'notOut', build: { g1: 'OR', g2: 'NOT' } };
-    expect(itemAnswer(c2)).toBe('1000');
-    expect(itemShown(c2)).toBe('NOT (A OR B)');
-    expect(itemWorking(c2)).toContain('NOT P');
-  });
-  it('gate symbols and circuits drawn with symbols', () => {
-    const sym = { type: 'sym', g: 'NOT' };
-    expect(itemAnswer(sym)).toBe('NOT');
-    expect(checkTyped(sym, ' not ')).toBe('ok');
-    expect(checkTyped(sym, 'OR')).toBe('wrong');
-    expect(checkTyped(sym, 'NAND')).toBe('format');
-    expect(itemWorking(sym)).toMatch(/triangle/);
-    expect(isLogic('sym')).toBe(true);
-    const circ = { type: 'circ', layout: 'notIn', build: { g1: 'NOT', g2: 'AND' } };
-    expect(itemAnswer(circ)).toBe('0100');
-    expect(itemRows(circ)).toHaveLength(4);
-    expect(checkTyped(circ, '0100')).toBe('ok');
-    expect(checkTyped(circ, '010')).toBe('format');
-    expect(itemWorking(circ)).toMatch(/first gate is NOT and the second is AND, so Q = \(NOT A\) AND B/);
-    expect(itemRows({ type: 'circ', layout: 'three', build: { g1: 'OR', g2: 'AND' } })).toHaveLength(8);
-  });
-  it('the Lesson 1–3 types still work', () => {
-    expect(itemAnswer({ type: 'b2h', n: 0xB5 })).toBe('B5');
-    expect(checkTyped({ type: 'add4', a: 7, b: 9, n: 16 }, '10000')).toBe('ok');
-    expect(checkTyped({ type: 'add4', a: 7, b: 9, n: 16 }, '0000')).toBe('wrong');
-    expect(checkTyped({ type: 'b2d4', n: 11 }, '11')).toBe('ok');
-    expect(checkTyped({ type: 'd2b8', n: 77 }, '1001101')).toBe('format');
-  });
-  it('every question in a run has an answer, a hint and working', () => {
-    for (const seed of SEEDS) for (let i = 0; i < 60; i++) {
-      const q = gameQuestion(seed, i);
-      expect(TYPE_TIME[q.type]).toBeTruthy();
-      expect(checkTyped(q, itemAnswer(q))).toBe('ok');
-      expect(formatHint(q).length).toBeGreaterThan(5);
-      expect(itemWorking(q).length).toBeGreaterThan(5);
-    }
-  });
-});
-
-describe('Logic Rush builds over the unit', () => {
-  const kinds = (seed, from, to) => Array.from({ length: to - from }, (_, k) => gameQuestion(seed, from + k).type);
+describe('Logic Rush builds over the unit (settings for the shared game: data-rush-questions.test.js tests the game)', () => {
+  const { levels } = RUSH;
+  const kinds = (seed, from, to) => Array.from({ length: to - from }, (_, k) => gameQuestion(levels, seed, from + k).type);
   it('opens with one of each logic kind, and the first 12 are logic only (about two minutes)', () => {
     for (const seed of SEEDS) {
       expect(kinds(seed, 0, 4)).toEqual(['sym', 'trio', 'col', 'name']);
-      expect(kinds(seed, 0, GAME_LEVELS[1].from).every(isLogic)).toBe(true);
-      const firstTwoMinutes = kinds(seed, 0, GAME_LEVELS[1].from).reduce((s, t) => s + TYPE_TIME[t], 0);
+      expect(kinds(seed, 0, levels[1].from).every(isLogic)).toBe(true);
+      const firstTwoMinutes = kinds(seed, 0, levels[1].from).reduce((s, t) => s + TYPE_TIME[t], 0);
       expect(firstTwoMinutes).toBeGreaterThanOrEqual(120);
     }
   });
   it('hex joins at Level 2, adding at Level 3, denary at Level 4, newest lesson first', () => {
-    const lv = n => GAME_LEVELS[n].mix.map(m => m.split(':')[0]);
+    const lv = n => levels[n].mix.map(m => m.split(':')[0]);
     expect(lv(1).some(t => /nib2h|h2nib/.test(t))).toBe(true);
     expect(lv(1).some(t => t.startsWith('add') || /b2d|d2b/.test(t))).toBe(false);
     expect(lv(2).some(t => t.startsWith('add'))).toBe(true);
     expect(lv(2).some(t => /b2d|d2b/.test(t))).toBe(false);
     expect(lv(3).some(t => /b2d|d2b/.test(t))).toBe(true);
     // Logic stays in every level, and circuits drawn with symbols from Level 2.
-    for (let n = 0; n < GAME_LEVELS.length; n++) expect(lv(n).some(isLogic)).toBe(true);
+    for (let n = 0; n < levels.length; n++) expect(lv(n).some(isLogic)).toBe(true);
     expect(lv(0)).toContain('sym');
-    for (let n = 1; n < GAME_LEVELS.length; n++) expect(lv(n)).toContain('circ');
+    for (let n = 1; n < levels.length; n++) expect(lv(n)).toContain('circ');
   });
-  it('a class code gives the same run, and two in a row are never the same kind', () => {
-    for (let i = 0; i < 40; i++) {
-      expect(gameQuestion('CLASS1', i)).toEqual(gameQuestion('CLASS1', i));
-      if (i) expect(gameQuestion('CLASS1', i).type).not.toBe(gameQuestion('CLASS1', i - 1).type);
-    }
-  });
-  it('trios never have all three answers the same', () => {
-    for (const seed of SEEDS) for (let i = 0; i < 60; i++) {
-      const q = gameQuestion(seed, i);
-      if (q.type.startsWith('trio')) expect(new Set(itemAnswer(q)).size).toBe(2);
-    }
-  });
-  it('scoring, speed-up, ranks and badges', () => {
-    expect(gameLevel(0).name).toBe('Level 1');
-    expect(gameLevel(36).name).toBe('Level 5');
-    expect(gameTime(36, 'col2')).toBe(35);
-    expect(gameTime(36 + 50, 'col2')).toBe(21);
-    expect([0, 3, 6, 10].map(multiplier)).toEqual([1, 2, 3, 4]);
-    expect(gamePoints(0, 20, 20, 0)).toBe(200);
-    expect(gamePoints(0, 0, 20, 3)).toBe(200);
-    expect(rankFor(0)).toBe('Trainee');
-    expect(rankFor(6500)).toBe('Logic Hacker');
-    const b = runBadges({ played: 21, maxStreak: 6, fast: 5, perfect: true, score: 12000 });
-    expect(b).toMatchObject({ first: true, streak5: true, streak10: false, hex: true, adder: true, unit: false, speed: true, perfect: true, score10k: true });
-    expect(cleanCode(' lg-4a!')).toBe('LG4A');
+  it('keeps the badge names students have already earned', () => {
+    const b = runBadges(levels, { played: 21, maxStreak: 6, fast: 5, perfect: true, overflow: 0, score: 12000 });
+    expect(b).toMatchObject({ hex: true, adder: true, unit: false });
   });
 });
 

@@ -345,11 +345,10 @@ youDoSlide({ section: 'Hex → 8 bits', items: H2B_YOU, reveal: true,
   notes: 'Q2 is the one to check: 4 = 0100. Without the 0 the answer is 7 bits and every bit after it moves.' });
 taskSlide({ section: 'Hex → 8 bits', time: '20 MIN',
   tasks: [[4, 'Hex → 8-bit binary', '5 steps, then type all 8 bits'], [5, 'No help', '6 conversions in a row, both ways'],
-    [6, 'Plenary', '5 in a row'], ['★', 'Hex Rush', 'the class challenge: type code HEX1']],
+    [6, 'Plenary', '5 in a row'], ['★', 'Hex Rush', 'beat your best score']],
   notes: 'Task 4: set the bits by tapping, then type all 8. Task 5 is the gate: 6 conversions on paper, nothing on screen; one wrong answer in Task 5 or 6 starts it again with new numbers. '
-    + 'Task 6 opens when it is passed. Hex Rush is the extension: write a class code on the board (HEX1, or any code up to 8 letters '
-    + 'and digits); everyone on that code gets the same questions in the same order. Best scores show in a chip at the top of the page. '
-    + 'The game does not change their grade.' });
+    + 'Task 6 opens when it is passed. Hex Rush is the extension: new questions every run. Best scores show in a chip at the top of the page '
+    + 'and on the hub\'s Live leaderboard. The game does not change their grade.' });
 
 // 21 · Plenary
 {

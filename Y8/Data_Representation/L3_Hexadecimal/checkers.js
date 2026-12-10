@@ -441,138 +441,30 @@ export function drawPlenary(seed, attempt) {
   return shuffled([...mcq, { type: 'b2h', n: a }, { type: 'h2b', n: b }], rnd);
 }
 
-// ── Extension game: Hex Rush ──
-// Not scored for Classroom. It mixes the whole unit: hex (this lesson), binary adding (Lesson 2) and
-// binary ↔ denary (Lesson 1). Questions get harder as the run goes on (by question number, not score,
-// so a class challenge code gives everyone the same questions in the same order).
-const pairs = (as, bs, keep) => as.flatMap(a => bs.filter(b => keep(a, b)).map(b => [a, b]));
-const n4 = range(1, 15);
-const busy4 = (a, b) => ones(a) + ones(b) >= 3;   // never too easy to read off
-export const GAME_POOLS = {
-  nibAny:    POOLS.nibAny,
-  anyLetter: POOLS.anyLetter,
-  add4easy:  pairs(n4, n4, (a, b) => busy4(a, b) && a + b <= 15 && carryCount(a, b, 4) <= 1),
-  add4:      pairs(n4, n4, (a, b) => busy4(a, b) && carryCount(a, b, 4) >= 2),   // some have a final carry
-  add8:      pairs(range(20, 230), range(20, 230), (a, b) =>
-               a + b <= 255 && ones(a) >= 3 && ones(b) >= 3 && carryCount(a, b, 8) >= 2 && carryCount(a, b, 8) <= 4),
-  b2d4:      range(3, 15).filter(n => ones(n) >= 2),
-  d2b4:      range(5, 14).filter(n => ones(n) >= 2),
-  // 8-bit denary stops at 120, as in Lesson 1.
-  b2d8:      range(33, 120).filter(n => ones(n) >= 3 && ones(n) <= 5),
-  d2b8:      range(20, 120).filter(n => ones(n) >= 3 && ones(n) <= 5),
+// ═══════════════ HEX RUSH (extension game, not scored) ═══════════════
+// The game and its questions are shared by the whole unit (../data-rush.js); these are this lesson's settings.
+// It mixes the whole unit so far: hex (this lesson), binary adding (Lesson 2) and binary ↔ denary (Lesson 1).
+export const RUSH = {
+  name: 'Hex Rush',
+  key: 'y8_datarep_l3_hex_rush',
+  blurb: 'Hex, binary adding and denary questions are coming at you.',
+  ranks: ['Bit Cruncher', 'Digit Spotter', 'Hex Hacker', 'Hex Ninja', 'Hex Legend', 'Base Boss'],
+  levels: [
+    // One of each to start: 4 bits → hex, hex → 4 bits, a 4-bit sum, then 4 bits → denary.
+    { from: 0,  base: 100, opener: ['nib2h:nibAny', 'h2nib:nibAny', 'add4:add4easy', 'b2d4:b2d4'],
+      mix: ['nib2h:nibAny', 'h2nib:nibAny', 'add4:add4easy', 'b2d4:b2d4'] },
+    { from: 4,  base: 120, intro: 'Level 2: all mixed up, and denary → binary joins in',
+      mix: ['nib2h:nibAny', 'h2nib:nibAny', 'add4:add4easy', 'b2d4:b2d4', 'd2b4:d2b4'] },
+    { from: 12, base: 150, intro: 'Level 3: more carries in the adding. Watch for a final carry!',
+      mix: ['nib2h:nibAny', 'h2nib:nibAny', 'add4:add4', 'b2d4:b2d4', 'd2b4:d2b4'] },
+    { from: 20, base: 180, intro: 'Level 4: 8 bits arrive, for hex and for binary → denary',
+      badge: ['bytes', '🧩 Full Byte', 'Reach the 8-bit questions (Level 4)'],
+      mix: ['b2h:anyLetter', 'h2b:anyLetter', 'add4:add4', 'b2d8:b2d8', 'd2b4:d2b4'] },
+    { from: 30, base: 220, intro: 'Level 5: everything in 8 bits, and it speeds up',
+      badge: ['mixed', '🔀 All 8 Bits', 'Reach Level 5: everything in 8 bits'],
+      mix: ['b2h:anyLetter', 'h2b:anyLetter', 'add8:add8', 'b2d8:b2d8', 'd2b8:d2b8'] },
+  ],
 };
-
-// Seconds per question type.
-export const TYPE_TIME = {
-  nib2h: 20, h2nib: 25, b2d4: 25, d2b4: 30, add4: 35,
-  b2h: 35, h2b: 40, b2d8: 45, d2b8: 50, add8: 60,
-};
-
-// mix: 'type:pool' entries, one picked at random per question. Level 1 is a fixed opener, one of each kind in order.
-// intro: the toast when the level starts.
-export const GAME_LEVELS = [
-  { from: 0,  name: 'Level 1', base: 100, fixed: true,
-    mix: ['nib2h:nibAny', 'h2nib:nibAny', 'add4:add4easy', 'b2d4:b2d4'] },
-  { from: 4,  name: 'Level 2', base: 120, intro: 'Level 2: all mixed up, and denary → binary joins in',
-    mix: ['nib2h:nibAny', 'h2nib:nibAny', 'add4:add4easy', 'b2d4:b2d4', 'd2b4:d2b4'] },
-  { from: 12, name: 'Level 3', base: 150, intro: 'Level 3: more carries in the adding. Watch for a final carry!',
-    mix: ['nib2h:nibAny', 'h2nib:nibAny', 'add4:add4', 'b2d4:b2d4', 'd2b4:d2b4'] },
-  { from: 20, name: 'Level 4', base: 180, intro: 'Level 4: 8 bits arrive, for hex and for binary → denary',
-    mix: ['b2h:anyLetter', 'h2b:anyLetter', 'add4:add4', 'b2d8:b2d8', 'd2b4:d2b4'] },
-  { from: 30, name: 'Level 5', base: 220, intro: 'Level 5: everything in 8 bits, and it speeds up',
-    mix: ['b2h:anyLetter', 'h2b:anyLetter', 'add8:add8', 'b2d8:b2d8', 'd2b8:d2b8'] },
-];
-export const GAME_LIVES = 3;
-
-export function gameLevel(i) {
-  let lvl = GAME_LEVELS[0];
-  for (const l of GAME_LEVELS) if (i >= l.from) lvl = l;
-  return lvl;
-}
-
-// Seconds for question i of this type. At the last level the time shrinks by 8% every 5 questions, to 60% at most.
-export function gameTime(i, type) {
-  const lvl = gameLevel(i), t = TYPE_TIME[type];
-  if (lvl !== GAME_LEVELS.at(-1)) return t;
-  return Math.round(t * Math.max(0.6, 1 - 0.08 * Math.floor((i - lvl.from) / 5)));
-}
-
-function rawQ(seed, i, salt) {
-  const lvl = gameLevel(i);
-  const rnd = seededRandom(`${seed}|rush|${i}|${salt}`);
-  const [type, pool] = (lvl.fixed ? lvl.mix[i - lvl.from] : pick(lvl.mix, rnd)).split(':');
-  const v = pick(GAME_POOLS[pool], rnd);
-  const q = Array.isArray(v) ? { type, a: v[0], b: v[1], n: v[0] + v[1] } : { type, n: v };
-  return { i, ...q, level: lvl.name, time: gameTime(i, type) };
-}
-
-// Question i of a run. The same seed (a class code) always gives the same questions;
-// two in a row are never the same kind of question.
-export function gameQuestion(seed, i) {
-  let prev = null;
-  for (let k = 0; k <= i; k++) {
-    for (let salt = 0; ; salt++) {
-      const q = rawQ(seed, k, salt);
-      if (!prev || q.type !== prev.type) { prev = q; break; }
-    }
-  }
-  return prev;
-}
-
-// Streak multiplier: x1, then x2 from 3 in a row, x3 from 6, x4 from 10.
-export function multiplier(streak) {
-  if (streak >= 10) return 4;
-  if (streak >= 6) return 3;
-  if (streak >= 3) return 2;
-  return 1;
-}
-
-// A right answer: the level's base points plus a speed bonus (up to the base again,
-// in proportion to the time left), times the streak multiplier.
-export function gamePoints(i, secondsLeft, limit, streak) {
-  const { base } = gameLevel(i);
-  const speed = Math.round(base * Math.max(0, Math.min(1, secondsLeft / limit)));
-  return (base + speed) * multiplier(streak);
-}
-
-export const RANKS = [
-  [0, 'Trainee'], [1000, 'Bit Cruncher'], [3000, 'Digit Spotter'], [6000, 'Hex Hacker'],
-  [12000, 'Hex Ninja'], [25000, 'Hex Legend'], [50000, 'Base Boss'],
-];
-
-export function rankFor(score) {
-  let r = RANKS[0][1];
-  for (const [min, name] of RANKS) if (score >= min) r = name;
-  return r;
-}
-
-export const GAME_BADGES = [
-  ['first',    '🎖 First Run',      'Finish a run'],
-  ['streak5',  '🔥 On a Roll',      '5 right in a row'],
-  ['streak10', '⚡ Unstoppable',    '10 right in a row'],
-  ['bytes',    '🧩 Full Byte',      'Reach the 8-bit questions (Level 4)'],
-  ['mixed',    '🔀 All 8 Bits',     'Reach Level 5: everything in 8 bits'],
-  ['speed',    '🏎 Lightning',      '5 right in under 5 seconds each, in one run'],
-  ['perfect',  '💎 Flawless 20',    'The first 20 questions all right'],
-  ['score10k', '🏛 10,000 Club',    '10,000+ points in one run'],
-];
-
-// run = { played, maxStreak, fast, perfect, score }: the badges this run earned.
-export function runBadges(run) {
-  return {
-    first: true,
-    streak5: run.maxStreak >= 5,
-    streak10: run.maxStreak >= 10,
-    bytes: run.played > GAME_LEVELS[3].from,
-    mixed: run.played > GAME_LEVELS[4].from,
-    speed: run.fast >= 5,
-    perfect: run.played >= 20 && run.perfect,
-    score10k: run.score >= 10000,
-  };
-}
-
-// A class challenge code: letters and digits only, upper case, at most 8.
-export const cleanCode = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 
 // ── Hover definitions ──
 // [pattern, meaning]: the page dotted-underlines these words in task text and shows the meaning on hover, focus or tap.

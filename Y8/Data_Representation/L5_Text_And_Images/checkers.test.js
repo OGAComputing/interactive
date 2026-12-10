@@ -3,10 +3,10 @@ import {
   TASK_COUNT, PAL, PICTURES, colFor, codeFor, rowCodes, flippedCode, fileBits, MIXES, byteFromBits, hexCode,
   LADDERS, STEP_COUNT, isExtStep, caseSlips, ladderQuestion, checkLadder, shapeHint, fixHint, timesTwoSlip, bitcountSlip, workingFor, cooldownSeconds,
   PLENARY_POOL, PLENARY_LENGTH, drawPlenary, optionOrder,
-  itemAnswer, itemShown, itemWorking, checkTyped, formatHint, isNew, toHex,
-  GAME_LEVELS, TYPE_TIME, gameQuestion, gameLevel, runBadges, GAME_BADGES, cleanCode,
+  toHex, RUSH,
   GLOSSARY, glossaryDef, NO_GLOSS,
 } from './checkers.js';
+import { gameQuestion, gameLevel, runBadges } from '../data-rush-questions.js';
 
 const SEEDS = ['a1', 'k3j9x', 'zz9', 'q', 'pixel', 'm7'];
 const allQuestions = () => SEEDS.flatMap(seed => Object.keys(LADDERS).flatMap(t =>
@@ -183,43 +183,26 @@ describe('plenary', () => {
   });
 });
 
-describe('Pixel Rush', () => {
-  it('gate symbols and circuits drawn with symbols come in once logic has joined', () => {
-    const sym = { type: 'sym', g: 'OR' };
-    expect(checkTyped(sym, 'or')).toBe('ok');
-    expect(checkTyped(sym, 'AND')).toBe('wrong');
-    expect(checkTyped(sym, 'XOR')).toBe('format');
-    expect(itemWorking(sym)).toMatch(/curved back/);
-    const circ = { type: 'circ', layout: 'notOut', build: { g1: 'OR', g2: 'NOT' } };
-    expect(itemAnswer(circ)).toBe('1000');
-    expect(itemShown(circ)).toBe('NOT (A OR B)');
-    expect(checkTyped(circ, '1000')).toBe('ok');
-    expect(checkTyped(circ, '100')).toBe('format');
-    expect(itemWorking(circ)).toMatch(/first gate is OR and the second is NOT.*P = A OR B gives 0111.*NOT P gives 1000/);
-    expect(itemAnswer({ type: 'circ', layout: 'three', build: { g1: 'AND', g2: 'OR' } })).toBe('01010111');
-    const mixes = GAME_LEVELS.map(l => l.mix.map(m => m.split(':')[0]));
+describe('Pixel Rush (settings for the shared game: data-rush-questions.test.js tests the game)', () => {
+  const { levels } = RUSH;
+  const PICS = ['txt', 'dep', 'cod', 'rgb3'];
+  it('starts with this lesson only; the earlier lessons join later', () => {
+    for (const seed of SEEDS) {
+      expect([0, 1, 2].map(i => gameQuestion(levels, seed, i).type)).toEqual(['dep', 'txt', 'cod']);
+      for (let i = 0; i < levels[1].from; i++) expect(PICS).toContain(gameQuestion(levels, seed, i).type);
+    }
+    expect(gameLevel(levels, 99).name).toBe('Level 6');
+  });
+  it('gate symbols come in with logic; circuits drawn with symbols after that', () => {
+    const mixes = levels.map(l => l.mix.map(m => m.split(':')[0]));
     const firstLogic = mixes.findIndex(m => m.includes('trio'));
     expect(mixes[firstLogic]).toContain('sym');
-    expect(mixes.slice(0, firstLogic).flat()).not.toContain('circ');
+    expect(mixes.slice(0, firstLogic + 1).flat()).not.toContain('circ');
     expect(mixes.at(-1)).toContain('circ');
-    const seen = new Set(SEEDS.flatMap(seed => Array.from({ length: 70 }, (_, i) => gameQuestion(seed, i).type)));
-    expect(seen.has('sym') && seen.has('circ')).toBe(true);
   });
-  it('every question accepts its own answer, refuses a badly shaped one and explains itself', () => {
-    for (const seed of SEEDS) for (let i = 0; i < 48; i++) {
-      const q = gameQuestion(seed, i);
-      expect(checkTyped(q, itemAnswer(q)), JSON.stringify(q)).toBe('ok');
-      expect(checkTyped(q, '')).toBe('format');
-      expect(itemWorking(q) && itemShown(q) && formatHint(q)).toBeTruthy();
-      expect(TYPE_TIME[q.type]).toBeGreaterThan(0);
-    }
-  });
-  it('starts with this lesson only; the earlier lessons join later', () => {
-    for (let i = 0; i < GAME_LEVELS[1].from; i++) expect(isNew(gameQuestion('LG5', i).type)).toBe(true);
-    expect(gameLevel(99).name).toBe('Level 6');
-    expect(Object.keys(runBadges({ played: 50, maxStreak: 1, fast: 0, perfect: false, score: 0 })).sort())
-      .toEqual(GAME_BADGES.map(b => b[0]).sort());
-    expect(cleanCode('px-7!')).toBe('PX7');
+  it('keeps the badge names students have already earned', () => {
+    const b = runBadges(levels, { played: 50, maxStreak: 1, fast: 0, perfect: false, overflow: 0, score: 0 });
+    for (const id of ['logic', 'hex', 'unit']) expect(b[id]).toBe(true);
   });
 });
 

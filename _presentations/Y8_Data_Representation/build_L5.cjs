@@ -545,10 +545,10 @@ youDoSlide({ section: 'Quality or size?', title: 'Which file is bigger? — answ
   notes: 'Card 3: 4 × 4 = 16 pixels × 3 bits = 48 bits; 16 × 16 = 256 pixels × 1 bit = 256 bits. Lots more pixels beats a few more bits.' });
 taskSlide({ section: 'Quality or size?', time: '18 MIN',
   tasks: [[5, 'Quality or size?', 'try the sliders, put files in order, then explain why'], [6, 'Plenary', '5 in a row'],
-    ['★', 'Pixel Rush', 'the class challenge: type code PIXEL5']],
+    ['★', 'Pixel Rush', 'beat your best score']],
   notes: 'Task 5: the sliders change the pixels and bit depth; they fill in what happens to quality and file size, order three files, '
-    + 'then drag words to explain why. Task 6: 5 in a row; one wrong answer starts it again. Pixel Rush is the extension: write a class '
-    + 'code on the board (PIXEL5, or any code up to 8 letters and digits). The first couple of minutes are this lesson only, then logic, '
+    + 'then drag words to explain why. Task 6: 5 in a row; one wrong answer starts it again. Pixel Rush is the extension: new questions '
+    + 'every run. The first couple of minutes are this lesson only, then logic, '
     + 'hex, adding and denary join in. Best scores show on the hub\'s Live leaderboard. The game does not change their grade.' });
 
 // 29 · Plenary

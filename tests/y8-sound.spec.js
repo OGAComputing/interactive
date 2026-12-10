@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { expectPageTitle, expectNoClassroomBanner, recordLiveCalls, lastLiveCall } from './helpers/activityHelpers.js';
 import {
-  ladderQuestion, LADDERS, PLENARY_POOL, drawPlenary, gameQuestion, itemAnswer,
+  ladderQuestion, LADDERS, PLENARY_POOL, drawPlenary, RUSH,
 } from '../Y8/Data_Representation/L6_Sound/checkers.js';
+import { itemAnswer } from '../Y8/Data_Representation/data-rush-questions.js';
+import { startRush, answerRush } from './helpers/rushHelpers.js';
 
 const URL = '/Y8/Data_Representation/L6_Sound/1_Sound.html';
 const KEY = 'y8_datarep_l6_sound';
@@ -195,17 +197,18 @@ test('bit depth: each stop redraws the heights and the table row; the sound desk
   await expect(page.locator('#qc-4 [data-out="size"]')).toContainText('64,000 bits');
 });
 
-test('Sound Rush: a class challenge starts with this lesson and sends its best to the Live view; one run opens Sound Lab', async ({ page }) => {
+test('Sound Rush: starts with this lesson, file size is a button, sends its best to the Live view; one run opens Sound Lab', async ({ page }) => {
   await page.goto(URL);
   await patch(page, s => { s.completed = s.completed.map(() => true); s.passed = [0, 1, 2, 3, 4, 5]; s.tab = 6; });
   await expect(page.locator('.tab[data-idx="7"]')).toBeHidden();
   await recordLiveCalls(page);
-  await page.locator('#rush-code').fill('snd6');
-  await page.locator('[data-rush="challenge"]').click();
-  await page.locator('#rush-in').fill(itemAnswer(gameQuestion('SND6', 0)));
-  await page.locator('#rush-in').press('Enter');
+  const q = await startRush(page, RUSH.levels);
+  expect(q(0).type).toBe('eff');
+  await expect(page.locator('.rush-choice')).toHaveText([/Bigger/, /Smaller/]);
+  await page.keyboard.press(q(0).n % 2 ? '2' : '1');   // number keys answer too: EFF_ITEMS alternate bigger, smaller
   await expect(page.locator('#verdict')).toContainText('Right');
-  expect(await lastLiveCall(page)).toMatchObject({ boardLabel: 'Sound Rush SND6' });
+  expect(await lastLiveCall(page)).toMatchObject({ boardLabel: 'Sound Rush' });
+  await answerRush(page, q(1));
   await page.evaluate(() => localStorage.setItem('y8_datarep_l6_sound_rush', JSON.stringify({ runs: 1 })));
   await page.reload();
   await openTab(page, 7);

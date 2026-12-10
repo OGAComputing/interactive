@@ -5,9 +5,10 @@ import {
   digitWorking, nibbleWorking, b2hWorking, h2bWorking, cooldownSeconds,
   checkTyped, formatHint, itemAnswer, itemShown, itemWorking,
   NOHELP_LENGTH, drawNoHelp, PLENARY_POOL, PLENARY_LENGTH, drawPlenary, optionOrder,
-  GAME_LEVELS, TYPE_TIME, typeWidth, gameQuestion, gameTime, gamePoints, multiplier, rankFor, runBadges, cleanCode,
+  RUSH,
   GLOSSARY, glossaryDef, NO_GLOSS,
 } from './checkers.js';
+import { gameQuestion, runBadges, typeWidth } from '../data-rush-questions.js';
 
 // The draft a student who answers q correctly would have.
 function rightDraft(q) {
@@ -188,31 +189,31 @@ describe('chains', () => {
   });
 });
 
-describe('Hex Rush', () => {
-  it('a code gives the same questions, never the same kind twice running', () => {
-    for (let i = 0; i < 40; i++) expect(gameQuestion('HEX1', i)).toEqual(gameQuestion('HEX1', i));
-    for (let i = 1; i < 60; i++) expect(gameQuestion('HEX1', i).type).not.toBe(gameQuestion('HEX1', i - 1).type);
-  });
+describe('Hex Rush (settings for the shared game: data-rush-questions.test.js tests the game)', () => {
+  const { levels } = RUSH;
+  const Q = (seed, i) => gameQuestion(levels, seed, i);
   it('opens with hex both ways, a 4-bit sum, then 4 bits → denary, for every seed', () => {
     for (const s of ['A', 'B', 'HEX1', 'XYZ']) {
-      expect([0, 1, 2, 3].map(i => gameQuestion(s, i).type)).toEqual(['nib2h', 'h2nib', 'add4', 'b2d4']);
-      const q = gameQuestion(s, 2);
+      expect([0, 1, 2, 3].map(i => Q(s, i).type)).toEqual(['nib2h', 'h2nib', 'add4', 'b2d4']);
+      const q = Q(s, 2);
       expect(q.a + q.b).toBeLessThanOrEqual(15);
     }
   });
   it('mixes kinds, then grows from 4 bits to 8 bits', () => {
-    const types = (from, to) => new Set(Array.from({ length: to - from }, (_, k) => gameQuestion('MIX', from + k).type));
+    const types = (from, to) => new Set(Array.from({ length: to - from }, (_, k) => Q('MIX', from + k).type));
     expect(types(4, 12).size).toBeGreaterThanOrEqual(4);
     expect(types(4, 20).has('d2b4')).toBe(true);
-    for (const t of types(GAME_LEVELS[4].from, 80)) expect(['b2h', 'h2b', 'add8', 'b2d8', 'd2b8']).toContain(t);
-    for (let i = 0; i < GAME_LEVELS[3].from; i++) expect(typeWidth(gameQuestion('MIX', i).type)).toBe(4);
+    for (const t of types(levels[4].from, 80)) expect(['b2h', 'h2b', 'add8', 'b2d8', 'd2b8']).toContain(t);
+    for (let i = 0; i < levels[3].from; i++) expect(typeWidth(Q('MIX', i).type)).toBe(4);
   });
-  it('the last level speeds up, to 60% of the time at most', () => {
-    const last = GAME_LEVELS.at(-1).from;
-    expect(gameTime(last, 'add8')).toBe(TYPE_TIME.add8);
-    expect(gameTime(last + 200, 'add8')).toBe(36);
-    expect(gameTime(0, 'nib2h')).toBe(TYPE_TIME.nib2h);
+  it('keeps the badge names students have already earned', () => {
+    const b = runBadges(levels, { played: 31, maxStreak: 6, fast: 5, perfect: true, overflow: 0, score: 12000 });
+    expect(b).toMatchObject({ bytes: true, mixed: true });
+    expect(runBadges(levels, { played: 30, maxStreak: 0, fast: 0, perfect: false, overflow: 0, score: 0 }).mixed).toBe(false);
   });
+});
+
+describe('typed adding and denary (the chains)', () => {
   it('marks adding and denary answers', () => {
     const add = { type: 'add4', a: 11, b: 6, n: 17 };
     expect(itemAnswer(add)).toBe('10001');
@@ -231,24 +232,6 @@ describe('Hex Rush', () => {
     expect(checkTyped({ type: 'd2b8', n: 90 }, '01011010')).toBe('ok');
     expect(itemWorking({ type: 'd2b8', n: 90 })).toContain('64 fits');
     expect(itemWorking({ type: 'b2d4', n: 11 })).toBe('1011 has a 1 under 8, 2, 1. 8 + 2 + 1 = 11.');
-  });
-  it('every question type has a time, a question and a well-formed answer', () => {
-    for (let i = 0; i < 80; i++) {
-      const q = gameQuestion('ALL', i);
-      expect(q.time).toBeGreaterThan(0);
-      expect(checkTyped(q, itemAnswer(q))).toBe('ok');
-    }
-  });
-  it('scoring, ranks, badges and codes', () => {
-    expect([0, 3, 6, 10].map(multiplier)).toEqual([1, 2, 3, 4]);
-    expect(gamePoints(0, 20, 20, 0)).toBe(200);
-    expect(gamePoints(0, 0, 20, 3)).toBe(200);
-    expect(rankFor(0)).toBe('Trainee');
-    expect(rankFor(6500)).toBe('Hex Hacker');
-    const b = runBadges({ played: 31, maxStreak: 6, fast: 5, perfect: true, score: 12000 });
-    expect(b).toMatchObject({ first: true, streak5: true, streak10: false, bytes: true, mixed: true, speed: true, perfect: true, score10k: true });
-    expect(runBadges({ played: 30, maxStreak: 0, fast: 0, perfect: false, score: 0 }).mixed).toBe(false);
-    expect(cleanCode(' hex-7 ')).toBe('HEX7');
   });
 });
 

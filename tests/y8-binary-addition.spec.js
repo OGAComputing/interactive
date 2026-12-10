@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { expectPageTitle, expectNoClassroomBanner, recordLiveCalls, lastLiveCall } from './helpers/activityHelpers.js';
-import { toBinary, addColumns, fullAnswer, gameSum, PLENARY_POOL } from '../Y8/Data_Representation/L2_Binary_Addition/checkers.js';
+import { toBinary, addColumns, fullAnswer, PLENARY_POOL, RUSH } from '../Y8/Data_Representation/L2_Binary_Addition/checkers.js';
+import { startRush, answerRush } from './helpers/rushHelpers.js';
 
 const URL = '/Y8/Data_Representation/L2_Binary_Addition/1_Binary_Addition.html';
 const KEY = 'y8_datarep_l2_binary_addition_v2';
@@ -183,7 +184,7 @@ test('empty boxes and badly formed answers are not marked wrong', async ({ page 
   expect(s.firstAttempt[2]).toBe(true);
 });
 
-// ── Carry Rush ──
+// ── Carry Rush (the unit's shared game: data-rush.js) ──
 // Open the game as a student who has finished the lesson.
 async function openRush(page) {
   await page.goto(URL);
@@ -198,74 +199,56 @@ async function openRush(page) {
   await expect(page.locator('#rush-menu')).toBeVisible();
 }
 
-async function answerRush(page, i, code, { right = true } = {}) {
-  await expect(page.locator('#hud-sum')).toHaveText(String(i + 1));
-  const s = gameSum(code, i);
-  const ans = fullAnswer(s.a, s.b, s.width);
-  const typed = right ? ans : ans.slice(0, -1) + (ans.at(-1) === '1' ? '0' : '1');
-  // Typed right to left, the way the sum is worked: each bit goes in the next column to the left
-  for (const c of [...typed].reverse()) await page.keyboard.press(c);
-  await page.keyboard.press('Enter');
-}
-
 // The answer boxes under the sum, left (extra column) to right.
 const rushBoxes = page => page.locator('#rush-sum .rans').allTextContents();
 
-test('Carry Rush: a class challenge, badges, game over and the best score in the header', async ({ page }) => {
+test('Carry Rush: solo run only, badges, game over and the best score in the header', async ({ page }) => {
   test.setTimeout(60_000);
   await openRush(page);
+  await expect(page.locator('#rush-code')).toHaveCount(0);                // no class challenge any more
   await recordLiveCalls(page);
-  await page.locator('#rush-code').fill('bin-7');
-  await page.locator('[data-rush="challenge"]').click();
-  await expect(page.locator('#rush-game')).toBeVisible();
+  const q = await startRush(page, RUSH.levels);
 
-  // The class code fixes the sums: what's on screen is gameSum('BIN7', 0)
-  const s0 = gameSum('BIN7', 0);
-  await expect(page.locator('#rush-sum .cell.bit').first()).toHaveText(toBinary(s0.a, s0.width)[0]);
-  await answerRush(page, 0, 'BIN7');
-  await expect(page.locator('#verdict')).toContainText('Right');
+  // The sum is drawn in columns: its first number's first bit is the top-left cell
+  await expect(page.locator('#rush-sum .cell.bit').first()).toHaveText(toBinary(q(0).a, 4)[0]);
+  await answerRush(page, q(0));
   // The score goes to the Live view during the run, not only at game over.
-  expect(await lastLiveCall(page)).toMatchObject({ boardLabel: 'Carry Rush BIN7' });
+  expect(await lastLiveCall(page)).toMatchObject({ boardLabel: 'Carry Rush' });
   expect((await lastLiveCall(page)).board).toBeGreaterThan(0);
-  await answerRush(page, 1, 'BIN7');
-  await expect(page.locator('#verdict')).toContainText('Right');
+  await answerRush(page, q(1));
 
   // A part-filled answer costs nothing
-  await expect(page.locator('#hud-sum')).toHaveText('3');
+  await expect(page.locator('#hud-q')).toHaveText('3');
   await page.keyboard.press('1');
-  await page.keyboard.press('Enter');
+  await page.locator('[data-key="go"]').click();
   await expect(page.locator('#verdict')).toContainText('Fill every column');
   await expect(page.locator('#hud-lives')).toHaveText('❤️❤️❤️');
   await page.keyboard.press('Backspace');
 
   // Three wrong answers end the run; each shows the worked answer
-  for (const i of [2, 3, 4]) {
-    await answerRush(page, i, 'BIN7', { right: false });
-    await expect(page.locator('#verdict')).toContainText('The answer is');
-  }
+  for (const i of [2, 3, 4]) await answerRush(page, q(i), { right: false });
   await expect(page.locator('#rush-over')).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('#over-mode')).toContainText('BIN7');
   await expect(page.locator('#over-badges .badge.got')).toContainText('First Run');
   await expect(page.locator('#over-missed li')).toHaveCount(3);
   const score = (await page.locator('#over-score').textContent()).trim();
   await expect(page.locator('#best-chip')).toBeVisible();
-  await expect(page.locator('#best-chip')).toContainText(`BIN7: ${score}`);
-  // The best goes to the hub's Live view leaderboard, on this code's own board.
-  expect(await lastLiveCall(page)).toEqual({ board: +score.replace(/,/g, ''), boardLabel: 'Carry Rush BIN7' });
+  await expect(page.locator('#best-chip')).toContainText(`Carry Rush best: ${score}`);
+  // The best goes to the hub's Live view leaderboard.
+  expect(await lastLiveCall(page)).toEqual({ board: +score.replace(/,/g, ''), boardLabel: 'Carry Rush' });
 
   // The best is kept after a reload and shown on every tab
   await page.reload();
   await openTab(page, 0);
-  await expect(page.locator('#best-chip')).toContainText(`BIN7: ${score}`);
+  await expect(page.locator('#best-chip')).toContainText(`Carry Rush best: ${score}`);
   const r = await page.evaluate(() => JSON.parse(localStorage.getItem('y8_datarep_l2_carry_rush')));
-  expect(r.codes.BIN7).toBe(+score.replace(/,/g, ''));
+  expect(r.best).toBe(+score.replace(/,/g, ''));
   expect(r.badges.first).toBe(true);
-  await expect(page.locator('#ev-rush')).toHaveValue(/BIN7/);
+  await expect(page.locator('#ev-rush')).toHaveValue(/^Best /);
 });
 
 test('Carry Rush: answers fill right to left under the columns; the keypad; leaving the tab ends the run', async ({ page }) => {
   await openRush(page);
-  await page.locator('[data-rush="solo"]').click();
+  await startRush(page, RUSH.levels);
   await expect(page.locator('#rush-sum .rans')).toHaveCount(5);          // 4 columns + the extra one
   await page.locator('[data-key="1"]').click();
   await page.locator('[data-key="0"]').click();
@@ -281,5 +264,5 @@ test('Carry Rush: answers fill right to left under the columns; the keypad; leav
   await openTab(page, 5);
   await expect(page.locator('#rush-menu')).toBeVisible();
   const r = await page.evaluate(() => JSON.parse(localStorage.getItem('y8_datarep_l2_carry_rush')));
-  expect(r.runs ?? 0).toBe(0);
+  expect(r?.runs ?? 0).toBe(0);
 });
