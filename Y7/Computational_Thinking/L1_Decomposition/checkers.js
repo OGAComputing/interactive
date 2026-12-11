@@ -222,8 +222,9 @@ export const LADDERS = {
       help: 'Now you name the parts. Read the organiser\'s notes, put a name card on each part, then put each job under it.' },
   ],
   2: [
-    { kind: 'click', prob: 'RACING', levels: true, ask: 'Click the 4 boxes on Level 2: the parts of the game.', want: 'parts',
-      help: 'The labels down the left side say which level each row is.' },
+    // model: a box already clicked for the student, as a worked example (many got stuck on this first click step)
+    { kind: 'click', prob: 'RACING', levels: true, model: 'p:cars', ask: 'Click the 4 boxes on Level 2: the parts of the game. We have clicked the first one for you.', want: 'parts',
+      help: '"Cars" is on the Level 2 row (read the labels down the left side). The other 3 parts are on the same row as it.' },
     { kind: 'click', prob: 'RACING', levels: true, ask: 'Click every job that is one part of "Tracks".', want: 'jobs:tracks',
       help: 'The jobs for a part sit under it, on the level below.' },
     { kind: 'click', prob: 'RACING', levels: false, swap: [['shield', 'cars'], ['face', 'tracks']], ask: 'Two jobs are under the wrong part. Click them both.', want: 'swapped',

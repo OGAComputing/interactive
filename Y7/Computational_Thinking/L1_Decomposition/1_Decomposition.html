@@ -195,6 +195,12 @@ color:  red
   .card.is-wrong::after { content: '✗'; color: var(--err); font-weight: 700; margin-left: auto; }
   .card .hint { display: block; font-size: .9rem; color: var(--err); font-weight: 600; font-family: var(--body); }
   .card .txt { display: flex; flex-direction: column; }
+  /* a placed card's ✕ puts it back in the pile, so nobody has to drag it back up the page */
+  .placed { position: relative; display: flex; }
+  .placed > .card { flex: 1; }
+  .card-x { position: absolute; top: -9px; right: -9px; z-index: 1; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink);
+    background: var(--card); color: var(--ink); font: 700 .95rem/1 var(--body); cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .card-x:hover, .card-x:focus-visible { background: var(--pink); color: #fff; }
 
   /* click a box in the diagram */
   button.node { cursor: pointer; width: 100%; font: inherit; }
@@ -206,6 +212,12 @@ color:  red
   button.node.is-wrong { background: var(--err-bg); border: 3px dashed var(--err); }
   button.node.is-wrong::after { content: '✗'; color: var(--err); font-weight: 700; margin-left: auto; }
   button.node:disabled { cursor: default; }
+  /* a box clicked for the student as a worked example */
+  button.node.model { position: relative; }
+  .model-tag { position: absolute; top: -13px; left: 8px; background: var(--ink); color: #fff; font-size: .75rem; font-weight: 700; padding: 1px 8px; white-space: nowrap; }
+  .model-tap { position: absolute; right: 18px; bottom: -22px; font-size: 1.7rem; pointer-events: none; animation: model-tap .7s ease-in-out 4 both; }
+  @keyframes model-tap { 0%, 100% { transform: translate(14px, 14px); } 50% { transform: translate(0, 0) scale(.9); } }
+  @media (prefers-reduced-motion: reduce) { .model-tap { animation: none; } }
 
   /* notes */
   .notes { background: var(--card); border: 3px solid var(--ink); padding: 8px 16px; margin: 0 0 14px; }
@@ -774,8 +786,8 @@ function judge(task, step) {
   if (L.kind === 'sub') {
     const dropped = Object.keys(place).filter(k => place[k] === 'S');
     const r = checkSub(dropped);
-    return { right: r.right, wrong: r.wrong, allPlaced: dropped.length === 3, allRight: r.allRight,
-      msg: r.wrong.length ? '' : '' };
+    return { right: r.right, wrong: r.wrong, allPlaced: dropped.length >= 3, allRight: r.allRight,
+      msg: dropped.length > 3 ? `✗ Only 3 cards belong under it, and you put ${dropped.length}. The wrong ones have gone back.` : '' };
   }
   if (L.kind === 'subs') {
     const r = checkSubs(Object.fromEntries(Object.entries(place).map(([k, v]) => [k, v.slice(2)])));
@@ -797,6 +809,10 @@ function renderLadder(task) {
   if (method && !method.dataset.set) { method.open = step === 0 && task === 1; method.dataset.set = '1'; }
   // One bold "do this" box; a click step's tip goes under it in small grey text.
   let html = stepHead(task);
+  // A worked example: one box starts clicked (and locked), so the student sees what a right click looks like.
+  const tapNow = L.kind === 'click' && L.model && !b.modelShown;
+  if (L.kind === 'click' && L.model && !b.right[L.model]) { b.right[L.model] = true; if (!b.picked.includes(L.model)) b.picked.push(L.model); }
+  if (tapNow) { b.modelShown = true; save(); }
   if (L.kind === 'click') {
     const need = clickAnswer(L).length, got = b.picked.length;
     html += `<div class="todo"><span class="ic" aria-hidden="true">👆</span><span>${esc(L.ask)}</span>
@@ -805,7 +821,8 @@ function renderLadder(task) {
   const cards = stepCards(task, step);
   const locked = false;
   const zone = (id, ph, extra = '', first = '') => `<div class="zone ${extra}" data-zone="${id}" role="button" tabindex="0" aria-label="${esc(ph)}">${first}${
-    cards.filter(c => b.place[c.id] === id).map(c => cardHTML(c, b, locked)).join('') || `<span class="ph">${esc(ph)}</span>`}</div>`;
+    cards.filter(c => b.place[c.id] === id).map(c => b.right[c.id] ? cardHTML(c, b, locked)
+      : `<span class="placed">${cardHTML(c, b, locked)}<button class="card-x" data-unplace="${c.id}" aria-label="Take out: ${esc(c.t)}" title="Take it out">✕</button></span>`).join('') || `<span class="ph">${esc(ph)}</span>`}</div>`;
 
   if (L.kind === 'build') {
     if (L.notes) html += `<div class="notes"><h4>📝 The organiser's notes</h4><ul>${FOOTBALL_NOTES.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
@@ -819,7 +836,9 @@ function renderLadder(task) {
     const tree = drawnTree(L);
     const btn = (id, x, cls) => {
       const st = b.right[id] ? 'is-right' : b.wrong[id] ? 'is-wrong' : '';
-      return `<button class="node ${cls} ${st}" data-pick="${id}" aria-pressed="${b.picked.includes(id)}" ${b.right[id] ? 'disabled' : ''}>${icon(x)}<span>${esc(x.t ?? x.name)}</span></button>`;
+      const model = id === L.model;
+      return `<button class="node ${cls} ${st}${model ? ' model' : ''}" data-pick="${id}" aria-pressed="${b.picked.includes(id)}" ${b.right[id] ? 'disabled' : ''}>${icon(x)}<span>${esc(x.t ?? x.name)}</span>${
+        model ? `<span class="model-tag">Example: done for you</span>${tapNow ? '<span class="model-tap" aria-hidden="true">👆</span>' : ''}` : ''}</button>`;
     };
     const cols = tree.parts.map(p => `<div class="tcol">${btn('p:' + p.id, p, 'part')}<div class="tjobs">${p.jobs.map(j => btn(j.id, j, '')).join('')}</div></div>`);
     html += wrapTree(tree, cols, L.levels);
@@ -870,6 +889,8 @@ function wireBoard(task, step, area) {
     delete b.wrong[id]; sel = null; rerender();
   };
   area.onclick = e => {
+    const un = e.target.closest('[data-unplace]');
+    if (un) { e.stopPropagation(); place(un.dataset.unplace, null); return; }
     const pick = e.target.closest('[data-pick]');
     if (pick && L.kind === 'click') {
       if (pick.disabled) return;

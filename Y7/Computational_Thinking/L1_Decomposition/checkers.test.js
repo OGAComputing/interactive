@@ -119,6 +119,9 @@ describe('read the levels', () => {
     expect(moved.sort()).toEqual(clickAnswer(s).slice().sort());
     expect(tree.parts.flatMap(p => p.jobs)).toHaveLength(12);
   });
+  it('a worked-example box is one of the right answers', () => {
+    for (const s of steps.filter(x => x.model)) expect(clickAnswer(s)).toContain(s.model);
+  });
   it('the too-big job is a racing job', () => {
     const s = steps.find(x => x.want === 'city');
     expect(jobsOf(PROBLEMS.RACING).map(j => j.id)).toContain(clickAnswer(s)[0]);

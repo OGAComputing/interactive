@@ -58,7 +58,7 @@ async function solveStep(page, task, tab) {
       for (const j of p.jobs.slice(L.examples ? 1 : 0)) await put(page, tab, j.id, 'J' + c);
     }
   } else if (L.kind === 'click') {
-    for (const id of clickAnswer(L)) await page.locator(`#area-${tab} [data-pick="${id}"]`).click();
+    for (const id of clickAnswer(L).filter(id => id !== L.model)) await page.locator(`#area-${tab} [data-pick="${id}"]`).click();
   } else if (L.kind === 'sub') {
     for (const id of ['roads', 'buildings', 'lights']) await put(page, tab, id, 'S');
   } else if (L.kind === 'subs') {
@@ -155,11 +155,27 @@ test('Part 2 needs Task 2 and the unlock word', async ({ page }) => {
 test('levels: a wrong click is marked and the right one stays', async ({ page }) => {
   await patch(page, s => { s.done[0] = s.done[1] = true; s.passed = [0, 1]; s.unlocked = true; });
   await openTab(page, 3);
-  const want = clickAnswer(LADDERS[2][0]);
-  for (const id of [...want.slice(0, 3), 'speed']) await page.locator(`#area-3 [data-pick="${id}"]`).click();
+  const L = LADDERS[2][0], want = clickAnswer(L).filter(id => id !== L.model);
+  // the worked example starts clicked, so 1 of 4 is already picked
+  await expect(page.locator(`#area-3 [data-pick="${L.model}"]`)).toHaveClass(/is-right/);
+  await expect(page.locator('#area-3 .todo .count')).toHaveText('1 of 4 picked');
+  for (const id of [...want.slice(0, 2), 'speed']) await page.locator(`#area-3 [data-pick="${id}"]`).click();
   await page.locator('#check-2').click();
   await expect(page.locator('#area-3 [data-pick="speed"]')).toHaveClass(/is-wrong/);
   await expect(page.locator(`#area-3 [data-pick="${want[0]}"]`)).toHaveClass(/is-right/);
+});
+
+test('city track: a placed card has a ✕ that puts it back, and all 6 in the box can still be checked', async ({ page }) => {
+  await patch(page, s => { s.done[0] = s.done[1] = true; s.passed = [0, 1]; s.unlocked = true; s.ld[2] = { step: 4 }; });
+  await openTab(page, 3);
+  for (const id of ['roads', 'buildings', 'lights', 'helmet', 'topspeed', 'magnet2']) await put(page, 3, id, 'S');
+  await page.locator('#area-3 [data-unplace="magnet2"]').click();
+  await expect(page.locator('#area-3 [data-pile] .card[data-id="magnet2"]')).toBeVisible();
+  await expect(page.locator('#area-3 [data-zone="S"] .card')).toHaveCount(5);
+  await page.locator('#check-2').click();
+  await expect(page.locator('#msg-2')).toContainText('Only 3 cards belong');
+  await expect(page.locator('#area-3 [data-zone="S"] .card')).toHaveCount(3);
+  await expect(page.locator('#area-3 [data-zone="S"] .card-x')).toHaveCount(0);   // the right ones are locked in
 });
 
 test('every task right first time gives gold and 100%', async ({ page }) => {
