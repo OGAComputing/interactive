@@ -159,9 +159,19 @@ test('Pixel Rush: starts with this lesson and sends its best to the Live view', 
   await patch(page, s => { s.completed = s.completed.map(() => true); s.passed = [0, 1, 2, 3, 4, 5]; s.tab = 6; });
   await recordLiveCalls(page);
   const q = await startRush(page, RUSH.levels);
-  expect(q(0).type).toBe('dep');
+  // It opens with a picture: the marked row into binary, the key beside it.
+  expect(q(0).type).toBe('pix');
+  await expect(page.locator('#rush-show .ppic .pr.on')).toHaveCount(1);
+  await expect(page.locator('#rush-show .pkey li')).toHaveCount(2 ** q(0).depth);
   await answerRush(page, q(0));
   expect(await lastLiveCall(page)).toMatchObject({ boardLabel: 'Pixel Rush' });
+  await answerRush(page, q(1));
+  await answerRush(page, q(2));
+  // Then codes back into a picture: three picture buttons, one of them right.
+  expect(q(3).type).toBe('pdec');
+  await expect(page.locator('.rush-choice.pick .ppic')).toHaveCount(3);
+  await answerRush(page, q(3), { right: false });
+  await expect(page.locator('#verdict')).toContainText(`picture ${q(3).right}`);
 });
 
 test('capitals matter: a letter in the wrong case gets a reminder and another go, not a wrong answer', async ({ page }) => {

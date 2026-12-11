@@ -185,10 +185,10 @@ describe('plenary', () => {
 
 describe('Pixel Rush (settings for the shared game: data-rush-questions.test.js tests the game)', () => {
   const { levels } = RUSH;
-  const PICS = ['txt', 'dep', 'cod', 'rgb3'];
+  const PICS = ['txt', 'dep', 'cod', 'rgb3', 'pix', 'pdec'];
   it('starts with this lesson only; the earlier lessons join later', () => {
     for (const seed of SEEDS) {
-      expect([0, 1, 2].map(i => gameQuestion(levels, seed, i).type)).toEqual(['dep', 'txt', 'cod']);
+      expect([0, 1, 2, 3, 4].map(i => gameQuestion(levels, seed, i).type)).toEqual(['pix', 'dep', 'txt', 'pdec', 'cod']);
       for (let i = 0; i < levels[1].from; i++) expect(PICS).toContain(gameQuestion(levels, seed, i).type);
     }
     expect(gameLevel(levels, 99).name).toBe('Level 6');

@@ -28,18 +28,18 @@ describe('every question type', () => {
       }
     }
   });
-  it('gate and file-size questions have buttons, one of them right; sums are answered in columns', () => {
-    expect(TYPES.filter(t => answerMode(t) === 'choice').sort()).toEqual(['eff', 'name', 'sym']);
+  it('gate, file-size and which-picture questions have buttons, one of them right; sums are answered in columns', () => {
+    expect(TYPES.filter(t => answerMode(t) === 'choice').sort()).toEqual(['eff', 'name', 'pdec', 'sym']);
     expect(TYPES.filter(t => answerMode(t) === 'sum')).toEqual(['add4', 'add6', 'add8']);
     const rnd = seededRandom('choices');
-    for (const t of ['eff', 'name', 'sym']) for (let k = 0; k < 10; k++) {
+    for (const t of ['eff', 'name', 'sym', 'pdec']) for (let k = 0; k < 10; k++) {
       const q = makeItem(t, undefined, rnd);
       const values = choices(q).map(c => c[0]);
       expect(values).toContain(itemAnswer(q));
       for (const v of values) expect(checkTyped(q, v)).toBe(v === itemAnswer(q) ? 'ok' : 'wrong');
     }
     // A question with buttons never says "type" (the sum's columns are typed, so ASK can say "add").
-    for (const t of ['eff', 'name', 'sym']) expect(ASK[t]).not.toMatch(/type/i);
+    for (const t of ['eff', 'name', 'sym', 'pdec']) expect(ASK[t]).not.toMatch(/type/i);
     expect(textType('b2h')).toBe(true);
     expect(textType('sym')).toBe(false);
   });
@@ -115,6 +115,31 @@ describe('binary, hex, text, images and sound', () => {
     expect(checkTyped({ type: 'eff', n: 1 }, 'BIGGER')).toBe('wrong');
     expect(checkTyped({ type: 'lev', n: 3 }, 'eight')).toBe('format');
     expect(itemWorking({ type: 'smp', n: 6 })).toContain('4 + 2 = 6');
+  });
+  it('pictures: a marked row into binary, and codes back into one of three pictures', () => {
+    const rnd = seededRandom('pictures');
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    for (let k = 0; k < 60; k++) {
+      const p = makeItem('pix', undefined, rnd);
+      // Every colour has its own code, as long as the bit depth; the row has two colours or more.
+      expect(new Set(p.key.map(e => e.code)).size).toBe(2 ** p.depth);
+      for (const e of p.key) expect(e.code).toMatch(new RegExp(`^[01]{${p.depth}}$`));
+      expect(new Set(p.grid[p.row]).size).toBeGreaterThan(1);
+      expect(itemAnswer(p)).toHaveLength(p.grid[0].length * p.depth);
+      expect(checkTyped(p, itemAnswer(p).match(new RegExp(`.{${p.depth}}`, 'g')).join(' '))).toBe('ok');   // spaces between pixels are fine
+
+      const d = makeItem('pdec', undefined, rnd);
+      const right = d.opts['ABC'.indexOf(d.right)];
+      expect(same(right, d.grid)).toBe(true);
+      // The two wrong pictures differ from the right one and from each other, and use only the key's colours.
+      const wrong = d.opts.filter(o => o !== right);
+      expect(wrong).toHaveLength(2);
+      for (const w of wrong) expect(same(w, d.grid)).toBe(false);
+      expect(same(wrong[0], wrong[1])).toBe(false);
+      for (const o of d.opts) for (const c of o.flat()) expect(d.key.map(e => e.col)).toContain(c);
+    }
+    expect(itemWorking({ type: 'pix', depth: 1, row: 0, key: [{ col: 'W', code: '0' }, { col: 'B', code: '1' }], grid: [['W', 'B', 'W']] }))
+      .toBe('Left to right: White = 0, Blue = 1, White = 0. So the row is 010.');
   });
   it('the adding pools match their names', () => {
     for (const [a, b] of POOLS.nocarry4) expect(a & b).toBe(0);

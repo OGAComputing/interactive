@@ -14,7 +14,7 @@
 import {
   ASK, GAME_LIVES, LAYOUTS, addColumns, answerMode, checkTyped, choices, formatHint, gameBadges, gameLevel,
   gamePoints, gameQuestion, gameTypes, isAdd, itemAnswer, itemRows, itemShown, itemWorking, multiplier,
-  rankFor, rankList, runBadges, textType, toBinary, typeWidth, gateColumn,
+  rankFor, rankList, runBadges, textType, toBinary, typeWidth, gateColumn, PX_PAL, pxDark, pxCodeOf,
 } from './data-rush-questions.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -77,6 +77,17 @@ function circuitSvg(id, build) {
   return `<div class="circ-scroll"><div class="circ"><svg viewBox="0 0 640 ${G.H}" role="img" aria-label="A logic circuit of two gates">${svg}</svg></div></div>`;
 }
 
+// Pictures (Pixel Rush), drawn as in Lesson 5: each pixel shows its colour's letter, and the key gives each colour's code.
+const pxKey = q => `<ul class="pkey" aria-label="Key">${q.key.map(k =>
+  `<li>${pxCell(k.col)}${PX_PAL[k.col][0]} <b>${k.code}</b></li>`).join('')}</ul>`;
+const pxCell = c => `<i class="${pxDark(c) ? 'dk' : ''}" style="background:${PX_PAL[c][1]}">${c}</i>`;
+// mark: the row with ▶ (or -1 for none). The ▶ column is left out when no row is marked.
+const pxPic = (grid, mark = -1, label = 'A picture') => `<div class="ppic" role="img" aria-label="${label}">${grid.map((r, y) =>
+  `<div class="pr ${y === mark ? 'on' : ''}">${mark >= 0 ? `<span class="pm">${y === mark ? '▶' : ''}</span>` : ''}<span class="pc">${r.map(pxCell).join('')}</span></div>`).join('')}</div>`;
+// The picture's codes, row by row, each pixel's code in its own box.
+const pxCodes = q => `<div class="pcodes">${q.grid.map(r => `<div class="pr"><span class="pc">${r.map(c =>
+  `<b>${pxCodeOf(q, c)}</b>`).join('')}</span></div>`).join('')}</div>`;
+
 // What a question shows (a sum is drawn in its columns instead: sumHtml).
 function showHtml(q) {
   const t = q.type, rows = itemRows(q);
@@ -85,6 +96,8 @@ function showHtml(q) {
   if (t === 'sym') return symbolSvg(q.g, 'rush-sym');
   if (t === 'cod') return q.codes.map(c => pxCode(c, '1 pixel')).join('');
   if (t === 'smp') return pxCode(itemShown(q), '1 sample');
+  if (t === 'pix') return `<div class="rush-pix">${pxKey(q)}${pxPic(q.grid, q.row, `A picture, ${q.grid.length} by ${q.grid[0].length} pixels, row ${q.row + 1} marked`)}</div>`;
+  if (t === 'pdec') return `<div class="rush-pix">${pxKey(q)}${pxCodes(q)}</div>`;
   if (t === 'circ') {
     // Symbols only: the student names each gate from its shape, then traces it.
     return `<div class="rush-circ">${circuitSvg(q.layout, q.build)}`
@@ -146,6 +159,34 @@ const CSS = `
 .rush .rush-in:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
 .rush .is-right.rush-in { border-color: var(--green); background: var(--green-bg); }
 .rush .is-wrong.rush-in { border-color: var(--red); background: var(--red-bg); }
+
+/* Pictures: a key, then the picture (row ▶ marked) or its codes; picture buttons for 'which picture?' */
+.rush .rush-pix { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: flex-start; letter-spacing: 0; }
+.rush .pkey { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 6px 12px; border-radius: 10px;
+  background: #F3F6FB; list-style: none; font: 600 .95rem var(--font-body); color: var(--text); }
+.rush .pkey li { display: inline-flex; align-items: center; gap: 7px; }
+.rush .pkey li i { border-radius: 5px; border: 1.5px solid #64748B; }
+.rush .pkey b { font: 700 1.1rem var(--font-mono); color: var(--accent-dark); }
+.rush .ppic { display: inline-flex; flex-direction: column; vertical-align: middle; --px: 34px; }
+.rush .ppic .pr, .rush .pcodes .pr { display: flex; align-items: center; height: var(--px); }
+.rush .ppic .pc { display: flex; border-left: 2px solid var(--surface); border-right: 2px solid var(--surface); }
+.rush .ppic .pr:first-child .pc { border-top: 2px solid var(--surface); }
+.rush .ppic .pr:last-child .pc { border-bottom: 2px solid var(--surface); }
+.rush .ppic i { width: var(--px); height: var(--px); display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(15,35,60,.22); font: 700 .75rem var(--font-mono); font-style: normal; color: #334155; }
+.rush .pkey i { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font: 700 .75rem var(--font-mono); font-style: normal; color: #334155; }
+.rush .ppic i.dk, .rush .pkey i.dk { color: #fff; }
+.rush .ppic .pm { width: 24px; font-size: 1.1rem; color: var(--accent-dark); }
+.rush .ppic .pr.on .pc { outline: 3px solid var(--gold); outline-offset: 1px; position: relative; z-index: 1; }
+.rush .pcodes { --px: 34px; }
+.rush .pcodes .pc { display: flex; gap: 6px; }
+.rush .pcodes b { min-width: 34px; padding: 2px 6px; border: 2px solid var(--accent); border-radius: 6px; background: #fff; text-align: center;
+  font: 700 1.1rem var(--font-mono); color: var(--accent-dark); }
+.rush .rush-choice.pick { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 14px; }
+.rush .rush-choice.pick .ppic { --px: 26px; }
+.rush .missed .ppic { --px: 14px; margin-right: 4px; }
+.rush .missed .ppic i { font-size: 0; }
+.rush .missed .ppic .pm { width: 12px; font-size: .7rem; color: var(--gold); }
 
 /* Buttons, one per answer (gate names, bigger/smaller) */
 .rush .rush-choices { gap: 10px; flex-wrap: wrap; margin-top: 8px; }
@@ -240,6 +281,10 @@ const CSS = `
   .rush .rush-stats { grid-template-columns: 1fr 1fr; }
   .rush .rush-show { font-size: 1.6rem; }
   .rush .bgrid { gap: 3px; }
+  .rush .ppic, .rush .pcodes { --px: 28px; }
+  .rush .pcodes b { min-width: 28px; padding: 1px 3px; font-size: .95rem; }
+  .rush .rush-choice.pick .ppic { --px: 20px; }
+  .rush .rush-choice.pick { min-width: 0; padding: 8px; }
   .rush .bgrid .rl { min-width: 0; font-size: .62rem; padding-right: 2px; letter-spacing: 0; }
   .rush .cell, .rush button.rans, .rush button.rc { font-size: .95rem; height: 40px; border-radius: 6px; }
 }
@@ -283,6 +328,7 @@ function rulesHtml(levels) {
   const parts = ['Scoring: a right answer scores the level\'s points plus a speed bonus (the faster, the more), × your streak (×2 at 3 in a row, ×3 at 6, ×4 at 10).'];
   if (has(t => answerMode(t) === 'choice')) parts.push('Where there are buttons, click the answer (or press its number key).');
   if (has(t => t.startsWith('trio'))) parts.push('For three sums, type the three answers in order (like <b>101</b>).');
+  if (has(t => t === 'pix')) parts.push('For a picture, type the code of each pixel in the marked row, left to right.');
   if (has(t => ['col', 'col2', 'circ'].includes(t))) parts.push('For a table, type the output for each row, top to bottom.');
   if (has(isAdd)) parts.push('For a sum, type <b>0</b> and <b>1</b> from the right, the way you work it; <b>C</b> marks a carry. A final carry goes in the box on the far left.');
   parts.push(`At Level ${levels.length} it speeds up. <b>Enter</b> checks.`);
@@ -494,7 +540,8 @@ export function mountRush(host, cfg) {
       input.focus();
     } else if (mode === 'choice') {
       $('rush-choices').innerHTML = choices(q).map(([v, label], k) =>
-        `<button type="button" class="rush-choice" data-choice="${v}">${esc(label)}<small>key ${k + 1}</small></button>`).join('');
+        `<button type="button" class="rush-choice ${q.type === 'pdec' ? 'pick' : ''}" data-choice="${v}">${
+          q.type === 'pdec' ? pxPic(q.opts[k], -1, label) : ''}${esc(label)}<small>key ${k + 1}</small></button>`).join('');
     } else {
       const W = typeWidth(q.type);
       game.ans = new Array(W + 1).fill('');
@@ -561,7 +608,7 @@ export function mountRush(host, cfg) {
       next();
     }, ok ? (reduceMotion() ? 500 : 900) : 4500);
   }
-  const answerText = q => (q.type === 'eff' ? itemAnswer(q).toLowerCase() : itemAnswer(q));
+  const answerText = q => (q.type === 'eff' ? itemAnswer(q).toLowerCase() : q.type === 'pdec' ? `picture ${itemAnswer(q)}` : itemAnswer(q));
 
   function markAnswer(ok, text) {
     const q = game.q;
@@ -623,7 +670,10 @@ export function mountRush(host, cfg) {
       `<li class="${r === mine ? 'me' : ''}"><span>${r}</span><span>${fmt(min)}+</span></li>`).join('');
     $('over-missed').innerHTML = g.missed.length
       ? `<div class="rush-sub">📚 Learn from the ones you missed</div><ul class="missed">${g.missed.slice(-4).map(q => {
-          const shown = q.type === 'sym' ? symbolSvg(q.g) : isAdd(q.type) ? `${esc(itemShown(q))} =` : `${esc(itemShown(q))} →`;
+          const shown = q.type === 'sym' ? symbolSvg(q.g)
+            : q.type === 'pix' ? `${pxPic(q.grid, q.row)} Row ${q.row + 1} →`
+            : q.type === 'pdec' ? `${pxPic(q.grid)} Codes →`
+            : isAdd(q.type) ? `${esc(itemShown(q))} =` : `${esc(itemShown(q))} →`;
           return `<li><b>${shown} ${esc(answerText(q))}</b><br><span class="muted">${esc(itemWorking(q))}</span></li>`;
         }).join('')}</ul>`
       : '';

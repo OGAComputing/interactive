@@ -222,25 +222,58 @@ export const EFF_ITEMS = [
   ['More samples per second', 'BIGGER'], ['Fewer bits per sample', 'SMALLER'],
 ];
 
+// Pictures, as in Lesson 5's Task 2: the same pictures and colours. Each digit is a colour number, 0 the background.
+// Colour names start with different letters: the letter is drawn on each pixel, so colour is never the only clue.
+export const PX_PAL = {
+  W: ['White', '#FFFFFF'], B: ['Blue', '#2563EB'], R: ['Red', '#DC2626'], Y: ['Yellow', '#FACC15'],
+  G: ['Green', '#15803D'], O: ['Orange', '#FB923C'], P: ['Pink', '#F9A8D4'], N: ['Navy', '#1E3A8A'],
+};
+export const pxDark = id => 'BRGN'.includes(id);
+const PICS = {
+  1: [   // 1 bit per pixel: 5 × 5
+    ['01010', '11111', '11111', '01110', '00100'], ['01010', '01010', '00000', '10001', '01110'],
+    ['00100', '01110', '10101', '00100', '00100'], ['00100', '01110', '11111', '01010', '01010'],
+    ['10001', '01010', '00100', '01010', '10001'],
+  ],
+  2: [   // 2 bits per pixel: 4 × 4, every one uses all four colours
+    ['0110', '1221', '0110', '0330'], ['0100', '0110', '2222', '3333'], ['0110', '1111', '2332', '2332'],
+    ['0110', '1211', '0330', '0330'], ['1111', '1212', '1111', '0330'],
+  ],
+};
+// A picture, its key (the code for each colour, shuffled, sorted by code) and the colour of every pixel.
+function pictureItem(depth, rnd) {
+  const pic = pick(PICS[depth], rnd);
+  const strong = depth === 1 ? ['B', 'R', 'G', 'N'] : ['B', 'R', 'Y', 'G', 'O', 'P', 'N'];
+  const cols = ['W', ...shuffled(strong, rnd)].slice(0, 2 ** depth);
+  const codes = depth === 1 ? ['0', '1'] : shuffled(range(0, 3), rnd).map(v => toBinary(v, 2));
+  const key = cols.map((col, k) => ({ col, code: codes[k] })).sort((a, b) => a.code.localeCompare(b.code));
+  return { depth, key, grid: pic.map(r => [...r].map(d => cols[+d])) };
+}
+export const pxCodeOf = (item, col) => item.key.find(k => k.col === col).code;
+const rowCodes = (item, y) => item.grid[y].map(c => pxCodeOf(item, c));
+const rowLetters = (grid, y) => grid[y].join(' ');
+
 // ═══════════════ QUESTION TYPES ═══════════════
 // Binary ↔ denary (L1): 'b2d4', 'b2d8', 'd2b4', 'd2b8'. Adding (L2): 'add4', 'add6', 'add8' (answered in columns).
 // Hex (L3): 'nib2h', 'h2nib', 'b2h', 'h2b'.
 // Logic (L4): 'trio' three one-gate sums, 'trio2' three two-gate sums, 'col' a gate's output column,
 //   'col2' a two-gate circuit's column (written out), 'name' which gate made a column, 'sym' name the gate
 //   from its symbol, 'circ' a two-gate circuit drawn with symbols only: Q for each row.
-// Text and images (L5): 'txt' ASCII code → letter, 'dep' bit depth → colours, 'cod' pixel codes → colours, 'rgb3' → hex.
+// Text and images (L5): 'txt' ASCII code → letter, 'dep' bit depth → colours, 'cod' pixel codes → colours, 'rgb3' → hex,
+//   'pix' a picture's marked row → its binary, 'pdec' a picture's codes → which of 3 pictures (drawn, with a key).
 // Sound (L6): 'lev' bit depth → heights, 'smp' a 3-bit sample → its height, 'eff' a change → bigger or smaller file.
 export const TYPES = ['b2d4', 'b2d8', 'd2b4', 'd2b8', 'add4', 'add6', 'add8', 'nib2h', 'h2nib', 'b2h', 'h2b',
-  'trio', 'trio2', 'col', 'col2', 'name', 'sym', 'circ', 'txt', 'dep', 'cod', 'rgb3', 'lev', 'smp', 'eff'];
+  'trio', 'trio2', 'col', 'col2', 'name', 'sym', 'circ', 'txt', 'dep', 'cod', 'rgb3', 'pix', 'pdec', 'lev', 'smp', 'eff'];
 export const isLogic = t => ['trio', 'trio2', 'col', 'col2', 'name', 'sym', 'circ'].includes(t);
 export const isAdd = t => t.startsWith('add');
 export const typeWidth = t => (t === 'nib2h' || t === 'h2nib' || t.endsWith('4') ? 4 : t.endsWith('6') ? 6 : 8);
 
 // How the student answers: 'choice' (one button per answer), 'sum' (the columns of the sum) or 'typed'.
-export const answerMode = t => (['name', 'sym', 'eff'].includes(t) ? 'choice' : isAdd(t) ? 'sum' : 'typed');
+export const answerMode = t => (['name', 'sym', 'eff', 'pdec'].includes(t) ? 'choice' : isAdd(t) ? 'sum' : 'typed');
 // The buttons of a 'choice' question: [value, label].
 export function choices(item) {
   if (item.type === 'eff') return [['BIGGER', 'Bigger'], ['SMALLER', 'Smaller']];
+  if (item.type === 'pdec') return [...'ABC'].map(v => [v, 'Picture ' + v]);
   return GATE_NAMES.map(g => [g, g]);
 }
 // Typed answers with letters in them (the rest get a number keypad on a tablet).
@@ -270,6 +303,8 @@ export const ASK = {
   dep:   'How many colours can this picture have?',
   cod:   'These are pixel codes from a picture. How many colours can it have?',
   rgb3:  'Write this colour (red, green, blue) as a hex code:',
+  pix:   'Turn the row marked ▶ into binary. Use the key:',
+  pdec:  'Which picture do these codes make? Use the key:',
   lev:   'A sound has this bit depth. How many different heights can a sample have?',
   smp:   'This sample is stored in 3 bits. What is its height in denary?',
   eff:   'What does this change do to the file size?',
@@ -282,6 +317,8 @@ export function itemAnswer(item) {
   if (t === 'eff') return EFF_ITEMS[item.n][1];
   if (t === 'txt') return String.fromCharCode(item.n);
   if (t === 'rgb3') return hexCode(item.bytes);
+  if (t === 'pix') return rowCodes(item, item.row).join('');
+  if (t === 'pdec') return item.right;
   if (t.startsWith('trio')) return item.sums.map(sumValue).join('');
   if (t === 'col') return gateColumn(item.g);
   if (t === 'col2' || t === 'circ') return circuitColumn(item.layout, item.build);
@@ -303,6 +340,8 @@ export function itemShown(item) {
   if (t === 'dep') return `${item.n} bit${item.n > 1 ? 's' : ''} per pixel`;
   if (t === 'cod') return item.codes.join(' ');
   if (t === 'rgb3') return item.bytes.map(b => toBinary(b, 8)).join(' ');
+  if (t === 'pix') return `Row ${item.row + 1}: ${rowLetters(item.grid, item.row)}`;
+  if (t === 'pdec') return item.grid.map((_, y) => rowCodes(item, y).join(' ')).join(' / ');
   if (t.startsWith('trio')) return item.sums.map(sumText).join('  ·  ');
   if (t === 'col') return item.g === 'NOT' ? 'NOT A' : `A ${item.g} B`;
   if (t === 'name') return `Q = ${gateColumn(item.g)}`;
@@ -329,6 +368,7 @@ export function checkTyped(item, text) {
   const is = re => (!re.test(v) ? 'format' : v === want ? 'ok' : 'wrong');
   if (t === 'eff') return !/^(B|S|BIGGER|SMALLER)$/.test(v) ? 'format' : v[0] === want[0] ? 'ok' : 'wrong';
   if (t === 'txt') return is(/^[A-Z]$/);
+  if (t === 'pdec') return is(/^[ABC]$/);
   if (t === 'name' || t === 'sym') return is(/^(AND|OR|NOT)$/);
   if (t === 'b2h' || t === 'nib2h' || t === 'rgb3') return is(new RegExp(`^[0-9A-F]{${want.length}}$`));
   if (['lev', 'smp', 'dep', 'cod'].includes(t) || t.startsWith('b2d')) return !/^\d+$/.test(v) ? 'format' : String(+v) === want ? 'ok' : 'wrong';
@@ -346,6 +386,8 @@ export function formatHint(item) {
   if (t === 'eff') return 'Choose Bigger or Smaller.';
   if (t === 'name' || t === 'sym') return 'Choose the gate: AND, OR or NOT.';
   if (t === 'txt') return 'Type one letter, A to Z.';
+  if (t === 'pdec') return 'Choose picture A, B or C.';
+  if (t === 'pix') return `Type ${itemAnswer(item).length} bits: ${item.depth === 1 ? 'one' : 'two'} for each pixel, left to right.`;
   if (['lev', 'smp', 'dep', 'cod'].includes(t) || t.startsWith('b2d')) return 'Type a denary number, using the digits 0–9.';
   if (t === 'rgb3') return 'Type 6 hex digits, two for each colour, like FF8800.';
   if (t.startsWith('trio')) return 'Type 3 bits, one answer for each sum, left to right, like 101.';
@@ -374,6 +416,13 @@ export function itemWorking(item) {
   }
   if (t === 'txt') return `${b2dWorking(item.n, 8)} In the ASCII table, ${item.n} is ${itemAnswer(item)}.`;
   if (t === 'rgb3') return item.bytes.map(b => `${toBinary(b, 8)} = ${toHex(b)}`).join('. ') + '.';
+  if (t === 'pix') {
+    const names = item.grid[item.row].map(c => `${PX_PAL[c][0]} = ${pxCodeOf(item, c)}`);
+    return `Left to right: ${names.join(', ')}. So the row is ${itemAnswer(item)}.`;
+  }
+  if (t === 'pdec') {
+    return `Look up every code in the key. ${item.grid.map((_, y) => `Row ${y + 1}: ${rowLetters(item.grid, y)}`).join('. ')}. That is picture ${item.right}.`;
+  }
   if (t.startsWith('trio')) return item.sums.map(sumWorking).join('. ') + '.';
   if (t === 'col') return `${item.g}: ${RULES[item.g]} ${tableWorking(item.g)}`;
   if (t === 'name') return `${gateColumn(item.g)} is ${item.g}: ${RULES[item.g]}`;
@@ -427,7 +476,7 @@ const DEFAULT_POOL = {
 // Seconds per question type (a level's time overrides it).
 export const TYPE_TIME = {
   eff: 12, sym: 12, name: 15, lev: 18, smp: 18, dep: 18, cod: 22, trio: 20, col: 20, trio2: 30, col2: 35, circ: 40,
-  txt: 45, rgb3: 75, nib2h: 20, h2nib: 25, b2d4: 25, d2b4: 30, b2h: 35, h2b: 40, b2d8: 45, d2b8: 50,
+  txt: 45, rgb3: 75, pix: 35, pdec: 40, nib2h: 20, h2nib: 25, b2d4: 25, d2b4: 30, b2h: 35, h2b: 40, b2d8: 45, d2b8: 50,
   add4: 40, add6: 45, add8: 60,
 };
 
@@ -453,6 +502,24 @@ export function makeItem(type, pool, rnd) {
     return { type, n, codes: shuffled(range(0, 2 ** n - 1), rnd).slice(0, 4).map(v => toBinary(v, n)) };
   }
   if (type === 'rgb3') return { type, bytes: shuffled(EASY.slice(0, 6), rnd).slice(0, 3) };
+  if (type === 'pix') {
+    const p = pictureItem(rnd() < 1 / 3 ? 1 : 2, rnd);
+    // A row with two colours or more, so it is never all one code.
+    const rows = range(0, p.grid.length - 1).filter(y => new Set(p.grid[y]).size > 1);
+    return { type, ...p, row: pick(rows, rnd) };
+  }
+  if (type === 'pdec') {
+    // The wrong pictures: one pixel a different colour (a code misread), and two colours swapped (the key misread).
+    const p = pictureItem(2, rnd);
+    const oneOff = p.grid.map(r => r.slice());
+    const y = Math.floor(rnd() * 4), x = Math.floor(rnd() * 4);
+    oneOff[y][x] = pick(p.key.map(k => k.col).filter(c => c !== oneOff[y][x]), rnd);
+    const [a, b] = shuffled(p.key.map(k => k.col).filter(c => c !== 'W'), rnd);
+    const swapped = p.grid.map(r => r.map(c => (c === a ? b : c === b ? a : c)));
+    const order = shuffled([0, 1, 2], rnd);
+    const pics = [p.grid, oneOff, swapped];
+    return { type, ...p, opts: order.map(k => pics[k]), right: 'ABC'[order.indexOf(0)] };
+  }
   if (type.startsWith('trio')) {
     // Not all three answers the same, so "000" or "111" never works as a guess.
     for (;;) {
