@@ -146,17 +146,19 @@ step where adding the 0s is the task.
 
 *Decision (Nick, 2026-12-04, L5 build): "byte" is not used in this lesson, on the page or the deck. The class hasn't been taught it; say "8-bit code". Hex colour codes are a ★ extension, to fit the hour.*
 
+*Decision (Nick, 2026-12-11, after teaching L6): colours (L5) and heights (L6) from a bit depth are taught as a rule, not by doubling: **write a 2 for each bit, then times them together** (3 bits = 2 × 2 × 2 = 8; not 3 × 2). Students still got stuck building the 3-bit codes and doubling the row above. The build-the-codes step is gone from both pages; the ladder became the rule step (a 2 under every bit, the sum written out), and the slides, You dos and hints say the rule. Counting the colours or heights at 1–4 bits stays first, as the evidence for it.*
+
 ### Declarative
 - ASCII gives every character its own binary code.
 - An image is made of pixels, and each pixel's colour is stored as a binary code.
-- Bit depth is the number of bits per pixel. Each extra bit doubles the number of colours.
+- Bit depth is the number of bits per pixel. The number of colours is a 2 for each bit, timesed together (3 bits: 2 × 2 × 2 = 8).
 - A full-colour pixel has three 8-bit codes, one each for red, green and blue, usually written as hex.
 - Higher bit depth means better quality and a bigger file. More pixels also means a bigger file.
 
 ### Procedural
 - Decode text from ASCII: convert each 8-bit code to denary, then look the character up in the ASCII table.
 - Draw an image from a grid of binary pixel codes and a colour key, and encode an image the other way.
-- Work out how many colours a bit depth gives (double for each bit).
+- Work out how many colours a bit depth gives (write a 2 for each bit, then times them).
 - Turn a pixel's red, green and blue codes into a hex colour code.
 - Predict how bit depth and pixel count affect quality and file size, and explain why.
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   TASK_COUNT, quantise, degrade, bitsPerSecond, tuneSamples, toneSamples, loopSamples, curveThrough, snapLevel, sampleTimes,
-  LADDERS, STEP_COUNT, isExtStep, demoCaptions, headingSteps, bitcountSlip, ladderQuestion, checkLadder, shapeHint, fixHint, timesTwoSlip, workingFor, unplayed, cooldownSeconds,
+  LADDERS, STEP_COUNT, isExtStep, demoCaptions, headingSteps, bitcountSlip, ladderQuestion, checkLadder, shapeHint, fixHint, timesTwoSlip, timesTwos, workingFor, unplayed, cooldownSeconds,
   SCENARIOS, RANKS_SET, PLENARY_POOL, PLENARY_LENGTH, drawPlenary, optionOrder,
   RUSH, GLOSSARY, glossaryDef, NO_GLOSS,
 } from './checkers.js';
@@ -49,7 +49,7 @@ describe('every ladder question', () => {
 
 describe('listening first', () => {
   it('a sound question cannot be checked until every sound has been played, and that is not a wrong answer', () => {
-    for (const [t, s] of [[0, 0], [0, 1], [2, 1], [3, 5], [4, 1]]) {
+    for (const [t, s] of [[0, 0], [0, 1], [2, 1], [3, LADDERS[3].findIndex(st => st.kind === 'rank')], [4, 1]]) {
       const q = ladderQuestion(t, s, 'a1');
       const d = rightDraft(q);
       d.played = { 0: true };
@@ -147,19 +147,23 @@ describe('Task 3 and 4: sample rate and bit depth', () => {
     const best = q.clips.findIndex(c => c.rate === 44100);
     expect(q.slots['s' + best]).toBe('Highest');
   });
-  it('heights double with each bit; "bits × 2" gets its own hint', () => {
+  it('heights: one 2 for each bit; "bits × 2" gets its own hint', () => {
     const q = ladderQuestion(3, 0, 'a1');
     expect(Object.values(q.want).map(w => w[0])).toEqual(['4', '8', '16', '32']);   // 1 bit is modelled
     expect(q.given).toEqual([1]);
     expect(demoCaptions(q).at(-1)).toContain('tap 2 bits');
     expect(timesTwoSlip(q, { txt: { d3: '6' } })).toBe(3);
     expect(fixHint(q, { txt: { d3: '6' } })).toContain('not 3 × 2');
-    const l = ladderQuestion(3, 4, 'zz9');
+    expect(fixHint(q, { txt: { d3: '6' } })).toContain('2 × 2 × 2.');
+    expect(fixHint(q, { txt: { d3: '6' } })).not.toMatch(/8/);   // never the answer
+    expect(timesTwos(1)).toBe('2 = 2');
+    expect(timesTwos(4)).toBe('2 × 2 × 2 × 2 = 16');
+    const l = ladderQuestion(3, 3, 'zz9');
     expect(l.codes.every(c => c.length === l.w)).toBe(true);
     expect(new Set(l.codes).size).toBe(4);
   });
-  it('broken down as in L5: bits per sample, building the codes, the ladder, then from codes', () => {
-    expect(LADDERS[3].map(st => st.kind)).toEqual(['levels', 'bitcount', 'build', 'ladder', 'lev', 'rank']);
+  it('broken down as in L5: bits per sample, the rule, then from codes', () => {
+    expect(LADDERS[3].map(st => st.kind)).toEqual(['levels', 'bitcount', 'ladder', 'lev', 'rank']);
     for (const seed of SEEDS) {
       const b = ladderQuestion(3, 1, seed);
       b.sounds3.forEach(p => { expect(p.n).not.toBe(p.w); expect(p.codes.every(c => c.length === p.w)).toBe(true); });
@@ -170,10 +174,9 @@ describe('Task 3 and 4: sample rate and bit depth', () => {
     expect(fixHint(b, samples)).toContain('how many samples');
     const total = { txt: { ...rightDraft(b).txt, w1: String(b.sounds3[1].n * b.sounds3[1].w) } };
     expect(fixHint(b, total)).toContain('every bit in the whole sound');
-    const c = ladderQuestion(3, 2, 'a1');
-    expect(c.want.col).toEqual(['8', 'num']);
-    expect(c.want.z0).toBeUndefined();   // the first column is modelled
-    const l = ladderQuestion(3, 3, 'k3j9x');
+    const l = ladderQuestion(3, 2, 'k3j9x');
+    l.depths.forEach((x, k) => expect(l.want['c' + k]).toEqual([String(2 ** x), 'num']));
+    expect(workingFor(l)).toContain(timesTwos(l.depths[0]));
     const k = l.depths.findIndex(x => x > 2);
     expect(fixHint(l, { txt: { ['c' + k]: String(l.depths[k] * 2) } })).toContain('not');
   });

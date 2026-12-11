@@ -193,22 +193,24 @@ test('picture to binary (2 bits, required): the picture builds as the binary is 
   await expect(page.locator('#pix-typed .px.empty')).toHaveCount(14);
 });
 
-test('making the 3-bit codes: the first column is modelled one move at a time, then the student does the rest', async ({ page }) => {
+test('the rule: a 2 under every bit, the sum written out, and "3 × 2" gets its own hint', async ({ page }) => {
   await page.goto(URL);
-  const at = LADDERS[2].findIndex(st => st.kind === 'build');
+  const at = LADDERS[2].findIndex(st => st.kind === 'colours');
   await patch(page, new Function('s', `s.completed[0] = s.completed[1] = true; s.tab = 2; s.ld[2] = { step: ${at}, retry: 0 };`));
+  await expect(page.locator('#qc-2 .lad-row').nth(2).locator('.b2 .two')).toHaveText(['2', '2', '2']);
+  await expect(page.locator('#qc-2 .lad-row').nth(2).locator('.sum')).toHaveText('2 × 2 × 2 =');
   const q = await currentQ(page, 2);
-  const tbl = page.locator('#build-2');
-  await expect(tbl).toHaveAttribute('data-stage', /[0-2]/);   // it starts with the column empty
-  await expect(tbl).toHaveAttribute('data-stage', '6', { timeout: 15000 });
-  await expect(page.locator('#build-cap-2')).toContainText(q.src.slice(1).join(', '));
-  await expect(page.locator('#build-2 .dm.z')).toHaveText('0' + q.src[0]);
-  await expect(page.locator('#build-2 .dm.o')).toHaveText('1' + q.src[0]);
-  await expect(page.locator('#qc-2 [data-txt="z0"]')).toHaveCount(0);
-  await page.locator('#qc-2 [data-action="build-demo"]').click();
-  await expect(tbl).not.toHaveAttribute('data-stage', '6');
-  await fillLadder(page, 2);
-  await expect(page.locator('#msg-2')).toHaveClass(/good/);
+  const k = q.depths.findIndex(x => x > 2);
+  for (const [key, [a]] of Object.entries(q.want)) await page.locator(`#qc-2 [data-txt="${key}"]`).fill(key === 'c' + k ? String(q.depths[k] * 2) : a);
+  await page.locator('#check-2').click();
+  await expect(page.locator('#msg-2')).toContainText(`not ${q.depths[k]} × 2`);
+});
+
+test('progress saved before the build-the-codes step was removed carries on at the same step', async ({ page }) => {
+  await page.goto(URL);
+  // old Task 3: depthplay, bitcount, build, colours, codes. A student on the old "codes" step (4) stays on it (now 3).
+  await patch(page, s => { s.completed[0] = s.completed[1] = true; s.tab = 2; s.ld[2] = { step: 4, retry: 0 }; delete s.rule; });
+  await expect(page.locator('#qc-2')).toHaveAttribute('data-kind', 'codes');
 });
 
 test('the first step sends a score, so the student joins the leaderboard; a reload after a last step still finishes the task', async ({ page }) => {

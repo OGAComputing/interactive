@@ -150,9 +150,9 @@ function code421(s, x, y, code, { cw = 0.62, size = 26 } = {}) {
 // ═══════════════ THE DECK ═══════════════
 
 // 1–2 · Recap & Recall: one card from four lessons, each a different method. Binary → denary with 4 2 1 and
-// bit depth (doubling) both come back today.
+// bit depth (a 2 for each bit) both come back today.
 const RECALL = recallQuestions([
-  { pill: 'LAST LESSON', type: 'write', q: '3 bits per pixel: how many colours?', a: '8', why: '1 bit 2, 2 bits 4, 3 bits 8: double each time' },
+  { pill: 'LAST LESSON', type: 'write', q: '3 bits per pixel: how many colours?', a: '8', why: 'A 2 for each bit: 2 × 2 × 2 = 8' },
   { pill: 'LESSON 4', type: 'mcq', q: 'What does 1 OR 0 give?', opts: ['0', '1', '2'], optsMono: true, a: 'B — 1', why: 'OR gives 1 when either input is 1' },
   { pill: 'LESSON 2', type: 'write', q: 'Add 0011 + 0010', a: '0101', why: '3 + 2 = 5' },
   { pill: 'LESSON 1', type: 'write', q: 'Convert 0110 to denary', a: '6', why: '4 + 2 = 6' },
@@ -161,7 +161,7 @@ S.recallStarter(K, { section: 'Recap & Recall', questions: RECALL, time: '4 MIN'
   notes: 'Do Now, no notes. Q1 last lesson (bit depth), Q2 Lesson 4 (logic), Q3 Lesson 2 (adding), Q4 Lesson 1 (binary to denary). '
     + 'Q2 is multiple choice so everyone commits. Bit depth and binary to denary both come back today.' });
 S.recallAnswers(K, { section: 'Recap & Recall', questions: RECALL,
-  notes: 'Q1: anyone with 6 added 2 each time: every extra bit doubles. Q2: anyone with 0 is thinking AND. '
+  notes: 'Q1: anyone with 6 did 3 × 2: write a 2 for each bit, 2 × 2 × 2. Q2: anyone with 0 is thinking AND. '
     + 'Q3: the answer stays in binary, all 4 bits. Q4: 8 4 2 1 over the bits, 4 + 2.' });
 
 // 3–4 · Title, questions
@@ -364,22 +364,24 @@ taskSlide({ section: 'Sample rate', time: '6 MIN',
       realWave(s, g, (t) => real(t) * top);
       staircase(s, g, sampled(12, b).map((v) => v * top));
       K.text(s, `${b} bit${b > 1 ? 's' : ''} · ${2 ** b} heights`, { x: x - 0.75, y: 1.35, w: 3.6, h: 0.45, fontSize: 20, bold: true, color: P.off, align: 'center', valign: 'middle' });
+      // The rule, taught directly: one 2 for each bit, timesed together (Nick, 2026-12-11).
+      K.text(s, (b > 1 ? `${Array(b).fill(2).join(' × ')} = ${2 ** b}` : '2'), { x: x - 0.75, y: 4.62, w: 3.6, h: 0.42, fontFace: MONO, fontSize: 20, bold: true, color: P.gold, align: 'center', valign: 'middle' });
     };
     k ? K.onClick(s, k, draw) : draw();
   });
   K.onClick(s, 3, () => S.banner(K, s, [{ text: 'Bit depth: ', options: { bold: true, color: P.gold } },
-    { text: 'bits per sample. Every extra bit doubles the heights.' }], 5.15, 0.9, 24));
+    { text: 'bits per sample. Heights: a 2 for each bit, timesed together.' }], 5.15, 0.9, 24));
   K.isys(s, ISYS_DEPTH);
   K.addIcon(s, 'info');
   s.addNotes('Last lesson, bit depth was bits per pixel. For sound it is bits per sample: how many bits each height uses. '
     + '1 bit: two codes, 0 and 1, so a sample can only be at the bottom or the top. Count the heights on the left: two. '
-    + 'Click 1: 2 bits, four codes, four heights: closer. Click 2: ask first, how many heights with 3 bits? Eight, as with colours. '
-    + 'Click 3: the keyword and the rule. More heights means each sample is closer to the real height: more accurate, so it sounds better.');
+    + 'Click 1: 2 bits, four codes, four heights: 2 × 2, closer. Click 2: ask first, how many heights with 3 bits? A 2 for each bit: 2 × 2 × 2 = 8, as with colours. '
+    + 'Click 3: the keyword and the rule (not bits × 2: 3 bits is not 6). More heights means each sample is closer to the real height: more accurate, so it sounds better.');
 }
 // Card 3 is one sample's code in a box, as on the page (bitcount / lev steps).
 const DEPTH_YOU = [
-  { q: '3 bits\nper sample', a: '8 heights', why: '2 → 4 → 8' },
-  { q: '5 bits\nper sample', a: '32 heights', why: '2 → 4 → 8 → 16 → 32' },
+  { q: '3 bits\nper sample', a: '8 heights', why: '2 × 2 × 2 = 8' },
+  { q: '5 bits\nper sample', a: '32 heights', why: '2 × 2 × 2 × 2 × 2 = 32' },
   { q: ' ', a: '4 bits', why: 'Count the bits in the box' },
 ];
 function oneSample(s) {
@@ -389,18 +391,18 @@ function oneSample(s) {
   K.text(s, '1011', { x: x + 0.97, y: 2.35, w: 1.9, h: 0.68, fontFace: MONO, fontSize: 32, bold: true, color: P.off, align: 'center', valign: 'middle' });
 }
 oneSample(youDoSlide({ section: 'Bit depth', items: DEPTH_YOU, qSize: 28, time: '2 MIN',
-  prompt: '1 bit per sample = 2 heights. How many heights for cards 1 and 2? What is the bit depth of card 3?',
+  prompt: 'A 2 for each bit, then times them. How many heights for cards 1 and 2? What is the bit depth of card 3?',
   notes: 'Boards. Card 3 turns it round: count the bits in the one sample. Some will write 11 (reading 1011 as a number): bit depth counts bits. '
-    + 'Double for each extra bit.' }));
+    + 'Write a 2 for each bit, then times them.' }));
 oneSample(youDoSlide({ section: 'Bit depth', title: 'Your turn — answers', items: DEPTH_YOU, qSize: 28, reveal: true,
-  takeaway: [{ text: '1 bit per sample = 2 heights. ', options: { bold: true, color: P.gold } }, { text: 'Then double for every extra bit.' }],
-  notes: 'Anyone with 10 for card 2 did 5 × 2: it doubles, 2, 4, 8, 16, 32. Same pattern as colours last lesson.' }));
+  takeaway: [{ text: 'A 2 for each bit, ', options: { bold: true, color: P.gold } }, { text: 'then times them: 5 bits = 2 × 2 × 2 × 2 × 2 = 32.' }],
+  notes: 'Anyone with 10 for card 2 did 5 × 2: write the 2s out, 2 × 2 × 2 × 2 × 2. Same rule as colours last lesson.' }));
 taskSlide({ section: 'Bit depth', time: '8 MIN',
-  tasks: [[4, 'Bit depth', 'count the heights, build the codes, then put recordings in order by ear']],
+  tasks: [[4, 'Bit depth', 'count the heights, use the rule, then put recordings in order by ear']],
   note: 'Each box is one sample. Count the 0s and 1s in one box.',
-  notes: 'Task 4. Step 1: tap 1 to 4 bits, count the heights and listen. Step 2: count samples and bits per sample. Step 3: build every '
-    + '3-bit code from the 2-bit ones (first column done). Step 4: the doubling ladder. Step 5: bit depth from a sample\'s code. '
-    + 'Step 6: three recordings of a voice in order of bit depth, by ear: listen for hiss and crackle.' });
+  notes: 'Task 4. Step 1: tap 1 to 4 bits, count the heights and listen. Step 2: count samples and bits per sample. Step 3: the rule, a 2 '
+    + 'under every bit, times them (2 to 5 bits). Step 4: bit depth and heights from a sample\'s code. '
+    + 'Step 5: three recordings of a voice in order of bit depth, by ear: listen for hiss and crackle.' });
 
 // 21–24 · Quality or size? (Task 5, plenary, Sound Rush)
 {

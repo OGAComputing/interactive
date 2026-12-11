@@ -148,18 +148,17 @@ test('sampling: sample 1 is modelled one move at a time, then stays filled in; �
   await expect(page.locator('#msg-1')).toHaveClass(/good/);
 });
 
-test('making the 3-bit codes: the first column is modelled one move at a time, then the student does the rest', async ({ page }) => {
+test('the rule: a 2 under every bit, the sum written out, and "3 × 2" gets its own hint', async ({ page }) => {
   await page.goto(URL);
-  const at = LADDERS[3].findIndex(st => st.kind === 'build');
+  const at = LADDERS[3].findIndex(st => st.kind === 'ladder');
   await patch(page, new Function('s', `s.completed = [true, true, true, false, false, false]; s.passed = [0, 1, 2]; s.tab = 3; s.ld[3] = { step: ${at}, retry: 0 };`));
+  await expect(page.locator('#qc-3 .lad-row').nth(2).locator('.b2 .two')).toHaveText(['2', '2', '2']);
+  await expect(page.locator('#qc-3 .lad-row').nth(2).locator('.sum')).toHaveText('2 × 2 × 2 =');
   const q = await currentQ(page, 3);
-  const tbl = page.locator('#build-3');
-  await expect(tbl).toHaveAttribute('data-stage', /[0-2]/);
-  await expect(tbl).toHaveAttribute('data-stage', '6', { timeout: 15000 });
-  await expect(page.locator('#build-3 .dm.z')).toHaveText('0' + q.src[0]);
-  await expect(page.locator('#qc-3 [data-txt="z0"]')).toHaveCount(0);
-  await fillLadder(page, 3);
-  await expect(page.locator('#msg-3')).toHaveClass(/good/);
+  const k = q.depths.findIndex(x => x > 2);
+  for (const [key, [a]] of Object.entries(q.want)) await page.locator(`#qc-3 [data-txt="${key}"]`).fill(key === 'c' + k ? String(q.depths[k] * 2) : a);
+  await page.locator('#check-3').click();
+  await expect(page.locator('#msg-3')).toContainText(`not ${q.depths[k]} × 2`);
 });
 
 test('bit depth: each stop redraws the heights and the table row; the sound desk shows the file size', async ({ page }) => {
@@ -223,4 +222,49 @@ test('the first step sends a score, so the student joins the leaderboard; a relo
   expect(await page.evaluate(() => window.__grades)).toEqual([4]);
   await patch(page, s => { s.ld[0] = { step: 3, retry: 0 }; });
   await expect(page.locator('#lock-1')).toBeHidden();
+});
+
+test('a sound pressed just after a task\'s last step plays the card on screen, not the next step (none after the last)', async ({ page }) => {
+  // Nick's error report, 2026-12-11: "Cannot read properties of undefined (reading 'kind')" from playButton → ladderQ.
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(URL);
+  const last = LADDERS[3].length - 1;   // Task 4's last step: put three voice recordings in order of bit depth
+  await patch(page, s => { s.completed = [true, true, true, false, false, false]; s.passed = [0, 1, 2]; s.tab = 3; });
+  await patch(page, `s => { s.ld[3] = { step: ${last}, retry: 0 }; }`);
+  await fillLadder(page, 3);
+  await expect(page.locator('#msg-3')).toHaveClass(/good/);
+  const snd = page.locator('#qc-3 .snd[data-k="0"]');
+  await snd.click();   // the card is still up for a moment before the task is marked done
+  await expect(snd).toHaveClass(/\bon\b/, { timeout: 15000 });
+  await expect(page.locator('#area-3 .cp-done')).toBeVisible();
+  await expect(page.locator('#error-reporter')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the sound desk\'s sliders still work after a wrong Check, so the student can listen again and fix the red parts', async ({ page }) => {
+  await page.goto(URL);
+  await patch(page, s => { s.completed = [true, true, true, true, false, false]; s.passed = [0, 1, 2, 3]; s.tab = 4; });
+  const q = await currentQ(page, 4);
+  for (const k of Object.keys(q.slots)) await place(page, 4, k[0] === 'q' ? 'quality' : 'size', k[0] === 'q' ? 'Better' : 'Bigger', k);
+  await page.locator('#check-4').click();
+  await expect(page.locator('#msg-4')).toHaveClass(/bad/);
+  const play = page.locator('#qc-4 .mixer [data-action="play"]');
+  await play.click();
+  await expect(play).toHaveClass(/\bon\b/, { timeout: 15000 });
+  await expect(page.locator('#qc-4 [data-slide="rate"]')).toBeEnabled();
+  await page.locator('#qc-4 [data-slide="rate"]').fill('0');   // 2,000
+  await expect(page.locator('#qc-4 [data-out="rate"]')).toHaveText('2,000');
+  await page.waitForTimeout(600);
+  await expect(play).toHaveClass(/\bon\b/);   // still playing, now at the new setting
+  await expect(page.locator('#qc-4 [data-slot="q0"], #qc-4 [data-drop="q0"]').first()).toBeDisabled();   // the answers stay locked
+});
+
+test('progress saved before the build-the-codes step was removed carries on at the same step', async ({ page }) => {
+  await page.goto(URL);
+  // old Task 4: levels, bitcount, build, ladder, lev, rank. A student on the old "lev" step (4) stays on it (now 3).
+  await patch(page, s => { s.completed = [true, true, true, false, false, false]; s.passed = [0, 1, 2]; s.tab = 3; s.ld[3] = { step: 4, retry: 0 }; delete s.rule; });
+  await expect(page.locator('#qc-3')).toHaveAttribute('data-kind', 'lev');
+  await page.reload();   // a reload never moves it on again
+  await expect(page.locator('#qc-3')).toHaveAttribute('data-kind', 'lev');
 });

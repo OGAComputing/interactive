@@ -391,33 +391,32 @@ taskSlide({ section: 'Pixels', time: '10 MIN',
 {
   const s = K.newSlide('SZ_DARK', 'Bit depth', 'More bits, more colours');
   const ys = [2.0, 2.95, 3.9];
-  [['Bits per pixel', M], ['Codes one pixel can have', M + 2.1], ['Colours', 10.75]].forEach(([h, x]) => K.text(s, h, { x, y: 1.5, w: x === M ? 2 : 4, h: 0.4,
+  [['Bits per pixel', M], ['Codes one pixel can have', M + 2.1], ['Colours', 11.63]].forEach(([h, x]) => K.text(s, h, { x, y: 1.5, w: x === M ? 2 : 4, h: 0.4,
     fontSize: 18, bold: true, color: P.gold, valign: 'middle' }));
   [1, 2, 3].forEach((b, k) => {
     const draw = () => {
       K.box(s, { x: M, y: ys[k], w: 12.13, h: 0.8, fill: P.panel, line: P.line, r: 0.06 });
       K.text(s, `${b} bit${b > 1 ? 's' : ''}`, { x: M + 0.2, y: ys[k], w: 1.8, h: 0.8, fontSize: 24, bold: true, color: P.off, valign: 'middle' });
+      // The rule, taught directly: one 2 for each bit, timesed together (Nick, 2026-12-11).
       // A box round each code: one box is one pixel (Nick, 2026-12-04).
       const cw = 0.2 * b + 0.24;
       for (let v = 0; v < 2 ** b; v++) codeBox(s, v.toString(2).padStart(b, '0'), M + 2.1 + v * (cw + 0.1), ys[k] + 0.12, cw, 0.56, 24);
-      K.text(s, String(2 ** b), { x: 10.75, y: ys[k], w: 0.9, h: 0.8, fontFace: MONO, fontSize: 30, bold: true, color: P.gold, valign: 'middle' });
-      if (k) K.text(s, '×2', { x: 11.75, y: ys[k], w: 0.9, h: 0.8, fontSize: 20, bold: true, color: P.muted, valign: 'middle' });
+      K.text(s, (b > 1 ? `${Array(b).fill(2).join(' × ')} = ${2 ** b}` : '2'), { x: 10.5, y: ys[k], w: 2.13, h: 0.8, fontFace: MONO, fontSize: 19, bold: true, color: P.gold, align: 'right', valign: 'middle' });
     };
     k ? K.onClick(s, k, draw) : draw();
   });
   K.onClick(s, 3, () => S.banner(K, s, [{ text: 'Bit depth: ', options: { bold: true, color: P.gold } },
-    { text: 'bits per pixel. Every extra bit doubles the colours.' }], 5.0, 0.95, 24));
+    { text: 'bits per pixel. Colours: a 2 for each bit, timesed together.' }], 5.0, 0.95, 24));
   K.isys(s, ISYS_DEPTH);
   K.addIcon(s, 'info');
   s.addNotes('The number of bits each pixel\'s code uses has a name: bit depth. 1 bit: two codes, so two colours. '
-    + 'Click 1: 2 bits, four codes, four colours. Click 2: 3 bits, eight codes. Ask before the click: how many codes with 3 bits? '
-    + 'Each extra bit doubles them: the codes so far with a 0 in front, then all of them again with a 1 in front. '
-    + 'Click 3: the keyword and the rule. So 4 bits gives 16, 5 bits 32.');
+    + 'Click 1: 2 bits, four codes, four colours: 2 × 2. Click 2: 3 bits. Ask before the click: one 2 for each bit, so? 2 × 2 × 2 = 8. '
+    + 'Click 3: the keyword and the rule: write a 2 for each bit, then times them. Not bits × 2: 3 bits is not 6. So 4 bits is 16, 5 bits 32.');
 }
 // Card 3 is one pixel's code, in a box labelled as a pixel (drawn by onePixel).
 const DEPTH_YOU = [
-  { q: '3 bits\nper pixel', a: '8 colours', why: '2 → 4 → 8' },
-  { q: '4 bits\nper pixel', a: '16 colours', why: '2 → 4 → 8 → 16' },
+  { q: '3 bits\nper pixel', a: '8 colours', why: '2 × 2 × 2 = 8' },
+  { q: '4 bits\nper pixel', a: '16 colours', why: '2 × 2 × 2 × 2 = 16' },
   { q: ' ', a: '5 bits', why: 'Count the bits in the box' },
 ];
 function onePixel(s) {
@@ -426,15 +425,15 @@ function onePixel(s) {
   codeBox(s, '01101', x + 0.97, 2.35, 1.9, 0.68, 32);
 }
 onePixel(youDoSlide({ section: 'Bit depth', items: DEPTH_YOU, qSize: 28, time: '2 MIN',
-  prompt: '2 bits per pixel = 4 colours. How many colours for cards 1 and 2? What is the bit depth of card 3?',
-  notes: 'Boards. Card 3 turns it round: count the bits in the code. Some will write 13 (reading 01101 as a number): bit depth counts bits. The example on the banner is the starting point: double it for each extra bit.' }));
+  prompt: '2 bits per pixel = 2 × 2 = 4 colours. How many colours for cards 1 and 2? What is the bit depth of card 3?',
+  notes: 'Boards. Card 3 turns it round: count the bits in the code. Some will write 13 (reading 01101 as a number): bit depth counts bits. The rule: write a 2 for each bit, then times them.' }));
 onePixel(youDoSlide({ section: 'Bit depth', title: 'Your turn — answers', items: DEPTH_YOU, qSize: 28, reveal: true,
-  takeaway: [{ text: '2 bits per pixel = 4 colours. ', options: { bold: true, color: P.gold } }, { text: 'Then double for every extra bit.' }],
-  notes: 'Anyone with 6 for card 1 added 2 each time: it doubles. The page asks up to 5 bits.' }));
+  takeaway: [{ text: 'A 2 for each bit, ', options: { bold: true, color: P.gold } }, { text: 'then times them: 3 bits = 2 × 2 × 2 = 8.' }],
+  notes: 'Anyone with 6 for card 1 did 3 × 2: write the 2s out, 2 × 2 × 2. The page asks up to 5 bits.' }));
 taskSlide({ section: 'Bit depth', time: '6 MIN',
-  tasks: [[3, 'Bit depth', 'move the slider and count the colours, then work out more']],
-  notes: 'Task 3. Step 1: the slider changes the sunset\'s bit depth, 1 to 4 bits; they count the colours. Step 2: how many colours '
-    + 'for three bit depths up to 5. Step 3: read a row of codes and say the bit depth.' });
+  tasks: [[3, 'Bit depth', 'move the slider and count the colours, then use the rule']],
+  notes: 'Task 3. Step 1: the slider changes the sunset\'s bit depth, 1 to 4 bits; they count the colours. Step 2: count pixels and bits '
+    + 'per pixel in three pictures. Step 3: the rule, a 2 under every bit, times them (2 to 5 bits). Step 4: a row of codes: the bit depth and colours.' });
 
 // 20–24 · Full colour (Task 4)
 {

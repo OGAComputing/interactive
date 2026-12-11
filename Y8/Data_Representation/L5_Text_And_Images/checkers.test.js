@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   TASK_COUNT, PAL, PICTURES, colFor, codeFor, rowCodes, flippedCode, fileBits, MIXES, byteFromBits, hexCode,
-  LADDERS, STEP_COUNT, isExtStep, caseSlips, ladderQuestion, checkLadder, shapeHint, fixHint, timesTwoSlip, bitcountSlip, workingFor, cooldownSeconds,
+  LADDERS, STEP_COUNT, isExtStep, caseSlips, ladderQuestion, checkLadder, shapeHint, fixHint, timesTwoSlip, timesTwos, bitcountSlip, workingFor, cooldownSeconds,
   PLENARY_POOL, PLENARY_LENGTH, drawPlenary, optionOrder,
   toHex, RUSH,
   GLOSSARY, glossaryDef, NO_GLOSS,
@@ -86,7 +86,7 @@ describe('pictures', () => {
 
 describe('bit depth', () => {
   const step = LADDERS[2].findIndex(s => s.kind === 'colours');
-  it('asks three depths in order, so each row doubles the one above', () => {
+  it('asks three depths in order, so the pattern shows down the rows', () => {
     for (const seed of SEEDS) {
       const q = ladderQuestion(2, step, seed);
       expect(q.depths).toHaveLength(3);
@@ -114,15 +114,15 @@ describe('bit depth', () => {
     expect(bitcountSlip(q, { txt: { w0: '3', w1: '1' } })).toBe('');
     expect(fixHint(q, { txt: { w0: '12' } })).toContain('ONE box');
   });
-  it('building 3-bit codes: 0 or 1 in front of each 2-bit code, then 8 colours', () => {
-    const at = LADDERS[2].findIndex(s => s.kind === 'build');
-    const q = ladderQuestion(2, at, SEEDS[0]);
-    const txt = { col: '8' };
-    q.src.forEach((c, k) => { if (k) { txt['z' + k] = '0' + c; txt['o' + k] = '1' + c; } });
-    expect(checkLadder(q, { txt }).ok).toBe(true);
-    expect(checkLadder(q, { txt: { ...txt, z1: '1' + q.src[1] } }).results.z1).toBe(false);
-    expect(Object.keys(q.want)).not.toContain('z0');   // column 1 is the worked example, shown filled in
-    expect(checkLadder(q, { txt: { ...txt, col: '6' } }).ok).toBe(false);
+  it('the rule: no build-the-codes step; colours and codes worked out as 2 × 2 × …', () => {
+    expect(LADDERS[2].map(st => st.kind)).toEqual(['depthplay', 'bitcount', 'colours', 'codes']);
+    expect(timesTwos(3)).toBe('2 × 2 × 2 = 8');
+    const q = ladderQuestion(2, step, SEEDS[0]);
+    expect(workingFor(q)).toContain(timesTwos(q.depths[0]));
+    const c = ladderQuestion(2, LADDERS[2].findIndex(s => s.kind === 'codes'), SEEDS[0]);
+    expect(workingFor(c)).toContain(timesTwos(c.w));
+    expect(timesTwoSlip({ kind: 'codes', w: 4 }, { txt: { col: '8' } })).toBe(4);
+    expect(timesTwoSlip({ kind: 'depthplay', depths: [1, 2, 3, 4, 5] }, { txt: { d5: '10' } })).toBe(5);
   });
   it('spots bits × 2 and names it, without giving the answer', () => {
     const q = { kind: 'colours', depths: [3, 4, 5] };

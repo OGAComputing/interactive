@@ -4,7 +4,7 @@
 // Tasks (all scored):
 //   0  Text in binary       ASCII: 8-bit code → denary → character (★ character → 8-bit code)
 //   1  Play with pixels     flip bits and watch the picture change, then draw a picture from its codes (★ encode one)
-//   2  Bit depth            try bit depths on a picture and count the colours, then work them out by doubling
+//   2  Bit depth            try bit depths on a picture and count the colours, then work them out with the rule (one 2 for each bit)
 //   3  Full colour          flip the bits of a pixel's red, green and blue codes, (★ write it as a hex colour code)
 //   4  Quality or size?     change pixels and bit depth, see quality and file size, then explain why
 //   5  Plenary              5 in a row
@@ -138,11 +138,11 @@ export const LADDERS = {
     { kind: 'pixcode', set: 'four', depth: 2, keep: true, prove: true, fold: true, help: 'Now turn a picture into binary. Each pixel has 2 bits: find its colour in the key and type its code. Your picture builds as you type.' },
   ],
   2: [
-    { kind: 'depthplay', keep: true, help: 'Move the slider to each of its 4 stops (or tap 1, 2, 3, 4) and count the colours in the strip. It stops at 4 bits, so use the pattern for 5.' },
-    // Broken down after the L5 lesson (Nick, 2026-12-07): count bits per pixel first, then see why a bit doubles the codes.
+    { kind: 'depthplay', keep: true, help: 'Move the slider to each of its 4 stops (or tap 1, 2, 3, 4) and count the colours in the strip. It stops at 4 bits, so for 5 use the rule: one 2 for each bit.' },
+    // Broken down after the L5 lesson (Nick, 2026-12-07): count bits per pixel first, then the rule, taught directly:
+    // 2 × 2 × … with one 2 for each bit (Nick, 2026-12-11: students got stuck building the codes and doubling the row above).
     { kind: 'bitcount', keep: true, prove: true, fold: true, help: 'Each box is one pixel. Count the boxes to get the pixels. Then count the 0s and 1s inside just ONE box: that is the bits per pixel.' },
-    { kind: 'build', keep: true, fold: true, help: 'See why one more bit doubles the colours. Watch the first column being done, then do the same for the other 2-bit codes: copy it with a 0 in front, then with a 1 in front. Then count your codes.' },
-    { kind: 'colours', keep: true, prove: true, fold: true, help: 'Go down the ladder. Each row has one more bit than the row above, so it has double the colours of the row above.' },
+    { kind: 'colours', keep: true, prove: true, fold: true, help: 'Use the rule. Under every bit in the pixel goes a 2. Times the 2s together: that is how many colours.' },
     { kind: 'codes', fold: true, help: 'Each box is one pixel. Count the bits in one box: that is the bit depth. Then work out the colours.' },
   ],
   3: [
@@ -235,15 +235,8 @@ function makeQuestion(task, step, s, rnd) {
     });
     return { ...base, pics, want, key: pics.map(p => p.codes.join(' ')).join('|') };
   }
-  if (s.kind === 'build') {
-    const src = shuffled(['00', '01', '10', '11'], rnd);
-    // The first column is done for them, step by step on screen, as the model (Nick, 2026-12-08: students stuck here).
-    src.forEach((c, k) => { if (k) { want['z' + k] = ['0' + c, 'bits3']; want['o' + k] = ['1' + c, 'bits3']; } });
-    want.col = ['8', 'num'];
-    return { ...base, src, want, key: src.join() };
-  }
   if (s.kind === 'colours') {
-    // In order, so each row doubles the one above it (the step's ladder); which row is given varies.
+    // In order, so the pattern shows down the rows; which rows are asked varies.
     const depths = shuffled([2, 3, 4, 5], rnd).slice(0, 3).sort((a, b) => a - b);
     depths.forEach((d, k) => { want['c' + k] = [String(2 ** d), 'num']; });
     return { ...base, depths, want, key: depths.join() };
@@ -350,11 +343,15 @@ export function shapeHint(q, d) {
   return '';
 }
 
-// The usual bit-depth mistake: bits × 2 (3 bits → 6) instead of doubling the colours each time.
+// The usual bit-depth mistake: bits × 2 (3 bits → 6) instead of 2 × 2 × 2.
 export function timesTwoSlip(q, d) {
+  if (q.kind === 'depthplay') return q.depths.find(x => x > 2 && clean(d?.txt?.['d' + x], 'num') === String(x * 2)) || 0;
+  if (q.kind === 'codes') return q.w > 2 && clean(d?.txt?.col, 'num') === String(q.w * 2) ? q.w : 0;
   if (q.kind !== 'colours') return 0;
   return q.depths.find((x, k) => x > 2 && clean(d?.txt?.['c' + k], 'num') === String(x * 2)) || 0;
 }
+// The rule written out: 3 → "2 × 2 × 2 = 8".
+export const timesTwos = n => `${Array(n).fill(2).join(' × ')} = ${2 ** n}`;
 
 // How to fix a question that comes back. Never the answer.
 // Bits per pixel mixed up with pixels, or with every bit in the picture: 'pixels', 'total' or ''.
@@ -371,17 +368,17 @@ export function fixHint(q, d) {
   if (slip === 'total') return 'That is every bit in the whole picture. Bits per pixel means the bits in just ONE box.';
   if (slip === 'pixels') return 'That is how many pixels (boxes) there are. For bits per pixel, count the 0s and 1s inside one box.';
   const x = timesTwoSlip(q, d);
-  if (x) return `Careful: ${x} bits is not ${x} × 2 = ${x * 2} colours. Find the row above, then double its colours. Do that for each row.`;
+  if (x) return `Careful: ${x} bits is not ${x} × 2 = ${x * 2} colours. Write one 2 for each bit and times them: ${Array(x).fill(2).join(' × ')}.`;
   return {
     ascii: 'Add up the headings with a 1 under them (128 64 32 16 8 4 2 1), then find that number in the ASCII table.',
     encode: 'Find the number in the ASCII table, then start at 128: does it fit? Write 1 and take it away, or write 0.',
     flip: 'The pixels with a red edge are the wrong colour. Find the colour you need in the key and copy its code.',
     paint: 'The wrong pixels are empty again. Read each code and find it in the key.',
     pixcode: 'Go along the row one pixel at a time: find its colour in the key and write its 2 bits. Check your picture against the one you are copying.',
-    depthplay: 'Count the colours in the strip again. For 5 bits, double the 4-bit answer.',
+    depthplay: 'Count the colours in the strip again. For 5 bits, write one 2 for each bit and times them together.',
     bitcount: 'Each box is one pixel: count the boxes for pixels. For bits per pixel, count the 0s and 1s in one box.',
-    build: 'Do what the first column does: copy the 2-bit code above, with a 0 in front in the middle row and a 1 in front in the bottom row. Then count every code, the first column too.',
-    colours: 'Find the row above the red box and double its colours. One more bit = double the colours.',
+    colours: 'Times the 2s under the bits together, one at a time: start with the first two, then times your answer by the next 2, and so on.',
+    codes: 'Each box is one pixel. Count the bits inside one box. Then write one 2 for each bit and times them together.',
     mix: `11111111 turns a colour fully on and 00000000 turns it off.${q.target?.tip ? ` Mix ${q.target.tip}.` : ''}`,
     rgb: 'Split each code into two groups of 4 bits. Use 8 4 2 1 on each group, then turn 10–15 into A–F.',
     effect: 'Change one slider at a time. What happened to the picture, and what happened to the file size?',
@@ -394,11 +391,10 @@ export function workingFor(q) {
   if (q.kind === 'flip') return 'You changed the picture just by changing its binary.';
   if (q.kind === 'paint') return 'That is what a computer does to show a picture: it reads each code and lights up a pixel.';
   if (q.kind === 'pixcode') return 'You turned a picture into binary.';
-  if (q.kind === 'depthplay') return 'Every extra bit doubles the number of colours: 2, 4, 8, 16, 32.';
+  if (q.kind === 'depthplay') return 'One 2 for each bit: 2, 2 × 2 = 4, 2 × 2 × 2 = 8, 16, 32.';
   if (q.kind === 'bitcount') return q.pics.map((p, k) => `Picture ${'ABC'[k]}: ${p.n} pixels, ${p.w} bit${p.w > 1 ? 's' : ''} per pixel`).join('. ') + '.';
-  if (q.kind === 'build') return `0 in front: ${q.src.map(c => '0' + c).join(' ')}. 1 in front: ${q.src.map(c => '1' + c).join(' ')}. That is 8 codes, so 3 bits per pixel = 8 colours: double the 4 from 2 bits.`;
-  if (q.kind === 'colours') return q.depths.map(d => `${d} bits = ${2 ** d} colours`).join('. ') + '.';
-  if (q.kind === 'codes') return `Each code has ${q.w} bits, so the bit depth is ${q.w}. Doubling from 2 gives ${2 ** q.w} colours.`;
+  if (q.kind === 'colours') return q.depths.map(d => `${d} bits: ${timesTwos(d)} colours`).join('. ') + '.';
+  if (q.kind === 'codes') return `Each code has ${q.w} bits, so the bit depth is ${q.w}. One 2 for each bit: ${timesTwos(q.w)} colours.`;
   if (q.kind === 'mix') return `${q.target.name[0].toUpperCase()}${q.target.name.slice(1)}: ${CHANNELS.map((c, k) => `${c.toLowerCase()} ${q.target.rgb[k] ? 'on' : 'off'}`).join(', ')}.`;
   if (q.kind === 'rgb') return q.ask.map(k => `${toBinary(q.bytes[k], 8)} = ${toHex(q.bytes[k])}`).join('. ') + `. The colour code is ${hexCode(q.bytes)}.`;
   if (q.kind === 'effect') return 'More pixels or a higher bit depth: better quality, but a bigger file.';
@@ -433,7 +429,7 @@ export const PLENARY_POOL = [
     why: 'Bit depth is bits per pixel. More bits means more colours.' },
   { id: 'extra', q: 'You add one more bit to every pixel. What happens to the number of colours?', a: 'a', opts: [
     ['a', 'It doubles'], ['b', 'It halves'], ['c', 'It goes up by 1'], ['d', 'It stays the same']],
-    why: 'Every extra bit doubles the number of colours: 2, 4, 8, 16…' },
+    why: 'Every extra bit is one more × 2, so the colours double: 2, 4, 8, 16…' },
   // The lesson never says "byte": say "8-bit code" (Nick, 2026-12-04: the class hasn't been taught bytes).
   { id: 'size', q: 'What do more pixels do to a picture?', a: 'd', opts: [
     ['a', 'Worse quality, smaller file'], ['b', 'Better quality, smaller file'],

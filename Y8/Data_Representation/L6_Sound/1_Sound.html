@@ -270,41 +270,23 @@ color:  indigo
   .plot button.is-wrong.on::after { background: var(--red); }
   .plot .xl { font: 700 .75rem var(--font-body); color: #475569; text-align: center; padding: 3px 0; border-top: 2px solid var(--surface); }
 
-  /* ── Bit depth broken down, as in L5 (count bits per sample, build the codes, the doubling ladder) ── */
-  /* the doubling ladder: 1 bit at the top, one more bit on each row down */
-  .lad { max-width: 560px; margin: 4px 0; }
+  /* ── Bit depth broken down, as in L5 (count bits per sample, the rule, then from the codes) ── */
+  /* the rule: 1 bit at the top, one more bit on each row down, a 2 under every bit */
+  .lad { max-width: 760px; margin: 4px 0; }
   .lad-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; border: 1.5px solid #D5E3F0; border-radius: 10px; padding: 6px 12px; background: #fff; }
   .lad-row .nm { width: 128px; font-weight: 700; color: var(--surface); }
   .lad-row .pxc { margin: 0; min-width: 150px; }
   .lad-row .pxc b { display: flex; gap: 4px; padding: 6px 10px; }
   .lad-row .bit { width: 16px; height: 22px; border: 2px solid var(--accent); border-radius: 3px; background: #EEF0FF; }
+  .lad-row .b2 { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+  .lad-row .b2 .two { font: 800 1rem var(--font-body); color: var(--accent-dark); }
+  .lad-row .sum { font: 700 1.05rem var(--font-body); color: var(--surface); white-space: nowrap; }
   .lad-row .given { font: 700 1.15rem var(--font-body); color: var(--accent-dark); }
   .lad-row .fld { flex-direction: row; align-items: center; gap: 8px; }
   .snd3 .dec { align-items: center; }
   .snd3 .nm { width: 86px; }
   .snd3 .codes { flex: 1 1 300px; }
   .snd3 .asks { display: flex; gap: 14px; }
-  table.tt.build td { padding: 6px 8px; }
-  table.tt.build th { text-align: left; }
-  table.tt.build .src { color: var(--muted); }
-  /* Column 1 is modelled one move at a time (data-stage 0–6); the new bit in front is highlighted. */
-  .nb { font-style: normal; background: #FFE08A; color: #5A3B00; border-radius: 4px; padding: 0 2px; margin-right: 1px; }
-  table.tt.build .dm { display: inline-block; min-width: 74px; padding: 6px 4px; border: 2px dashed var(--accent); border-radius: 8px; color: var(--accent-dark); letter-spacing: .08em; }
-  table.tt.build .dm .nb, table.tt.build .dm .cp { display: inline-block; transition: opacity .45s, transform .45s; }
-  table.tt.build td.c0.src { border-radius: 8px; transition: background .3s, box-shadow .3s; }
-  table.tt.build[data-stage="1"] td.c0.src, table.tt.build[data-stage="2"] td.c0.src, table.tt.build[data-stage="4"] td.c0.src {
-    background: #FFF3C4; color: #5A3B00; box-shadow: 0 0 0 3px #F2B705 inset; }
-  table.tt.build[data-stage="0"] .dm .cp, table.tt.build[data-stage="1"] .dm .cp, table.tt.build[data-stage="2"] .dm.o .cp,
-  table.tt.build[data-stage="3"] .dm.o .cp { opacity: 0; transform: translateY(-38px); }
-  table.tt.build[data-stage="0"] .dm .nb, table.tt.build[data-stage="1"] .dm .nb, table.tt.build[data-stage="2"] .dm .nb,
-  table.tt.build[data-stage="3"] .dm.o .nb, table.tt.build[data-stage="4"] .dm.o .nb { opacity: 0; transform: scale(.2); }
-  table.tt.build[data-stage="3"] .dm.z .nb, table.tt.build[data-stage="5"] .dm.o .nb { animation: nb-pop .6s; }
-  @keyframes nb-pop { 50% { transform: scale(1.6); } }
-  table.tt.build[data-stage="6"] td.c1 .num-in { animation: next-col 1s 2; }
-  @keyframes next-col { 50% { box-shadow: 0 0 0 4px #F2B705; } }
-  @media (prefers-reduced-motion: reduce) {
-    table.tt.build .dm .nb, table.tt.build .dm .cp { transition: none; transform: none !important; }
-    table.tt.build .dm .nb, table.tt.build td.c1 .num-in { animation: none !important; } }
   .lad-step { margin: 0 0 0 46px; padding: 3px 0; font: 700 .9rem var(--font-body); color: var(--accent-dark); }
 
   /* ── Sample 1, modelled one move at a time ── */
@@ -543,7 +525,8 @@ color:  indigo
     <ul>
       <li>The <strong>bit depth</strong> is the number of bits each sample uses. You met bit depth for pixels in Lesson 5.</li>
       <li>With 1 bit a sample has two codes, <span class="mono">0</span> and <span class="mono">1</span>, so only two heights.</li>
-      <li>Every extra bit <strong>doubles</strong> the heights a sample can have. More heights means each sample is closer to the real height: it is more accurate, so it sounds better.</li>
+      <li><strong>The rule:</strong> write a 2 for each bit and times them together. 3 bits: 2 × 2 × 2 = 8 heights.</li>
+      <li>More heights means each sample is closer to the real height: it is more accurate, so it sounds better.</li>
     </ul>
     <p class="keyword"><strong>Bit depth</strong>: bits per sample.</p>
   </details>
@@ -658,6 +641,7 @@ function blankState() {
     best: {},                                        // task → share of it earned so far (0–1), for the score
     log: Object.fromEntries([...LADDER_TASKS, CHAIN].map(i => [i, []])),
     lab: { src: 'music', rate: 44100, bits: 16, tried: [] },
+    rule: true,                                      // saved after Task 4 lost its build-the-codes step (2026-12-11)
   };
 }
 
@@ -666,6 +650,8 @@ function loadState() {
   let s;
   try { s = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
   if (!s || typeof s !== 'object') return b;
+  // Saved before Task 4's build-the-codes step (old step 2) was removed: later steps move up one, so nobody skips one.
+  if (!s.rule && s.ld?.[3]?.step >= 3) s.ld[3].step--;
   const merge = (def, got) => Object.fromEntries(Object.entries(def).map(([k, v]) => [k, { ...v, ...got?.[k] }]));
   return {
     ...b, ...s,
@@ -911,7 +897,7 @@ async function soundData(spec, i) {
   const [kind, a, b] = spec.split(':');
   if (kind === 'tune' || kind === 'voice') return recorded(kind, +a, +b);
   if (kind === 'lab') return recorded(state.lab.src, state.lab.rate, state.lab.bits);
-  const d = draftFor(i), q = ladderQ(i), sr = SR();
+  const { q, d } = onScreen(i), sr = SR();
   if (kind === 'mix') return recorded(d.set.src, d.set.rate, d.set.bits);
   if (kind === 'lvl') return recorded('tune', CD_RATE, d.depth || 1);
   if (kind === 'amp') return toneSamples(sr, 1.4, q.looks[+a]);
@@ -928,9 +914,9 @@ function clipOf(spec, i) {
   const kind = spec.split(':')[0];
   if (kind === 'tune' || kind === 'voice') return kind;
   if (kind === 'lab') return state.lab.src;
-  if (kind === 'mix') return draftFor(i).set.src;
-  if (kind === 'clip') return ladderQ(i).src;
-  if (kind === 'opt') return ladderQ(i).scen.src;
+  if (kind === 'mix') return onScreen(i).d.set.src;
+  if (kind === 'clip') return onScreen(i).q.src;
+  if (kind === 'opt') return onScreen(i).q.scen.src;
   return null;
 }
 // A desk slider moved while that desk is playing: re-record at the new settings and carry on from the same moment.
@@ -959,7 +945,11 @@ async function playButton(btn) {
   if (playing?.btn === btn) { stopSound(); return; }   // a second press stops it
   if (i === 'lab') labTried();
   let data = null;
-  try { data = await soundData(btn.dataset.snd, i); }
+  try {
+    data = await soundData(btn.dataset.snd, i);
+    // A slider moved while a long clip was still loading: play it at the new settings (cached, so free if unchanged).
+    if (data && /^(mix|lab)$/.test(btn.dataset.snd)) data = await soundData(btn.dataset.snd, i);
+  }
   catch (e) { window.ErrorReporter?.report('sound', e); }
   if (!data) { window.ActivityUI?.showToast(i === 'lab' ? 'Record your voice first' : 'That sound could not play. Try again.'); return; }
   const clip = clipOf(btn.dataset.snd, i), desk = /^(mix|lab)$/.test(btn.dataset.snd);
@@ -1011,6 +1001,8 @@ function waveGraph(w, { n = 0, bits = 0, label, codes = false }) {
   const X = t => L + t * (W - L - R), Y = v => T + (1 - (v + 1) / 2) * (H - T - B);
   let s = `<svg class="graph md" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><line class="mid" x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}"/>`;
   if (codes) s += `<line class="axis" x1="${L}" x2="${L}" y1="${T - 4}" y2="${H - B}"/>`;
+  // The time axis goes under the yellow lines: the lowest height (code 0…0) sits on it and must show yellow too.
+  s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
   if (bits) for (let j = 0, m = 2 ** bits; j < m; j++) {
     const v = j / (m - 1) * 2 - 1;
     s += `<line class="lvl" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/>`;
@@ -1030,7 +1022,7 @@ function waveGraph(w, { n = 0, bits = 0, label, codes = false }) {
     s += `<path class="stair" d="${path(st)}"/>`;
     v.forEach((y, k) => { s += `<circle class="dot" cx="${X(ts[k])}" cy="${Y(y)}" r="5"/>`; });
   }
-  s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/><text x="${L}" y="${H - 6}">0</text><text x="${W - R}" y="${H - 6}" text-anchor="end">1 second</text>`;
+  s += `<text x="${L}" y="${H - 6}">0</text><text x="${W - R}" y="${H - 6}" text-anchor="end">1 second</text>`;
   return s + '</svg>';
 }
 
@@ -1121,65 +1113,28 @@ function levelsBody(q, d, i) {
       <div class="listen">${sndBtn(i, 'lvl', `Tune at ${dep} bit${dep > 1 ? 's' : ''}`)}${sndBtn(i, 'tune:44100:16', 'Tune at 16 bits')}</div></div>
     <div><table class="tt"><thead><tr><th>Bits per sample</th><th class="sep outh">How many heights?</th></tr></thead><tbody>${q.depths.map(x =>
       `<tr data-depth="${x}" class="${x === dep ? 'now' : ''}"><td>${x} bit${x > 1 ? 's' : ''}</td><td class="sep${q.given.includes(x) ? ' given dm-cell' : ''}">${q.given.includes(x)
-        ? `<span class="dmv" data-at="4">${2 ** x}</span>` : box(i, 'd' + x, d, x === 5 ? 'Use the pattern' : '', '', 3)}</td></tr>`).join('')}</tbody></table></div></div>`;
+        ? `<span class="dmv" data-at="4">${2 ** x}</span>` : box(i, 'd' + x, d, x === 5 ? 'Use the rule' : '', '', 3)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
 // Step 2: three sounds, each sample's code in its own box. How many samples, and how many bits in one sample?
 const bitcountBody = (q, d, i) => `<div class="snd3">${q.sounds3.map((p, k) => `<div class="dec"><span class="nm">Sound ${'ABC'[k]}</span>
   <span class="codes">${p.codes.map((c, x) => pxCode(c, 'Sample ' + (x + 1))).join('')}</span>
   <span class="asks">${box(i, 'n' + k, d, 'How many samples?', '', 2)}${box(i, 'w' + k, d, 'Bits per sample?', '', 2)}</span></div>`).join('')}</div>`;
-// Step 3: make every 3-bit code from the 2-bit ones, so the doubling is seen, not told.
-const BUILD_WORKED = `<div class="worked"><b>Example: from 1 bit to 2 bits</b>
-  <div>1 bit has 2 codes: ${['0', '1'].map(c => pxCode(c)).join('')}</div>
-  <div>Put a 0 in front of each: ${['0', '1'].map(c => pxCode('<i class="nb">0</i>' + c)).join('')} Then a 1 in front of each: ${['0', '1'].map(c => pxCode('<i class="nb">1</i>' + c)).join('')}</div>
-  <b>2 codes became 4 codes, so 2 bits per sample = 4 heights.</b></div>`;
-// Column 1 is done for them, one move at a time (playBuildDemo), and stays as the model for the other three.
-const buildCell = (i, d, c, k, row) => k
-  ? `<td class="c${k}">${box(i, row + k, d, '', 'b3', 3)}</td>`
-  : `<td class="c0"><span class="dm ${row}" aria-label="${row === 'z' ? 0 : 1}${c}"><i class="nb">${row === 'z' ? 0 : 1}</i><span class="cp">${c}</span></span></td>`;
-const buildBody = (q, d, i) => `${BUILD_WORKED}<p><b>Your turn: from 2 bits to 3 bits.</b> 2 bits has 4 codes. Watch the first one, then make the rest.</p>
-  <table class="tt build" id="build-${i}" data-stage="6"><tbody>
-    <tr><th>2-bit code</th>${q.src.map((c, k) => `<td class="src c${k}">${c}</td>`).join('')}</tr>
-    <tr><th>0 in front</th>${q.src.map((c, k) => buildCell(i, d, c, k, 'z')).join('')}</tr>
-    <tr><th>1 in front</th>${q.src.map((c, k) => buildCell(i, d, c, k, 'o')).join('')}</tr>
-  </tbody></table>
-  <p class="demo-cap" id="build-cap-${i}" aria-live="polite">${buildCaps(q)[6]}</p>
-  <button type="button" class="demo-btn" data-action="build-demo" data-task="${i}">▶ Watch the first one again</button>
-  <div class="row">${box(i, 'col', d, 'Count all your 3-bit codes, the first column too. So 3 bits per sample gives how many heights?', '', 3)}</div>`;
-const buildCaps = q => {
-  const c = q.src[0];
-  return ['', `Here is the first 2-bit code: ${c}.`, `Copy ${c} into the middle row…`, `…and put a 0 in front: 0${c}.`,
-    `Copy ${c} again into the bottom row…`, `…and put a 1 in front: 1${c}.`,
-    `One 2-bit code made two 3-bit codes. Now do the same for ${q.src.slice(1).join(', ')}.`];
-};
-// Plays once when the step first shows (and on ▶), then stays on the finished column.
-const buildSeen = new Set();
-let buildRun = 0;
-function playBuildDemo(i, q, force) {
-  const tbl = $('build-' + i), cap = $('build-cap-' + i);
-  if (!tbl || (!force && buildSeen.has(i + '|' + q.key))) return;
-  buildSeen.add(i + '|' + q.key);
-  const run = String(++buildRun), caps = buildCaps(q);
-  tbl.dataset.run = run;
-  const go = n => {
-    if (!tbl.isConnected || tbl.dataset.run !== run) return;
-    tbl.dataset.stage = n;
-    cap.textContent = caps[n];
-    if (n < 6) setTimeout(() => go(n + 1), n ? 1700 : 500);
-  };
-  go(0);
-}
-// Step 4: rows 1 to 5 bits, each one more bit than the row above; 1 bit and the depths not asked are filled in.
-const ladderBody = (q, d, i) => `<div class="worked">Remember: putting a 0 or a 1 in front of every code doubles the codes.
-  <b>So each extra bit doubles the heights.</b> Double the row above each time.</div><div class="lad">${[1, 2, 3, 4, 5].map(x => {
+// Step 3: the rule, rows 1 to 5 bits with a 2 under every bit; 1 bit and the depths not asked are filled in.
+const RULE_WORKED = `<div class="worked"><b>The rule: write a 2 for each bit, then times them together.</b>
+  <div>1 bit: ${pxCode('0')} or ${pxCode('1')} = 2 heights.</div>
+  <div>2 bits: ${['00', '01', '10', '11'].map(c => pxCode(c)).join('')} = 2 × 2 = 4 heights.</div>
+  Careful: 3 bits is not 3 × 2. It is 2 × 2 × 2.</div>`;
+const ladderBody = (q, d, i) => `${RULE_WORKED}<div class="lad">${[1, 2, 3, 4, 5].map(x => {
   const k = q.depths.indexOf(x);
-  const bits = `<span class="pxc"><small>1 sample</small><b>${'<i class="bit"></i>'.repeat(x)}</b></span>`;
-  return `${x > 1 ? '<div class="lad-step">↓ one more bit: × 2</div>' : ''}<div class="lad-row"><span class="nm">${x} bit${x > 1 ? 's' : ''} per sample</span>${bits}${
+  const bits = `<span class="pxc"><small>1 sample</small><b>${'<span class="b2"><i class="bit"></i><span class="two">2</span></span>'.repeat(x)}</b></span>`;
+  const sum = x > 1 ? `<span class="sum">${Array(x).fill(2).join(' × ')} =</span>` : '';
+  return `${x > 1 ? '<div class="lad-step">↓ one more bit: one more × 2</div>' : ''}<div class="lad-row"><span class="nm">${x} bit${x > 1 ? 's' : ''} per sample</span>${bits}${sum}${
     k < 0 ? `<span class="given">${2 ** x} heights</span>` : box(i, 'c' + k, d, 'Heights:', '', 4)}</div>`;
 }).join('')}</div>`;
 
 const LEV_WORKED = `<div class="worked"><b>Example:</b> ${['01', '11', '10', '00'].map((c, k) => pxCode(c, 'Sample ' + (k + 1))).join('')}<br>
-  Each sample has 2 bits, so the bit depth is 2. 2 bits give 4 heights: 00, 01, 10 and 11.</div>`;
+  Each sample has 2 bits, so the bit depth is 2. One 2 for each bit: 2 × 2 = 4 heights.</div>`;
 const levBody = (q, d, i) => `${LEV_WORKED}<p>${q.codes.map((c, k) => pxCode(c, 'Sample ' + (k + 1))).join('')}</p>
   <div class="row">${box(i, 'dep', d, 'Bit depth (bits in one sample)', '', 2)}${box(i, 'lev', d, 'How many heights can a sample have?', '', 3)}</div>`;
 
@@ -1220,19 +1175,24 @@ function whyBody(q, d, i) {
 }
 
 const BODY = { loud: loudBody, shape: loudBody, read: readBody, plot: plotBody, ratecount: ratecountBody, rank: rankBody,
-  levels: levelsBody, bitcount: bitcountBody, build: buildBody, ladder: ladderBody, lev: levBody, effect: effectBody, choose: chooseBody, why: whyBody };
+  levels: levelsBody, bitcount: bitcountBody, ladder: ladderBody, lev: levBody, effect: effectBody, choose: chooseBody, why: whyBody };
 const PROMPT = {
   loud: 'Which wave makes each sound?', shape: 'Which wave makes each sound?', why: 'Fill the gaps.',
   read: 'Read the height of each sample.', plot: 'Plot the samples, then play them.',
   ratecount: 'Count the samples in 1 second.', rank: 'Put the recordings in order.',
   levels: 'How many heights can a sample have?', bitcount: 'Count the samples and the bits per sample.',
-  build: 'Why does one more bit double the heights?', ladder: 'How many heights can each sample have?', lev: 'Work out the bit depth from the samples.',
+  ladder: 'How many heights can each sample have? Use the rule.', lev: 'Work out the bit depth from the samples.',
   effect: 'What does each change do?', choose: 'Pick the lowest settings that are good enough.',
 };
 const DRAGS = ['loud', 'shape', 'why', 'ratecount', 'rank', 'effect'];
 
 // ═══════════════ LADDERS (Tasks 1–5) ═══════════════
 const busy = {};
+// The question card on screen. After a right answer the step moves on at once, but the old card (and its ▶ sound
+// buttons) stays up for a moment: its sounds must still come from its own question, and after a task's last step
+// there is no next one (Nick's error report, 2026-12-11).
+const shown = {};
+const onScreen = i => shown[i] || { q: ladderQ(i), d: draftFor(i) };
 const keeps = i => !!LADDERS[i][state.ld[i].step]?.keep;
 // A passed task takes no more input, except on its ★ extension step.
 const doneWith = i => state.completed[i] && !(state.ld[i] && isExtStep(i, state.ld[i].step));
@@ -1266,6 +1226,7 @@ function renderLadder(i, focusSel) {
   if (renderWaiting(i)) return;
   const q = ladderQ(i);
   const d = draftFor(i);
+  shown[i] = { q, d };
   const m = $('method-' + i);
   if (m && q.fold && m.dataset.closedFor !== String(s.step)) { m.open = false; m.dataset.closedFor = String(s.step); }
   area.innerHTML = `${state.completed[i] ? doneHtml(i, `All ${STEP_COUNT[i]} steps done`) : ''}${stepHead(i, s.step)}
@@ -1279,7 +1240,6 @@ function renderLadder(i, focusSel) {
   busy[i] = false;
   glossify(area.querySelector('.help'));
   playDemo(i, q);
-  if (q.kind === 'build') playBuildDemo(i, q);
   paintPick();
   if (focusSel) area.querySelector(focusSel)?.focus();
 }
@@ -1320,7 +1280,9 @@ function checkLadder(i) {
   const { ok, results } = markLadder(q, d);
   highlightParts(i, results);
   $('check-' + i).disabled = true;
-  $('qc-' + i).querySelectorAll('button:not(.snd), input').forEach(el => { el.disabled = true; });
+  // The sound desk's sliders stay live: they are not answers, and the student needs them to listen again and fix the
+  // red parts (a student couldn't move them after a wrong Check, Nick 2026-12-11).
+  $('qc-' + i).querySelectorAll('button:not(.snd), input:not([data-slide])').forEach(el => { el.disabled = true; });
   const s = state.ld[i];
 
   if (ok) {
@@ -1839,7 +1801,6 @@ document.addEventListener('click', e => {
   const act = btn.dataset.action;
   if (act === 'play')         playButton(btn);
   if (act === 'ladder-check') checkLadder(i);
-  if (act === 'build-demo')   playBuildDemo(i, ladderQ(i), true);
   if (act === 'plot')         plotPick(i, +btn.dataset.k, +btn.dataset.v);
   if (act === 'demo') {
     const q = ladderQ(i), d = draftFor(i);

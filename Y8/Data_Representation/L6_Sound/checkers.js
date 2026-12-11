@@ -5,7 +5,7 @@
 //   0  Sound is a wave      match sounds to waves: a taller wave (bigger amplitude) is louder; then loudness over time
 //   1  Sampling             read the wave's height at each sample, write it in binary, then plot binary samples and hear them
 //   2  Sample rate          count samples per second and see which rebuild is closer; put clips in order of sample rate by ear
-//   3  Bit depth            fewer bits = fewer heights (doubling, as in L5); put clips in order of bit depth by ear
+//   3  Bit depth            fewer bits = fewer heights (one 2 for each bit, as in L5); put clips in order of bit depth by ear
 //   4  Quality or size?     change sample rate and bit depth, hear it and see the file size; pick the lowest settings that
 //                           are good enough for a use, and explain why
 //   5  Plenary              5 in a row
@@ -205,13 +205,13 @@ export const LADDERS = {
     { kind: 'rank', src: 'voice', what: 'rate', fold: true, help: 'Now a voice. Play all three, then put them in order of sample rate. Which one is clearest?' },
   ],
   3: [
-    { kind: 'levels', keep: true, help: 'Watch 1 bit being done. Then tap 2, 3 and 4 bits: each time, count the heights on the left of the graph and listen to the tune. Use the pattern for 5 bits.' },
-    // Broken down as in L5's bits per pixel (Nick, 2026-12-10): count bits per sample, see why a bit doubles the codes,
-    // the doubling ladder, then bit depth from the codes. The levels step already plays the tune at each bit depth,
+    { kind: 'levels', keep: true, help: 'Watch 1 bit being done. Then tap 2, 3 and 4 bits: each time, count the heights on the left of the graph and listen to the tune. For 5 bits, use the rule: one 2 for each bit.' },
+    // Broken down as in L5's bits per pixel (Nick, 2026-12-10): count bits per sample, the rule, then bit depth from
+    // the codes. The rule is taught directly, 2 × 2 × … with one 2 for each bit (Nick, 2026-12-11: students got stuck
+    // building the codes and doubling the row above). The levels step already plays the tune at each bit depth,
     // so one listening test (the voice) ends the task.
     { kind: 'bitcount', keep: true, prove: true, fold: true, help: 'Each box is one sample. Count the boxes to get the samples. Then count the 0s and 1s inside just ONE box: that is the bits per sample.' },
-    { kind: 'build', keep: true, fold: true, help: 'See why one more bit doubles the heights. Watch the first column being done, then do the same for the other 2-bit codes: copy it with a 0 in front, then with a 1 in front. Then count your codes.' },
-    { kind: 'ladder', keep: true, prove: true, fold: true, help: 'Go down the ladder. Each row has one more bit than the row above, so it has double the heights of the row above.' },
+    { kind: 'ladder', keep: true, prove: true, fold: true, help: 'Use the rule. Under every bit in the sample goes a 2. Times the 2s together: that is how many heights.' },
     { kind: 'lev', keep: true, fold: true, help: 'Each box is one sample. Count the bits in one box: that is the bit depth. Then work out how many heights a sample can have.' },
     { kind: 'rank', src: 'voice', what: 'bits', fold: true, help: 'Now listen. Three recordings of the same voice. Play all three, then put them in order of bit depth. Listen for hiss and crackle.' },
   ],
@@ -337,15 +337,8 @@ function makeQuestion(task, step, s, rnd) {
     });
     return { ...base, sounds3: sounds, want, key: sounds.map(p => p.codes.join(' ')).join('|') };
   }
-  if (s.kind === 'build') {
-    const src = shuffled(['00', '01', '10', '11'], rnd);
-    // The first column is done for them, step by step on screen, as the model (as in L5).
-    src.forEach((c, k) => { if (k) { want['z' + k] = ['0' + c, 'bits3']; want['o' + k] = ['1' + c, 'bits3']; } });
-    want.col = ['8', 'num'];
-    return { ...base, src, want, key: src.join() };
-  }
   if (s.kind === 'ladder') {
-    // In order, so each row doubles the one above it; which rows are asked varies.
+    // In order, so the pattern shows down the rows; which rows are asked varies.
     const depths = shuffled([2, 3, 4, 5], rnd).slice(0, 3).sort((a, b) => a - b);
     depths.forEach((d, k) => { want['c' + k] = [String(2 ** d), 'num']; });
     return { ...base, depths, want, key: depths.join() };
@@ -419,7 +412,7 @@ export function shapeHint(q, d) {
   return '';
 }
 
-// Bit depth mixed up with "bits × 2" (3 bits → 6 heights) instead of doubling.
+// Bit depth mixed up with "bits × 2" (3 bits → 6 heights) instead of 2 × 2 × 2.
 export function timesTwoSlip(q, d) {
   if (q.kind === 'levels') return q.depths.find(x => x > 2 && clean(d?.txt?.['d' + x], 'num') === String(x * 2)) || 0;
   if (q.kind === 'lev') return q.w > 2 && clean(d?.txt?.lev, 'num') === String(q.w * 2) ? q.w : 0;
@@ -442,7 +435,7 @@ export function fixHint(q, d) {
   if (slip === 'total') return 'That is every bit in the whole sound. Bits per sample means the bits in just ONE box.';
   if (slip === 'samples') return 'That is how many samples (boxes) there are. For bits per sample, count the 0s and 1s inside one box.';
   const x = timesTwoSlip(q, d);
-  if (x) return `Careful: ${x} bits is not ${x} × 2 = ${x * 2} heights. Double for every bit: 2, 4, 8…`;
+  if (x) return `Careful: ${x} bits is not ${x} × 2 = ${x * 2} heights. Write one 2 for each bit and times them: ${Array(x).fill(2).join(' × ')}.`;
   if (q.kind === 'lev' && clean(d?.txt?.dep, 'num') === '4' && q.w !== 4) return 'There are 4 boxes, but that is the number of samples. Count the 0s and 1s inside ONE box.';
   return {
     loud: 'Play the sounds again. The loudest sound goes with the tallest wave, the quietest with the smallest.',
@@ -450,14 +443,16 @@ export function fixHint(q, d) {
     read: 'Follow each dotted line up to the dot, then go straight across to the scale. Then use 4 2 1 for the bits.',
     plot: 'Turn each code into denary with 4 2 1 (101 = 4 + 1 = 5), then tap that height in the sample\'s column.',
     ratecount: 'Count every dot on each graph: each dot is one sample, and the graph is 1 second. More samples follow the wave more closely.',
-    levels: 'Tap that bit depth and count the heights on the left of the graph again, or double the row above. One more bit = double the heights.',
+    levels: 'Tap that bit depth and count the heights on the left of the graph again. For 5 bits, write one 2 for each bit and times them together.',
     bitcount: 'Each box is one sample: count the boxes for samples. For bits per sample, count the 0s and 1s in one box.',
-    build: 'Do what the first column does: copy the 2-bit code above, with a 0 in front in the middle row and a 1 in front in the bottom row. Then count every code, the first column too.',
-    ladder: 'Find the row above the red box and double its heights. One more bit = double the heights.',
-    lev: 'Each box is one sample. Count the bits inside one box. Then double for every bit: 2, 4, 8…',
+    ladder: 'Times the 2s under the bits together, one at a time: start with the first two, then times your answer by the next 2, and so on.',
+    lev: 'Each box is one sample. Count the bits inside one box. Then write one 2 for each bit and times them together.',
     effect: 'Change one slider at a time and listen. What happened to the sound, and what happened to the file size?',
   }[q.kind] || '';
 }
+
+// The rule written out: 3 → "2 × 2 × 2 = 8".
+export const timesTwos = n => `${Array(n).fill(2).join(' × ')} = ${2 ** n}`;
 
 const ordinal = ['first', 'second', 'third', 'fourth'];
 export function workingFor(q) {
@@ -471,11 +466,10 @@ export function workingFor(q) {
     return q.clips.map((c, k) => `${k + 1}: ${q.what === 'rate' ? `${fmtRate(c.rate)} samples per second` : `${c.bits} bits per sample`}`).join(', ')
       + `. Sound ${best + 1} sounds best.`;
   }
-  if (q.kind === 'levels') return 'Every extra bit doubles the heights a sample can have: 2, 4, 8, 16, 32.';
+  if (q.kind === 'levels') return 'One 2 for each bit: 2, 2 × 2 = 4, 2 × 2 × 2 = 8, 16, 32.';
   if (q.kind === 'bitcount') return q.sounds3.map((p, k) => `Sound ${'ABC'[k]}: ${p.n} samples, ${p.w} bit${p.w > 1 ? 's' : ''} per sample`).join('. ') + '.';
-  if (q.kind === 'build') return `0 in front: ${q.src.map(c => '0' + c).join(' ')}. 1 in front: ${q.src.map(c => '1' + c).join(' ')}. That is 8 codes, so 3 bits per sample = 8 heights: double the 4 from 2 bits.`;
-  if (q.kind === 'ladder') return q.depths.map(d => `${d} bits = ${2 ** d} heights`).join('. ') + '.';
-  if (q.kind === 'lev') return `Each sample has ${q.w} bits, so the bit depth is ${q.w}. Doubling from 2 gives ${2 ** q.w} heights.`;
+  if (q.kind === 'ladder') return q.depths.map(d => `${d} bits: ${timesTwos(d)} heights`).join('. ') + '.';
+  if (q.kind === 'lev') return `Each sample has ${q.w} bits, so the bit depth is ${q.w}. One 2 for each bit: ${timesTwos(q.w)} heights.`;
   if (q.kind === 'effect') return 'A higher sample rate or bit depth: better quality, but a bigger file.';
   if (q.kind === 'choose') {
     const ok = q.opts.find(o => o.ok);
@@ -501,7 +495,7 @@ export function demoCaptions(q) {
     // 1 ring the 1-bit heights' labels, 2 and 3 count them, 4 the answer
     return ['', 'Start with 1 bit per sample. The heights a sample can have are marked on the left of the graph.',
       'Count them: 0 is one height…', '…and 1 is two heights.', 'So 1 bit gives 2 heights. Write 2 in the table.',
-      'Now tap 2 bits and count the heights on the left. Then 3 bits and 4 bits.'];
+      'Now tap 2 bits and count the heights on the left. Then 3 bits and 4 bits. Can you see the rule?'];
   }
   const v = q.vals[0], n = q.vals.length, b = v.toString(2).padStart(3, '0');
   if (q.kind === 'plot') {
