@@ -19,7 +19,7 @@
 export const TASK_COUNT = 6;
 export const CITY_TASK = 5;
 export const UNLOCK_WORDS = ['kickoff', 'outwood'];
-export const COOLDOWNS = [10, 20, 30];
+export const COOLDOWNS = [5, 10, 15];   // never more than 15 s
 
 // ── Random numbers (seeded per student, so a reload shows the same order) ──
 export function seededRandom(seed) {

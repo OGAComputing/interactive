@@ -36,7 +36,7 @@ describe('seeded helpers', () => {
     expect(src).toEqual([1, 2, 3, 4, 5, 6]);
   });
   it('cooldown escalates 10 → 20 → 30 and caps', () => {
-    expect([1, 2, 3, 4, 9].map(cooldownSeconds)).toEqual([10, 20, 30, 30, 30]);
+    expect([1, 2, 3, 4, 9].map(cooldownSeconds)).toEqual([5, 10, 15, 15, 15]);
   });
 });
 

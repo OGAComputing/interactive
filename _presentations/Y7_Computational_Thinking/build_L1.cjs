@@ -77,7 +77,7 @@ K.hinge({ title: 'Show me: what does it mean?', question: 'What is decomposition
 K.task({ title: 'Your task: Part 1', mins: 15,
   steps: [['Task 1', 'Key ideas. Get 4 in a row.'], ['Task 2', 'Parts and jobs. 3 diagrams; the help fades.']],
   extra: 'Finished? Do the ★ School trip: your own diagram.',
-  notes: 'Task 2 opens only when Task 1 is passed. A wrong check costs a wait (10, 20, then 30 seconds), so reading beats guessing. Students who finish do the ★ School trip while they wait for Part 2.' });
+  notes: 'Task 2 opens only when Task 1 is passed. A wrong check costs a wait (5, 10, then 15 seconds), so reading beats guessing. Students who finish do the ★ School trip while they wait for Part 2.' });
 
 // ── Part 2: levels, and breaking a job down again ──
 K.diagram({ title: 'Still too big? Break it down again', pink: true,

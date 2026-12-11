@@ -657,7 +657,7 @@ function renderTab(tab) {
   else renderLadder(TASK_OF[tab]);
 }
 
-// ── Waiting after a wrong check: 10, 20, then 30 s; it survives a refresh ──
+// ── Waiting after a wrong check: 5, 10, then 15 s; it survives a refresh ──
 const waitLeft = task => Math.max(0, Math.ceil(((S.wait[task]?.until || 0) - Date.now()) / 1000));
 function startWait(task) {
   const n = (S.wait[task]?.n || 0) + 1;

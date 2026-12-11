@@ -26,7 +26,7 @@ describe('scoring', () => {
     expect(calcScore(all, all, [0, 0, 0, 0, 0, 0])).toBe(100);   // a finished task counts in full
     expect([0, 1, 2, 3, 4, 5].map(taskSteps)).toEqual([4, 3, 5, 2, 5, 1]);   // the City builder is one diagram
   });
-  it('waits 10, 20, then 30 s', () => expect([1, 2, 3, 4, 9].map(cooldownSeconds)).toEqual([10, 20, 30, 30, 30]));
+  it('waits 5, 10, then 15 s, never longer', () => expect([1, 2, 3, 4, 9].map(cooldownSeconds)).toEqual([5, 10, 15, 15, 15]));
 });
 
 describe('unlock word', () => {

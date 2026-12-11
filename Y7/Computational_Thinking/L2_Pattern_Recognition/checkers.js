@@ -1,0 +1,514 @@
+// Pattern recognition (Y7 Computational Thinking L2): pure checking logic, no DOM.
+//
+// One task per tab; each tab opens when the one before it is passed (as in Lesson 1).
+// Tasks (all scored):
+//   0  Key ideas       4 in a row from a pool; one wrong answer explains, then starts a new set
+//   1  Two days        ladder: link the steps that are alike (never word for word: a detail changes) in Mia's
+//                      days, then Ben's, then give each of Ben's pairs one general step that fits both days
+//   2  Rock concert    (Part 2, unlock word) ladder on Lesson 1's football match: match each football part to
+//                      the concert's, sort the concert's jobs (like a football job / new), then match each
+//                      job to the football job it is like (two from each part)
+//   3  Code patterns   ladder of 5: two lines of code and what they print, then work out a third.
+//                      A wrong answer explains, waits, and brings a new version of the same step
+//   4  Fill the code   4 programs with gaps in the code; fill them from the pattern and what it prints.
+//                      Each program solved counts; a wrong check marks each gap and waits
+//   5  Plenary         5 in a row from both parts
+// Extension (not scored): ★ Third day (after Task 2).
+// 🎮 Think Town (not scored, after the plenary): Lesson 1's board with this lesson's district added.
+
+export const TASK_COUNT = 6;
+export const PUZZLE_TASK = 4;
+export const UNLOCK_WORDS = ['encore', 'outwood'];   // the first is the slide's word (the hub's Live view shows it)
+export const COOLDOWNS = [5, 10, 15];   // never more than 15 s
+
+// ── Random numbers (seeded per student, so a reload shows the same order) ──
+export function seededRandom(seed) {
+  let a = seed >>> 0 || 1;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+export function hash(str) {
+  let h = 2166136261;
+  for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+export function shuffle(arr, seed, salt = '') {
+  const r = seededRandom((seed ^ hash(salt)) >>> 0);
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ── Scoring: 80 for finishing tasks, 20 for getting them right first time ──
+// progress[i] (0–1) is how far through task i the student is: every chain answer and ladder step counts.
+export function calcScore(done, first, progress = []) {
+  let n = 0;
+  done.forEach((d, i) => { n += d ? 1 : Math.min(Math.max(progress[i] || 0, 0), 1); });
+  const mastered = done.filter((d, i) => d && first[i]).length;
+  return Math.round(n / TASK_COUNT * 80 + mastered / TASK_COUNT * 20);
+}
+export const taskSteps = task => CHAINS[task]?.len ?? LADDERS[task]?.length ?? (task === PUZZLE_TASK ? PUZZLES.length : 1);
+export const cooldownSeconds = strikes => COOLDOWNS[Math.min(Math.max(strikes, 1), COOLDOWNS.length) - 1];
+export const isUnlockWord = w => UNLOCK_WORDS.includes(String(w).toLowerCase().replace(/[^a-z]/g, ''));
+
+// ═══════════════ CHAINS: key ideas (Task 1) and plenary (Task 6) ═══════════════
+// Correct answers are not usually the longest option (house rule; checked in the tests).
+const Q = {
+  def: { q: 'What is pattern recognition?', a: 'Spotting similarities',
+    w: ['Breaking a problem down', 'Fixing a broken program', 'Drawing a pattern on screen'],
+    why: 'Pattern recognition is spotting similarities: things that are the same in different problems.' },
+  why: { q: 'Two problems are alike. How does that help a programmer?', a: 'They can reuse a solution',
+    w: ['They can skip testing it', 'The computer solves them both', 'They need to write more code'],
+    why: 'When two problems are alike, a programmer can reuse the solution to one for the other.' },
+  reuse: { q: 'What does "reuse a solution" mean?', a: 'Use it again for a new problem',
+    w: ['Throw it away and start again', 'Run the same program twice in a row', 'Make it longer every time'],
+    why: 'Reusing a solution means using it again, for a new problem that is like the old one.' },
+  time: { q: 'Why is reusing a solution useful?', a: 'It saves time',
+    w: ['It uses more memory', 'It makes more mistakes', 'It needs a new computer'],
+    why: 'The work is already done, so reusing it saves time. It has already been tested too.' },
+  ex: { q: 'Which one is pattern recognition?', a: 'Seeing two games both keep score',
+    w: ['Splitting one game into its levels', 'Playing the same game every day', 'Giving a game a score out of ten'],
+    why: 'Seeing that two games both keep a score is spotting a similarity. Splitting a game into levels is decomposition.' },
+  alike: { q: 'Monday: wake up at 7, eat cereal. Saturday: wake up at 9, eat toast. What do they share?', a: 'Wake up, then eat',
+    w: ['Nothing: the details differ', 'Eating cereal at 7', 'Waking up at 9'],
+    why: 'The details change, but the steps are alike: wake up, then eat. That is a pattern.' },
+  diff: { q: 'Pattern recognition looks for…', a: 'What problems have in common',
+    w: ['What makes each problem hard', 'The biggest part of a problem', 'Who set the problem'],
+    why: 'It looks for what problems have in common, so the same solution can be used for both.' },
+  detail: { q: '"Pick the players" and "Pick the bands" follow the same pattern. What changes?', a: 'Only the details',
+    w: ['The whole job', 'Nothing at all', 'The order of the jobs'],
+    why: 'The pattern "Pick the …" stays the same. Only the detail (players or bands) changes.' },
+  concert: { q: 'A rock concert and a football match both need tickets selling. So the organiser can…', a: 'Reuse the ticket plan',
+    w: ['Cancel the football match', 'Make two new ticket plans', 'Sell no tickets at all'],
+    why: 'Selling tickets is the same job for both, so the plan for one can be reused for the other.' },
+  spot: { q: 'How does spotting a pattern in code help you?', a: 'You can predict new code',
+    w: ['You can type the code faster', 'The code never has mistakes', 'You never need to run code'],
+    why: 'If you know the pattern, you can work out what a new line of code will do before you run it.' },
+  code1: { q: 'print("Hi Ali") prints Hi Ali. What does print("Hi Sam") print?', a: 'Hi Sam',
+    w: ['"Hi Sam"', 'Hi Ali', 'print Hi Sam'],
+    why: 'The words inside the quotes are printed exactly, without the quotes. Only the name changed.' },
+  code2: { q: 'print(5 + 1) prints 6. What does print(20 + 1) print?', a: '21',
+    w: ['20 + 1', '201', '6'],
+    why: 'There are no quotes, so Python works out the sum and prints the answer: 21.' },
+  code3: { q: 'print("5 + 1") prints 5 + 1. What does print("20 + 1") print?', a: '20 + 1',
+    w: ['21', '"20 + 1"', '201'],
+    why: 'Quotes mean "print this exactly as it is written", so Python does not work out the sum.' },
+};
+export const CHAINS = {
+  0: { len: 4, pool: ['def', 'why', 'reuse', 'time', 'ex', 'alike', 'diff'] },
+  5: { len: 5, pool: ['def', 'why', 'time', 'detail', 'concert', 'spot', 'code1', 'code2', 'code3'] },
+};
+export const chainQuestion = id => ({ id, ...Q[id] });
+export const drawChain = (task, seed, round) => shuffle(CHAINS[task].pool, seed, `chain${task}:${round}`).slice(0, CHAINS[task].len);
+export const chainOptions = (q, seed, round) => shuffle([q.a, ...q.w], seed, 'opts' + q.id + round);
+export const allChainQuestions = () => Object.keys(Q).map(chainQuestion);
+
+// ═══════════════ TASK 2: TWO DAYS ═══════════════
+// A day: { title, icon, steps: [{ id, t, icon, pair? }] }. Steps with the same `pair` are alike.
+export const DAYS = {
+  monday: { who: 'Mia', title: 'Mia\'s Monday', icon: '📅', steps: [
+    { id: 'm1', icon: '⏰', t: 'Wake up at 7', pair: 'wake' },
+    { id: 'm2', icon: '🥣', t: 'Eat cereal', pair: 'food' },
+    { id: 'm3', icon: '🎹', t: 'Practise the piano' },
+    { id: 'm4', icon: '🚶', t: 'Walk to school with Sam', pair: 'walk' },
+    { id: 'm5', icon: '🛏️', t: 'Go to bed at 9', pair: 'bed' }] },
+  tuesday: { who: 'Mia', title: 'Mia\'s Tuesday', icon: '📅', steps: [
+    { id: 't1', icon: '⏰', t: 'Wake up at 8', pair: 'wake' },
+    { id: 't2', icon: '🍞', t: 'Eat toast', pair: 'food' },
+    { id: 't3', icon: '🐇', t: 'Feed the rabbit' },
+    { id: 't4', icon: '🚶', t: 'Walk to school with Gran', pair: 'walk' },
+    { id: 't5', icon: '🛏️', t: 'Go to bed at 10', pair: 'bed' }] },
+  wednesday: { who: 'Ben', title: 'Ben\'s Wednesday', icon: '🏫', steps: [
+    { id: 'w1', icon: '⏰', t: 'Wake up at 7', pair: 'wake' },
+    { id: 'w2', icon: '🥣', t: 'Have porridge', pair: 'food' },
+    { id: 'w3', icon: '🚌', t: 'Get the bus to school', pair: 'bus' },
+    { id: 'w4', icon: '🍽️', t: 'Eat lunch in the canteen', pair: 'lunch' },
+    { id: 'w5', icon: '📝', t: 'Do homework' },
+    { id: 'w6', icon: '🛏️', t: 'Go to bed at 9', pair: 'bed' }] },
+  saturday: { who: 'Ben', title: 'Ben\'s Saturday', icon: '🎉', steps: [
+    { id: 's1', icon: '⏰', t: 'Wake up at 10', pair: 'wake' },
+    { id: 's2', icon: '🥞', t: 'Have pancakes', pair: 'food' },
+    { id: 's3', icon: '🚌', t: 'Get the bus to the shops', pair: 'bus' },
+    { id: 's4', icon: '⚽', t: 'Play football' },
+    { id: 's5', icon: '🍽️', t: 'Eat lunch at Gran\'s', pair: 'lunch' },
+    { id: 's6', icon: '🛏️', t: 'Go to bed at 11', pair: 'bed' }] },
+};
+// The general step that fits both of Ben's days (step 3), and two that fit neither pair.
+export const GENERAL = [
+  { id: 'g:wake', t: 'Get up', icon: '⏰', pair: 'wake' },
+  { id: 'g:food', t: 'Have breakfast', icon: '🥣', pair: 'food' },
+  { id: 'g:bus', t: 'Take the bus', icon: '🚌', pair: 'bus' },
+  { id: 'g:lunch', t: 'Have lunch', icon: '🍽️', pair: 'lunch' },
+  { id: 'g:bed', t: 'Go to sleep', icon: '🛏️', pair: 'bed' },
+  { id: 'g:home', t: 'Do homework', icon: '📝' },
+  { id: 'g:sport', t: 'Play a sport', icon: '⚽' },
+];
+export const pairsOf = (a, b) => DAYS[a].steps.filter(s => s.pair).map(s => s.pair).filter(p => DAYS[b].steps.some(x => x.pair === p));
+
+// links: [[leftId, rightId]]. A link is right when both steps have the same pair.
+export function checkPairs(a, b, links) {
+  const L = id => DAYS[a].steps.find(s => s.id === id), R = id => DAYS[b].steps.find(s => s.id === id);
+  const right = [], wrong = [];
+  for (const [l, r] of links) {
+    const x = L(l), y = R(r);
+    (x?.pair && x.pair === y?.pair ? right : wrong).push([l, r]);
+  }
+  const need = pairsOf(a, b).length;
+  return { right, wrong, need, missing: need - right.length, allRight: !wrong.length && right.length === need };
+}
+
+// ═══════════════ TASK 3: ROCK CONCERT ═══════════════
+// Lesson 1's football match (its diagram) and the rock concert's jobs, sorted three ways.
+export const FOOTBALL = { top: 'Organise the school football match', icon: '⚽', parts: [
+  { id: 'teams', icon: '👕', name: 'Teams', jobs: [
+    { id: 'players', icon: '🧍', t: 'Pick the players' },
+    { id: 'captain', icon: '⭐', t: 'Choose a captain' },
+    { id: 'kits', icon: '👕', t: 'Hand out the kits' }] },
+  { id: 'pitch', icon: '🥅', name: 'Pitch', jobs: [
+    { id: 'lines', icon: '📏', t: 'Mark out the lines' },
+    { id: 'nets', icon: '🥅', t: 'Put up the nets' },
+    { id: 'grass', icon: '🌱', t: 'Check the grass is safe' }] },
+  { id: 'fans', icon: '📣', name: 'Fans', jobs: [
+    { id: 'posters', icon: '🪧', t: 'Put posters up round school' },
+    { id: 'tickets', icon: '🎟️', t: 'Sell tickets at lunch' },
+    { id: 'seats', icon: '🪑', t: 'Set out chairs to watch from' }] },
+] };
+// The concert's parts: each is like one of the football match's parts.
+export const CONCERT_PARTS = [
+  { id: 'cp:bands', icon: '🎸', t: 'Bands', like: 'teams' },
+  { id: 'cp:stage', icon: '🎤', t: 'Stage', like: 'pitch' },
+  { id: 'cp:crowd', icon: '👥', t: 'Audience', like: 'fans' },
+  { id: 'cp:prizes', icon: '🏅', t: 'Prizes' },   // spare: neither event has prizes
+];
+// kind: like (a football job with new details: like = the football job), new. Two from each football part.
+export const CONCERT = [
+  { id: 'c:bands', icon: '🎸', t: 'Pick the bands', kind: 'like', like: 'players' },
+  { id: 'c:shirts', icon: '👚', t: 'Hand out band T-shirts', kind: 'like', like: 'kits' },
+  { id: 'c:tape', icon: '📏', t: 'Mark out the stage', kind: 'like', like: 'lines' },
+  { id: 'c:stage', icon: '🎤', t: 'Check the stage is safe', kind: 'like', like: 'grass' },
+  { id: 'c:posters', icon: '🪧', t: 'Put up concert posters', kind: 'like', like: 'posters' },
+  { id: 'c:tickets', icon: '🎟️', t: 'Sell concert tickets', kind: 'like', like: 'tickets' },
+  { id: 'c:mics', icon: '🎙️', t: 'Test the microphones', kind: 'new' },
+  { id: 'c:tune', icon: '🎵', t: 'Tune the guitars', kind: 'new' },
+  { id: 'c:songs', icon: '📋', t: 'Plan the songs', kind: 'new' },
+];
+export const BINS = [
+  { id: 'like', t: 'Like a football job', icon: '🔁', tip: 'Same job, new details' },
+  { id: 'new', t: 'New for the concert', icon: '✨', tip: 'Nothing like it at the match' },
+];
+export const footballJobs = () => FOOTBALL.parts.flatMap(p => p.jobs.map(j => ({ ...j, part: p.id })));
+// sort: place = { concertId: binId }
+export function checkSort(place) {
+  const right = [], wrong = [];
+  for (const c of CONCERT) if (place[c.id]) (place[c.id] === c.kind ? right : wrong).push(c.id);
+  return { right, wrong, allPlaced: CONCERT.every(c => place[c.id]), allRight: right.length === CONCERT.length };
+}
+export const likeJobs = () => CONCERT.filter(c => c.kind === 'like');
+
+// ═══════════════ TASK 4: CODE PATTERNS ═══════════════
+// Each step makes a fresh version from the student's seed and how many tries they've had, so a wrong
+// answer brings the same kind of question with new names and numbers.
+// A question: { lines: [[code, output]], ask: code (predict its output) | out (pick the line that prints it),
+//   opts, a (the right option), why, mark (the part of each line that changes, for the highlighted step) }.
+const NAMES = ['Sam', 'Priya', 'Leo', 'Ava', 'Kai', 'Zara', 'Omar', 'Ella', 'Ben', 'Maya', 'Finn', 'Isla'];
+const GREET = ['Hello', 'Hi', 'Welcome'];
+const WORDS = ['Level', 'Lap', 'Round', 'Day', 'Page'];
+const LAUGH = ['ha', 'la', 'ho', 'na'];
+const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+const picks = (r, arr, n) => { const a = arr.slice(), out = []; while (out.length < n) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; };
+const int = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+export const CODE_STEPS = [
+  { title: 'Same words, new name', help: 'Yellow = the part that changes.', mark: true,
+    make: r => {
+      const g = pick(r, GREET), [n1, n2, n3] = picks(r, NAMES, 3);
+      return { lines: [[`print("${g} ${n1}")`, `${g} ${n1}`], [`print("${g} ${n2}")`, `${g} ${n2}`]], ask: `print("${g} ${n3}")`, marks: [n1, n2, n3],
+        a: `${g} ${n3}`, w: [`"${g} ${n3}"`, `${g} ${n2}`, `print ${g} ${n3}`],
+        why: `The words inside the quotes are printed exactly, without the quotes. Only the name changed, so it prints ${g} ${n3}.` };
+    } },
+  { title: 'Numbers with no quotes', help: 'What did Python do with the numbers?',
+    make: r => {
+      const b = int(r, 1, 9), [a1, a2] = picks(r, [2, 3, 4, 5, 6, 7, 8, 9], 2), a3 = int(r, 10, 30);
+      return { lines: [[`print(${a1} + ${b})`, `${a1 + b}`], [`print(${a2} + ${b})`, `${a2 + b}`]], ask: `print(${a3} + ${b})`,
+        a: `${a3 + b}`, w: [`${a3} + ${b}`, `${a3}${b}`, `${a2 + b}`],
+        why: `There are no quotes, so Python works out the sum and prints the answer: ${a3} + ${b} = ${a3 + b}.` };
+    } },
+  { title: 'Numbers in quotes', help: 'Careful: look for quotes.',
+    make: r => {
+      const b = int(r, 1, 9), [a1, a2] = picks(r, [2, 3, 4, 5, 6, 7, 8, 9], 2), a3 = int(r, 10, 30);
+      return { lines: [[`print("${a1} + ${b}")`, `${a1} + ${b}`], [`print("${a2} + ${b}")`, `${a2} + ${b}`]], ask: `print("${a3} + ${b}")`,
+        a: `${a3} + ${b}`, w: [`${a3 + b}`, `"${a3} + ${b}"`, `${a3}${b}`],
+        why: 'Quotes mean "print this exactly as it is written", so Python does not work out the sum.' };
+    } },
+  { title: 'Which line?', help: 'Now pick the code.',
+    make: r => {
+      const w = pick(r, WORDS), n = int(r, 4, 9);
+      return { lines: [[`print("${w}", 1)`, `${w} 1`], [`print("${w}", 2)`, `${w} 2`]], out: `${w} ${n}`,
+        a: `print("${w}", ${n})`, w: [`print("${w} ${n}", ${n})`, `print(${w}, ${n})`, `print("${w}", 2)`],
+        why: `The pattern is print("${w}", number). Only the number changes, so ${w} ${n} needs print("${w}", ${n}).` };
+    } },
+  { title: 'Repeat it', help: '',
+    make: r => {
+      const s = pick(r, LAUGH), k = int(r, 4, 6);
+      return { lines: [[`print("${s}" * 2)`, s.repeat(2)], [`print("${s}" * 3)`, s.repeat(3)]], ask: `print("${s}" * ${k})`,
+        a: s.repeat(k), w: [`${s}${k}`, Array(k).fill(s).join(' '), s.repeat(k - 1)],
+        why: `* ${k} prints the words in quotes ${k} times, with no spaces: ${s.repeat(k)}.` };
+    } },
+];
+// A step's question for this student and try. Options are shuffled the same way on a reload.
+export function codeQuestion(step, seed, attempt) {
+  const r = seededRandom((seed ^ hash(`code${step}:${attempt}`)) >>> 0);
+  const q = CODE_STEPS[step].make(r);
+  return { ...q, step, opts: shuffle([q.a, ...q.w], seed, `copts${step}:${attempt}`) };
+}
+
+// ═══════════════ THE LADDERS ═══════════════
+//   pairs: link the alike steps in two days      slots: drop one card beside each row
+//   click: click jobs in the football diagram    bins: sort every card into one of the bins
+//   code: a code pattern (see CODE_STEPS)
+export const LADDERS = {
+  1: [
+    { kind: 'pairs', a: 'monday', b: 'tuesday',
+      help: 'Link the steps that are alike. One step each day has no match.' },
+    { kind: 'pairs', a: 'wednesday', b: 'saturday',
+      help: 'Now Ben. Link the steps that are alike. One step each day has no match.' },
+    { kind: 'slots', rows: 'ben',
+      help: 'Drag one step that fits both days into each row. 2 cards are spare.' },
+  ],
+  2: [
+    { kind: 'slots', rows: 'parts',
+      help: 'Which concert part is like each football part? 1 card is spare.' },
+    { kind: 'bins',
+      help: 'Is each concert job like a football job, or new?' },
+    { kind: 'slots', rows: 'concert',
+      help: 'Drag the football job each concert job is like. 3 cards are spare.' },
+  ],
+  3: CODE_STEPS.map((s, i) => ({ kind: 'code', step: i, help: s.help })),
+};
+// The rows of a slots step: [{ id, left (what the row shows), want (the card that goes beside it) }] and its cards.
+export function slotRows(name) {
+  if (name === 'ben') {
+    const W = DAYS.wednesday.steps, S = DAYS.saturday.steps;
+    return pairsOf('wednesday', 'saturday').map(p => ({ id: 'r:' + p, left: [W.find(s => s.pair === p), S.find(s => s.pair === p)], want: 'g:' + p }));
+  }
+  if (name === 'parts') return FOOTBALL.parts.map(p => ({ id: 'r:' + p.id, left: [{ icon: p.icon, t: p.name }], want: CONCERT_PARTS.find(c => c.like === p.id).id }));
+  return likeJobs().map(c => ({ id: c.id, left: [c], want: c.like }));
+}
+export function slotCards(name) {
+  if (name === 'ben') return GENERAL;
+  if (name === 'parts') return CONCERT_PARTS;
+  return footballJobs();
+}
+// place = { cardId: rowId }. Each row takes one card.
+export function checkSlots(name, place) {
+  const rows = slotRows(name), right = [], wrong = [];
+  for (const [card, row] of Object.entries(place)) {
+    const r = rows.find(x => x.id === row);
+    (r && r.want === card ? right : wrong).push(card);
+  }
+  const allPlaced = rows.every(r => Object.values(place).includes(r.id));
+  return { right, wrong, allPlaced, allRight: allPlaced && !wrong.length && right.length === rows.length };
+}
+// ═══════════════ Extensions ═══════════════
+// ★ Third day: the student writes a day (4–6 steps) with at least 2 steps like Mia's other days
+// and at least 2 of its own. A step is "like" hers when it names the same thing (waking, eating, bed…).
+export const SHARED_WORDS = {
+  wake: ['wake', 'woke', 'get up', 'got up', 'alarm'],
+  food: ['breakfast', 'cereal', 'toast', 'eat', 'pancake', 'porridge'],
+  walk: ['walk', 'school'],
+  bed: ['bed', 'sleep'],
+};
+export const THIRD_MIN = 4, THIRD_MAX = 6;
+export function sharedStep(s) {
+  const t = String(s).toLowerCase();
+  return Object.keys(SHARED_WORDS).find(k => SHARED_WORDS[k].some(w => t.includes(w))) || null;
+}
+const mashed = s => {
+  const t = String(s).toLowerCase(), w = t.match(/[a-z']+/g) || [];
+  return !w.length || w.join('').length < 3 || /(.)\1{3,}/.test(t) || w.some(x => x.length > 3 && !/[aeiouy]/.test(x));
+};
+// steps: [string]. Returns { ok, msg, bad: [index], shared: [index] }.
+export function checkThirdDay(steps) {
+  const list = steps.map(s => String(s || '').trim());
+  const empty = list.map((s, i) => (s ? -1 : i)).filter(i => i >= 0);
+  if (empty.length) return { ok: false, msg: `Fill in every step, or remove the ones you don't need: ${empty.length} ${empty.length === 1 ? 'is' : 'are'} empty.`, bad: empty, shared: [] };
+  const bad = list.map((s, i) => (mashed(s) || s.split(/\s+/).length < 2 ? i : -1)).filter(i => i >= 0);
+  if (bad.length) return { ok: false, msg: 'Each step needs at least 2 real words, like "Feed the dog".', bad, shared: [] };
+  const norm = s => s.toLowerCase().replace(/[^a-z]/g, '');
+  const dup = list.map((s, i) => (list.some((x, j) => j !== i && norm(x) === norm(s)) ? i : -1)).filter(i => i >= 0);
+  if (dup.length) return { ok: false, msg: 'Each step needs to be different.', bad: dup, shared: [] };
+  if (list.length < THIRD_MIN) return { ok: false, msg: `Your day needs at least ${THIRD_MIN} steps.`, bad: [], shared: [] };
+  const kinds = list.map(sharedStep), shared = kinds.map((k, i) => (k ? i : -1)).filter(i => i >= 0);
+  if (new Set(kinds.filter(Boolean)).size < 2) return { ok: false, msg: 'Give it at least 2 steps like Mia\'s other days, like waking up or eating.', bad: [], shared };
+  if (list.length - shared.length < 2) return { ok: false, msg: 'Give it at least 2 new steps of its own.', bad: [], shared };
+  return { ok: true, msg: '', bad: [], shared };
+}
+
+// Task 5, Fill the code: each program follows a pattern; the gaps are code, not sums, and they grow
+// from one word to a whole line. A line: an array of strings and gaps ({ g: answer, alt?: [answers] }).
+// `then` (the race): one more line for a changed problem, with no output shown.
+export const PUZZLES = [
+  { id: 'names', title: 'Names in quotes', out: ['Hello Sam', 'Hello Ava', 'Hello Leo', 'Hello Zara', 'Hello Omar'],
+    lines: [['print("Hello Sam")'], ['print("Hello Ava")'], ['print("Hello ', { g: 'Leo' }, '")'], ['print(', { g: '"Hello Zara"' }, ')'], [{ g: 'print("Hello Omar")' }]] },
+  { id: 'sums', title: 'Sum or words?', out: ['7', '2 + 5', '9', '8 + 1', '3 + 3'],
+    lines: [['print(2 + 5)'], ['print("2 + 5")'], ['print(8 + 1)'], [{ g: 'print("8 + 1")' }], ['print(', { g: '"3 + 3"' }, ')']] },
+  { id: 'repeat', title: 'Repeat it', out: ['haha', 'hahaha', 'hohoho', 'lalalala', 'nanananana'],
+    lines: [['print("ha" * 2)'], ['print("ha" * 3)'], ['print("ho" * ', { g: '3' }, ')'], ['print(', { g: '"la"' }, ' * 4)'], [{ g: 'print("na" * 5)', alt: ['print("nanananana")'] }]] },
+  { id: 'laps', title: 'A race', out: ['Lap 1 of 3', 'Lap 2 of 3', 'Lap 3 of 3'],
+    lines: [['print("Lap", 1, "of", 3)'], ['print("Lap", 2, ', { g: '"of"' }, ', 3)'], ['print(', { g: '"Lap"' }, ', 3, "of", 3)']],
+    then: { ask: 'The race is now 4 laps. Write its last line.', line: [{ g: 'print("Lap", 4, "of", 4)' }] } },
+];
+const gapsOf = p => [...p.lines, ...(p.then ? [p.then.line] : [])].flat().filter(x => typeof x === 'object');
+export const puzzleGaps = p => gapsOf(p).map(x => x.g);
+// Code is compared as Python reads it: spaces outside quotes don't matter, capitals and quotes do.
+// ' and curly quotes count as ".
+export function normCode(s) {
+  return String(s ?? '').replace(/[\u2018\u2019\u201C\u201D']/g, '"').split('"')
+    .map((part, i) => (i % 2 ? part.replace(/\s+/g, ' ') : part.replace(/\s+/g, ''))).join('"');
+}
+// answers: [string] in gap order.
+export function checkPuzzle(p, answers) {
+  const wrong = gapsOf(p).map((x, i) => ([x.g, ...(x.alt || [])].some(a => normCode(a) === normCode(answers[i])) ? -1 : i)).filter(i => i >= 0);
+  return { ok: !wrong.length, wrong };
+}
+
+// ═══════════════ 🎮 THINK TOWN (extension game, not scored) ═══════════════
+// Lesson 1's board, with this lesson's district added first after the town hall (yellow), then Lesson 1's (pink).
+// The question fits the square you stand on: every other one is a key idea for that district's lesson.
+// The first question of a game is always "What is pattern recognition?".
+export const TT_SQUARES = 28;
+export const TT_LAP = 20, TT_FULL = 50;             // coins for passing the town hall; extra with every badge
+export const TT_WAIT = 5;
+export const TT_RECENT = 6;
+export const TT_SPECIAL = { 3: 'shortcut', 8: 'chest', 10: 'roadworks', 12: 'double', 16: 'free', 20: 'shield', 23: 'chest', 25: 'roadworks' };
+export const TT_SHORTCUT = { cost: 20, jump: 5 };
+// Districts, newest first: squares 1–14 are Pattern recognition, 15–27 Decomposition. The town hall asks the newest.
+export const TT_DISTRICTS = [
+  { id: 'pat', lesson: 2, name: 'Pattern recognition', from: 1, to: 14 },
+  { id: 'dec', lesson: 1, name: 'Decomposition', from: 15, to: 27 },
+];
+export const ttDistrict = sq => (TT_DISTRICTS.find(d => sq >= d.from && sq <= d.to) || TT_DISTRICTS[0]).id;
+
+// Lesson 2's key ideas: Task 1 and 5's questions; the definition and the reason twice as often.
+export const TT_KEY = ['def', 'def', 'why', 'why', 'reuse', 'time', 'ex', 'alike', 'diff', 'detail', 'spot'];
+// Lesson 2: "What comes next?" kind: mc; code: lines shown in a code box; a = index of the right option.
+export const TT_APPLY = {
+  n1: { tag: 'What comes next?', text: 'What is the next line?', code: ['print("Lap 1")', 'print("Lap 2")', 'print("Lap 3")'], opts: ['print("Lap 4")', 'print("Lap 3")', 'print(Lap 4)'], a: 0, why: 'Only the number changes, going up by 1 each line.' },
+  n2: { tag: 'What comes next?', text: 'This code prints 2, 4, 6, 8. What should the next line be?', code: ['print(2)', 'print(4)', 'print(6)', 'print(8)'], opts: ['print(10)', 'print(9)', 'print(12)'], a: 0, why: 'Each number is 2 more than the one before: 8 + 2 = 10.' },
+  n3: { tag: 'What comes next?', text: 'print("ha" * 2) prints haha. What does print("ha" * 3) print?', opts: ['hahaha', 'ha3', 'ha ha ha'], a: 0, why: '* 3 prints "ha" 3 times, with no spaces.' },
+  n4: { tag: 'What comes next?', text: 'Monday: wake up at 7, eat cereal, walk to school. Tuesday: wake up at 8, eat toast, …?', opts: ['Walk to school', 'Eat cereal again', 'Wake up at 9'], a: 0, why: 'Tuesday follows Monday\'s pattern. Only the details change.' },
+  n5: { tag: 'What comes next?', text: 'print("Hi Ali") prints Hi Ali. What does print("Hi Zoe") print?', opts: ['Hi Zoe', '"Hi Zoe"', 'Hi Ali'], a: 0, why: 'Words in quotes are printed as they are, without the quotes.' },
+  n6: { tag: 'What comes next?', text: 'print(3 + 1) prints 4. What does print(8 + 1) print?', opts: ['9', '8 + 1', '81'], a: 0, why: 'No quotes, so Python works out the sum.' },
+  n7: { tag: 'What comes next?', text: 'print("3 + 1") prints 3 + 1. What does print("8 + 1") print?', opts: ['8 + 1', '9', '"8 + 1"'], a: 0, why: 'In quotes, it is printed exactly as written.' },
+  n8: { tag: 'What comes next?', text: 'Which line prints Round 4?', code: ['print("Round", 1)', 'print("Round", 2)'], opts: ['print("Round", 4)', 'print("Round 4", 4)', 'print(Round, 4)'], a: 0, why: 'The pattern is print("Round", number): only the number changes.' },
+  n9: { tag: 'What comes next?', text: 'This code prints 5, 10, 15, 20. What does the next line print?', code: ['print(5)', 'print(10)', 'print(15)', 'print(20)'], opts: ['25', '21', '30'], a: 0, why: 'Each number is 5 more than the one before.' },
+  n10: { tag: 'What comes next?', text: 'A countdown. What is the next line?', code: ['print(3)', 'print(2)', 'print(1)'], opts: ['print(0)', 'print(4)', 'print(1)'], a: 0, why: 'Each number is 1 less than the one before.' },
+  n11: { tag: 'Same pattern', text: 'Football: Teams, Pitch, Fans. Concert: Bands, …, Audience?', opts: ['Stage', 'Prizes', 'Kits'], a: 0, why: 'The stage is like the pitch: it is where it all happens.' },
+  n12: { tag: 'Same pattern', text: 'Which job follows the same pattern as "Pick the players"?', opts: ['Pick the singers', 'Tune the guitars', 'Sell the tickets'], a: 0, why: '"Pick the …": only the detail changes.' },
+};
+// Lesson 1's district: its key ideas and its diagram questions, as Lesson 1 asks them.
+const DQ = {
+  def: { q: 'What is decomposition?', a: 'Breaking a problem into smaller parts', w: ['Removing details that are not needed', 'Making a problem bigger and harder', 'Doing the whole problem all at once'], why: 'Decomposition is breaking a problem down into smaller parts.' },
+  why: { q: 'Why do programmers break a problem down?', a: 'Small parts are easier to solve', w: ['Big problems need fewer people', 'Computers can only read short lists', 'It makes the finished program longer'], why: 'A small part is easier to understand and solve than one huge problem.' },
+  join: { q: 'The parts have all been built. What happens next?', a: 'They are joined together', w: ['They are all thrown away', 'The problem is started again', 'Each part becomes its own app'], why: 'Programmers build the parts separately, then join them together to solve the whole problem.' },
+  team: { q: 'A team is making an app. How does decomposition help them?', a: 'Each person builds one part', w: ['Everyone types the same line', 'The app needs no testing now', 'One person does all the work'], why: 'Once the app is broken into parts, different people can build different parts at the same time.' },
+  big: { q: 'One job is still too big to solve. What should you do?', a: 'Break that job down again', w: ['Leave it out of the program', 'Give it to the computer to fix', 'Start the whole problem again'], why: 'If a job is still too big, decompose it again: give it smaller jobs on the level below.' },
+  top: { q: 'What goes at the top of a decomposition diagram?', a: 'The whole problem', w: ['The smallest job', 'The first job to do', 'The person in charge'], why: 'The whole problem goes at the top. Its parts go on the level below.' },
+};
+export const TT_KEY_DEC = ['def', 'def', 'why', 'why', 'join', 'team', 'big', 'top'];
+const WRONG = 'One job is under the wrong part. Tap it.', BIG = 'One job is still too big to program in one go. Tap it.', WHERE = 'Tap the part this job goes under.', MISSING = 'What is the missing part called?';
+export const TT_APPLY_DEC = {
+  w1: { kind: 'tap', tag: 'Wrong part', text: WRONG, a: 'Sell tickets at break', why: 'Selling tickets goes under Tickets.',
+    tree: ['School disco', [['Music', ['Make a playlist', 'Test the speakers']], ['Food', ['Buy the crisps', 'Sell tickets at break']], ['Tickets', ['Print the tickets', 'Count the money']]]] },
+  w3: { kind: 'tap', tag: 'Wrong part', text: WRONG, a: 'Make the jump sound', why: 'A sound goes under Sounds.',
+    tree: ['A platform game', [['Player', ['Make the player jump', 'Make the jump sound']], ['Levels', ['Draw the platforms', 'Add the exit door']], ['Sounds', ['Play the music', 'Make the coin sound']]]] },
+  b1: { kind: 'tap', tag: 'Too big?', text: BIG, a: 'Build all 20 levels', why: '20 levels is a big job: it needs smaller jobs under it.',
+    tree: ['A racing game', [['Cars', ['Draw the car', 'Make the car turn']], ['Track', ['Add a finish line', 'Build all 20 levels']], ['Score', ['Count the laps', 'Show the time']]]] },
+  b4: { kind: 'tap', tag: 'Too big?', text: BIG, a: 'Make every enemy', why: 'Every enemy is lots of jobs: each one needs breaking down.',
+    tree: ['A space game', [['Ship', ['Draw the ship', 'Make it fire']], ['Enemies', ['Make every enemy', 'Make aliens appear']], ['Score', ['Add points', 'Save the high score']]]] },
+  m1: { kind: 'mc', tag: 'Missing part', text: MISSING, opts: ['Food', 'Music', 'Travel'], a: 0, why: 'Lunches and allergies are both about food.',
+    tree: ['A class trip', [['Travel', ['Book the coach', 'Plan the route']], ['?', ['Order packed lunches', 'Check allergies']], ['Money', ['Collect payments', 'Buy the tickets']]]] },
+  m3: { kind: 'mc', tag: 'Missing part', text: MISSING, opts: ['Prizes', 'Races', 'Tickets'], a: 1, why: 'Both jobs are about the races.',
+    tree: ['Sports day', [['?', ['Mark out the track', 'Start the races']], ['Prizes', ['Buy the medals', 'Write the certificates']], ['Food', ['Make sandwiches', 'Fill the water jugs']]]] },
+  c1: { kind: 'col', tag: 'Where does it go?', text: WHERE, job: 'Count the right answers', a: 1, why: 'Counting right answers is part of Scoring.',
+    tree: ['A quiz app', [['Questions', ['Write the questions']], ['Scoring', ['Add 1 when right']], ['Screens', ['Draw the start screen']]]] },
+  c4: { kind: 'col', tag: 'Where does it go?', text: WHERE, job: 'Hire a DJ', a: 0, why: 'A DJ plays the music.',
+    tree: ['School disco', [['Music', ['Make a playlist']], ['Food', ['Buy the crisps']], ['Tickets', ['Print the tickets']]]] },
+  d2: { kind: 'mc', tag: 'Break it down', text: 'Which two smaller jobs go under "Plan the party food"?', opts: ['Send invites, book a hall', 'Buy snacks, order a cake', 'Make a playlist, get a DJ'], a: 1, why: 'Snacks and cake are both food.' },
+};
+
+const KEY_TAG = 'Key idea';
+// A question by id: 'k:def' (this lesson's key idea), 'dk:def' (Lesson 1's), or an application id.
+export function ttQuestion(id, seed) {
+  if (id.startsWith('k:') || id.startsWith('dk:')) {
+    const dec = id.startsWith('dk:'), q = dec ? { id, ...DQ[id.slice(3)] } : chainQuestion(id.slice(2));
+    const opts = shuffle([q.a, ...q.w], seed, 'tt' + id);
+    return { id, kind: 'mc', tag: KEY_TAG, district: dec ? 'dec' : 'pat', text: q.q, opts, a: opts.indexOf(q.a), why: q.why };
+  }
+  const dec = id in TT_APPLY_DEC, q = dec ? TT_APPLY_DEC[id] : { kind: 'mc', ...TT_APPLY[id] };
+  const out = { id, district: dec ? 'dec' : 'pat', ...q };
+  if (q.kind !== 'mc') return out;
+  const opts = shuffle(q.opts, seed, 'tt' + id);
+  return { ...out, opts, a: opts.indexOf(q.opts[q.a]) };
+}
+// Turn 0 asks the definition; odd turns ask a key idea, even turns apply it, from the district you stand on.
+export function ttPick(turn, recent, rand, district = 'pat') {
+  if (turn === 0) return 'k:def';
+  const pool = district === 'dec'
+    ? (turn % 2 ? TT_KEY_DEC.map(k => 'dk:' + k) : Object.keys(TT_APPLY_DEC))
+    : (turn % 2 ? TT_KEY.map(k => 'k:' + k) : Object.keys(TT_APPLY));
+  const left = pool.filter(id => !recent.includes(id));
+  const from = left.length ? left : pool;
+  return from[Math.floor(rand() * from.length)];
+}
+export const ttIsRight = (q, given) => (q.kind === 'tap' ? String(given) === q.a : Number(given) === q.a);
+export const ttAnswerText = q => (q.kind === 'tap' ? q.a : q.kind === 'col' ? q.tree[1][q.a][0] : q.opts[q.a]);
+export const ttMultiplier = streak => (streak >= 5 ? 3 : streak >= 3 ? 2 : 1);
+export const ttPay = (streak, double) => 10 * ttMultiplier(streak) * (double ? 2 : 1);
+export const ttLapCoins = full => (full ? TT_LAP + TT_FULL : TT_LAP);
+export function ttMove(pos, n) {
+  const to = (pos + n) % TT_SQUARES;
+  return { to, laps: Math.floor((pos + n) / TT_SQUARES) };
+}
+// badges: { pat, dec }: a right answer on a district's square earns its badge; a lap with every badge pays the most.
+export const ttStart = () => ({ pos: 0, coins: 0, streak: 0, turn: 0, laps: 0, badges: {}, double: false, shield: false, recent: [], q: null, wrong: null });
+export const ttAllBadges = badges => TT_DISTRICTS.every(d => badges?.[d.id]);
+
+// ── Ghosts (as Lesson 1; Knowledge Base/project_think_town_ghosts_plan.md) ──
+// The relay carries one badge bit: here it means "has every badge", so a ghost's news is "got every badge".
+export const TT_GHOST_WRONG = 5;
+export const ttNewTag = rand => Array.from({ length: 3 }, () => '0123456789abcdefghijklmnopqrstuvwxyz'[Math.floor(rand() * 36)]).join('');
+export function ttLiveFields(t, ch, co) {
+  return {
+    tt: `${t.pos}.${t.laps}.${ttAllBadges(t.badges) ? 1 : 0}.${t.streak}`,
+    ttMe: `${ch}.${co}.${t.tag}`,
+    ttX: (t.wx || []).slice(-TT_GHOST_WRONG).join('.'),
+  };
+}
+export function ttGhostsFrom(props, myTag) {
+  const out = { players: [], wrong: {}, events: [] };
+  if (!props) return out;
+  const sq = v => (/^\d{1,2}$/.test(v) && +v < TT_SQUARES ? +v : null);
+  for (let f = 0; f < 10; f++) {
+    for (const p of String(props['ogaGP' + f] || '').split(',')) {
+      const m = p.match(/^([0-9a-z]{3})\.(\d{1,2})\.(\d)\.(\d)$/);
+      if (!m || m[1] === myTag || sq(m[2]) == null || +m[3] > 5) continue;
+      out.players.push({ tag: m[1], sq: +m[2], ch: +m[3], co: +m[4] });
+    }
+  }
+  for (const p of String(props.ogaGX || '').split(',')) {
+    const [s, n] = p.split(':');
+    if (sq(s) != null && /^\d{1,3}$/.test(n) && +n > 0) out.wrong[+s] = +n;
+  }
+  for (const p of String(props.ogaGE || '').split(',')) {
+    const m = p.match(/^([0-9a-z]{1,6})\.(\d)\.(\d)\.([bls])$/);
+    if (m && +m[2] <= 5) out.events.push({ id: m[1], ch: +m[2], co: +m[3], t: m[4] });
+  }
+  return out;
+}

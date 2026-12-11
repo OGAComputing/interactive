@@ -23,7 +23,7 @@ const pptxgen = require(path.join(root, 'pptxgenjs'));
 // pink / dark teal (5.2:1 or better on aqua and petal).
 const P = { bg: 'DDF6F3', card: 'FFE9F0', ink: '1E1E24', muted: '55524C', pink: 'FF5C93', teal: '2DD4C4', yellow: 'FFD93D',
   pinkT: 'B0124F', tealT: '00695F', ok: '1B6E35', pk: 'FFD3E2', tl: 'C9F4EF', yl: 'FFF0B0' };
-const HEAD = 'Titan One', BODY = 'Lexend';
+const HEAD = 'Titan One', BODY = 'Lexend', MONO = 'Ubuntu Mono';   // Ubuntu Mono: code (Google font, installed for renders)
 const W = 13.333, H = 7.5, M = 0.67, CW = W - 2 * M, BAND = 1.41;
 const ART = (f) => path.join(__dirname, 'art', f);
 const ICON = { clarity: ['ClarityOfLearningIntentions', 'Clarity of learning intentions'], info: ['NewInformation', 'New information'],
@@ -69,7 +69,7 @@ function createDeck({ lesson, title, setup = [], author = 'Nicholas Houlton' }) 
   }
   // A rounded label in sentence case, ≥ 16 pt. Returns its width.
   function pill(s, t, { x, y, kind = 'pk', n, size = 16 }) {
-    const w = 0.34 + t.length * size * 0.0072;
+    const w = 0.4 + t.length * size * 0.0078;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h: 0.38, rectRadius: 0.19, fill: { color: P[kind] }, line: { color: P.ink, width: 1.5 }, ...at(n) });
     text(s, t, { x, y, w, h: 0.38, fontSize: size, bold: true, align: 'center', valign: 'middle', ...at(n) });
     return w;
@@ -262,12 +262,20 @@ function createDeck({ lesson, title, setup = [], author = 'Nicholas Houlton' }) 
   }
   // Mini whiteboard question. Options in four panels, or letters on a diagram's jobs (tree: with letter on 4 jobs).
   // answer must match "Answer X" in the notes.
-  function hinge({ title: t, question, options, tree: tr, answer, notes }) {
+  function hinge({ title: t, question, options, tree: tr, answer, mono = false, notes }) {
     if (!(notes || '').includes(`Answer ${answer}`)) throw new Error(`hinge "${t}": the notes must say Answer ${answer}`);
     const s = slide('CT_PINK', 'Content', t);
     text(s, question, { x: M, y: 1.6, w: 10.6, h: 1.0, fontSize: 24, bold: true, valign: 'middle' });
     if (tr) tree(s, { x: M, y: 2.6, w: CW, key: false, ...tr });
-    else {
+    else if (mono) {   // code options: two wide panels a row, so a line of code never wraps
+      const ow = (CW - 0.45) / 2, oh = 1.25;
+      options.forEach((o, i) => {
+        const x = M + (i % 2) * (ow + 0.45), y = 2.85 + Math.floor(i / 2) * (oh + 0.3);
+        panel(s, { x, y, w: ow, h: oh });
+        text(s, LETTERS[i], { x: x + 0.15, y, w: 0.8, h: oh, fontFace: HEAD, fontSize: 40, align: 'center', valign: 'middle', color: i % 2 ? P.tealT : P.pinkT });
+        text(s, o, { x: x + 1.05, y, w: ow - 1.2, h: oh, fontFace: MONO, fontSize: 28, valign: 'middle' });
+      });
+    } else {
       const ow = (CW - 3 * 0.35) / 4;
       options.forEach((o, i) => {
         const x = M + i * (ow + 0.35);
@@ -279,6 +287,74 @@ function createDeck({ lesson, title, setup = [], author = 'Nicholas Houlton' }) 
     }
     pill(s, 'Write A, B, C or D', { x: M, y: 6.42, kind: 'yl', size: 18 });
     return done(s, 'practice', notes);
+  }
+  // Two (or three) lists side by side, a row at a time on clicks: the alike things on one row, joined by an arrow.
+  // compare({ title, lead, heads: [left, right, third?], rows: [{ l, r, g?, n }], gN, notes })
+  // l / r / g: a string, or { t, d } where d is the part that changes (shown bold in dark pink: not colour alone).
+  // A missing l or r shows "No match" (dashed); g is the third column (one step for both), shown on click gN.
+  function compare({ title: t, pink = false, lead, heads, rows, gN = 0, pillar = 'info', notes }) {
+    const s = slide(band(pink), 'Content', t);
+    if (lead) text(s, lead, { x: M, y: 1.55, w: CW, h: 0.45, fontSize: 20, color: P.muted, valign: 'middle' });
+    const three = heads.length === 3, aw = 0.55, cw = three ? (CW - 2 * aw) / 3 : (CW - aw) / 2;
+    const xs = [M, M + cw + aw, M + 2 * (cw + aw)];
+    const top = lead ? 2.2 : 1.9, rh = Math.min(0.78, (6.75 - top - 0.55) / rows.length - 0.16);
+    heads.forEach((h, i) => pill(s, h, { x: xs[i], y: top, kind: ['pk', 'tl', 'yl'][i], n: i === 2 ? gN : 0, size: 18 }));
+    const runs = (v) => (typeof v === 'string' ? [{ text: v }] : (() => {
+      const k = v.t.indexOf(v.d);
+      return [{ text: v.t.slice(0, k) }, { text: v.d, options: { bold: true, color: P.pinkT } }, { text: v.t.slice(k + v.d.length) }];
+    })());
+    rows.forEach((r, i) => {
+      const y = top + 0.6 + i * (rh + 0.16), n = r.n || 0;
+      [[r.l, 0], [r.r, 1]].forEach(([v, c]) => {
+        const none = v == null, nn = none || c === 1 ? n : 0;
+        rect(s, { x: xs[c], y, w: cw, h: rh, fill: none ? P.bg : P.card, dash: none, n: nn });
+        text(s, none ? [{ text: 'No match' }] : runs(v), { x: xs[c] + 0.15, y, w: cw - 0.25, h: rh, fontSize: 20, valign: 'middle', color: none ? P.muted : P.ink, ...at(nn) });
+      });
+      if (r.l != null && r.r != null) text(s, '→', { x: xs[0] + cw, y, w: aw, h: rh, fontSize: 26, bold: true, align: 'center', valign: 'middle', ...at(n) });
+      if (three && r.g) {
+        text(s, '→', { x: xs[1] + cw, y, w: aw, h: rh, fontSize: 26, bold: true, align: 'center', valign: 'middle', ...at(gN) });
+        panel(s, { x: xs[2], y, w: cw, h: rh, fill: P.yl, n: gN, off: 0.07 });
+        text(s, runs(r.g), { x: xs[2] + 0.15, y, w: cw - 0.25, h: rh, fontSize: 20, bold: true, valign: 'middle', ...at(gN) });
+      }
+    });
+    return done(s, pillar, notes);
+  }
+  // Lines of code and what they print, as on the page: code (Ubuntu Mono) → output. mark: the words that change,
+  // shown bold on a yellow highlight. ask: the last row, its output (or code, with gap: true) a "?" until click n.
+  // side: one or two short points in a panel on the right.
+  // code({ title, lead, rows: [[code, out]], ask: { code, out, n, gap? }, mark: [words], side: { tag, points }, notes })
+  function code({ title: t, pink = false, lead, rows, ask, mark = [], side, pillar = 'info', notes }) {
+    const s = slide(band(pink), 'Content', t);
+    if (lead) text(s, lead, { x: M, y: 1.55, w: CW, h: 0.45, fontSize: 20, color: P.muted, valign: 'middle' });
+    const top = lead ? 2.25 : 1.95, full = side ? 8.3 : CW, cw = full * 0.55, aw = 0.5, ow = full - cw - aw, rh = 0.62, gap = 0.2;
+    const escRe = (m) => m.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+    const re = mark.length ? new RegExp('(' + mark.map(escRe).join('|') + ')') : null;
+    const runs = (v) => (re ? v.split(re).filter(Boolean).map((x) => (mark.includes(x) ? { text: x, options: { bold: true, highlight: P.yellow } } : { text: x })) : [{ text: v }]);
+    text(s, 'Code', { x: M, y: top, w: cw, h: 0.34, fontSize: 16, bold: true, color: P.tealT });
+    text(s, 'What it prints', { x: M + cw + aw, y: top, w: ow, h: 0.34, fontSize: 16, bold: true, color: P.tealT });
+    const all = [...rows, ...(ask ? [[ask.code, ask.out]] : [])];
+    all.forEach(([c, o], i) => {
+      const y = top + 0.45 + i * (rh + gap), isAsk = ask && i === rows.length;
+      const cell = (x, w, v, fill, dash, hidden) => {
+        rect(s, { x, y, w, h: rh, fill, dash });
+        if (hidden) {
+          text(s, '?', { x, y, w, h: rh, fontFace: HEAD, fontSize: 24, align: 'center', valign: 'middle' });
+          rect(s, { x, y, w, h: rh, fill, dash, n: ask.n });
+          text(s, runs(v), { x: x + 0.15, y, w: w - 0.25, h: rh, fontFace: MONO, fontSize: 24, valign: 'middle', ...at(ask.n) });
+        } else text(s, runs(v), { x: x + 0.15, y, w: w - 0.25, h: rh, fontFace: MONO, fontSize: 24, valign: 'middle' });
+      };
+      cell(M, cw, c, P.card, false, isAsk && ask.gap);
+      text(s, '→', { x: M + cw, y, w: aw, h: rh, fontSize: 24, bold: true, align: 'center', valign: 'middle' });
+      cell(M + cw + aw, ow, o, P.yl, true, isAsk && !ask.gap);
+    });
+    if (side) {
+      const sx = M + full + 0.45, sw = W - M - sx - 0.1;
+      panel(s, { x: sx, y: top, w: sw, h: 3.6, shadow: 'pink', n: side.n });
+      pill(s, side.tag || 'Remember', { x: sx + 0.25, y: top + 0.25, kind: 'yl', n: side.n });
+      text(s, side.points.map((p, k) => ({ text: p, options: { breakLine: k < side.points.length - 1, paraSpaceAfter: 12 } })),
+        { x: sx + 0.25, y: top + 0.85, w: sw - 0.45, h: 2.6, fontSize: 20, ...at(side.n) });
+    }
+    return done(s, pillar, notes);
   }
   // steps: [[tab on the page, what to do], …]; unlock = the word that opens this part's tabs.
   function task({ title: t, steps, extra, unlock, mins, notes }) {
@@ -341,6 +417,6 @@ function createDeck({ lesson, title, setup = [], author = 'Nicholas Houlton' }) 
     await placeTitles(out, new Map());
     console.log(`Wrote ${out} (${pres.slides.length} slides)`);
   }
-  return { pres, P, recall, cover, questions, road, teach, diagram, hinge, task, plenary, isys: (s, o) => ISYS.add(s, o), write };
+  return { pres, P, recall, cover, questions, road, teach, diagram, compare, code, hinge, task, plenary, isys: (s, o) => ISYS.add(s, o), write };
 }
 module.exports = { createDeck, P };

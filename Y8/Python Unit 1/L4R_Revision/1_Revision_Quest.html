@@ -504,7 +504,7 @@ const STORAGE_KEY     = 'y8_l4r_revision_quest';
 const ACTIVITY_TITLE  = 'Revision Quest — Python So Far';   // must match <!-- ACTIVITY title: -->
 const CORE            = 5;      // scored levels; the three extensions are bonus (not in the grade)
 const AUTO_ADVANCE_MS = 1500;
-const COOLDOWN_STEP_S = 10;     // wrong checks on Levels 2–3 wait 10 s, then 20 s, then 30 s
+const COOLDOWN_STEP_S = 5;      // wrong checks on Levels 2–3 wait 5 s, then 10 s, then 15 s (never more than 15 s)
 
 const $  = sel => document.querySelector(sel);
 const $$ = sel => [...document.querySelectorAll(sel)];
@@ -619,7 +619,7 @@ function showTab(i) {
 $('#tab-bar').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t && !t.disabled) showTab(+t.dataset.idx); });
 document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) showTab(+g.dataset.goto); });
 
-// Wrong checks on Levels 2–3 lock the button for 10/20/30 s; the wait survives a refresh.
+// Wrong checks on Levels 2–3 lock the button for 5/10/15 s; the wait survives a refresh.
 function startCooldown(btn, key, label) {
   clearInterval(btn._cd);
   const tick = () => {

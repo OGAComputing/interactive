@@ -33,9 +33,9 @@ export function shuffled(arr, rnd = Math.random) {
   return a;
 }
 
-// Escalating wait after a wrong check: 10 s, 20 s, then 30 s.
+// Escalating wait after a wrong check: 5 s, 10 s, then 15 s (never more than 15 s).
 export function cooldownSeconds(wrongCount) {
-  return Math.min(30, 10 * Math.max(1, wrongCount));
+  return Math.min(15, 5 * Math.max(1, wrongCount));
 }
 
 // ── Task 1: predict the bulb (checkpoint chain) ───────────
