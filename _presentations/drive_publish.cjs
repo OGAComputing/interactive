@@ -335,6 +335,7 @@ module.exports = (unit) => (async () => {
 // For other scripts (Y10/upload_media.cjs): sign in once, then upload a plain file or call the Drive API.
 module.exports.signIn = async () => { TOKEN ||= await accessToken(); };
 module.exports.upload = (file, opts) => upload(file, opts);
+module.exports.folder = (parentId, name) => folder(parentId, name);
 module.exports.drive = (url, opts) => drive(url, opts);
 module.exports.API = API;
 module.exports.ALL_DRIVES = ALL_DRIVES;
