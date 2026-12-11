@@ -83,6 +83,13 @@ recipe(K.info({ title: 'Three ways to describe an audience', standfirst: 'Produc
   imgLabel: 'Optional image: a real product aimed at a clear audience',
   notes: 'info — New Information. A one-sentence standfirst, then up to 4 numbered points (bold lead-in + one line). Leave imgLabel and img out for a full-width text slide.' }), 'info');
 
+recipe(K.visualPoints({ title: 'Four layout rules',
+  points: [['Alignment', 'Lining things up along the same edge or centre line.', null, 'Picture: a diagram or real example of alignment'],
+    ['Contrast', 'Very different things side by side, so one stands out.', null, 'Picture: contrast'],
+    ['White space', 'Empty on purpose.', null, 'Picture: white space'], ['Proximity', 'Grouped close together.', null, 'Picture: proximity']],
+  takeaway: 'Optional last line: the So… that ties the points together.',
+  notes: 'visualPoints — dual coding (Nick, 2026-12-11): 2–4 points, each with its own picture beside its words, revealed together one per click. Use it whenever a point can be SHOWN (an example, a diagram, the same words in two typefaces) rather than only said; side: true for tall pictures (covers, portrait photos). Prefer it to info for anything visual.' }), 'visualPoints');
+
 const sKeyTerm = K.keyTerm({ term: 'Psychographics', say: 'say: SY-ko-GRAF-iks', definition: 'Describing an audience by how they live and think: interests, attitudes, values and behaviour.',
   example: 'This Girl Can shows real women sweating and red-faced, for women who feel judged when they exercise.',
   imgLabel: 'This Girl Can campaign still',

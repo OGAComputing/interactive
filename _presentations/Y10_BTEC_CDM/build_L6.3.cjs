@@ -8,7 +8,9 @@
 // (Task 3 check Zara's edit log, Task 4 one cover two moods, ★ A third mood; unlock word ASTRONAUT).
 // The page's own examples stay unanswered (Match of the Day magazine, Elio, The Times, Metro, Vogue, the Photo Bank
 // binoculars / dolphin / night-run photos). Worked models: Smash Hits (1989), The Hunger Games: Sunrise on the
-// Reaping, How to Train Your Dragon (2025), Superman (2025), and two Photo Bank photos (cheetah, window).
+// Reaping, How to Train Your Dragon (2025), Superman (2025), Buzz Aldrin on the Moon and Photo Bank photos.
+// Dual coding (Nick, 2026-12-11): each point that can be shown has its own picture (visualPoints); the diagrams,
+// type samples and the two-mood model covers are made by make_l6.3_visuals.py (run it before building).
 //
 //   node build_L6.3.cjs   → L6.3_Print_Layout_Type_and_Photos.pptx
 
@@ -51,14 +53,15 @@ K.info({ title: 'Two seconds on the shelf', standfirst: 'You walk past the magaz
     ['It doesn\'t look messy', 'Things line up, and things that belong together sit together.'],
     ['It can breathe', 'There is space round the important bit.'],
     ['So…', 'Designers follow layout rules. Four of them today.']],
-  notes: 'One per click. Ask first: which magazine, game box or poster made you stop and look recently? What did you see first? Take answers, then reveal. Each point is one of the four rules on the next slide: contrast, alignment and proximity, white space.' });
+  img: img('l63_shelf.jpg'), imgLabel: 'Beano, F1 25, The Wild Robot and Wicked on a shelf',
+  notes: 'Show the shelf first: which one do you look at first, and why? (Beano 2026 · DC Thomson, F1 25 · EA Sports, The Wild Robot · DreamWorks, Wicked · Universal.) Then one per click. Ask: which magazine, game box or poster made you stop and look recently? What did you see first? Take answers, then reveal. Each point is one of the four rules on the next slide: contrast, alignment and proximity, white space.' });
 
-const sWhite = K.info({ title: 'Four layout rules', standfirst: 'Every cover and poster uses them.',
-  points: [['Alignment', 'Lining things up along the same edge or the same centre line.'],
-    ['Contrast', 'Very different things side by side (dark and light, big and small), so one stands out.'],
-    ['White space', 'Empty on purpose. It doesn\'t have to be white.'],
-    ['Proximity', 'Grouped close together: things that belong together sit next to each other.']],
-  notes: 'One per click. Spec B2: layout principles. The same wording as the page\'s Warm-up, where the four definitions stay open. White space: a black night sky can be white space; what matters is that it is empty on purpose. Next: all four on two real products.' });
+const sWhite = K.visualPoints({ title: 'Four layout rules',
+  points: [['Alignment', 'Lining things up along the same edge or centre line.', img('l63_rule_align.png'), 'Diagram: lines sharing one left edge'],
+    ['Contrast', 'Very different things side by side, so one stands out.', img('l63_rule_contrast.png'), 'Diagram: one big red block among small grey lines'],
+    ['White space', 'Empty on purpose. It doesn\'t have to be white.', img('l63_rule_white.png'), 'Diagram: one small shape with empty space all round it'],
+    ['Proximity', 'Grouped close together: things that belong together.', img('l63_rule_prox.png'), 'Diagram: three small lines grouped in one corner']],
+  notes: 'One per click: each diagram with its rule. Ask before reading the words: what do you notice? Spec B2: layout principles. The same wording as the page\'s Warm-up, where the four definitions stay open. White space: a black night sky can be white space; what matters is that it is empty on purpose. Next: all four on two real products.' });
 K.isys(sWhite, { term: 'White space', fact: 'empty on purpose', check: 'What do we call space left empty on purpose?', reverse: 'What is white space?',
   say: 'White space means empty on purpose.' });
 
@@ -90,27 +93,26 @@ K.task({ title: 'Read the layout', mins: 15, where: WHERE,
 
 // ── Part 2: type and photos (Task 2, ★ Type detective) ──
 // Concrete first: their own name in two styles.
-K.info({ title: 'Same words, different feel', standfirst: 'Write your name twice: in big blocky capitals, then in curly joined-up writing.',
-  points: [['Blocky capitals', 'Strong, loud: a football shirt, a game logo.'],
-    ['Curly and joined up', 'Soft, fancy: a wedding invite, a birthday card.'],
-    ['So…', 'The same words feel different in a different typeface.']],
-  notes: 'Mini whiteboards: 30 seconds. Hold them up. Ask which would suit a horror film, a football magazine, a wedding. Then reveal one per click. A typeface is a design of letters (Arial, Times New Roman); it sets the mood before anyone reads a word.' });
+K.visualPoints({ title: 'Same words, different feel', standfirst: 'Write your name twice: in big blocky capitals, then in curly joined-up writing.',
+  points: [['Blocky capitals', 'Strong and loud: a football shirt, a game logo.', img('l63_blocky.png'), '"SEE YOU SATURDAY!" in blocky yellow capitals on black'],
+    ['Curly and joined up', 'Soft and fancy: a wedding invite, a birthday card.', img('l63_curly.png'), '"See you Saturday!" in curly purple handwriting']],
+  takeaway: 'So… the same words feel different in a different typeface.',
+  notes: 'Mini whiteboards: 30 seconds. Hold them up. Ask which would suit a horror film, a football magazine, a wedding. Then reveal one per click: the same three words, two invitations, one to a football match and one to a party. A typeface is a design of letters (Arial, Times New Roman); it sets the mood before anyone reads a word.' });
 
 const sSerif = K.keyTerm({ term: 'Serif', say: 'SERR-if',
   definition: 'Small feet on the ends of the letters. Sans serif: plain ends, no feet ("sans" means without).',
   example: 'How to Train Your Dragon (2025): the title has sharp serifs, like letters carved in stone. It feels old, like a legend. Superman (2025) is sans serif: plain, strong, modern.',
-  img: img('how_to_train_your_dragon_2025.jpg'), imgLabel: 'How to Train Your Dragon (2025) poster · Universal / DreamWorks',
-  notes: 'Example on click. Spec B2: typography, serif and sans serif. Zoom in on DRAGON and point to the feet on the ends of the letters. Serif type often feels traditional, serious or classy (newspapers, books, fashion). Sans serif feels modern, clear and bold (games, sport, kids\' magazines). Don\'t name a newspaper: Task 2 asks about two mastheads.' });
+  img: img('l63_serif.png'), imgLabel: 'A serif T with its feet circled beside a sans serif T; the How to Train Your Dragon (2025, Universal / DreamWorks) and Superman (2025, Warner Bros. / DC Studios) titles',
+  notes: 'Example on click. Spec B2: typography, serif and sans serif. The two Ts first: point to the circled feet. Then DRAGON: point to the feet on the ends of the letters. Serif type often feels traditional, serious or classy (newspapers, books, fashion). Sans serif feels modern, clear and bold (games, sport, kids\' magazines). Don\'t name a newspaper: Task 2 asks about two mastheads.' });
 K.isys(sSerif, { term: 'Serif', fact: 'small feet on letters', check: 'What do we call small feet on the ends of letters?', reverse: 'What is a serif?',
   say: 'A serif is small feet on letters.' });
 
-K.info({ title: 'Size, spacing and readability', standfirst: 'Designers change more than the typeface.',
-  points: [['Font size', 'How big the letters are, in points (pt). The masthead is usually the biggest.'],
-    ['Letter spacing', 'The gaps between letters. Superman is spread wide: it feels grand and calm.'],
-    ['Line height', 'The gaps between lines of text. Too small and the lines crash into each other.'],
-    ['Readability', 'How easy the words are to read, at a glance and from far away.']],
-  img: img('superman_2025.jpg'), imgLabel: 'Superman (2025) poster · Warner Bros. / DC Studios',
-  notes: 'One per click. The same wording as the page. Superman: a plain sans serif with very wide letter spacing, so the name feels big and heroic even though it is small on the poster. Readability: a poster in a bus shelter is read in two seconds from across the road, so big plain letters on a dark background win.' });
+K.visualPoints({ title: 'Size, spacing and readability',
+  points: [['Font size', 'How big the letters are, in points (pt).', img('l63_size.png'), '"GOAL!" huge, then "goal!" small'],
+    ['Letter spacing', 'The gaps between letters.', img('l63_spacing.png'), '"SPACE" squashed, then spread wide'],
+    ['Line height', 'The gaps between lines of text.', img('l63_lines.png'), 'Three lines squashed together, then three with room'],
+    ['Readability', 'How easy the words are to read, from far away.', img('l63_read.png'), 'Faint small words on a busy photo, then bold white words on black']],
+  notes: 'One per click. The same wording as the page. Each picture shows the setting changed: point at the difference before reading the words. Letter spacing: the Superman title on the last slide is spread wide, so it feels grand and calm. The masthead usually has the biggest font size. Readability: a poster in a bus shelter is read in two seconds from across the road, so big plain letters on a dark background win.' });
 
 K.choice({ title: 'From across the shop', question: 'A cover line is too small to read from across the shop. Which setting needs to go up?',
   options: ['Letter spacing', 'Line height', 'Alignment', 'Font size'], answer: 'D',
@@ -118,18 +120,17 @@ K.choice({ title: 'From across the shop', question: 'A cover line is too small t
 
 const sDof = K.keyTerm({ term: 'Depth of field', say: '',
   definition: 'How much of a photo is sharp, from front to back. Shallow: only the subject is sharp. Deep: everything is.',
-  example: 'This cheetah is sharp, but the grass behind it is a soft blur: a shallow depth of field. Nothing pulls your eye away from the cheetah.',
-  img: img('photo_bank_cutouts/cheetah.jpg'), imgLabel: 'Photo Bank: cheetah (Pexels)',
+  example: 'The cheetah is sharp and the grass behind it is a blur: shallow, so it stands out. On the Moon in 1969, Buzz Aldrin and the ground behind him are all sharp: deep.',
+  img: img('l63_dof.png'), imgLabel: 'Shallow: a cheetah (Photo Bank, Pexels). Deep: Buzz Aldrin on the Moon (NASA, 1969)',
   notes: 'Example on click. Spec B2: depth of field. Phone portrait mode fakes a shallow depth of field. Deep: a landscape where the near rocks and the far mountains are both sharp. Shallow makes one thing stand out (a face on a cover); deep shows where we are (a travel advert). Task 2 has two more photos to judge.' });
 K.isys(sDof, { term: 'Depth of field', fact: 'how much is sharp', check: 'What do we call how much of a photo is sharp?', reverse: 'What is depth of field?',
   say: 'Depth of field means how much is sharp.' });
 
-K.info({ title: 'Lighting sets the mood', standfirst: 'Where the light comes from, and how strong it is.',
-  points: [['Where from?', 'Soft daylight from one window, on one side of her face.'],
-    ['How strong?', 'Gentle: no hard shadows, nothing too bright.'],
-    ['The mood', 'Calm and thoughtful. Hard light from below would make her look scary.']],
-  img: img('photo_window.jpg'), imgLabel: 'Photo Bank: girl at a window (Pexels)',
-  notes: 'One per click. Spec B2: lighting. Try it: hold a phone torch under your chin (horror) then beside a window (calm). The same face, a different mood. Task 2\'s last question is a photo at night: don\'t describe it here.' });
+K.visualPoints({ title: 'Lighting sets the mood', standfirst: 'Where the light comes from, and how strong it is.', side: true,
+  points: [['Soft daylight', 'From one window: gentle, no hard shadows. Calm and thoughtful.', img('photo_window.jpg'), 'Photo Bank: girl at a window (Pexels)'],
+    ['Dim light from above', 'Dark shadows all round him. Alone and worried.', img('photo_stairs.jpg'), 'Photo Bank: boy on the stairs (Pexels)']],
+  takeaway: 'Change the light and you change the mood.',
+  notes: 'One per click. Ask for each before revealing: where is the light coming from? How does it make you feel? Spec B2: lighting. Try it: hold a phone torch under your chin (horror) then beside a window (calm). The same face, a different mood. Task 2\'s last question is a photo at night: don\'t describe it here.' });
 
 K.choice({ title: 'The goal celebration', question: 'A photo of a striker celebrating: he is sharp, and the crowd behind him is one big blur. Which?',
   options: ['Deep: everything is sharp', 'Shallow: only he is sharp', 'Deep: only he is sharp', 'Shallow: everything is sharp'], answer: 'B',
@@ -149,12 +150,11 @@ K.info({ title: 'The Photoshop words', standfirst: 'You met layers and adjustmen
     ['Character panel', 'Window › Character. Tracking = letter spacing. Leading = line height.']],
   notes: 'One per click. Layering and adjustment layers are a recap of 3.2 (the thumbnails). New: the Filter menu and the Character panel. Tracking and leading are Photoshop\'s names for the letter spacing and line height from Part 2: students mix them up, and Task 3 checks it.' });
 
-K.info({ title: 'Two moods, one photo', standfirst: 'Same photo, same layout. Change the type, the colours and add a filter.',
-  points: [['Calm', 'Cool blues, low saturation (greyer colours), a thin serif, wide letter spacing, plenty of white space.'],
-    ['Exciting', 'High contrast, bright reds and yellows, a big bold sans serif, a zoom blur.'],
-    ['Save both', 'Calm.psd and Exciting.psd. Export each as a JPG.']],
-  img: img('photo_bank_cutouts/kid_astronaut_pointing.jpg'), imgLabel: 'Photo Bank: kid astronaut (Pexels)',
-  notes: `One per click. Demo the first steps live (3 minutes): File › New › A4; Place Embedded the astronaut; the Type tool for the masthead; Window › Character for the tracking. Every step has a ▶ Watch it clip on the page, so students can follow on their own.
+K.visualPoints({ title: 'Two moods, one photo', standfirst: 'Same photo, same layout. Change the type, the colours and add a filter.', side: true,
+  points: [['Calm', 'Cool blues, low saturation (greyer colours), a thin serif, wide letter spacing.', img('l63_moods_calm.jpg'), 'The astronaut cover, calm: pale blue, thin spaced-out serif masthead'],
+    ['Exciting', 'High contrast, bright reds and yellows, a bold sans serif, a zoom blur.', img('l63_moods_exciting.jpg'), 'The astronaut cover, exciting: bright, zoom blur, bold red and yellow masthead']],
+  takeaway: 'Save both (Calm.psd, Exciting.psd) and export each as a JPG.',
+  notes: `One per click. A model made from the photo students use (make_l6.3_visuals.py): ask what changed and what stayed the same. Demo the first steps live (3 minutes): File › New › A4; Place Embedded the astronaut; the Type tool for the masthead; Window › Character for the tracking. Every step has a ▶ Watch it clip on the page, so students can follow on their own.
 Save and export the calm version before changing anything for the exciting one. The filter: Ctrl+J copies the photo layer, then Filter › Blur › Radial Blur, Zoom, then lower the Opacity.` });
 
 K.modelAnswer({ title: 'What a good answer sounds like', question: 'How does the type on the How to Train Your Dragon poster suit the film?', key: ['Technique', 'Evidence', 'Effect'],

@@ -169,16 +169,16 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
     if (o.img && fs.existsSync(o.img)) {
       const px = imageSize(o.img), ratio = px ? px.w / px.h : o.w / o.h;
       if (Math.abs(Math.log(ratio / (o.w / o.h))) < 0.15) {
-        s.addImage({ path: o.img, x: o.x, y: o.y, w: o.w, h: o.h, sizing: { type: 'cover', w: o.w, h: o.h }, altText: o.label, hyperlink: o.link });
+        s.addImage({ path: o.img, x: o.x, y: o.y, w: o.w, h: o.h, sizing: { type: 'cover', w: o.w, h: o.h }, altText: o.label, hyperlink: o.link, ...o.more });
         return slot;
       }
       if (o.dark) box(s, { x: o.x, y: o.y, w: o.w, h: o.h, fill: '000000' });
       const w = Math.min(o.w, o.h * ratio), h = w / ratio, pic = { x: o.x + (o.w - w) / 2, y: o.y + (o.h - h) / 2, w, h };
-      s.addImage({ path: o.img, ...pic, altText: o.label, hyperlink: o.link });
+      s.addImage({ path: o.img, ...pic, altText: o.label, hyperlink: o.link, ...o.more });
       return pic;
     }
     imagesNeeded.push(`slide ${slideNo}: ${o.label}`);
-    box(s, { x: o.x, y: o.y, w: o.w, h: o.h, fill: o.dark ? P.ink2 : P.paper2, line: o.dark ? P.ruleLt : P.greyLt, dash: 'dash', lw: 1.25 });
+    box(s, { x: o.x, y: o.y, w: o.w, h: o.h, fill: o.dark ? P.ink2 : P.paper2, line: o.dark ? P.ruleLt : P.greyLt, dash: 'dash', lw: 1.25, ...o.more });
     text(s, [{ text: 'Image\n', options: { fontSize: 16, bold: true, color: o.dark ? P.redLt : P.ink } },
       { text: o.label, options: { fontSize: 16, color: o.dark ? P.greyLt : P.grey } }],
     { x: o.x + 0.2, y: o.y, w: o.w - 0.4, h: o.h, align: 'center', valign: 'middle' });
@@ -268,6 +268,41 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
         { x: M + 0.6, y: y + 0.12, w: textW - 0.6, h: ph - 0.2, fontSize: 19, ...r });
     });
     if (img || imgLabel) imageSlot(s, { x: 7.95, y: 1.8, w: W - 7.95 - M, h: 4.95, img, label: imgLabel });
+    addIcon(s, 'info'); notes(s, n);
+    return s;
+  }
+  // Dual coding: 2–4 points, each with its own picture (an example, a diagram, the same words in two typefaces), so the
+  // point is shown as well as said (Nick, 2026-12-11). points: [[lead, body, img, imgLabel], …]. Each card (picture,
+  // number, lead and body) fades in on its own click; takeaway is a last line ("So…") on the click after.
+  // Pictures sit above their text; side: true puts a tall picture (a cover, a portrait photo) beside it instead.
+  function visualPoints({ title: t, standfirst, points, takeaway, side = false, reveal = true, notes: n }) {
+    const s = newSlide('C1_PAPER', 'Content', t);
+    if (standfirst) text(s, standfirst, { x: M, y: 1.8, w: CW - 1.0, h: 0.85, fontFace: QUOTE, fontSize: 24 });
+    const k = points.length, gap = 0.35, cw = (CW - gap * (k - 1)) / k;
+    const y0 = standfirst ? 2.8 : 1.85, yEnd = takeaway ? 6.15 : 6.85;
+    points.forEach(([lead, body, img, label], i) => {
+      const x = M + i * (cw + gap), r = at(reveal, i + 1);
+      const runs = [{ text: String(i + 1) + '  ', options: { fontFace: HEAD, bold: true, fontSize: 24, color: P.red } },
+        { text: lead, options: { bold: true, fontSize: 20, breakLine: true } }, { text: body, options: { fontSize: 18 } }];
+      if (side) {
+        const iw = Math.min(cw * 0.5, (yEnd - y0) * 0.75);
+        imageSlot(s, { x, y: y0, w: iw, h: yEnd - y0, img, label: label || lead, more: r });
+        rule(s, x + iw + 0.2, y0, cw - iw - 0.2, P.rule, 1.25, r);
+        text(s, runs, { x: x + iw + 0.2, y: y0 + 0.12, w: cw - iw - 0.2, h: yEnd - y0 - 0.12, ...r });
+      } else {
+        // as tall as the widest picture allows, so there is no gap between a picture and its words
+        const th = 1.45, ratios = points.map((pt) => (pt[2] && fs.existsSync(pt[2]) ? imageSize(pt[2]) : null)).filter(Boolean).map((px) => px.w / px.h);
+        const ih = Math.min(yEnd - y0 - th, ratios.length ? cw / Math.max(...ratios) : Infinity);
+        imageSlot(s, { x, y: y0, w: cw, h: ih, img, label: label || lead, more: r });
+        rule(s, x, y0 + ih + 0.12, cw, P.rule, 1.25, r);
+        text(s, runs, { x, y: y0 + ih + 0.22, w: cw, h: th - 0.25, ...r });
+      }
+    });
+    if (takeaway) {
+      const r = at(reveal, k + 1);
+      rule(s, M, 6.32, CW, P.red, 2.5, r);
+      text(s, takeaway, { x: M, y: 6.42, w: CW, h: 0.45, fontSize: 20, bold: true, color: P.red, valign: 'middle', ...r });
+    }
     addIcon(s, 'info'); notes(s, n);
     return s;
   }
@@ -561,7 +596,7 @@ function createDeck({ lesson, footerText, title = 'Component 1 lesson', author =
   }
 
   return { pres, P, HEAD, BODY, QUOTE, W, M, CW, newSlide, text, box, rule, kicker, tag, timer, addIcon, imageSlot, note,
-    recallStarter, recallAnswers, titleSlide, questions, info, keyTerm, annotate, compare, clip, choice, readingScaffold,
+    recallStarter, recallAnswers, titleSlide, questions, info, visualPoints, keyTerm, annotate, compare, clip, choice, readingScaffold,
     turnTalk, task, modelAnswer, plenary, isys, write, get slideNo() { return slideNo; } };
 }
 
@@ -593,7 +628,8 @@ async function addReveals(buf) {
         + steps.get(step).map((spid, i) => fadeIn(spid, i === 0)).join('')
         + `</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`;
     }).join('');
-    const all = [...steps.values()].flat();
+    const pics = new Set([...xml.matchAll(/<p:pic>\s*<p:nvPicPr>\s*<p:cNvPr id="(\d+)"/g)].map((m) => m[1]));
+    const all = [...steps.values()].flat().filter((spid) => !pics.has(spid));
     xml = xml.replace('</p:sld>', `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>`
       + `<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${clicks}</p:childTnLst></p:cTn>`
       + `<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>`
