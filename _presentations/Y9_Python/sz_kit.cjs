@@ -247,7 +247,9 @@ function arrow(s, x1, y1, x2, y2, color = P.muted) {
 // Python syntax colouring → pptxgenjs runs. Strings = str colour, numbers = int colour.
 // Keywords (if, elif, else …) and comparison operators (>=, == …) are bold, so a condition stands out.
 const BUILTINS = new Set(['print', 'input', 'int', 'str', 'range']);
-const KEYWORDS = new Set(['if', 'elif', 'else', 'while', 'for', 'in', 'def', 'return', 'True', 'False', 'import']);
+const KEYWORDS = new Set(['if', 'elif', 'else', 'while', 'for', 'in', 'def', 'return', 'True', 'False', 'import',
+  // OCR exam reference language (Y11 J277 decks)
+  'then', 'endif', 'endwhile', 'function', 'endfunction', 'procedure', 'endprocedure', 'endswitch', 'MOD', 'DIV']);
 function pyRuns(src, size, base = P.off) {
   const runs = [];
   const re = /("[^"\n]*"?|'[^'\n]*'?)|(\b\d+\b)|([A-Za-z_]\w*)|(\s+)|(>=|<=|==|!=|<|>)|(.)/g;
@@ -416,9 +418,9 @@ function chapterTask(s, o) {
   addIcon(s, 'practice');
 }
 
-// o: { y, cols: ['Line', …variables…, 'Output'], colW, rows: [[…], …] }
+// o: { x?, y, cols: ['Line', …variables…, 'Output'], colW, rows: [[…], …] } (x: the left margin by default)
 function traceTable(s, o) {
-  const x = M, y = o.y ?? 4.2, cws = o.colW, rh = 0.52, head = o.cols, vals = o.rows, last = head.length - 1;
+  const x = o.x ?? M, y = o.y ?? 4.2, cws = o.colW, rh = 0.52, head = o.cols, vals = o.rows, last = head.length - 1;
   const isVar = (i) => i > 0 && i < last;
   const opt = (t, o = {}) => ({ text: t, options: { fontFace: o.mono ? MONO : BODY, fontSize: 20, color: o.color || P.off,
     bold: !!o.bold, fill: { color: o.fill || P.charcoal }, align: o.align || 'center', valign: 'middle',

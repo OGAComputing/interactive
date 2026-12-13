@@ -11,10 +11,10 @@
 | Lesson | Title | Tool | Students make | Hub activity (main kinds) |
 |---|---|---|---|---|
 | 1 | What Is Creative Media? | Photoshop (first contact) | One photo, two moods: crop, an adjustment layer, a headline, export JPG | Sort real products into the three sectors; match jobs to products |
-| 2 | Lights, Camera, Shot Types | Premiere Pro (first contact) | A 15-second "first cut" from supplied clips: import, trim, put in order, export MP4 | Name the shot type and angle from real music video stills (`reveal`, `hotspot`) |
-| 3 | Cut the Teaser | Premiere Pro | A 30-second teaser for their artist's first single: cuts to the beat, one transition, a title, H.264 export | Put a scrambled real music video teaser in order (`order`); spot the editing slips |
-| 4 | Make the Poster | Photoshop | Their artist's tour poster: layers, a cut-out with a layer mask, type hierarchy, tour name, dates and ticket block | Find poster conventions on real posters (`hotspot`); first run of the PSD checker |
-| 5 | Assessment | Photoshop + quiz | Part A: knowledge quiz (~15 min). Part B: a poster for a new brief (~40 min), checked by the PSD checker | `choice` with `once: true`; PSD checker in assessment mode |
+| 2 | Lights, Camera, Shot Types | Premiere Pro (first contact) | A "first cut" of 4 supplied clips with a Look: import, put in order, trim, export MP4 | Name the shot type and angle from real music video stills (`reveal`, `hotspot`) |
+| 3 | Cut the Teaser | Premiere Pro | A 30-second teaser for their artist's first single: the track remixed to 30 s, a title, cuts to the beat, H.264 export | Put a scrambled real music video teaser in order (`order`); spot the editing slips |
+| 4 | Make the Poster | Photoshop | Their artist's tour poster: a cut-out with a layer mask, a grade, the name biggest, tour name and dates | Find poster conventions on real posters (`hotspot`); first run of the PSD checker |
+| 5 | Assessment | Photoshop + quiz | Part A: knowledge quiz (~15 min). Part B: a poster for a new brief from a half-built PSD (~40 min), checked by the PSD checker | `choice` with `once: true`; PSD checker in assessment mode |
 | 6 | SRT | Photoshop | Fixes to their own L5 poster, chosen from what the checker and quiz found | Routed tasks per missed technique; checker re-run shows the improvement |
 
 **The order:** video (L2–L3) comes **before** the poster (L4), so the Photoshop lesson sits right next to the Photoshop assessment. Students still meet Photoshop in L1, so it isn't new in L4. Teaser then poster is also how a real campaign works (Component 1's "how products are marketed"), so L4's poster is for the same artist as L3's teaser.
@@ -41,7 +41,7 @@ BTEC work always answers a client's brief: client, product, audience, purpose. T
 
 The taster has to make students think "I made *that*?" in an hour, so each lesson is built around the techniques with the best ratio of effect to effort.
 
-- **Something impressive within 10 minutes of opening the software**, every lesson. The long, careful skills come after that, not before it.
+- **Something impressive within 10 minutes of opening the software**, every lesson. The long, careful skills come after that, not before it. Software steps take students about twice as long as first estimated (Nick, 2026-12-11), so the wow must be about 5 minutes of work by a first estimate.
 - **Use the one-click professional features:**
   - Photoshop: Select › Subject (cut-outs in one click), Edit › Sky Replacement, the Color Lookup and Gradient Map adjustment layers (an instant film grade), blend modes (Screen/Multiply) for a double exposure, and a photo clipped inside text (Create Clipping Mask).
   - Premiere: Lumetri Color › Creative › Look presets (an instant grade), Essential Graphics title templates (animated titles you drag on), Remix on the music (it fits the track to the video's length by itself), and Scene Edit Detection for a trailer that is already cut.
@@ -89,18 +89,18 @@ The repo's house style applies in full: drag-drop over dropdowns, per-question g
 
 - **Lesson question:** why does a music video show you *that* shot, at *that* moment?
 - **Part 1 (15 min):** shot types (extreme long → extreme close-up), two angles (high, low) and what each makes us feel (a low angle makes the artist look powerful), from stills of the chosen real music videos. Hub: name the shot from the still (`reveal`, so guessing early earns more stars), then click the part of the frame that tells you it's a low angle (`hotspot`).
-- **Part 2 (35 min), Premiere Pro first contact:** the file-safety routine, then a new project, import the supplied clip pack, drag onto the timeline, trim with the Razor tool (C) and ripple delete, put 5–6 clips in an order that starts with an establishing long shot, apply one Lumetri Look (Creative › Look) to every clip with an adjustment layer (the wow), export a 15-second MP4.
+- **Part 2 (35 min), Premiere Pro first contact:** the file-safety routine (project and media in the `Creative Media` folder: it must reopen after Christmas), then a new project, import the supplied clip pack, drag **4 clips** onto the timeline in an order that starts with an establishing long shot, apply one Lumetri Look (Creative › Look) with an adjustment layer over them all (the wow, moved before trimming so it comes early), trim with the Razor tool (C) and ripple delete, save, export an MP4. Timed at twice the first estimate (2026-12-11): the first plan (5–6 clips, the Look last) would take about 70 minutes.
 - **Evidence:** the MP4 to Classroom (by hand). The hub page scores the shot-type tasks.
-- **★:** a sequence that goes long shot → mid shot → close-up on the same subject.
+- **★:** 1–2 more clips; a sequence that goes long shot → mid shot → close-up on the same subject.
 - **New terms:** shot type, camera angle, timeline.
 
 ### L3 — Cut the Teaser
 
 - **Lesson question:** how does a 30-second teaser make you want the whole song?
 - **Part 1 (12 min):** teaser conventions: a hook in the first 3 seconds, cuts on the beat, a rising pace (shots get shorter), the artist's name and song title, the release date at the end. Hub: put a scrambled real music video teaser's shots back in order (`order`, the new engine kind), then spot the editing slips in an imaginary student's teaser plan (`spot`).
-- **Part 2 (40 min):** build their artist's teaser from a half-built project (clips already in bins, the L2 Look saved as a preset). First the wow: drop the track on, Remix it to 30 s, and drag on an Essential Graphics title template with the artist's name. Then cuts timed to the beats (markers, M), one Dip to Black, an "out Friday" card at the end, export with the H.264 "Match Source" preset. The sound-ducking step from the first draft moves to ★: it is slow and few students notice it.
+- **Part 2 (40 min):** build their artist's teaser from a half-built project (clips already in bins, the L2 Look saved as a preset). First the wow: drop the track on, Remix it to 30 s, and drag on an Essential Graphics title template with the artist's name. Then cuts timed to the beats (markers, M), export with the H.264 "Match Source" preset. Timed at twice the first estimate (2026-12-11), so the Dip to Black and the "out Friday" card move to ★, as did sound ducking (slow, and few students notice it).
 - **Evidence:** the MP4 to Classroom. The hub page scores the order and spot tasks.
-- **★:** keyframes: a slow zoom (Scale) on one shot, timed to the build-up before the drop; or a speed ramp on one clip.
+- **★:** in order: a Dip to Black, the "out Friday" card at the end, then keyframes (a slow zoom on one shot, timed to the build-up before the drop) or a speed ramp on one clip.
 - **New terms:** pace, transition, conventions.
 - **Possible auto-check (after the PSD spike, if it works):** a `.prproj` file is gzipped XML, so a hub page could read it in the browser (`DecompressionStream('gzip')`) and check the clip count, length, transition, title and audio track. Not promised: test it on a school PC with a real project first.
 
@@ -108,10 +108,10 @@ The repo's house style applies in full: drag-drop over dropdowns, per-question g
 
 - **Lesson question:** what makes you stop and look at a tour poster?
 - **Part 1 (12 min):** poster conventions: the artist's name, the main image, the tour name, dates and venues, a ticket block (where to buy, special guests), and a visual hierarchy (the biggest thing is read first). Hub: find each convention on real tour posters (`hotspot`), then the hierarchy order of one poster (`order`).
-- **Part 2 (40 min):** their artist's tour poster from a half-built A4 PSD (background and an empty, named layer structure). First the wow: Select › Subject on a supplied artist photo (from a photo bank of performers with clean outlines), a **layer mask**, then a Gradient Map grade over everything. Then the artist's name as the largest text, the tour name, at least three dates and venues, a ticket block. Layers named as they go.
+- **Part 2 (40 min):** their artist's tour poster from a half-built A4 PSD (the stage background placed and an empty, named layer structure). First the wow: Select › Subject on a supplied artist photo (from a photo bank of performers with clean outlines), a **layer mask**, then a Gradient Map grade over everything. Then the artist's name as the largest text, the tour name, three dates (venues optional). Layers named as they go. Timed at twice the first estimate (2026-12-11): the ticket block moves to ★, and the half-built PSD may need the text layers already made (students edit the words) if L1 shows text is still slow.
 - **The PSD checker, first run (last 8 min):** students drop their .psd onto the hub page and see which requirements their poster meets (see below). This is practice for L5, so here the checker also says *how* to fix each miss, with a link to the step card.
 - **Evidence:** the checker's result (auto, via `submitGrade`), plus the JPG to Classroom.
-- **★:** the artist's name filled with a photo (the photo layer clipped to the text with Create Clipping Mask), or a second adjustment layer clipped to just the cut-out so the subject stands out.
+- **★:** a ticket block (where to buy, special guests); the artist's name filled with a photo (the photo layer clipped to the text with Create Clipping Mask), or a second adjustment layer clipped to just the cut-out so the subject stands out.
 - **New terms:** layer mask, visual hierarchy, credit block.
 
 ### L5 — Assessment
@@ -119,14 +119,14 @@ The repo's house style applies in full: drag-drop over dropdowns, per-question g
 Follows the assessment-design rules: each section opens with very basic confidence questions, tests only what was taught, as it was taught, and uses examples that are pictures or clips under the question.
 
 - **Part A, knowledge (~15 min, auto-marked, `once: true`):** sectors (put a product in its sector), jobs, shot types and angles from real stills, teaser conventions, poster conventions on a tour or festival poster nobody has seen in class, the Photoshop and Premiere tools ("which tool hides part of a layer without deleting it?"). Sections are scored separately so L6 can route. No glossary entries for the terms being tested.
-- **Part B, creative (~40 min):** the festival brief (a different event, audience and mood; festival name, dates and line-up given) and a supplied asset pack. Students make the poster in Photoshop, then drop the .psd onto the checker, which is in assessment mode: it says what is missing but not how to fix it (like `once: true`), and it gives the technical mark. The last check before the end of the lesson counts.
+- **Part B, creative (~40 min):** the festival brief (a different event, audience and mood; festival name, dates and line-up given), a supplied asset pack and a **half-built A4 PSD** (background placed, as in L4), so the 40 minutes go on the checked techniques: a whole poster from a blank canvas would take about 80 minutes at twice the first estimate (2026-12-11). If 40 minutes still isn't enough after L4, Part B could take a lesson of its own (with L6 dropped). Students make the poster in Photoshop, then drop the .psd onto the checker, which is in assessment mode: it says what is missing but not how to fix it (like `once: true`), and it gives the technical mark. The last check before the end of the lesson counts.
 - **Look mark:** the teacher adds a short best-fit mark for how well the poster suits the brief (fits the audience, the mood comes across, the hierarchy reads), from the JPG, on a 0–4 scale with one descriptor each. This is the only part not auto-marked.
 - **Score:** Part A 40%, the checker 40%, the look mark 20% (agreed 2026-12-02). Quiz + checker go to Classroom at the end of the lesson; the look mark is entered later in a teacher-mode box on the L5 page, which resubmits the full grade. Per-section scores and each checker miss are saved under `oga_y9cm_assess_v1` so L6 can read them, and sent as Live fields (`task`) so the hub's Live view shows progress during the lesson.
 
 ### L6 — SRT
 
 - Reads `oga_y9cm_assess_v1` and gives each student their own task list: one card per checker requirement they missed (e.g. "Your title isn't the biggest text", which opens the type-hierarchy step card) and one short re-teach + retry per quiz section under 60%.
-- Students reopen **their own L5 poster** and improve it, then re-run the checker (practice mode, with fix hints), so they see the score rise. That is the point of SRT, and it can only be done because the poster's checks are automatic.
+- Students reopen **their own L5 poster** and improve it, then re-run the checker (practice mode, with fix hints), so they see the score rise. Expect 2–3 fixes per student in the time (twice the first estimate): the cards are ordered by how many marks each fix is worth. That is the point of SRT, and it can only be done because the poster's checks are automatic.
 - Students with nothing to fix get the ★ route: a second version of the poster for a different audience, or the L3 teaser's ★ keyframes.
 - **Closer (10 min):** what Y10 does next and where the course leads (Level 3, apprenticeships, jobs), and a self-review: what would you get better at next?
 
@@ -227,4 +227,5 @@ Settled 2026-12-02: Photoshop and Premiere Pro are both **2024** on the Y9 PCs; 
 - 2026-12-10: Still too much: across three L1 lessons nobody reached the text step (Nick). Cut the SOUR cover slide (ENCORE now follows the artist straight away) and made Two moods a ★ (the step card ends at Export; Mood 2's steps sit in the ★ tab), so the scored tasks are Sort, Create your artist and Check your cover. Part 3 is 30 min. No premade covers: no later lesson as planned uses the L1 cover (Nick: make them only if one does).
 - 2026-12-10: Watch it is a shared player now (`watch-it.js`, made with `/watch-it`), so L2–L4's Premiere and Photoshop clips reuse it. Per Nick: smaller (never taller than the window, at most 720 px wide), and it works with the browser on half the screen beside Photoshop (under 1000 px it zooms in and follows the cursor; a button shows the whole screen).
 - 2026-12-08: L1 gains a **Background** step (a Solid Color fill layer above Background, before the texture; click the artist's layer again before placing the texture so it lands on top), a text colour change at the end of Words (Properties › Color), and an **Outline** step after Grade (fx › Stroke…, about 5 px). Stroke and layer styles are in no later lesson, so L1 is where they are met. All three follow Nick's Fill.mp4 (Nick).
+- 2026-12-11: Software tasks take students about **twice as long** as first estimated (Nick; L1 bears it out: 30 minutes and nobody reached the text step). Working assumption for every Photoshop and Premiere part, to be adjusted from lessons: L2 cuts to 4 clips with the Look before trimming; L3's Dip to Black and "out Friday" card become ★; L4's ticket block becomes ★; L5 Part B starts from a half-built PSD; L6 expects 2–3 fixes.
 - 2026-12-07: One `Creative Media` folder in Home Folder (H:) for the whole unit, made in Photoshop's Save As (New folder) in L1 and shown in the Set up clip; files named `L<lesson>_<what>` (L1: `L1_Cover_Mood1.psd` / `.jpg`, Mood2, Mood3), no per-lesson subfolders (Nick). The "Watch it" drawing is rebuilt from Nick's screen recordings of Photoshop 2024 on the school PCs (light menus, real New Document and Windows dialogs, contextual task bar); File › New opens on A4 in Millimeters, so the card says change to Pixels first.

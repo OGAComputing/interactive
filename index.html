@@ -15,6 +15,7 @@
     /* shared.css's year themes and topic accents dress the Live view in the look of the
        lesson being watched. In a layer, so none of its rules can restyle the hub itself. */
     @import url('shared.css') layer(shared);
+    @import url('Y11/J277_Revision/spec-colours.css');   /* Exam Room (Y11 J277): one colour per spec area */
     :root {
       --bg: #0f1c2e;
       --bar: #0a1520;
@@ -621,6 +622,26 @@
     [data-skin="workstation"] :is(.live-chip, .live-board-title, #live-summary) { font-family: var(--lv-font-head); text-transform: uppercase; letter-spacing: 0.08em; }
     [data-skin="workstation"] #live-summary { font-size: 0.8rem; }
     [data-skin="workstation"] :is(.live-name, .live-who) { font-family: var(--lv-font); }
+
+    /* Exam Room (Y11 J277 revision): the pages' sage exam paper, charcoal header, and the spec area's
+       colour (spec-colours.css, set from the page's PAPER.area) as the accent and a band on the header,
+       two halves on a revisit. Light text shades only (all >= 4.5:1 on the sage). */
+    #live-panel[data-skin="exam-room"] {
+      --lv-bg: #edf2ea; --lv-card: #f7faf4; --lv-line: #c9d6c4; --lv-text: #15231f; --lv-muted: #4a5b53;
+      --lv-accent: var(--sp-l, #0b5f66); --lv-gold: #6b5000; --lv-ok: #17663a; --lv-warn: #8c4400; --lv-mi: #6b2c91;
+      --lv-head-bg: #15231f; --lv-head-text: #f7faf4; --lv-head-dim: #b8c7bf; --lv-control: #1b2c27;
+      --lv-font: 'Segoe UI', system-ui, sans-serif; --lv-font-head: 'Segoe UI', system-ui, sans-serif;
+    }
+    [data-skin="exam-room"] .live-top { box-shadow: inset 0 8px 0 var(--sp-d, #5cc8d0); }
+    [data-skin="exam-room"][data-spec2] .live-top { box-shadow: none; }
+    [data-skin="exam-room"][data-spec2] .live-top::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 8px; pointer-events: none;
+      background: linear-gradient(90deg, var(--sp-d) 0 50%, var(--sp2-d) 50% 100%); }
+    [data-skin="exam-room"] #live-title { font-weight: 800; letter-spacing: .01em; }
+    [data-skin="exam-room"][data-spec] #live-title::before { content: ''; display: inline-block; width: .8em; height: .8em; margin-right: .45em; border-radius: 3px;
+      background: var(--sp-d); vertical-align: -.05em; }
+    [data-skin="exam-room"] .live-tabs button.on { background: var(--sp-d, #5cc8d0); color: #15231f; }
+    [data-skin="exam-room"] .live-card.is-perfect { background: #fff6cc; }
+    [data-skin="exam-room"] .live-bar span { background: var(--lv-accent); }
 
     /* Think Town (Y7 Computational Thinking): the lesson's pop-art look. Aqua page, petal-pink
        boxes with thick ink outlines and hard shadows, a teal header with the pink/yellow stripe,

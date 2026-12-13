@@ -1,0 +1,34 @@
+/* spec-colours.css — one accent colour per J277 spec area, so the teacher sees at a glance which topic a class is on.
+   The one place these colours are set: the Exam Room pages (@import in exam-room.css), the hub's Live view (index.html)
+   and the lesson decks (_presentations/Y11_J277_Revision/xr_theme.cjs reads this file) all use them.
+
+   --sp-l: the light-mode accent (text on the pale sage sheet, and a fill under white text: both ≥ 4.5:1).
+   --sp-d: the dark-mode accent (text on the slate-green sheet, and a fill under dark text: both ≥ 4.5:1).
+   Areas next to each other in the series always differ in hue; the spec number is always shown beside the colour,
+   so two areas of a similar shade are never confused. Green, red, amber and highlighter yellow are kept for right,
+   wrong, part marks and warm-ups, so no area uses them. Skills hours (programming, SQL, trace tables) are ink.
+   spec-colours.test.js checks the contrast and that every area has both. */
+[data-spec="1.1"] { --sp-l: #1d4ed8; --sp-d: #7aa7ff; --sp-name: 'Systems architecture'; }
+[data-spec="1.2"] { --sp-l: #6b2c91; --sp-d: #c79bea; --sp-name: 'Memory and storage'; }
+[data-spec="1.3"] { --sp-l: #0b5f66; --sp-d: #5cc8d0; --sp-name: 'Networks'; }
+[data-spec="1.4"] { --sp-l: #a3125f; --sp-d: #f27ab5; --sp-name: 'Network security'; }
+[data-spec="1.5"] { --sp-l: #3f5873; --sp-d: #a7b8cc; --sp-name: 'Systems software'; }
+[data-spec="1.6"] { --sp-l: #155e75; --sp-d: #67d3e8; --sp-name: 'Impacts'; }
+[data-spec="2.1"] { --sp-l: #4338ca; --sp-d: #a5a0ff; --sp-name: 'Algorithms'; }
+[data-spec="2.2"] { --sp-l: #86198f; --sp-d: #e58af0; --sp-name: 'Programming fundamentals'; }
+[data-spec="2.3"] { --sp-l: #0f5c8c; --sp-d: #6cb6f0; --sp-name: 'Producing robust programs'; }
+[data-spec="2.4"] { --sp-l: #9d174d; --sp-d: #f59ac9; --sp-name: 'Boolean logic'; }
+[data-spec="2.5"] { --sp-l: #4b5563; --sp-d: #b8c0cc; --sp-name: 'Languages and IDEs'; }
+[data-spec="skills"] { --sp-l: #15231f; --sp-d: #eaf1ec; --sp-name: 'Skills'; }
+/* The second area of a revisit lesson (data-spec2), for the two-colour band. */
+[data-spec2="1.1"] { --sp2-l: #1d4ed8; --sp2-d: #7aa7ff; }
+[data-spec2="1.2"] { --sp2-l: #6b2c91; --sp2-d: #c79bea; }
+[data-spec2="1.3"] { --sp2-l: #0b5f66; --sp2-d: #5cc8d0; }
+[data-spec2="1.4"] { --sp2-l: #a3125f; --sp2-d: #f27ab5; }
+[data-spec2="1.5"] { --sp2-l: #3f5873; --sp2-d: #a7b8cc; }
+[data-spec2="1.6"] { --sp2-l: #155e75; --sp2-d: #67d3e8; }
+[data-spec2="2.1"] { --sp2-l: #4338ca; --sp2-d: #a5a0ff; }
+[data-spec2="2.2"] { --sp2-l: #86198f; --sp2-d: #e58af0; }
+[data-spec2="2.3"] { --sp2-l: #0f5c8c; --sp2-d: #6cb6f0; }
+[data-spec2="2.4"] { --sp2-l: #9d174d; --sp2-d: #f59ac9; }
+[data-spec2="2.5"] { --sp2-l: #4b5563; --sp2-d: #b8c0cc; }

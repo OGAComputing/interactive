@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { liveQuery, shortNames, buildRows, sortRows, leaderboards, scoreBoard, mostImproved, usualPositions, compareSet, defaultCompare, ordinal, formatBoard, ago, themeFor, IDLE_MS, loadHidden, saveHidden, withoutHidden, HIDDEN_KEY, localPath, checkersPath, unlockWords, ghostCheck, hubGhostText } from './hub-live.js';
+import { liveQuery, shortNames, buildRows, sortRows, leaderboards, scoreBoard, mostImproved, usualPositions, compareSet, defaultCompare, ordinal, formatBoard, ago, themeFor, IDLE_MS, loadHidden, saveHidden, withoutHidden, HIDDEN_KEY, localPath, checkersPath, unlockWords, ghostCheck, hubGhostText, specAreas } from './hub-live.js';
 
 describe('hidden from leaderboards', () => {
   const store = (init = {}) => ({ data: { ...init }, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; } });
@@ -194,6 +194,7 @@ describe('themeFor', () => {
   });
   it('gives Y9 Digital Forensics the workstation skin', () => {
     expect(themeFor(site + 'Y9/Digital_Forensics/L5_Searching_the_Computer/Searching_the_Computer.html').skin).toBe('workstation');
+    expect(themeFor(site + 'Y11/J277_Revision/L4_Networks_and_Topologies/1_Networks_and_Topologies.html?courseId=9').skin).toBe('exam-room');
   });
   it('strips spec numbers and spaces from topic folders, as classroom.js does', () => {
     expect(themeFor(site + 'Y11/1.3%20Networks/Quiz.html')).toEqual({ year: '11', topic: 'Networks', skin: '' });
@@ -418,5 +419,19 @@ describe("Think Town's ghost check", () => {
     expect(hubGhostText({ players: 3, wrote: Date.parse('2026-12-08T10:04:18'), linked: true })).toMatch(/^Hub: sent 3 players at 10:04:18; file ID is in the assignment ✓\.$/);
     expect(hubGhostText({ players: 1, wrote: 1, linkError: '403 x' })).toMatch(/1 player at .*could not put the file ID in the assignment \(403 x\)/);
     expect(hubGhostText({ error: '403 share refused', offUntil: Date.parse('2026-12-08T10:09:00') })).toMatch(/stopped until 10:09:00 after an error \(403 share refused\)/);
+  });
+});
+
+describe('specAreas (Exam Room spec colours)', () => {
+  it('takes the spec area from PAPER.area, a second one on a revisit', () => {
+    expect(specAreas('1.3a')).toEqual({ spec: '1.3', spec2: '' });
+    expect(specAreas('1.1 + 1.2a')).toEqual({ spec: '1.1', spec2: '1.2' });
+    expect(specAreas('1.3a, 1.3b')).toEqual({ spec: '1.3', spec2: '' });
+    expect(specAreas('skills')).toEqual({ spec: 'skills', spec2: '' });
+  });
+  it('gives nothing for anything else', () => {
+    expect(specAreas('')).toEqual({ spec: '', spec2: '' });
+    expect(specAreas(undefined)).toEqual({ spec: '', spec2: '' });
+    expect(specAreas('3.1')).toEqual({ spec: '', spec2: '' });
   });
 });

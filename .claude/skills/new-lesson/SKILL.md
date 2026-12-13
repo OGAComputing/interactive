@@ -12,6 +12,12 @@ restate or shortcut its rules here.
 
 ## 0. Work out the lesson
 
+- **Y11 J277 revision only: confirm the ISYS phrases first** (Nick, 2026-12-13), before reading
+  or building anything else. Take the lesson's 1–3 proposed phrases from the ISYS table in
+  `_presentations/Y11_J277_Revision/README.md` (term … fact, each 1–4 words, the J277 keyword as
+  the term), write out each one's Check and Reverse questions (`ppt-guidelines.md` §10), and ask
+  Nick to confirm or change them. Build nothing until he has; then put his wording in the README
+  table and use it word for word on the page and in the deck. Other year groups: skip this step.
 - Find the unit's MTP in `Knowledge Base/` (`project_*_mtp.md`) and read the lesson's section.
   If there's no MTP section for the lesson, or the unit or lesson number is missing, ask in one
   question before building anything.

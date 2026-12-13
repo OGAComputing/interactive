@@ -1919,6 +1919,40 @@
     },
 
     /**
+     * "I think this deserves a mark" (Y11 J277 revision pages, exam-room.js): sends one written
+     * answer to the flag web app (_teacher/mark-flag/) with the student's ID token, which proves
+     * who is asking (for the limit of flags) but can't be used to act as them. Resolves the web
+     * app's JSON answer, or { ok: false, error } ('signed-out', 'no-token', 'failed'). Never throws.
+     * Needs <meta name="classroom-id-token" content="flag"> on the page.
+     * @param {string} url   The web app's URL (FLAG_URL in Y11/J277_Revision/flag-config.js).
+     * @param {object} body  { page, part, box, answer, ... }: never a name, a score or a mark scheme.
+     */
+    async askMarkFlag(url, body) {
+      try {
+        if (!url || !isClassroomContext) return { ok: false, error: 'signed-out' };
+        for (let i = 0; i < 20 && !accessToken; i++) await new Promise(r => setTimeout(r, 500));
+        if (!accessToken) return { ok: false, error: 'signed-out' };
+        if (!idTokenUsable(idToken)) return { ok: false, error: 'no-token' };
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 30000);
+        try {
+          const res = await fetch(url, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ v: 1, ...body, idToken }),
+            redirect: 'follow', credentials: 'omit', signal: ctrl.signal,
+          });
+          const d = res.ok ? await res.json() : null;
+          return d && typeof d === 'object' ? d : { ok: false, error: 'failed' };
+        } finally {
+          clearTimeout(timer);
+        }
+      } catch (e) {
+        console.info('Classroom: flag not sent', e);
+        return { ok: false, error: 'failed' };
+      }
+    },
+
+    /**
      * Read this page's assignment now and every `ms` (default 30 s) while the page is open, and
      * hand it to cb({ description }). Teachers change the description from the hub (Station
      * Zero's docking time, Y9 Python L7). Does nothing without a Classroom link or sign-in, and

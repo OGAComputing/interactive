@@ -292,7 +292,16 @@ export const SKINS = {
   'station-zero': { match: (y, t) => y === '9' && t === 'Python', title: 'Station Zero · Crew monitor' },
   'workstation':  { match: (y, t) => y === '9' && t === 'Digital_Forensics', title: 'Forensic workstation · Live' },
   'think-town':   { match: (y, t) => y === '7' && t === 'Computational_Thinking', title: 'Think Town · Live' },
+  'exam-room':    { match: (y, t) => y === '11' && t === 'J277_Revision', title: 'Exam Room · Live' },
 };
+// Y11 J277 revision (Exam Room): each spec area has its own colour (Y11/J277_Revision/spec-colours.css), read from the
+// page's checkers module (PAPER.area: '1.3a', '1.1 + 1.2a' for a revisit, 'skills'), so the Live view shows the topic at
+// a glance in the same colour as the page and the deck. Same rule as the page's specOf (exam-room-marking.js).
+export function specAreas(area) {
+  if (String(area || '').trim() === 'skills') return { spec: 'skills', spec2: '' };
+  const found = [...new Set(String(area || '').match(/(?<![\d.])[12]\.[1-6](?!\d)/g) || [])];
+  return { spec: found[0] || '', spec2: found[1] || '' };
+}
 export function themeFor(url) {
   let parts;
   try { parts = new URL(url, 'https://x.invalid/').pathname.split('/').map(decodeURIComponent); } catch (_) { return {}; }
@@ -409,7 +418,7 @@ export function initLive(deps) {
     dockError: '', dockEditing: false,
     courseId: '', works: [], links: {}, workId: '', compareId: '', view: 'progress', order: 'help', board: '', reveal: false, hiddenOpen: false,
     rows: [], total: null, earlier: { rows: {}, loading: false, error: '' }, timer: 0, checking: false, lastOk: 0, error: '',
-    words: {}, wordsShown: [],   // page path → its unlock words (null while loading); parts revealed
+    words: {}, wordsShown: [], areas: {},   // areas: page path → its J277 spec area colour keys (specAreas)   // page path → its unlock words (null while loading); parts revealed
   };
   try { state.order = localStorage.getItem('oga_live_order') || 'help'; } catch (_) {}
   state.hidden = loadHidden();
@@ -609,9 +618,14 @@ export function initLive(deps) {
       const pageUrl = new URL(path, location.href);
       const res = await fetch(pageUrl);
       const rel = res.ok ? checkersPath(await res.text()) : '';
-      if (rel) list = unlockWords(await import(new URL(rel, pageUrl).href));
+      if (rel) {
+        const mod = await import(new URL(rel, pageUrl).href);
+        list = unlockWords(mod);
+        if (mod?.PAPER?.area) state.areas[path] = specAreas(mod.PAPER.area);
+      }
     } catch (_) { /* no words */ }
     state.words[path] = list;
+    if (state.areas[path]?.spec && !panel.hidden) applyTheme();
     if (list.length && !panel.hidden && state.view !== 'improved') render();
   }
   // A button per part, hidden until clicked (the board is on the projector); the word shows above the board.
@@ -712,7 +726,15 @@ export function initLive(deps) {
     for (const [attr, v] of [['year', t.year], ['topic', t.topic], ['skin', t.skin]]) {
       if (v) panel.dataset[attr] = v; else delete panel.dataset[attr];
     }
-    $('live-heading').textContent = t.skin ? SKINS[t.skin].title : 'Live';
+    const path = localPath(state.links[state.workId] || '');
+    if (t.skin === 'exam-room') loadWords(path);   // reads the page's spec area (and any unlock words)
+    const a = t.skin === 'exam-room' ? state.areas[path] || {} : {};
+    for (const [attr, v] of [['spec', a.spec], ['spec2', a.spec2]]) {
+      if (v) panel.dataset[attr] = v; else delete panel.dataset[attr];
+    }
+    const name = a.spec && !a.spec2 ? getComputedStyle(panel).getPropertyValue('--sp-name').trim().replace(/^['"]|['"]$/g, '') : '';
+    $('live-heading').textContent = !t.skin ? 'Live'
+      : a.spec && a.spec !== 'skills' ? `Exam Room · ${a.spec}${a.spec2 ? ' + ' + a.spec2 : ''}${name ? ' ' + name : ''}` : SKINS[t.skin].title;
   }
 
   // Station Zero's evacuation: only for an assignment that links to L7 (DOCK_PAGES).
