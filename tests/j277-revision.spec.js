@@ -266,6 +266,37 @@ test('an upheld flag gives the mark at once (and gold), but not the First go mar
   await expect(page.locator('#got-q1a')).toHaveText('2');
 });
 
+test('an open-list answer we don\'t know goes to the examiner by itself, using no flag; a "no" makes it a cross', async ({ page }) => {
+  await page.addInitScript(() => { window.XR_FLAG_URL = 'https://flag.example/exec'; });
+  await page.reload();
+  await warmupsDone(page, 'hw', 'topo');
+  await page.locator('#tab-1').click();
+  await fakeFlag(page, { ok: true, verdict: 'yes', credit: ['other'], issue: '', missing: '', quote: 'simple to understand', auto: 1 });
+  await page.locator('#q3a_b0').fill('Staff will find the layout simple to understand');
+  await page.locator('#q3a_b1').fill('If the switch fails the whole network fails');
+  await page.locator('#check-q3a').click();
+  await expect(page.locator('#fb-q3a')).toContainText('Full marks: 2 / 2. An examiner agreed');
+  const sent = await page.evaluate(() => window.__flagSent);
+  expect(sent.map(x => [x.body.box, x.body.auto])).toEqual([[0, true]]);
+  let st = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  expect([st.autoTried?.topo, st.flagsTried?.topo, st.flagsLost?.topo]).toEqual([1, undefined, undefined]);
+
+  // A "no": the amber box becomes a cross with the page's own reason, and no flag button for the same words.
+  await page.locator('#tab-0').click();
+  await warmupsDone(page, 'hw', 'topo');
+  await page.locator('#tab-1').click();
+  await fakeFlag(page, { ok: true, verdict: 'no', credit: [], issue: 'wrong', missing: '', quote: '', auto: 2 });
+  await page.locator('#q3a_b0').fill('Every computer gets its own printer');
+  await page.locator('#q3a_b1').fill('If the switch fails the whole network fails');
+  await page.locator('#check-q3a').click();
+  await expect(page.locator('#fl-q3a_b0')).toContainText('Examiner: no mark for these words');
+  await expect(page.locator('[data-qw="q3a_b0"]')).toHaveClass(/is-wrong/);
+  await expect(page.locator('#mg-q3a_b0 .cross')).toHaveCount(1);
+  await expect(page.locator('#fl-q3a_b0 .xr-flag-btn')).toHaveCount(0);
+  st = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  expect(st.flagsLost?.topo).toBeUndefined();
+});
+
 test('a flag that isn\'t upheld gives the page\'s own reason and uses a flag; a failed one doesn\'t', async ({ page }) => {
   await page.addInitScript(() => { window.XR_FLAG_URL = 'https://flag.example/exec'; });
   await page.reload();

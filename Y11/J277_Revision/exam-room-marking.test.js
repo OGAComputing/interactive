@@ -207,6 +207,11 @@ describe('open lists ("e.g." in the scheme)', () => {
     const ex = { ...open, kind: 'explain', boxes: 1, per: 2, mps: [{ id: 'a', text: 'x', accept: ['internet'], exp: [{ text: 'y', accept: ['offline'] }] }] };
     expect(markPart(ex, { o_b0: a, o_b0_fl: { t: a, c: [OTHER, `${OTHER}.0`] } }).marks).toBe(2);
   });
+  test('at most two open-list parts in a tab', () => {
+    const parts = n => Array.from({ length: n }, (_, i) => ({ ...open, id: `o${i}` }));
+    expect(dataProblems([{ id: 'q', style: 'exam', chunk: 'c', parts: parts(2) }], { s: 'S' }).join()).not.toMatch(/open-list parts/);
+    expect(dataProblems([{ id: 'q', style: 'exam', chunk: 'c', parts: parts(3) }], { s: 'S' }).join()).toMatch(/c: 3 open-list parts \("e\.g\."\), at most 2 a tab/);
+  });
   test('dataProblems wants every written part tagged, a category on each open list, and no mark point called other', () => {
     const q = parts => [{ id: 'q', style: 'exam', parts }];
     expect(dataProblems(q([base]), { s: 'S' }).join()).toMatch(/say how the scheme lists its answers/);

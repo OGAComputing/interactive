@@ -85,11 +85,13 @@ const SCENARIO = '<p>FILL IN: a short scenario, like the paper\'s, that the exam
 //                   cloud for the surgery'); fit is the scheme's rule for what counts, in a student's words
 //                   ('"less secure" on its own is not enough.'). A space may set its own: { label, only, open }.
 //   An answer of 3+ words on an open list that matches nothing is shown amber, "NR" (not recognised: 0 marks,
-//   "Check yours" with the fit, then the flag or the teacher), never a cross; the scheme gets an
+//   "Check yours" with the fit; the page then asks the flag's examiner by itself, using no flag, 4 a tab), never
+//   a cross; the scheme gets an
 //   "e.g. Any other valid …" row. Write accept rules for every point the scheme lists, plus the obvious
 //   others: an open list's NR should be rare.
 //   byExample: true on a mark point the scheme writes "// by example" (earned in general words or as an
 //   instance from the scenario): put the instance rules in accept too ('remove/move furniture/wall').
+//   At most 2 open-list parts in a tab (MAX_OPEN_PER_CHUNK, dataProblems): keep most of a topic's marks closed.
 //   The id 'other' is kept for an answer the flag's examiner accepts on an open list.
 // refuse: answers to turn down when a space earns nothing: { m: rule, src, ann?, why }.
 //   src: the guidance line, quoted: '2024/01 Q2(c)(ii): "Speed, cheaper etc. on its own is NE"'.

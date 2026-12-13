@@ -12,7 +12,7 @@
 // the score's 20%; Try for Gold starts a new attempt). None of them ever goes down.
 
 import * as M from './exam-room-marking.js';
-import { FLAG_URL, FLAGS_PER_AREA, FLAGS_MAX_PER_AREA, FLAG_ISSUES } from './flag-config.js';
+import { FLAG_URL, AUTO_CHECKS_PER_AREA, FLAGS_PER_AREA, FLAGS_MAX_PER_AREA, FLAG_ISSUES } from './flag-config.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const plain = s => String(s ?? '').replace(/<[^>]*>/g, '');
@@ -427,14 +427,17 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
     });
   }
   function showOpenResult(p, r) {
-    for (const [id, b] of Object.entries(r.boxes)) {
+    for (const [id, b0] of Object.entries(r.boxes)) {
+      // Not recognised, then checked by the examiner and not given: a cross, with the examiner's reason.
+      const ruled = b0.unrec && state.flags[id]?.t === String(A[id] || '') && state.flags[id].verdict === 'no';
+      const b = ruled ? { ...b0, unrec: false, ann: null, why: '' } : b0;
       const space = document.querySelector(`[data-qw="${id}"]`), mg = document.getElementById('mg-' + id), nt = document.getElementById('nt-' + id);
       space.classList.remove('is-correct', 'is-wrong', 'is-part', 'is-unrec');
       space.classList.add(b.marks >= b.max ? 'is-correct' : b.marks ? 'is-part' : b.unrec ? 'is-unrec' : 'is-wrong');
       mg.innerHTML = TICK.repeat(b.marks) + (b.flag?.length ? `<span class="xr-ann flag" title="${ANN.FLAG}">FLAG</span>` : '')
         + (b.ann ? `<span class="xr-ann" title="${esc(ANN[b.ann] || b.ann)}">${esc(b.ann)}</span>` : '') + (!b.marks && !b.ann ? CROSS : '');
       const words = `${b.marks} of ${b.max} mark${b.max === 1 ? '' : 's'}${b.ann ? `, ${ANN[b.ann] || b.ann}` : ''}`;
-      const ask = b.unrec && !(flagUrl() && M.flaggable(p)) ? ' If you think it does, ask your teacher.' : '';
+      const ask = b.unrec && !(flagUrl() && M.flaggable(p)) ? ' If you think it does, ask your teacher.' : b.unrec && autoDue(p.id, id, String(A[id] || '')) ? ' An examiner is checking it.' : '';
       nt.innerHTML = `<span class="sr-only">${words}. </span>${b.why ? esc(b.why + ask) : ''}`;
       nt.hidden = !b.why;
       space.setAttribute('aria-label', words);
@@ -516,6 +519,7 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
     if (p.card) showCard(pid); else showNeeded(pid);
     save();
     afterCheck();
+    if (p.kind === 'short' || p.kind === 'explain') autoCheck(p, r);
   }
 
   // ── "I think this deserves a mark" (off while FLAG_URL is empty) ─────────────────
@@ -529,6 +533,19 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
   const count = (k, pid) => (state[k] || {})[areaOf(pid)] || 0;
   const flagsLeft = pid => Math.max(0, Math.min(FLAGS_PER_AREA - count('flagsLost', pid), FLAGS_MAX_PER_AREA - count('flagsTried', pid)));
   const setCount = (k, pid, n) => { state[k] = { ...(state[k] || {}), [areaOf(pid)]: n }; };
+  const autoFailed = new Set();   // box + words whose automatic check couldn't run (this visit)
+  const autoDue = (pid, id, text) => autoLeft(pid) > 0 && !autoFailed.has(id + '\n' + text);
+  const autoLeft = pid => Math.max(0, AUTO_CHECKS_PER_AREA - count('autoTried', pid));
+  // Open lists ("e.g."): an answer the rules don't recognise goes to the examiner straight away, using
+  // no flag (AUTO_CHECKS_PER_AREA a section). Its words are judged once; a "no" turns it into a cross.
+  async function autoCheck(p, r) {
+    if (!flagUrl() || !M.flaggable(p)) return;
+    for (const [id, b] of Object.entries(r.boxes)) {
+      const text = String(A[id] || '');
+      if (!b.unrec || state.flags[id]?.t === text || !autoDue(p.id, id, text)) continue;
+      await sendFlag(id, true);
+    }
+  }
   const lessonFolder = () => decodeURIComponent(location.pathname).split('/').slice(-2, -1)[0];
   function paintFlag(p, boxId, b) {
     const el = document.getElementById('fl-' + boxId);
@@ -536,7 +553,8 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
     const text = String(A[boxId] || ''), seen = state.flags[boxId];
     const judged = seen && seen.t === text;
     const left = flagsLeft(p.id);
-    const can = !!flagUrl() && M.flaggable(p) && !locked(p.id) && b.marks < b.max && text.trim() && !judged && left > 0;
+    const can = !!flagUrl() && M.flaggable(p) && !locked(p.id) && b.marks < b.max && text.trim() && !judged && left > 0
+      && !(b.unrec && autoDue(p.id, boxId, text));
     if (judged && seen.verdict === 'no') {
       el.hidden = false;
       el.innerHTML = `<p class="xr-flag-no"><b>Examiner:</b> no mark for these words. ${flagWhy(p, seen, text)}</p>`;
@@ -559,19 +577,23 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
     const need = !mp ? '' : full ? ` The mark scheme needs: ${msText(mp)}.` : ' The point it needs shows in the mark scheme after your next check.';
     return `${quoted}${phrase}.${need}`;
   }
-  async function sendFlag(boxId) {
+  async function sendFlag(boxId, auto = false) {
     const pid = boxId.replace(/_b\d+$/, ''), p = byId[pid], box = Number(boxId.match(/_b(\d+)$/)[1]);
     const el = document.getElementById('fl-' + boxId), text = String(A[boxId] || '');
-    if (!p || !el || flagsLeft(pid) <= 0) return;
-    el.innerHTML = '<p class="xr-flag-wait" role="status">Asking an examiner…</p>';
+    if (!p || !el || (auto ? autoLeft(pid) : flagsLeft(pid)) <= 0) return;
+    el.hidden = false;
+    el.innerHTML = `<p class="xr-flag-wait" role="status">${auto ? 'Not on our list, so an examiner is checking it…' : 'Asking an examiner…'}</p>`;
     const r0 = M.markPart(p, A), have = r0.boxes[boxId]?.credit || [];
     const res = window.Classroom?.askMarkFlag
-      ? await window.Classroom.askMarkFlag(flagUrl(), { lesson: lessonFolder(), part: pid, box, answer: text, have })
+      ? await window.Classroom.askMarkFlag(flagUrl(), { lesson: lessonFolder(), part: pid, box, answer: text, have, ...(auto ? { auto: true } : {}) })
       : { ok: false, error: 'signed-out' };
     if (res?.ok && (res.verdict === 'yes' || res.verdict === 'no')) {
-      const lost = count('flagsLost', pid), tried = count('flagsTried', pid);
-      setCount('flagsLost', pid, typeof res.lost === 'number' ? res.lost : res.verdict === 'yes' ? lost : lost + 1);
-      setCount('flagsTried', pid, typeof res.used === 'number' ? res.used : tried + 1);
+      if (auto) setCount('autoTried', pid, typeof res.auto === 'number' ? res.auto : count('autoTried', pid) + 1);
+      else {
+        const lost = count('flagsLost', pid), tried = count('flagsTried', pid);
+        setCount('flagsLost', pid, typeof res.lost === 'number' ? res.lost : res.verdict === 'yes' ? lost : lost + 1);
+        setCount('flagsTried', pid, typeof res.used === 'number' ? res.used : tried + 1);
+      }
       state.flags[boxId] = { t: text, verdict: res.verdict, issue: String(res.issue || ''), missing: String(res.missing || ''), quote: String(res.quote || '').slice(0, 120) };
       if (res.verdict === 'yes' && Array.isArray(res.credit) && res.credit.length) {
         A[boxId + '_fl'] = { t: text, c: res.credit.map(String) };
@@ -596,6 +618,13 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
         save();
         showOpenResult(p, r0);
       }
+      return;
+    }
+    if (auto) {
+      // An automatic check that couldn't run: the answer stays "not recognised", with the flag button.
+      if (res?.error === 'limit') { setCount('autoTried', pid, AUTO_CHECKS_PER_AREA); save(); }
+      autoFailed.add(boxId + '\n' + text);
+      showOpenResult(p, r0);
       return;
     }
     if (res?.error === 'limit') { setCount('flagsLost', pid, FLAGS_PER_AREA); save(); }

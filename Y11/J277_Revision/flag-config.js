@@ -9,6 +9,9 @@ export const FLAG_URL = '';
 export const FLAGS_PER_AREA = 2;
 // The ceiling: flags in all per area, upheld or not, so a lenient examiner can't make flags free.
 export const FLAGS_MAX_PER_AREA = 6;
+// Open lists ("e.g." in the scheme): an answer the rules don't recognise is checked by the examiner
+// automatically, using no flag, up to this many times per area (CONFIG.autoPerArea in Code.gs).
+export const AUTO_CHECKS_PER_AREA = 4;
 // Why an answer earned no mark, in the page's own words: the web app's AI only picks one of these
 // codes (ISSUES in _teacher/mark-flag/Code.gs; flag.test.js checks they match). Nothing the AI
 // writes is shown. Each finishes "Your answer …" or "“quoted words” …".

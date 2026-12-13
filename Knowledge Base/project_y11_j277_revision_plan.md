@@ -153,7 +153,13 @@ earned in general words or as an instance from the scenario; (3) alternative met
 - L4 retagged: q1a (2025/01 Q4a) and q5a (2025/01 Q4c(ii)) closed; q1c, q3a, q3b, q7a, q8a, q9a open. Points the
   schemes list that L4 missed added: mesh lower latency / larger area (repeaters); cloud limited storage, ownership,
   login details, training; q8a "remove obstructions" tagged by example. Ours: star "easier to find a fault".
-- Defaults until Nick says otherwise: the AI is asked only when a student flags; NR counts 0.
+- Nick (2026-12-13): when the rules are unsure (NR), the page asks the examiner **by itself**, and it uses no flag:
+  `AUTO_CHECKS_PER_AREA` (4) automatic checks per student per tab (`CONFIG.autoPerArea` in the web app, which
+  accepts `auto` only on an open space). A "yes" gives the mark at once, as a flag does; a "no" turns the amber box
+  into a cross with the page's reason; past the cap, or if the check can't run, it stays amber with the flag button.
+  NR counts 0 until then. Off, like the flag, while `FLAG_URL` is empty.
+- And the number of open lists is limited per topic: at most `MAX_OPEN_PER_CHUNK` (2) open-list parts in a tab
+  (`dataProblems`), so most of a topic's marks stay on closed lists. L4 has at most 2 in any tab.
 
 ### Marks and score
 
@@ -344,7 +350,9 @@ are never flagged: they are marked by running them on tests (`code`, `refine`).
 - **2026-12-13 · "e.g." schemes: open lists marked amber, not wrong.** Nick asked how to mark "e.g." questions with a
   broad range of right answers. Each written part is tagged open or closed from its scheme's words; an unknown
   answer on an open list is "not recognised" (amber, 0 marks) with the scheme's fit rule to check against, and the
-  flag's AI can credit it as `other`. Details above; L4 retagged first.
+  flag's AI can credit it as `other`. Details above; L4 retagged first. Then Nick: the examiner checks an NR
+  answer automatically, using no flag, and open lists are limited per topic (2 a tab, 4 automatic checks a tab).
+- **2026-12-13 · L3 ISYS: four storage characteristics** (capacity, speed, durability, cost), not all six.
 
 - **2026-12-13 · Past papers guide emphasis, not exclusion.** Nick: 12 papers are too few to say anything definitely
   will or won't come up (bandwidth could), so the counts only choose ISYS phrases and how much practice a point

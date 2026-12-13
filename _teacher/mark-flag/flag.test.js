@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { FLAGS_PER_AREA, FLAGS_MAX_PER_AREA, FLAG_ISSUES } from '../../Y11/J277_Revision/flag-config.js';
+import { AUTO_CHECKS_PER_AREA, FLAGS_PER_AREA, FLAGS_MAX_PER_AREA, FLAG_ISSUES } from '../../Y11/J277_Revision/flag-config.js';
 
 const src = readFileSync(new URL('./Code.gs', import.meta.url), 'utf8');
 const gs = vm.createContext({});
@@ -47,7 +47,10 @@ describe('who is asking', () => {
 describe('the request', () => {
   it('takes only what it needs', () => {
     expect(plain(parseFlagRequest(req({ have: ['area', 'bad id!'] }), CONFIG))).toEqual({
-      idToken: 'a.b.c', lesson: 'L4_Networks_and_Topologies', part: 'q1a', box: 1, answer: 'It is in one building', have: ['area'] });
+      idToken: 'a.b.c', lesson: 'L4_Networks_and_Topologies', part: 'q1a', box: 1, answer: 'It is in one building', have: ['area'], auto: false });
+    // auto: only a real true (the page's own check of an unrecognised open-list answer).
+    expect(parseFlagRequest(req({ auto: true }), CONFIG).auto).toBe(true);
+    expect(parseFlagRequest(req({ auto: 'yes' }), CONFIG).auto).toBe(false);
   });
   it('refuses bad requests', () => {
     expect(parseFlagRequest('x'.repeat(5000), CONFIG).error).toBeTruthy();
@@ -162,6 +165,10 @@ describe('open lists ("e.g." in the scheme)', () => {
   it('the prompt says the points are examples only on an open space', () => {
     expect(buildPrompt(q7a, 0, ans, [], []).user).toMatch(/The mark points are examples \("e\.g\."\)/);
     expect(buildPrompt(q1a, 0, 'one building', [], []).user).not.toMatch(/examples \("e\.g\."\)/);
+  });
+  it('automatic checks have their own cap, and the page and the web app agree on it', () => {
+    expect(CONFIG.autoPerArea).toBe(AUTO_CHECKS_PER_AREA);
+    expect(src).toMatch(/if \(req\.auto && !scheme\.boxes\[req\.box\]\.open\) return \{ ok: false, error: 'not open' \}/);
   });
   it('the examiner can give "other" on an open space, never on a closed one', () => {
     expect(checkReply({ verdict: 'yes', credit: ['other', 'other.0'], quote: 'change its terms', issue: '', missing: '' }, q7a, 0, ans, []).verdict).toBe('yes');

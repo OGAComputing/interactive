@@ -166,6 +166,6 @@ limits. A budget alert on the Cloud project, and the script's own daily cap (1,0
 
 - The trust Cloud project and who owns its billing.
 - The model (Phase 2).
-- Open lists ("e.g." schemes, 2026-12-13): the AI is asked only when a student flags an amber "not recognised"
-  answer, and may give `other`. Should the AI judge NR answers automatically instead, and should NR count 0 or be
-  left out of the score until judged? Defaults: student-asks, 0.
+- (Settled 2026-12-13, Nick: an open-list answer the rules don't recognise is sent to the AI by the page itself,
+  using no flag, up to 4 a tab (`auto: true`, `CONFIG.autoPerArea`, its own `auto` column in Counts); at most 2
+  open-list parts a tab. The AI may give `other` there. NR counts 0 until judged.)

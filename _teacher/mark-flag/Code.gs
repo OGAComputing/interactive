@@ -7,8 +7,10 @@
  * is set). While off it answers { ok: false, error: 'off' } and does nothing else.
  *
  * What a J277 revision page sends (classroom.js askMarkFlag):
- *   { v: 1, idToken, lesson, part, box, answer, have }: the lesson's folder, the part and answer
- *   space, the student's words, and the mark point ids the space already has. No name, no score,
+ *   { v: 1, idToken, lesson, part, box, answer, have, auto? }: the lesson's folder, the part and answer
+ *   space, the student's words, and the mark point ids the space already has. auto: true is the page's
+ *   own check of an open-list answer its rules didn't recognise ("e.g." in the scheme): allowed only on
+ *   an open space, it uses no flag, and is capped at CONFIG.autoPerArea per student per area. No name, no score,
  *   no mark scheme: the scheme comes from the published mark-schemes.json (CONFIG.schemesUrl).
  *
  * What it does:
@@ -57,6 +59,7 @@ const CONFIG = {
   schemesUrl: 'https://ogacomputing.github.io/interactive/Y11/J277_Revision/mark-schemes.json',
   perArea: 2,            // flags a student can lose (not upheld) per lesson area (FLAGS_PER_AREA in flag-config.js)
   maxPerArea: 6,         // flags in all per lesson area, upheld or not (FLAGS_MAX_PER_AREA in flag-config.js)
+  autoPerArea: 4,        // automatic checks of unrecognised open-list answers per lesson area (AUTO_CHECKS_PER_AREA)
   dailyCap: 1000,        // AI calls a day across the trust: a hard stop on cost (about 65p a day on Flash-Lite)
   maxAnswer: 300,        // characters of an answer
   maxBody: 4000,
@@ -135,7 +138,7 @@ function parseFlagRequest(text, config) {
   if (!Number.isInteger(b.box) || b.box < 0 || b.box > 9) return { error: 'bad box' };
   if (typeof b.answer !== 'string' || !b.answer.trim()) return { error: 'no answer' };
   const have = Array.isArray(b.have) ? b.have.filter(x => typeof x === 'string' && ID_RE.test(x)).slice(0, 10) : [];
-  return { idToken: b.idToken, lesson: b.lesson, part: b.part, box: b.box, answer: cleanAnswer(b.answer, config), have: have };
+  return { idToken: b.idToken, lesson: b.lesson, part: b.part, box: b.box, answer: cleanAnswer(b.answer, config), have: have, auto: b.auto === true };
 }
 
 // Removes what could identify someone before anything is sent or stored: email addresses and
@@ -344,7 +347,7 @@ function readGemini(json) {
 
 const TABS = {
   Judged: ['date', 'lesson', 'part', 'box', 'answer', 'norm', 'verdict', 'credit', 'issue', 'missing', 'quote', 'model', 'seen', 'nick'],
-  Counts: ['date', 'account', 'lesson', 'area', 'used', 'lost'],
+  Counts: ['date', 'account', 'lesson', 'area', 'used', 'lost', 'auto'],
   Calls: ['date', 'calls'],
 };
 
@@ -372,6 +375,7 @@ function receive_(text) {
 
   const scheme = schemeFor_(req.lesson, req.part);
   if (!scheme || !spaceMps(scheme, req.box)) return { ok: false, error: 'not flaggable' };
+  if (req.auto && !scheme.boxes[req.box].open) return { ok: false, error: 'not open' };
 
   const account = accountHash_(who.account);
   const lock = LockService.getScriptLock();
@@ -380,15 +384,15 @@ function receive_(text) {
     const counts = rowsOf_('Counts');
     const area = String(scheme.area || '');
     const mine = counts.find(r => r.account === account && r.lesson === req.lesson && r.area === area);
-    const lost = mine ? Number(mine.lost) : 0, used = mine ? Number(mine.used) : 0;
-    if (lost >= CONFIG.perArea || used >= CONFIG.maxPerArea) return { ok: false, error: 'limit', lost: lost, used: used };
+    const lost = mine ? Number(mine.lost) : 0, used = mine ? Number(mine.used) : 0, auto = mine ? Number(mine.auto || 0) : 0;
+    if (req.auto ? auto >= CONFIG.autoPerArea : lost >= CONFIG.perArea || used >= CONFIG.maxPerArea) return { ok: false, error: 'limit', lost: lost, used: used, auto: auto };
 
     const judged = rowsOf_('Judged');
     const norm = normalise(req.answer);
     const hit = findJudged(judged, req.lesson, req.part, req.box, norm);
     let result;
     if (offensive(req.answer)) {
-      // Refused without asking the AI, and not stored. The flag is lost.
+      // Refused without asking the AI, and not stored. A flag is lost.
       result = { verdict: 'no', credit: [], issue: 'not_answer', missing: '', quote: '' };
     } else if (hit) {
       const v = verdictOf(hit);
@@ -412,11 +416,11 @@ function receive_(text) {
       }
     }
     // Like a cricket review: upheld, the student keeps the flag; not upheld, it is lost. Every flag
-    // counts towards the ceiling.
-    const nowLost = result.verdict === 'yes' ? lost : lost + 1, nowUsed = used + 1;
-    if (mine) { setCell_('Counts', mine._row, 'used', nowUsed); setCell_('Counts', mine._row, 'lost', nowLost); }
-    else appendRow_('Counts', { date: today_(), account: account, lesson: req.lesson, area: area, used: nowUsed, lost: nowLost });
-    return { ok: true, verdict: result.verdict, credit: result.credit, issue: result.issue, missing: result.missing, quote: result.quote, lost: nowLost, used: nowUsed };
+    // counts towards the ceiling. An automatic check uses no flag: it counts only towards its own cap.
+    const nowLost = req.auto || result.verdict === 'yes' ? lost : lost + 1, nowUsed = req.auto ? used : used + 1, nowAuto = req.auto ? auto + 1 : auto;
+    if (mine) { setCell_('Counts', mine._row, 'used', nowUsed); setCell_('Counts', mine._row, 'lost', nowLost); setCell_('Counts', mine._row, 'auto', nowAuto); }
+    else appendRow_('Counts', { date: today_(), account: account, lesson: req.lesson, area: area, used: nowUsed, lost: nowLost, auto: nowAuto });
+    return { ok: true, verdict: result.verdict, credit: result.credit, issue: result.issue, missing: result.missing, quote: result.quote, lost: nowLost, used: nowUsed, auto: nowAuto };
   } finally {
     lock.releaseLock();
   }

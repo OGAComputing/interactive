@@ -160,6 +160,10 @@ export const flaggable = p => FLAG_KINDS.has(p.kind) && p.flag !== false;
 // never a mark point's own id, and can be earned in more than one space (each a different answer).
 export const OTHER = 'other';
 const wordCount = t => String(t).trim().split(/\s+/).filter(Boolean).length;
+// At most this many open-list parts in a tab (a chunk): each may need the examiner, so a topic keeps most
+// of its marks to closed lists, and the automatic checks (AUTO_CHECKS_PER_AREA) stay enough. Nick's rule.
+export const MAX_OPEN_PER_CHUNK = 2;
+export const isOpenPart = p => (p.kind === 'short' || p.kind === 'explain') && boxList(p).some(b => openFor(p, b));
 export function openFor(p, b) {
   if (b && b.open !== undefined) return b.open || null;
   return p.open || null;
@@ -483,6 +487,10 @@ export function dataProblems(qs, spec = {}) {
     }
     for (const w of qs.filter(isWarm).flatMap(q => q.parts)) for (const f of w.feeds || []) if (!all.has(f)) out.push(`${w.id}: feeds ${f}, which is not a part`);
   }
+  // Open lists ("e.g."): each may need the examiner (an automatic check), so a tab holds at most MAX_OPEN_PER_CHUNK.
+  const openIn = {};
+  for (const q of qs) for (const p of q.parts || []) if (isOpenPart(p)) openIn[q.chunk ?? ''] = (openIn[q.chunk ?? ''] || 0) + 1;
+  for (const [c, n] of Object.entries(openIn)) if (n > MAX_OPEN_PER_CHUNK) out.push(`${c || 'the page'}: ${n} open-list parts ("e.g."), at most ${MAX_OPEN_PER_CHUNK} a tab: make one closed, or move it`);
   if (examShare(qs) < 0.5) out.push(`exam-style questions are ${Math.round(examShare(qs) * 100)}% of the marks: the series needs at least 50%`);
   return out;
 }

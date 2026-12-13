@@ -99,10 +99,10 @@ proposal, where it changed.
 
 ## Open questions for Nick
 
-- L3 "Characteristics … capacity, speed, durability, cost": the scheme accepts six; four keeps ISYS short. Or
-  teach the six on the knowledge card and use a different third phrase (e.g. **RAM … volatile main memory**)?
 - L13: with 3 now a target, it keeps "Ethical issue … is it right?" and takes all three Acts (Copyright added). Is
   the Ethical phrase useful, or drop it?
+- (Settled 2026-12-13: L3 keeps four characteristics, "capacity, speed, durability, cost" (Nick); the scheme's
+  other two, portability and reliability, still earn marks on the page but aren't in the phrase.)
 - (Settled 2026-12-13: the 8-mark Discuss can be on any Paper 1 area, so the revisit lessons and mini papers practise
   it on several areas, not only 1.6: see the plan's Decisions.)
 
