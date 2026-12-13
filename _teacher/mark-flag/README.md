@@ -49,6 +49,10 @@ Review after lessons, as time allows: nothing waits for it. Delete any row whose
 
 **Calls** shows AI calls per day (cost: plan, Costs).
 
+## Costs (Nick)
+
+The **Costs** tab has a row for every request: lesson, spec area, tab, part, question type, open or closed list, flag or automatic check, where the verdict came from (`ai`, or `store` when the same words were judged before: free) and the tokens and pence it cost. No names, no answers. The **Cost report** tab totals it by month, spec area, lesson and tab, question type, trigger, source, spec topic and the dearest parts; it is rebuilt every night (after `setup`), or run `buildCostReport` from the editor. The prices are in `CONFIG.prices`: check them against Google's Vertex AI price list when switching on or changing the model; the Cloud project's billing report is the true figure. `CONFIG.dailyBudgetPence` (200p) stops AI calls for the day once spent, as `dailyCap` does for the number of calls.
+
 ## Updating
 
 Paste the new `Code.gs`, then **Deploy → Manage deployments → Edit → New version** (the URL stays the same). After changing a lesson's written questions, run `node Y11/J277_Revision/mark-schemes.mjs` (a test fails if you forget); the script picks up the new schemes within an hour.

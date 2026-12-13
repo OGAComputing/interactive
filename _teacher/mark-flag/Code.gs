@@ -41,7 +41,12 @@
  * Sheet tabs:
  *   Judged — one row per judged answer (no identity): the history and Nick's review
  *   Counts — flags used and lost per hashed account per lesson area (for the limits), deleted after CONFIG.countsDays
- *   Calls  — AI calls per day (for the cap and the cost)
+ *   Calls  — AI calls and their cost per day (for the daily caps)
+ *   Costs  — one row per request: what drove it (lesson, spec area, tab, part, question type, open or
+ *            closed list, flag or automatic check), where the verdict came from (AI, the store, refused,
+ *            blocked, error), the tokens Google billed and the cost in pence. No identity, no answer.
+ *   Cost report — totals by month, spec area, lesson and tab, question type, trigger and part
+ *            (buildCostReport, nightly; run it from the editor any time)
  *
  * The pure functions (no Apps Script services) come first and are tested by flag.test.js, which
  * loads this file in Node.
@@ -61,6 +66,11 @@ const CONFIG = {
   maxPerArea: 6,         // flags in all per lesson area, upheld or not (FLAGS_MAX_PER_AREA in flag-config.js)
   autoPerArea: 4,        // automatic checks of unrecognised open-list answers per lesson area (AUTO_CHECKS_PER_AREA)
   dailyCap: 1000,        // AI calls a day across the trust: a hard stop on cost (about 65p a day on Flash-Lite)
+  dailyBudgetPence: 200, // and a stop on what they cost: no more AI calls today once this is spent
+  // What the model costs, for the Costs tab. Gemini 3.1 Flash-Lite list prices (USD per million tokens),
+  // from the 2026-12-11 estimate: CHECK against Google's Vertex AI pricing page when switching on, and
+  // whenever the model changes. Thinking tokens are billed as output.
+  prices: { inPerM: 0.25, outPerM: 1.50, gbpPerUsd: 0.79 },
   maxAnswer: 300,        // characters of an answer
   maxBody: 4000,
   examples: 5,           // closest judged answers sent as examples
@@ -343,13 +353,82 @@ function readGemini(json) {
   } catch (e) { return null; }
 }
 
+// ── Pure: what it costs ────────────────────────────────────────────────────────────
+
+// Tokens a call used, from Gemini's usageMetadata.
+function usageOf(json) {
+  const u = (json && json.usageMetadata) || {};
+  const n = x => (Number.isFinite(Number(x)) && Number(x) > 0 ? Math.round(Number(x)) : 0);
+  return { inTok: n(u.promptTokenCount), outTok: n(u.candidatesTokenCount), thinkTok: n(u.thoughtsTokenCount) };
+}
+// Its cost in pence (4 decimal places): input at the input price, output and thinking at the output price.
+function penceOf(usage, prices) {
+  const usd = (usage.inTok * prices.inPerM + (usage.outTok + usage.thinkTok) * prices.outPerM) / 1e6;
+  return Math.round(usd * prices.gbpPerUsd * 100 * 1e4) / 1e4;
+}
+const NO_USAGE = { inTok: 0, outTok: 0, thinkTok: 0 };
+// One Costs row: what drove the request and what it cost. source: ai (a verdict from the AI), store (the
+// same words already judged: free), refused (offensive: no call), blocked (Google's filters: billed),
+// unreadable (the reply didn't check out: billed), error (no reply), busy (a daily cap: no call).
+function costRow(req, scheme, source, usage, prices, model, date) {
+  const b = scheme.boxes[req.box] || {};
+  return {
+    date: date, month: String(date).slice(0, 7), lesson: req.lesson, spec: String(scheme.spec || ''), area: String(scheme.area || ''),
+    part: req.part, topics: [].concat(scheme.topics || []).join('|'), kind: scheme.kind, open: b.open ? 'open' : 'closed',
+    trigger: req.auto ? 'auto' : 'flag', source: source,
+    in: usage.inTok, out: usage.outTok, thinking: usage.thinkTok, pence: penceOf(usage, prices), model: model,
+  };
+}
+// Costs rows → totals grouped by the given columns, dearest first: requests, AI calls (billed), answers
+// from the store, tokens and pence; and the average cost of an AI call.
+const BILLED = ['ai', 'blocked', 'unreadable'];
+function costSummary(rows, keys) {
+  const groups = {};
+  rows.forEach(r => {
+    const k = keys.map(c => String(r[c] === undefined ? '' : r[c])).join('\u0001');
+    const g = groups[k] || (groups[k] = { key: keys.map(c => String(r[c] === undefined ? '' : r[c])), requests: 0, aiCalls: 0, fromStore: 0, tokensIn: 0, tokensOut: 0, pence: 0 });
+    g.requests++;
+    if (BILLED.indexOf(r.source) >= 0) g.aiCalls++;
+    if (r.source === 'store') g.fromStore++;
+    g.tokensIn += Number(r.in) || 0;
+    g.tokensOut += (Number(r.out) || 0) + (Number(r.thinking) || 0);
+    g.pence += Number(r.pence) || 0;
+  });
+  return Object.keys(groups).map(k => {
+    const g = groups[k];
+    g.pence = Math.round(g.pence * 1e4) / 1e4;
+    g.avgPence = g.aiCalls ? Math.round(g.pence / g.aiCalls * 1e4) / 1e4 : 0;
+    return g;
+  }).sort((a, b) => b.pence - a.pence || b.requests - a.requests);
+}
+// The Cost report's tables: [title, columns, summary].
+const REPORTS = [
+  ['By month', ['month']],
+  ['By spec area', ['spec']],
+  ['By lesson and tab', ['lesson', 'area']],
+  ['By question type', ['kind', 'open']],
+  ['By trigger (student flag or automatic check)', ['trigger']],
+  ['By where the verdict came from', ['source']],
+  ['By spec topic', ['topics']],
+  ['By part (dearest 25)', ['lesson', 'part', 'kind', 'open'], 25],
+];
+function costReport(rows) {
+  return REPORTS.map(r => ({ title: r[0], keys: r[1], rows: costSummary(rows, r[1]).slice(0, r[2] || 1e9) }));
+}
+
 // ── Apps Script: the web app ────────────────────────────────────────────────────────
 
 const TABS = {
   Judged: ['date', 'lesson', 'part', 'box', 'answer', 'norm', 'verdict', 'credit', 'issue', 'missing', 'quote', 'model', 'seen', 'nick'],
   Counts: ['date', 'account', 'lesson', 'area', 'used', 'lost', 'auto'],
-  Calls: ['date', 'calls'],
+  Calls: ['date', 'calls', 'pence'],
+  Costs: ['date', 'month', 'lesson', 'spec', 'area', 'part', 'topics', 'kind', 'open', 'trigger', 'source', 'in', 'out', 'thinking', 'pence', 'model'],
 };
+// Records what a request cost (never stops the flag if the Sheet write fails).
+function logCost_(req, scheme, source, usage) {
+  try { appendRow_('Costs', costRow(req, scheme, source, usage || NO_USAGE, CONFIG.prices, CONFIG.model, today_())); }
+  catch (e) { console.warn('Cost not logged', e); }
+}
 
 function doPost(e) {
   let out;
@@ -394,16 +473,20 @@ function receive_(text) {
     if (offensive(req.answer)) {
       // Refused without asking the AI, and not stored. A flag is lost.
       result = { verdict: 'no', credit: [], issue: 'not_answer', missing: '', quote: '' };
+      logCost_(req, scheme, 'refused');
     } else if (hit) {
       const v = verdictOf(hit);
       result = { verdict: v, credit: v === 'yes' ? creditOf(hit) : [], issue: issueOf(hit),
         missing: v === 'yes' ? '' : String(hit.missing || ''), quote: quoteIn(req.answer, hit.quote, CONFIG.maxQuote) };
       setCell_('Judged', hit._row, 'seen', Number(hit.seen || 1) + 1);
+      logCost_(req, scheme, 'store');
     } else {
-      if (callsToday_() >= CONFIG.dailyCap) return { ok: false, error: 'busy' };
+      const day = dayTotals_();
+      if (day.calls >= CONFIG.dailyCap || day.pence >= CONFIG.dailyBudgetPence) { logCost_(req, scheme, 'busy'); return { ok: false, error: 'busy' }; }
       const prompt = buildPrompt(scheme, req.box, req.answer, req.have, closest(judged, req.lesson, req.part, req.answer, CONFIG));
-      const reply = askGemini_(prompt);
-      if (reply === null) return { ok: false, error: 'failed' };
+      const call = askGemini_(prompt), reply = call.reply;
+      if (reply === null) { logCost_(req, scheme, call.usage ? 'unreadable' : 'error', call.usage); return { ok: false, error: 'failed' }; }
+      logCost_(req, scheme, reply.blocked ? 'blocked' : 'ai', call.usage);
       if (reply.blocked) {
         // Google's filters stopped it: treated as an answer that isn't one, and not stored.
         console.warn('Flag blocked by safety filters: ' + req.lesson + ' ' + req.part);
@@ -434,17 +517,21 @@ function tokenInfo_(idToken) {
 
 // The published mark schemes, cached for an hour.
 function schemeFor_(lesson, part) {
-  const cache = CacheService.getScriptCache();
-  let text = cache.get('schemes');
+  // Cached a lesson at a time: the whole file outgrows the cache's 100 KB limit as lessons are added.
+  const cache = CacheService.getScriptCache(), key = 'schemes:' + lesson;
+  let text = cache.get(key);
   if (!text) {
     const res = UrlFetchApp.fetch(CONFIG.schemesUrl, { muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) return null;
-    text = res.getContentText();
-    if (text.length < 95000) cache.put('schemes', text, 3600);
+    let all;
+    try { all = JSON.parse(res.getContentText()); } catch (e) { return null; }
+    if (!all[lesson]) return null;
+    text = JSON.stringify(all[lesson]);
+    if (text.length < 95000) cache.put(key, text, 3600);
   }
   try {
-    const all = JSON.parse(text);
-    return all[lesson] && all[lesson].parts[part] || null;
+    const one = JSON.parse(text);
+    return one.parts[part] || null;
   } catch (e) { return null; }
 }
 
@@ -467,9 +554,17 @@ function askGemini_(prompt) {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
     payload: JSON.stringify(geminiBody(prompt, CONFIG)),
   });
-  countCall_();
-  if (res.getResponseCode() !== 200) { console.error('Gemini ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 300)); return null; }
-  try { return readGemini(JSON.parse(res.getContentText())); } catch (e) { return null; }
+  // → { reply (readGemini's, or null), usage (null when there was no reply to bill) }
+  if (res.getResponseCode() !== 200) {
+    countCall_(0);
+    console.error('Gemini ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 300));
+    return { reply: null, usage: null };
+  }
+  let json = null;
+  try { json = JSON.parse(res.getContentText()); } catch (e) { /* counted below as unreadable */ }
+  const usage = usageOf(json);
+  countCall_(penceOf(usage, CONFIG.prices));
+  return { reply: json ? readGemini(json) : null, usage: usage };
 }
 
 // ── Sheet helpers ─────────────────────────────────────────────────────────────────
@@ -491,10 +586,14 @@ function rowsOf_(name) {
 function appendRow_(name, obj) { sheet_(name).appendRow(TABS[name].map(h => cellSafe(obj[h] === undefined ? '' : obj[h]))); }
 function setCell_(name, row, field, value) { sheet_(name).getRange(row, TABS[name].indexOf(field) + 1).setValue(cellSafe(value)); }
 function today_() { return Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd'); }
-function callsToday_() { const r = rowsOf_('Calls').find(x => x.date === today_()); return r ? Number(r.calls) : 0; }
-function countCall_() {
+function dayTotals_() {
   const r = rowsOf_('Calls').find(x => x.date === today_());
-  if (r) setCell_('Calls', r._row, 'calls', Number(r.calls) + 1); else appendRow_('Calls', { date: today_(), calls: 1 });
+  return { calls: r ? Number(r.calls) : 0, pence: r ? Number(r.pence) || 0 : 0 };
+}
+function countCall_(pence) {
+  const r = rowsOf_('Calls').find(x => x.date === today_());
+  if (r) { setCell_('Calls', r._row, 'calls', Number(r.calls) + 1); setCell_('Calls', r._row, 'pence', Math.round(((Number(r.pence) || 0) + pence) * 1e4) / 1e4); }
+  else appendRow_('Calls', { date: today_(), calls: 1, pence: pence });
 }
 
 // ── Set-up and housekeeping (run by the data owner from the editor) ────────────────
@@ -504,10 +603,28 @@ function setup() {
   Object.keys(TABS).forEach(sheet_);
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'purge').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('purge').timeBased().everyDays(1).atHour(2).create();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'buildCostReport').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('buildCostReport').timeBased().everyDays(1).atHour(3).create();
+}
+
+// Nightly (and any time from the editor): rewrites the Cost report tab from the Costs tab.
+function buildCostReport() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = book.getSheetByName('Cost report') || book.insertSheet('Cost report');
+  sh.clear();
+  const out = [['Cost report, ' + today_() + ' (' + CONFIG.model + '; prices in CONFIG.prices: check them)', '', '', '', '', '', '', '']];
+  costReport(rowsOf_('Costs')).forEach(t => {
+    out.push(['', '', '', '', '', '', '', '']);
+    out.push([t.title, '', '', '', '', '', '', '']);
+    out.push([t.keys.join(' · '), 'requests', 'AI calls', 'from store (free)', 'tokens in', 'tokens out', 'pence', 'pence per AI call']);
+    t.rows.forEach(g => out.push([g.key.join(' · '), g.requests, g.aiCalls, g.fromStore, g.tokensIn, g.tokensOut, g.pence, g.avgPence]));
+  });
+  sh.getRange(1, 1, out.length, 8).setValues(out);
+  sh.setFrozenRows(1);
 }
 
 // Nightly: deletes Counts rows older than CONFIG.countsDays (the only rows linked, by a keyed hash,
-// to an account) and Calls rows over a year old. Judged rows hold no identity and are kept.
+// to an account) and Calls rows over a year old. Judged and Costs rows hold no identity and are kept.
 function purge() {
   const cut = days => Utilities.formatDate(new Date(Date.now() - days * 864e5), 'Europe/London', 'yyyy-MM-dd');
   [['Counts', CONFIG.countsDays], ['Calls', 400]].forEach(([name, days]) => {
@@ -520,6 +637,7 @@ function purge() {
 function testGemini() {
   const scheme = { question: 'State one item of hardware needed to connect a LAN.', context: '', marks: 1, perBox: 1,
     boxes: [{ label: '1' }], mps: [{ id: 'nic', text: 'NIC' }, { id: 'switch', text: 'Switch' }], refuse: [] };
-  const reply = askGemini_(buildPrompt(scheme, 0, 'a network card', [], []));
-  console.log(JSON.stringify(reply), JSON.stringify(checkReply(reply, scheme, 0, 'a network card', [])));
+  const call = askGemini_(buildPrompt(scheme, 0, 'a network card', [], []));
+  console.log(JSON.stringify(call.reply), JSON.stringify(checkReply(call.reply, scheme, 0, 'a network card', [])),
+    JSON.stringify(call.usage), (call.usage ? penceOf(call.usage, CONFIG.prices) : 0) + 'p');
 }

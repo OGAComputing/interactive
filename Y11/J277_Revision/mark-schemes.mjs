@@ -14,10 +14,13 @@ import { SERIES } from './series.js';
 const plain = s => String(s ?? '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
 // One part → what the examiner needs: the question, the answer spaces, and the mark scheme.
-export function schemeOf(p, q) {
+export function schemeOf(p, q, paper = {}) {
   const list = boxList(p);
   return {
     kind: p.kind,
+    // For the web app's cost tracking: the lesson's spec area (1.3a) and the part's spec topics.
+    spec: String(paper.area || ''),
+    topics: [].concat(p.spec || []),
     // The area (tab) the part is in: the web app counts lost flags per area.
     area: q.chunk,
     question: plain(p.stem),
@@ -41,7 +44,7 @@ export async function buildSchemes() {
     const data = await import(new URL(`./${folder}/checkers.js`, here));
     const page = readdirSync(new URL(`./${folder}/`, here)).find(f => f.endsWith('.html'));
     const parts = {};
-    for (const q of sheetsOf(data.CHUNKS)) for (const p of q.parts) if (flaggable(p)) parts[p.id] = schemeOf(p, q);
+    for (const q of sheetsOf(data.CHUNKS)) for (const p of q.parts) if (flaggable(p)) parts[p.id] = schemeOf(p, q, data.PAPER);
     out[folder] = { page: `Y11/J277_Revision/${folder}/${page}`, title: data.PAPER.title, parts };
   }
   return out;

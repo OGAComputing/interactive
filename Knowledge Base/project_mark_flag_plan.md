@@ -124,6 +124,8 @@ who writes it later; marks already given stay. Overturned verdicts also go to th
      catches some; students are told not to write names; and Nick's review deletes any row that identifies
      anyone. With that, keeping the rows indefinitely is reasonable; a long stop (e.g. review once a year and
      delete rows no longer useful) is a tidy extra if the DPO wants one.
+  4. **Cost rows hold no identity and no answer** (2026-12-13): lesson, part, question type, trigger, source,
+     tokens and pence, by day. Kept, like the answer rows.
 - **Off switches:** the `FLAG_ON` script property (the web app), `FLAG_URL` (the page), or archiving the
   deployment.
 
@@ -143,6 +145,19 @@ year**, of which perhaps a third are answered from the store as the history grow
 roughly **£2–3** a year on Flash-Lite or **£11–14** on Flash. Check against the pilot's Calls tab. (Worst case, every
 student using all 6 flags in every area: about 46,800 a year, £30 / £165; not in the DPIA.) Answers already judged cost nothing. Apps Script and the Sheet are free within Workspace
 limits. A budget alert on the Cloud project, and the script's own daily cap (1,000 calls, 2026-12-13: about 65p a day on Flash-Lite, £3.50 on Flash) as a hard stop.
+
+### Cost tracking (built in from the start, 2026-12-13)
+
+Nick: costs must be tracked from day one, by what drives them, at least question type and topic. The web app
+logs **every request** to a **Costs** tab: date and month, lesson, spec area (`1.3a`), tab (`area`), part, its spec
+topics, question type (`short` / `explain`), open or closed list, trigger (student `flag` or `auto` check), where
+the verdict came from (`ai`, `store` = same words judged before (free), `refused`, `blocked`, `unreadable`, `error`,
+`busy`), the tokens Google billed (in, out, thinking: Gemini's `usageMetadata`) and the cost in pence
+(`CONFIG.prices`, to check against Google's price list when switching on). No account, no answer text.
+`buildCostReport` (nightly, or from the editor) rewrites a **Cost report** tab: totals by month, spec area, lesson
+and tab, question type × open/closed, trigger, source, spec topic and the 25 dearest parts, each with requests,
+billed AI calls, free store answers, tokens, pence and pence per AI call. A second daily stop joins the call cap:
+`dailyBudgetPence` (200p). The Cloud project's own billing report stays the true figure; the tab says where it goes.
 
 ## Phases
 

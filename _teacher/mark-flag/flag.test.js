@@ -6,9 +6,9 @@ import { AUTO_CHECKS_PER_AREA, FLAGS_PER_AREA, FLAGS_MAX_PER_AREA, FLAG_ISSUES }
 
 const src = readFileSync(new URL('./Code.gs', import.meta.url), 'utf8');
 const gs = vm.createContext({});
-vm.runInContext(src + '\nthis.CONFIG = CONFIG; this.ISSUES = ISSUES;', gs);
+vm.runInContext(src + '\nthis.CONFIG = CONFIG; this.ISSUES = ISSUES; this.TABS = TABS;', gs);
 const { CONFIG, ISSUES, offensive, quoteIn, cellSafe, checkClaims, parseFlagRequest, cleanAnswer, normalise, similarity, findJudged, closest, verdictOf,
-  spaceMps, buildPrompt, checkReply, geminiBody, readGemini } = gs;
+  spaceMps, buildPrompt, checkReply, geminiBody, readGemini, usageOf, penceOf, costRow, costSummary, costReport } = gs;
 const plain = x => JSON.parse(JSON.stringify(x));
 const schemes = JSON.parse(readFileSync(new URL('../../Y11/J277_Revision/mark-schemes.json', import.meta.url), 'utf8'));
 const q1a = schemes.L4_Networks_and_Topologies.parts.q1a;   // short, 2 spaces
@@ -173,5 +173,40 @@ describe('open lists ("e.g." in the scheme)', () => {
   it('the examiner can give "other" on an open space, never on a closed one', () => {
     expect(checkReply({ verdict: 'yes', credit: ['other', 'other.0'], quote: 'change its terms', issue: '', missing: '' }, q7a, 0, ans, []).verdict).toBe('yes');
     expect(checkReply({ verdict: 'yes', credit: ['other'], quote: 'one building', issue: '', missing: '' }, q1a, 0, 'one building', []).verdict).toBe('no');
+  });
+});
+
+describe('cost tracking', () => {
+  const q7a = schemes.L4_Networks_and_Topologies.parts.q7a;
+  it('reads the tokens Google billed, thinking included, and prices them in pence', () => {
+    const u = usageOf({ usageMetadata: { promptTokenCount: 1500, candidatesTokenCount: 80, thoughtsTokenCount: 120, totalTokenCount: 1700 } });
+    expect(plain(u)).toEqual({ inTok: 1500, outTok: 80, thinkTok: 120 });
+    // (1500 × 0.25 + 200 × 1.50) / 1e6 USD = $0.000675 → × 0.79 × 100 = 0.0533p
+    expect(penceOf(u, { inPerM: 0.25, outPerM: 1.5, gbpPerUsd: 0.79 })).toBe(0.0533);
+    expect(plain(usageOf(null))).toEqual({ inTok: 0, outTok: 0, thinkTok: 0 });
+    expect(plain(usageOf({ usageMetadata: { promptTokenCount: 'lots', candidatesTokenCount: -4 } }))).toEqual({ inTok: 0, outTok: 0, thinkTok: 0 });
+  });
+  it('a row says what drove the cost (lesson, spec area, tab, part, type, open list, trigger), never who or what they wrote', () => {
+    const u = { inTok: 1000, outTok: 100, thinkTok: 0 };
+    const row = plain(costRow({ lesson: 'L4_Networks_and_Topologies', part: 'q7a', box: 0, auto: true, answer: 'secret words', idToken: 'a.b.c' }, q7a, 'ai', u, CONFIG.prices, 'm', '2027-01-12'));
+    expect(row).toMatchObject({ date: '2027-01-12', month: '2027-01', lesson: 'L4_Networks_and_Topologies', spec: '1.3a', area: 'cloud', part: 'q7a',
+      topics: 'internet', kind: 'explain', open: 'open', trigger: 'auto', source: 'ai', in: 1000, out: 100, thinking: 0, model: 'm' });
+    expect(row.pence).toBeGreaterThan(0);
+    expect(JSON.stringify(row)).not.toMatch(/secret|a\.b\.c/);
+    expect(Object.keys(row)).toEqual(gs.TABS.Costs);
+    expect(costRow({ lesson: 'L', part: 'q1a', box: 0 }, schemes.L4_Networks_and_Topologies.parts.q1a, 'store', { inTok: 0, outTok: 0, thinkTok: 0 }, CONFIG.prices, 'm', '2027-01-12'))
+      .toMatchObject({ open: 'closed', trigger: 'flag', pence: 0 });
+  });
+  it('totals group by any columns, dearest first; only billed calls count as AI calls', () => {
+    const r = (o) => ({ month: '2027-01', spec: '1.3a', kind: 'explain', open: 'open', trigger: 'flag', source: 'ai', in: 1000, out: 100, thinking: 50, pence: 0.05, ...o });
+    const rows = [r({}), r({ trigger: 'auto' }), r({ trigger: 'auto', source: 'store', in: 0, out: 0, thinking: 0, pence: 0 }), r({ spec: '1.4', kind: 'short', pence: 0.2 }), r({ source: 'blocked', pence: 0.01 })];
+    const byTrigger = plain(costSummary(rows, ['trigger']));
+    expect(byTrigger.map(g => [g.key[0], g.requests, g.aiCalls, g.fromStore, g.pence])).toEqual([['flag', 3, 3, 0, 0.26], ['auto', 2, 1, 1, 0.05]]);
+    expect(byTrigger[0].tokensOut).toBe(450);
+    expect(byTrigger[1].avgPence).toBe(0.05);
+    expect(plain(costSummary(rows, ['spec', 'kind']))[0].key).toEqual(['1.4', 'short']);
+    const report = plain(costReport(rows));
+    expect(report.map(t => t.title)).toContain('By question type');
+    expect(report.find(t => t.title === 'By spec area').rows.map(g => g.key[0])).toEqual(['1.4', '1.3a']);
   });
 });
