@@ -344,9 +344,11 @@ function recallCards(s, questions, reveal) {
       color: reveal ? P.gold : P.pillInk, line: reveal ? P.gold : undefined });
     chip(s, q.type === 'mcq' ? 'CHOOSE A, B OR C' : 'WRITE IT', { x: x + 2.65, y: y + 0.25, w: 1.95, h: 0.34, size: 12,
       fill: reveal ? P.charcoal : P.paper, color: reveal ? P.muted : P.inkMuted, line: reveal ? P.line : P.cardLine });
-    text(s, q.q, { x: x + 0.25, y: y + 0.7, w: CARD.w - 0.5, h: 0.45, fontSize: 20, bold: true, color: ink });
+    // lines: 2 for a two-line question (Y11 exam questions); the body moves down to make room.
+    const qh = q.lines === 2 ? 0.8 : 0.45;
+    text(s, q.q, { x: x + 0.25, y: y + 0.7, w: CARD.w - 0.5, h: qh, fontSize: 20, bold: true, color: ink, ...(q.lines === 2 && { valign: 'top' }) });
     // body: code and/or options
-    let by = y + 1.15;
+    let by = y + 0.7 + qh;
     // hint: one line of help under the question, on the starter only (the answers slide puts the answer there).
     // Nick added the first one by hand in Slides (Y8 L2 Q1, 2026-11-17); keep hints here so a republish keeps them.
     if (q.hint && !reveal) text(s, q.hint, { x: x + 0.25, y: by, w: CARD.w - 0.5, h: 0.4, fontSize: 20, color: ink });
@@ -381,7 +383,7 @@ function recallCards(s, questions, reveal) {
       text(s, [{ text: '✓ ', options: { bold: true, color: P.ok, fontSize: 22 } }, { text: q.a, options: { bold: true, color: P.ok, fontSize: 22,
         fontFace: q.aMono ? MONO : BODY } }, { text: '  ' + q.why, options: { color: P.muted, fontSize: 16,   // 16: room for the ✓ on one line
         fontFace: q.whyMono ? MONO : BODY } }],
-        { x: x + 0.25, y: ay, w: CARD.w - 0.5, h: 0.4, valign: 'middle' });
+        { x: x + 0.25, y: ay, w: CARD.w - 0.5, h: q.lines === 2 ? 0.85 : 0.4, valign: q.lines === 2 ? 'top' : 'middle' });
     }
     if (reveal && q.type === 'mcq') {
       const wx = q.code?.length ? x + 3.85 : x + 3.65;

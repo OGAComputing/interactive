@@ -29,6 +29,18 @@ module.exports = function xrKit(K, S, { activity, area }) {
     };
   }
 
+  // Where a trap or a stop slide's slip comes from, checked at build time like the page's trapSrc (trap-sources.test.js):
+  // 'ER 2024/01 Q6b' must be a row of _teacher/j277-mark-schemes/examiner_report_tags.csv ('ER 2022/01 overview' for a
+  // report's overview); 'MS 2024/01 Q6b' is mark-scheme guidance; 'live' is what the teacher saw on the Live view; 'ours'.
+  const ER_ROWS = new Set(require('fs').readFileSync(require('path').join(__dirname, '../../_teacher/j277-mark-schemes/examiner_report_tags.csv'), 'utf8')
+    .split(/\r?\n/).slice(1).filter(Boolean).map((l) => l.split(',').slice(0, 3).join(',')));
+  function checkSrc(src, where, ok = ['ours']) {
+    if (ok.includes(src)) return;
+    const m = /^(ER|MS) (20\d\d|SAM)\/0([12]) Q?([0-9a-z+]+|overview)$/.exec(src || '');
+    if (!m) throw new Error(`${where}: src must be 'ER 2024/01 Q6b', 'MS 2024/01 Q6b' or ${ok.map((x) => `'${x}'`).join(' / ')}, not ${JSON.stringify(src)}`);
+    if (m[1] === 'ER' && !ER_ROWS.has(`${m[2]},${Number(m[3])},${m[4]}`)) throw new Error(`${where}: ${src} is not a row of examiner_report_tags.csv`);
+  }
+
   const notes = (s, o) => s.addNotes((o.mins ? `Minutes ${o.mins}. ` : '') + (o.notes || ''));
   // '==key words== and the rest' → runs, the key words bold in the accent colour.
   const marked = (t, base = {}) => String(t).split(/(==[^=]+==)/).filter(Boolean).map((part) => (part.startsWith('==')
@@ -45,22 +57,28 @@ module.exports = function xrKit(K, S, { activity, area }) {
   }
 
   // ── New information: the knowledge for a chunk, as the page's card ───────────
-  // card: { head, points: [string with ==marks==] (2–3) }, trap?: the exam trap (one line), draw?(s, { x, y, w, h }):
+  // card: { head, points: [string with ==marks==] (2–3) }, trap?: the exam trap (one line) + trapSrc (checkSrc), draw?(s, { x, y, w, h, at }):
   // the picture beside it (dual coding). isys: [{ term, fact, say, check?, reverse?, click? }].
   function knowSlide(o) {
     const s = K.newSlide('SZ_DARK', o.section, o.title || o.card.head);
     const cw = o.draw ? 6.6 : 12.13;
     K.box(s, { x: M, y: 1.6, w: cw, h: o.trap ? 3.65 : 4.6, fill: P.panel, line: P.line, r: 0.08 });
-    o.card.points.forEach((p, i) => {
-      const y = 1.85 + i * (o.trap ? 1.15 : 1.45);
+    // Points share the card's height: fewer points get more room (never less than the old fixed step).
+    const step = Math.max(o.trap ? 1.15 : 1.45, Math.min(1.6, ((o.trap ? 3.65 : 4.6) - 0.45) / o.card.points.length));
+    // reveal: true → point 1 is there as the slide opens, each later point (and draw's matching part, via a.at) on the
+    // next click: segmenting for a list of separate ideas. Put trapClick after the last point.
+    const at = (i, fn) => (o.reveal && i > 0 ? K.onClick(s, i, fn) : fn());
+    o.card.points.forEach((p, i) => at(i, () => {
+      const y = 1.85 + i * step;
       K.badge(s, i + 1, M + 0.25, y + 0.05, 0.42);
-      K.text(s, marked(p), { x: M + 0.9, y, w: cw - 1.15, h: o.trap ? 1.05 : 1.3, fontSize: 22, valign: 'top' });
-    });
+      K.text(s, marked(p), { x: M + 0.9, y, w: cw - 1.15, h: step - 0.1, fontSize: 22, valign: 'top' });
+    }));
     if (o.trap) {
-      const at = () => S.banner(K, s, [{ text: 'Exam trap: ', options: { bold: true, color: P.gold } }, ...marked(o.trap)], 5.45, 0.95, 20);
-      o.trapClick ? K.onClick(s, o.trapClick, at) : at();
+      checkSrc(o.trapSrc, `${o.title}: trapSrc`);
+      const trap = () => S.banner(K, s, [{ text: 'Exam trap: ', options: { bold: true, color: P.gold } }, ...marked(o.trap)], 5.45, 0.95, 20);
+      o.trapClick ? K.onClick(s, o.trapClick, trap) : trap();
     }
-    if (o.draw) o.draw(s, { x: M + cw + 0.3, y: 1.6, w: 12.13 - cw - 0.3, h: o.trap ? 3.65 : 4.6 });
+    if (o.draw) o.draw(s, { x: M + cw + 0.3, y: 1.6, w: 12.13 - cw - 0.3, h: o.trap ? 3.65 : 4.6, at });
     (o.isys || []).forEach((i) => K.isys(s, i));
     K.addIcon(s, 'info');
     notes(s, o);
@@ -68,23 +86,30 @@ module.exports = function xrKit(K, S, { activity, area }) {
   }
 
   // ── I do / Feedback: how the marks go ────────────────────────────────────────
-  // The question, then an answer written line by line (one click each), the examiner's mark in the margin: ✓ (a mark),
-  // NE (not enough), ✗ (wrong), each with its symbol as well as its colour (Rule 1). Then the rule, on the last click.
+  // The question and a student's whole answer, unmarked, as markItSlide shows it (the teacher says how many marks they
+  // think it gets, then marks it). Each click marks one line: its earning words highlighted and the examiner's mark in
+  // the margin: ✓ (a mark), NE (not enough), ✗ (wrong), each with its symbol as well as its colour (Rule 1). Then the
+  // total and the rule, on the last click.
   // question: { stem, marks, context? }; lines: [{ text, ann: '✓'|'NE'|'✗'|'', why? }]; rule: string with ==marks==;
   // by: whose answer ("Sam's answer", made-up names); icon: 'info' (I do, a model) or 'feedback' (the stop slide).
   function marksSlide(o) {
+    // A stop slide (icon: 'feedback') shows the slip most students make: say where that comes from (src).
+    if (o.icon === 'feedback') checkSrc(o.src, `${o.title}: src`, ['live']);
     const s = K.newSlide('SZ_DARK', o.section, o.title);
     const qh = o.qh || 0.95;
     examBox(s, { y: 1.5, h: qh, stem: o.question.stem, marks: o.question.marks, size: 21 });
     const top = 1.5 + qh + 0.2, lh = o.lh || 0.72, w = 9.6;
-    K.text(s, o.by || 'A full-marks answer', { x: M, y: top, w: 6, h: 0.4, fontSize: 18, bold: true, color: P.muted, valign: 'middle' });
+    K.text(s, o.by || 'Sam\'s answer', { x: M, y: top, w: 6, h: 0.4, fontSize: 18, bold: true, color: P.muted, valign: 'middle' });
     K.text(s, 'Examiner', { x: M + w + 0.2, y: top, w: 2.3, h: 0.4, fontSize: 18, bold: true, color: P.muted, valign: 'middle' });
     o.lines.forEach((ln, i) => {
       const y = top + 0.45 + i * lh;
       // ruled answer line (always there: the lines are on the paper before anyone writes)
       s.addShape(K.pres.shapes.LINE, { x: M, y: y + lh - 0.08, w, h: 0, line: { color: P.line, width: 1 } });
+      const at = { x: M + 0.1, y, w: w - 0.2, h: lh - 0.1, fontFace: o.hand ? HEAD : BODY, fontSize: 21, valign: 'bottom' };
+      // The whole answer is there from the start, plain; the line's click swaps in the same words with the marks highlighted.
+      K.onClick(s, 0, () => K.text(s, ln.text.replace(/==/g, ''), at), i + 1);
       K.onClick(s, i + 1, () => {
-        K.text(s, marked(ln.text), { x: M + 0.1, y, w: w - 0.2, h: lh - 0.1, fontFace: o.hand ? HEAD : BODY, fontSize: 21, valign: 'bottom' });
+        K.text(s, marked(ln.text), at);
         if (ln.ann) {
           const good = ln.ann === '✓';
           K.text(s, [{ text: ln.ann, options: { bold: true, color: good ? P.ok : P.red, fontSize: 24 } },
@@ -103,6 +128,52 @@ module.exports = function xrKit(K, S, { activity, area }) {
     if (o.mode !== false) S.modeChip(K, s, o.mode || (o.icon === 'feedback' ? 'STOP' : 'I DO'));
     (o.isys || []).forEach((i) => K.isys(s, i));
     K.addIcon(s, o.icon || 'info');
+    notes(s, o);
+    return s;
+  }
+
+  // ── Deliberate practice: you mark it, on boards ──────────────────────────────
+  // A made-up student's whole answer, unmarked. On boards: the mark out of N, then the words that earned it. Click 1:
+  // the examiner's ✓ / NE / ✗, the earning words highlighted (==words==, hidden until then) and the total. Click 2: the
+  // rule. Use it once marksSlide (I do) has modelled the marking earlier in the lesson; vary the score across a deck's
+  // markItSlides (0, part, full), and make one 0 sound good, so "it's always 1" is never a safe guess.
+  // question: { stem, marks }; lines: [{ text, ann: '✓'|'NE'|'✗', why? }]; rule; by: "Sam's answer"; time: the timer.
+  function markItSlide(o) {
+    const s = K.newSlide('SZ_DARK', o.section, o.title);
+    const qh = o.qh || 0.95;
+    examBox(s, { y: 1.5, h: qh, stem: o.question.stem, marks: o.question.marks, size: 21 });
+    const top = 1.5 + qh + 0.2, lh = o.lh || 0.72, w = 9.6;
+    K.text(s, o.by || 'Sam\'s answer', { x: M, y: top, w: 6, h: 0.4, fontSize: 18, bold: true, color: P.muted, valign: 'middle' });
+    K.text(s, 'Examiner', { x: M + w + 0.2, y: top, w: 2.3, h: 0.4, fontSize: 18, bold: true, color: P.muted, valign: 'middle' });
+    o.lines.forEach((ln, i) => {
+      const y = top + 0.45 + i * lh, at = { x: M + 0.1, y, w: w - 0.2, h: lh - 0.1, fontSize: 21, valign: 'bottom' };
+      s.addShape(K.pres.shapes.LINE, { x: M, y: y + lh - 0.08, w, h: 0, line: { color: P.line, width: 1 } });
+      // Plain until click 1 (the highlight would give the answer away), then the same words with the marks highlighted.
+      K.onClick(s, 0, () => K.text(s, ln.text.replace(/==/g, ''), at), 1);
+      K.onClick(s, 1, () => {
+        K.text(s, marked(ln.text), at);
+        const good = ln.ann === '✓';
+        K.text(s, [{ text: ln.ann, options: { bold: true, color: good ? P.ok : P.red, fontSize: 24 } },
+          ...(ln.why ? [{ text: '  ' + ln.why, options: { color: P.muted, fontSize: 16 } }] : [])],
+        { x: M + w + 0.2, y, w: 2.33, h: lh - 0.1, valign: 'bottom' });
+      });
+    });
+    const got = o.lines.filter((l) => l.ann === '✓').length;
+    o.lines.forEach((l) => {
+      if (!['✓', 'NE', '✗'].includes(l.ann)) throw new Error(`${o.title}: every line needs ann ✓, NE or ✗`);
+      if (l.ann !== '✓' && /==/.test(l.text)) throw new Error(`${o.title}: only a ✓ line highlights words`);
+    });
+    if (got > o.question.marks) throw new Error(`${o.title}: ${got} ✓ for a [${o.question.marks}] question`);
+    const by = top + 0.45 + o.lines.length * lh + 0.05;
+    K.onClick(s, 0, () => S.banner(K, s, [{ text: 'On your board: ', options: { bold: true, color: P.gold } },
+      { text: `the mark out of ${o.question.marks}, then the words that earned it.` }], 5.95, 0.85, 20), 1);
+    K.onClick(s, 1, () => K.text(s, `${got} / ${o.question.marks}`, { x: M + w + 0.2, y: by, w: 2.33, h: 0.5,
+      fontFace: HEAD, fontSize: 26, bold: true, color: P.gold, valign: 'middle' }));
+    if (o.rule) K.onClick(s, 2, () => S.banner(K, s, [{ text: (o.ruleLead || 'The rule: '), options: { bold: true, color: P.gold } }, ...marked(o.rule)], 5.95, 0.85, 20));
+    K.timer(s, o.time || '2 MIN');
+    S.modeChip(K, s, 'YOU DO', true);
+    (o.isys || []).forEach((i) => K.isys(s, i));
+    K.addIcon(s, 'practice');
     notes(s, o);
     return s;
   }
@@ -212,7 +283,8 @@ module.exports = function xrKit(K, S, { activity, area }) {
 
   // ── Plenary: the lesson question as an exit task, then the Spec check ─────────
   function plenary(o) {
-    const s = S.plenarySlide(K, { section: o.section || 'Plenary', lesson: o.lesson, tasks: o.tasks,
+    // a long lesson question (over ~60 characters) drops to 22 pt to stay on one line in the box
+    const s = S.plenarySlide(K, { section: o.section || 'Plenary', lesson: o.lesson, tasks: o.tasks, lessonSize: o.lesson.length > 60 ? 22 : undefined,
       notes: (o.mins ? `Minutes ${o.mins}. ` : '') + o.notes });
     o.answers.forEach((a, i) => K.onClick(s, i + 1, () => K.text(s, marked(a), { x: M + 0.7, y: 3.75 + i * 1.25, w: 11.4, h: 0.5,
       fontSize: 20, bold: true, color: P.ok, valign: 'middle' })));
@@ -232,5 +304,5 @@ module.exports = function xrKit(K, S, { activity, area }) {
     { x: x + 0.2, y, w: w - 0.3, h: 0.75, valign: 'middle' });
   }
 
-  return { specBadge, marked, examBox, knowSlide, marksSlide, boardsSlide, taskSlide, workedSlide, traceSlide, timedSlide, plenary };
+  return { specBadge, marked, examBox, knowSlide, marksSlide, markItSlide, boardsSlide, taskSlide, workedSlide, traceSlide, timedSlide, plenary };
 };

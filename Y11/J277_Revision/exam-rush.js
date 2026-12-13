@@ -22,7 +22,9 @@ async function earlierItems() {
   const folder = decodeURIComponent(location.pathname).split('/').slice(-2, -1)[0];
   const at = SERIES.indexOf(folder);
   const before = at > 0 ? SERIES.slice(0, at) : [];
-  const loaded = await Promise.all(before.map(f => import(new URL(`./${f}/checkers.js`, import.meta.url)).then(d => rushItems(d)).catch(() => [])));
+  const loaded = await Promise.all(before.map(f => import(new URL(`./${f}/checkers.js`, import.meta.url))
+    // Ids are only unique within a lesson (every lesson has a w1a), so an earlier lesson's carry its folder.
+    .then(d => rushItems(d).map(i => ({ ...i, id: `${f}:${i.id}` }))).catch(() => [])));
   return loaded.flat();
 }
 

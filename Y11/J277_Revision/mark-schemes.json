@@ -1,4 +1,443 @@
 {
+ "L1_Systems_Architecture": {
+  "page": "Y11/J277_Revision/L1_Systems_Architecture/1_Systems_Architecture.html",
+  "title": "Systems architecture",
+  "parts": {
+   "q2b": {
+    "kind": "short",
+    "spec": "1.1",
+    "topics": [
+     "vonneumann"
+    ],
+    "area": "cpu",
+    "question": "State the purpose of each register.",
+    "context": "A computer is built with the von Neumann architecture.",
+    "marks": 2,
+    "perBox": 1,
+    "boxes": [
+     {
+      "label": "Program counter (PC)",
+      "only": [
+       "pc"
+      ]
+     },
+     {
+      "label": "Memory data register (MDR)",
+      "only": [
+       "mdr"
+      ]
+     }
+    ],
+    "mps": [
+     {
+      "id": "pc",
+      "text": "**Stores** the **address** of the **current/next** instruction to be fetched // **stores** the **address** of the instruction for the **current/next** FE **cycle**"
+     },
+     {
+      "id": "mdr",
+      "text": "**Stores** the **data/instruction** fetched from memory // **stores data/instruction** to be stored in memory // stores the **data/instruction** located in the **memory** location in the **MAR**"
+     }
+    ],
+    "refuse": [
+     {
+      "ann": "do not accept",
+      "why": "That is an action, not a purpose: say what the register stores, e.g. \"stores the address of…\".",
+      "src": "2024/01 Q6(b): \"Careful that the purpose is not an action such as fetches, takes, retrieves\""
+     }
+    ]
+   },
+   "q2c": {
+    "kind": "short",
+    "spec": "1.1",
+    "topics": [
+     "purpose"
+    ],
+    "area": "cpu",
+    "question": "Describe what happens during the fetch-execute cycle.",
+    "context": "A computer is built with the von Neumann architecture.",
+    "marks": 2,
+    "perBox": 2,
+    "boxes": [
+     {
+      "label": "1"
+     }
+    ],
+    "mps": [
+     {
+      "id": "fetch",
+      "text": "**Data/instructions** are fetched from **memory/RAM/primary storage**"
+     },
+     {
+      "id": "regs",
+      "text": "**Data/instructions** are stored using the registers // **correct example** of a register storing address/data"
+     },
+     {
+      "id": "decode",
+      "text": "**Data/instructions** are decoded // split into opcode and operand"
+     },
+     {
+      "id": "exec",
+      "text": "**Data/instructions** are **executed/processed** // the CPU carries it out"
+     },
+     {
+      "id": "alu",
+      "text": "**ALU** performs the logical/arithmetic calculations"
+     },
+     {
+      "id": "pcinc",
+      "text": "The program counter is incremented"
+     },
+     {
+      "id": "repeat",
+      "text": "The process is repeated"
+     }
+    ],
+    "refuse": []
+   },
+   "q3a": {
+    "kind": "short",
+    "spec": "1.1",
+    "topics": [
+     "performance"
+    ],
+    "area": "perf",
+    "question": "Identify three characteristics of a CPU that affect its performance.",
+    "context": "",
+    "marks": 3,
+    "perBox": 1,
+    "boxes": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     }
+    ],
+    "mps": [
+     {
+      "id": "clock",
+      "text": "Clock speed"
+     },
+     {
+      "id": "cache",
+      "text": "Cache size"
+     },
+     {
+      "id": "cores",
+      "text": "Number of cores"
+     }
+    ],
+    "refuse": [
+     {
+      "ann": "NE",
+      "why": "On its own that is not enough: say clock speed, cache size or number of cores.",
+      "src": "2024/01 Q6(c): \"'clock' 'cache' 'speed' 'cores' on its own is NE\""
+     }
+    ]
+   },
+   "q4a": {
+    "kind": "explain",
+    "spec": "1.1",
+    "topics": [
+     "performance"
+    ],
+    "area": "perf",
+    "question": "Laptop A has a larger cache than Laptop B. Explain why a larger cache can improve a CPU's performance.",
+    "context": "A student is choosing between two laptops. Laptop ALaptop B Clock speed2.4 GHz3.6 GHz Number of cores82 Cache size16 MB4 MB",
+    "marks": 2,
+    "perBox": 2,
+    "boxes": [
+     {
+      "label": "1"
+     }
+    ],
+    "mps": [
+     {
+      "id": "fast",
+      "text": "Data is transferred faster // faster to transfer to and from cache…",
+      "exp": [
+       "…than transferring to and from RAM // …which makes the CPU more efficient"
+      ]
+     },
+     {
+      "id": "more",
+      "text": "More frequently used data/instructions can be stored (in cache)…",
+      "exp": [
+       "…so fewer have to be fetched from slower RAM"
+      ]
+     }
+    ],
+    "refuse": []
+   },
+   "q4b": {
+    "kind": "explain",
+    "spec": "1.1",
+    "topics": [
+     "performance"
+    ],
+    "area": "perf",
+    "question": "Laptop A has a lower clock speed than Laptop B. Explain why Laptop A could still run some programs faster.",
+    "context": "A student is choosing between two laptops. Laptop ALaptop B Clock speed2.4 GHz3.6 GHz Number of cores82 Cache size16 MB4 MB",
+    "marks": 2,
+    "perBox": 2,
+    "boxes": [
+     {
+      "label": "1"
+     }
+    ],
+    "mps": [
+     {
+      "id": "cores",
+      "text": "It has more cores…",
+      "exp": [
+       "…so more instructions can be processed at the same time // the program can be split between cores (parallel processing)"
+      ]
+     },
+     {
+      "id": "cache",
+      "text": "It has a larger cache…",
+      "exp": [
+       "…so more frequently used data is fetched faster than from RAM"
+      ]
+     }
+    ],
+    "refuse": []
+   },
+   "q5a": {
+    "kind": "short",
+    "spec": "1.1",
+    "topics": [
+     "embedded"
+    ],
+    "area": "emb",
+    "question": "Give two reasons why the coffee machine's control system is an embedded system.",
+    "context": "An office has a coffee machine with a touch screen. Staff choose a drink, and the machine heats the water, grinds the beans and pours the drink by itself.",
+    "marks": 2,
+    "perBox": 1,
+    "boxes": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     }
+    ],
+    "mps": [
+     {
+      "id": "purpose",
+      "text": "Has a specific purpose // it only performs one/limited task // dedicated to making drinks"
+     },
+     {
+      "id": "built",
+      "text": "Built within a larger device / the machine"
+     },
+     {
+      "id": "hardware",
+      "text": "**Dedicated** / specific / its own hardware / sensors"
+     },
+     {
+      "id": "micro",
+      "text": "Has a microprocessor"
+     },
+     {
+      "id": "rom",
+      "text": "Built-in software // software in firmware / ROM…"
+     },
+     {
+      "id": "change",
+      "text": "…its instructions / function is hard to change / update"
+     },
+     {
+      "id": "control",
+      "text": "It is a control system // it is automated"
+     }
+    ],
+    "refuse": []
+   },
+   "q5b": {
+    "kind": "short",
+    "spec": "1.1",
+    "topics": [
+     "examples"
+    ],
+    "area": "emb",
+    "question": "Identify three other devices, not in the office, that contain an embedded system.",
+    "context": "An office has a coffee machine with a touch screen. Staff choose a drink, and the machine heats the water, grinds the beans and pours the drink by itself.",
+    "marks": 3,
+    "perBox": 1,
+    "boxes": [
+     {
+      "label": "1",
+      "open": {
+       "category": "device that contains an embedded system",
+       "fit": "it must have one dedicated job, not be a general-purpose computer such as a laptop, PC or tablet."
+      }
+     },
+     {
+      "label": "2",
+      "open": {
+       "category": "device that contains an embedded system",
+       "fit": "it must have one dedicated job, not be a general-purpose computer such as a laptop, PC or tablet."
+      }
+     },
+     {
+      "label": "3",
+      "open": {
+       "category": "device that contains an embedded system",
+       "fit": "it must have one dedicated job, not be a general-purpose computer such as a laptop, PC or tablet."
+      }
+     }
+    ],
+    "mps": [
+     {
+      "id": "wash",
+      "text": "Washing machine"
+     },
+     {
+      "id": "dish",
+      "text": "Dishwasher"
+     },
+     {
+      "id": "watch",
+      "text": "Smart watch // fitness tracker"
+     },
+     {
+      "id": "phone",
+      "text": "Mobile phone"
+     },
+     {
+      "id": "satnav",
+      "text": "Sat nav / GPS"
+     },
+     {
+      "id": "car",
+      "text": "Car systems: cruise control, engine management, automatic lights / wipers, airbags, ABS"
+     },
+     {
+      "id": "factory",
+      "text": "Manufacturing equipment // robot"
+     },
+     {
+      "id": "home",
+      "text": "Microwave / oven / fridge / kettle / toaster / thermostat / central heating / air conditioning / alarm"
+     },
+     {
+      "id": "media",
+      "text": "TV / set-top box / smart speaker / games console / MP3 player / camera / printer"
+     },
+     {
+      "id": "misc",
+      "text": "Traffic lights / pacemaker / lift / ATM / vending machine"
+     }
+    ],
+    "refuse": []
+   },
+   "q6a": {
+    "kind": "explain",
+    "spec": "1.1",
+    "topics": [
+     "performance",
+     "embedded"
+    ],
+    "area": "all",
+    "question": "Explain two reasons why the coffee machine does not need a CPU as powerful as the laptops'.",
+    "context": "An office has a coffee machine with a touch screen. Staff choose a drink, and the machine heats the water, grinds the beans and pours the drink by itself.The coffee machine's microprocessor has one core and a clock speed of 100 MHz. The office laptops have 8 cores and a clock speed of 3.6 GHz.",
+    "marks": 4,
+    "perBox": 2,
+    "boxes": [
+     {
+      "label": "1",
+      "open": {
+       "category": "reason the coffee machine doesn't need a laptop's CPU",
+       "fit": "link what the machine does (one dedicated job) to a characteristic of its CPU (cores, clock speed, cost, power)."
+      }
+     },
+     {
+      "label": "2",
+      "open": {
+       "category": "reason the coffee machine doesn't need a laptop's CPU",
+       "fit": "link what the machine does (one dedicated job) to a characteristic of its CPU (cores, clock speed, cost, power)."
+      }
+     }
+    ],
+    "mps": [
+     {
+      "id": "one",
+      "text": "It only does one / a few dedicated tasks…",
+      "exp": [
+       "…so it doesn't need more than one core / parallel processing // nothing to multitask"
+      ]
+     },
+     {
+      "id": "simple",
+      "text": "Its program is short / simple, with few instructions…",
+      "exp": [
+       "…so a low clock speed is enough // few FDE cycles each second needed"
+      ]
+     },
+     {
+      "id": "cost",
+      "text": "A less powerful CPU is cheaper…",
+      "exp": [
+       "…keeping the cost of making each machine down"
+      ]
+     },
+     {
+      "id": "power",
+      "text": "A less powerful CPU uses less power / makes less heat…",
+      "exp": [
+       "…so it needs no fan / costs less to run / is safer in the machine"
+      ]
+     }
+    ],
+    "refuse": []
+   },
+   "q7a": {
+    "kind": "short",
+    "spec": "1.1",
+    "topics": [
+     "purpose",
+     "vonneumann"
+    ],
+    "area": "all",
+    "question": "Describe the fetch stage of the fetch-execute cycle. Name each register it uses.",
+    "context": "",
+    "marks": 4,
+    "perBox": 4,
+    "boxes": [
+     {
+      "label": "1"
+     }
+    ],
+    "mps": [
+     {
+      "id": "pcmar",
+      "text": "The address in the program counter is copied to the MAR"
+     },
+     {
+      "id": "mem",
+      "text": "The instruction is fetched from memory, at the address in the MAR"
+     },
+     {
+      "id": "mdr",
+      "text": "The instruction is copied into the MDR"
+     },
+     {
+      "id": "inc",
+      "text": "The program counter is incremented // goes up by one"
+     },
+     {
+      "id": "cir",
+      "text": "The instruction is copied from the MDR to the CIR"
+     }
+    ],
+    "refuse": []
+   }
+  }
+ },
  "L4_Networks_and_Topologies": {
   "page": "Y11/J277_Revision/L4_Networks_and_Topologies/1_Networks_and_Topologies.html",
   "title": "Networks and topologies",

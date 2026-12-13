@@ -50,6 +50,11 @@ Build or update the deck for `$ARGUMENTS`.
 - **Expertise reversal:** check the support against what the class already knows (the MTP and
   earlier decks). No full worked example, labels or step prompts for anything taught and secured in
   an earlier lesson; keep them for what is new. See `ppt-guidelines.md` §5.
+- **Cognitive load pass (every deck, before publishing; Nick, 2026-12-13):** follow "Checking a deck" in
+  `ppt-guidelines.md` §5. First `python audit_load.py <deck>.pptx --table --detail` (in `_presentations/`): fix each
+  flag or say why it stays. Then the judgement checklist, slide by slide on the render (one idea, short points,
+  signalling, picture, modality, redundancy, segmenting, worked example then problem, expertise reversal, define
+  before use, coherence). Too much for one slide → split it, don't shrink it. Report the flags and what the pass changed.
 - **Define before use:** read the slides in order. No technical term or concept appears on a slide
   (labels, prompts, hinge options, task steps) before the slide that introduces or defines it. The
   lesson-question slide may pose it; speaker notes don't count. Move the defining slide earlier, or

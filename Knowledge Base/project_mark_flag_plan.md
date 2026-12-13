@@ -141,8 +141,9 @@ Estimate 2026-12-11; check Google's pricing page before deciding:
 
 **Typical (the figure for the DPIA, 2026-12-13):** about 3 flags per student per lesson (the button only appears on
 answers that lost marks, and 2 wrong flags close an area), so 120 students × 13 lessons is about **4,700 flags a
-year**, of which perhaps a third are answered from the store as the history grows: about **3,000–4,000 AI calls**,
-roughly **£2–3** a year on Flash-Lite or **£11–14** on Flash. Check against the pilot's Calls tab. (Worst case, every
+year**, plus 1–2 automatic checks of unrecognised open-list answers per student per lesson (2026-12-13), so about
+**6,000–8,000 requests**, of which perhaps a third are answered from the store as the history grows: about
+**4,000–6,000 AI calls**, roughly **£3–4** a year on Flash-Lite or **£15–20** on Flash. Check against the pilot's Calls tab. (Worst case, every
 student using all 6 flags in every area: about 46,800 a year, £30 / £165; not in the DPIA.) Answers already judged cost nothing. Apps Script and the Sheet are free within Workspace
 limits. A budget alert on the Cloud project, and the script's own daily cap (1,000 calls, 2026-12-13: about 65p a day on Flash-Lite, £3.50 on Flash) as a hard stop.
 

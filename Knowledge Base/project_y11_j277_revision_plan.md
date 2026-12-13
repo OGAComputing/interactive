@@ -71,7 +71,7 @@ room/device is TV", "Less reliable is TV on its own", "'More efficient' / 'Faste
 
 | # | Type | Engine kind | Status |
 |---|---|---|---|
-| 18 | You be the marker: a candidate's answer and the mark scheme; Mark / No mark for each piece, with the examiner's reason | `marker` | built |
+| 18 | You be the marker: a candidate's answer and the mark scheme; Mark / No mark for each piece and the scheme line that decides it, with the examiner's reason | `marker` | built |
 | 19 | Spot the slips: find the wrong sentences in a candidate's answer, then pick each fix (Y10's `spot`) | `slips` | built |
 | 20 | Make it worth 2: pick the ending that earns the expansion mark (others repeat or are too vague) | `tick` with a `why` per option | built |
 | 21 | Fix the slips: change any line of the answer (Y10's `fix`), for a topic's second visit | `fix` | planned |
@@ -346,6 +346,31 @@ straight away. Judged answers and their history are kept in a Sheet for Nick to 
 are never flagged: they are marked by running them on tests (`code`, `refine`).
 
 ## Decisions
+
+- **2026-12-13 · Y11 Recap & Recall: no multiple choice.** Nick: each card tests a knowledge point as a written exam
+  question worth 1 or 2 marks (marks shown; the answers slide gives the scheme's words for each mark).
+
+- **2026-12-13 · Examiners' reports as the evidence for lost marks.** OCR's J277 examiners' reports, 2022–2026, both
+  papers (2022–25 from ocr.org.uk, 2026 from Nick), are tagged in `_teacher/j277-mark-schemes/examiner_report_tags.csv`:
+  310 findings, each keyed to its question and spec point (joined from `past_paper_tags.csv`), with a kind (lost,
+  misconception, technique, strong) and an error type; `er_summary.py` lists them by spec point. Findings are paraphrased
+  (the site is public); the PDFs stay in Question-Engine `sources/PDF/J277/Examiners Reports/`. Use: exam traps on cards,
+  refusal notes, "the mark most students drop" stop slides, You be the marker / Spot the slips answers, and emphasis
+  beside the past-paper counts. Never to predict what will come up. Each trap and stop slide cites its source: a card's
+  `trapSrc` and a stop slide's `src` are `'ER 2024/01 Q6b'` (a row of the table; `trap-sources.test.js` checks the page,
+  `xr_kit.cjs` the deck when it builds), `'MS …'` (scheme guidance), `'live'` (stop slides: what the Live view showed) or
+  `'ours'`; an ER trap shows "Seen in OCR's <year> examiners' report." L1 applied it: the stop slide is the PC "counts"
+  slip (2024 Q6(b)), the CU card has the "doesn't execute" trap (2022 Q2), the embedded card asks for a second point
+  (2024 Q7(a)), and q2(b) refuses "counts" with its own note.
+
+- **2026-12-13 · L1 feedback (Nick, trying the page).** (1) Gap fills and Match the reason take drag and drop as well as
+  click-then-place (mouse or touch; a filled gap's word drags to another gap). (2) Never two gaps side by side: at least
+  one connecting word between them for context (`dataProblems` refuses it). (3) "von Neumann" with a small v mid-sentence
+  (the usual convention; capital only at the start of a sentence or heading), and say "von Neumann architecture".
+  (4) You be the marker: students also pick the numbered scheme line that decides each piece (the line that earns it, or
+  the one that refuses it; `line` on each mark point, an array where two lines both decide it); a piece is right only
+  with its line. (5) A closed Explain answer that names the right characteristic ("cache size") without saying why now
+  earns the point and the "now say why" note, not a hint pointing elsewhere.
 
 - **2026-12-13 · "e.g." schemes: open lists marked amber, not wrong.** Nick asked how to mark "e.g." questions with a
   broad range of right answers. Each written part is tagged open or closed from its scheme's words; an unknown

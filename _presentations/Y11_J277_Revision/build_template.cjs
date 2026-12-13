@@ -20,9 +20,10 @@ const tag = (s, t) => { templateNote(s, t, true); return s; };
 
 // ═══ TOPIC HOUR (an Exam Room page) ═══════════════════════════════════════════
 
-// 0–5 · Recap & Recall: four earlier lessons, at least two from a while ago, one multiple choice; 1-mark exam questions.
+// 0–5 · Recap & Recall: four earlier lessons, at least two from a while ago. No multiple choice (Nick, 2026-12-13):
+// written exam questions on knowledge points, 1 or 2 marks each.
 const RECALL = [
-  { pill: 'LESSON 1', type: 'mcq', q: 'Which register holds the address of the next instruction?', opts: ['MAR', 'PC', 'MDR'], a: 'B — PC', why: 'The program counter' },
+  { pill: 'LESSON 1', type: 'write', q: 'State the purpose of the program counter. [1]', a: 'Stores the address of the next instruction', why: 'a purpose is what it stores, not "fetches"' },
   { pill: 'LESSON 3', type: 'write', q: 'Give one reason a phone uses solid state storage.', a: 'No moving parts', why: 'so it is durable if dropped' },
   { pill: 'LESSON 4', type: 'write', q: 'Convert 1011 0110 to hexadecimal.', a: 'B6', why: '1011 = 11 = B, 0110 = 6', aMono: true },
   { pill: 'LAST LESSON', type: 'write', q: '10 × 10 pixels, colour depth 2 bits: size in bits?', a: '200', why: '10 × 10 × 2' },
@@ -30,7 +31,7 @@ const RECALL = [
 tag(S.recallStarter(K, { section: 'Recap & Recall', questions: RECALL, time: '4 MIN',
   intro: 'No notes. Answer in full exam words — a guess beats a blank.',
   notes: 'Minutes 0–4. Do now, on paper, as they come in. One question from each of four earlier lessons, at least two from a '
-    + 'while ago (spacing), one multiple choice so everyone commits. Each is a real 1-mark exam question. RECIPE: S.recallStarter.' }), 'S.recallStarter');
+    + 'while ago (spacing). Written exam questions on knowledge points, 1 or 2 marks each: no multiple choice. RECIPE: S.recallStarter.' }), 'S.recallStarter');
 tag(S.recallAnswers(K, { section: 'Recap & Recall', questions: RECALL,
   intro: 'Mark your own. Wrong ones go on your revision list.',
   notes: 'Minutes 4–5. Read each answer in exam words. Q2: "faster" alone is never enough. Q4: anyone with 40 added instead of timesing. '
@@ -62,7 +63,7 @@ X.knowSlide({ section: 'Chunk 1', title: 'LANs and their hardware', mins: '12–
     'A ==LAN== covers a ==small geographical area== (one building) on its ==own hardware==.',
     'A ==switch== connects the devices; it ==sends data only to its destination==, using the ==MAC address==.',
     'A ==router== connects ==different networks==, such as the LAN to the internet.'] },
-  trap: '"Connects to the internet" never scores for a switch: that is the ==router==.', trapClick: 1,
+  trap: '"Connects to the internet" never scores for a switch: that is the ==router==.', trapSrc: 'ER 2025/01 Q4ei', trapClick: 1,
   draw: (s, a) => {
     // A star LAN: a switch in the middle, three devices, a router out to the internet.
     const cx = a.x + a.w / 2, cy = a.y + 2.0;
@@ -88,7 +89,7 @@ tag(X.marksSlide({ section: 'Chunk 1', title: 'How the marks go: a router', mins
     { text: 'It makes the network faster.', ann: 'NE', why: 'how?' },
     { text: 'It sends ==packets between networks==, using their ==IP addresses==.', ann: '✓' }],
   rule: '"Describe the role" is ==what it does==, one mark per fact. "Faster" on its own never scores.',
-  notes: 'I do, a fresh question (not one on the page). Click by click: write each line, then say what the examiner does with it. '
+  notes: 'I do, a fresh question (not one on the page). The whole answer is there: read it aloud, say how many marks you think it gets and which words earn them. Then click by click, mark each line. '
     + 'The NE line is the habit to break: name what it does. Last click: 2 / 2 and the rule. RECIPE: X.marksSlide.' }), 'X.marksSlide');
 tag(X.boardsSlide({ section: 'Chunk 1', title: 'Which is a reason it is a WAN?', mins: '16–17',
   q: 'Which of these is a reason a network is a WAN?',
@@ -102,6 +103,7 @@ tag(X.taskSlide({ section: 'Chunk 1', tab: 'tab 1: the exam questions', time: '8
 
 // 25–27 · Stop: the mark most of the class dropped (Feedback)
 tag(X.marksSlide({ section: 'Chunk 1', title: 'The mark most of you dropped', mins: '25–27', icon: 'feedback', by: 'Alex\'s answer',
+  src: 'live', // or 'ER 2024/01 Q6b': a row of examiner_report_tags.csv, checked when the deck builds
   question: { stem: 'Describe the role of the switch in the surgery\'s network.', marks: 3 },
   lines: [
     { text: 'It connects the surgery to the internet.', ann: '✗', why: 'router' },
@@ -111,8 +113,18 @@ tag(X.marksSlide({ section: 'Chunk 1', title: 'The mark most of you dropped', mi
   notes: 'Stop the class: eyes on the board. A made-up answer with the slips most of you made (from the scheme\'s guidance and '
     + 'what you saw on the Live view). Ask: what would make line 3 worth the mark? Then back to the page. RECIPE: X.marksSlide, icon: feedback.' }), 'X.marksSlide (stop)');
 
-// Chunk 2 (27–45) repeats the five chunk slides for the second pool: task (warm-up), knowSlide, marksSlide, boardsSlide,
-// task (exam questions). Put it together (45–55): a knowSlide on combining pools and a task slide.
+// Chunk 2 (27–45) repeats the five chunk slides for the second pool: task (warm-up), knowSlide, markItSlide (you mark it:
+// the I do was chunk 1's marksSlide), boardsSlide, task (exam questions). Vary the score across a deck's markItSlides.
+tag(X.markItSlide({ section: 'Chunk 2', title: 'You mark it: wireless or wired?', mins: '31–33', by: 'Sam\'s answer',
+  question: { stem: 'Give two reasons a school might use wired connections rather than Wi-Fi in its computer rooms.', marks: 2 },
+  lines: [
+    { text: 'Wired is better and more reliable.', ann: 'NE', why: 'how?' },
+    { text: 'It has ==faster data transfer speeds==.', ann: '✓' }],
+  rule: 'Name ==what is better==: "better" alone never scores.',
+  notes: 'You do, a fresh question: boards up on 3, 2, 1 with the mark AND the words. Click 1: the examiner\'s marks; ask '
+    + 'someone who wrote 2 which words they credited for line 1. Ask: what would make line 1 worth the mark? (less interference, '
+    + 'harder to intercept.) Click 2: the rule. RECIPE: X.markItSlide (after a marksSlide I do).' }), 'X.markItSlide');
+// Then: boardsSlide, task (exam questions). Put it together (45–55): a knowSlide on combining pools and a task slide.
 tag(X.knowSlide({ section: 'Put it together', title: 'Point, then effect', mins: '45–47',
   card: { head: 'Point, then effect', points: [
     'An ==Explain== mark comes in two halves: the ==change== (hardware or topology) and its ==effect== on performance.',

@@ -211,8 +211,9 @@ export function markOpen(p, given) {
       const repeat = mps.find(m => used.has(m.id) && earns(text, m));
       const elsewhere = b.only && p.mps.find(m => !b.only.includes(m.id) && earns(text, m));
       const r = refusal(p, text);
-      if (r) { box.ann = r.ann || null; box.why = r.why || ''; }
-      else if (repeat) { box.ann = 'REP'; box.why = 'You have already made this point in another answer. Each mark needs a different point.'; }
+      // A repeat first: the point is right, only already made ("clock speed" twice is REP, not "clock" NE).
+      if (repeat) { box.ann = 'REP'; box.why = 'You have already made this point in another answer. Each mark needs a different point.'; }
+      else if (r) { box.ann = r.ann || null; box.why = r.why || ''; }
       else if (elsewhere) { box.why = `That point belongs in another answer space, not "${b.label}".`; }
       else if (openFor(p, b) && wordCount(text) >= 3) {
         // An open list ("e.g." in the scheme): any valid answer of the kind earns, so an answer our rules
@@ -269,7 +270,9 @@ export function markPart(p, given) {
     case 'short':
     case 'explain': return markOpen(p, given);
     case 'marker': {
-      const res = Object.fromEntries(p.mps.map(m => [`${p.id}_${m.id}`, given[`${p.id}_${m.id}`] === (p.award.includes(m.id) ? 'yes' : 'no')]));
+      // Right only when the decision and the scheme line that decides it are both right.
+      const res = Object.fromEntries(p.mps.map(m => [`${p.id}_${m.id}`, given[`${p.id}_${m.id}`] === (p.award.includes(m.id) ? 'yes' : 'no')
+        && markerLines(m).includes(Number(given[`${p.id}_${m.id}_line`]))]));
       return out(res, Object.values(res).filter(Boolean).length);
     }
     case 'slips': {
@@ -304,7 +307,8 @@ export function partBlocker(p, given) {
     case 'table': return tableInputs(p).some(x => blank(x.id)) ? 'Fill in every empty box in the table first.' : '';
     case 'short':
     case 'explain': return boxLabels(p).some((_, i) => blank(`${p.id}_b${i}`)) ? 'Write something in every answer space first. In the exam, a blank space can never score.' : '';
-    case 'marker': return p.mps.some(m => blank(`${p.id}_${m.id}`)) ? 'Decide every mark point first: award it or not.' : '';
+    case 'marker': return p.mps.some(m => blank(`${p.id}_${m.id}`)) ? 'Decide every mark point first: award it or not.'
+      : p.mps.some(m => blank(`${p.id}_${m.id}_line`)) ? 'Pick the line of the mark scheme that decides each one.' : '';
     case 'slips': {
       if (given[`${p.id}_stage`] === 'fix') return p.parts.some(s => s.fix && blank(`${s.id}_fix`)) ? 'Pick a fix for every slip first.' : '';
       const n = p.parts.filter(s => given[s.id]).length, slips = p.parts.filter(s => s.fix).length;
@@ -316,6 +320,19 @@ export function partBlocker(p, given) {
 }
 // Kinds where a check with more than half wrong says how many, not which (so moving the red ones
 // round can't stand in for reading). Open answers always show each box: their notes teach.
+// A marker piece's scheme line(s): the line that earns it or refuses it (an array when two lines both decide it).
+export const markerLines = m => [].concat(m.line ?? []);
+
+// ── Where an exam trap comes from ────────────────────────────────────────────────
+// trapSrc on a card: 'ER 2024/01 Q6b' (a row of _teacher/j277-mark-schemes/examiner_report_tags.csv: series,
+// paper, question; 'overview' for a report's overview), 'MS 2024/01 Q6b' (the mark scheme's own guidance) or 'ours'.
+// A trap from an examiners' report says so under it, so students see it is a mark real candidates lost.
+export const TRAP_SRC = /^(ER|MS) (20\d\d|SAM)\/0([12]) Q?([0-9a-z+]+|overview)$/;
+export function trapSeen(src) {
+  const m = TRAP_SRC.exec(src || '');
+  return m && m[1] === 'ER' ? ` <span class="xr-seen">Seen in OCR's ${m[2]} examiners' report.</span>` : '';
+}
+
 export const BLIND_KINDS = new Set(['grid', 'gaps', 'pairs', 'table', 'marker']);
 export const tooManyWrong = res => {
   const v = Object.values(res);
@@ -430,6 +447,7 @@ export function dataProblems(qs, spec = {}) {
         const bank = p.bank.map(squash);
         gapsOf(p.text).forEach((alts, g) => { if (!alts.some(a => bank.includes(squash(a)))) out.push(`${at}: gap ${g + 1} answer is not in the word bank`); });
         if (p.bank.length <= gapsOf(p.text).length) out.push(`${at}: the word bank needs extra words that don't fit`);
+        if (/\]\][^A-Za-z0-9]*\[\[/.test(p.text)) out.push(`${at}: two gaps next to each other: put at least one word between them`);
       }
       if (p.kind === 'short' || p.kind === 'explain') {
         if (!p.mps?.length) out.push(`${at}: no mark points`);
@@ -460,11 +478,16 @@ export function dataProblems(qs, spec = {}) {
         if ((p.decoys || []).some(d => reasons.includes(squash(d)))) out.push(`${at}: a decoy is also a right reason`);
       }
       if (isWarm(q) && !p.card?.body) out.push(`${at}: a warm-up part needs a knowledge card`);
+      if (p.card?.trap && p.card.trapSrc !== 'ours' && !TRAP_SRC.test(p.card.trapSrc || '')) out.push(`${at}: the card's trap needs trapSrc: 'ER 2024/01 Q6b' (examiners' report row), 'MS 2024/01 Q6b' (scheme guidance) or 'ours'`);
       if (isWarm(q) && !p.feeds?.length) out.push(`${at}: a warm-up part must name the questions it feeds`);
       if (p.kind === 'marker') {
         const mids = p.mps.map(m => m.id);
         for (const a of p.award) if (!mids.includes(a)) out.push(`${at}: award ${a} is not a mark point`);
         for (const m of p.mps) if (!p.why?.[m.id]) out.push(`${at}: no examiner reason (why) for ${m.id}`);
+        for (const m of p.mps) {
+          const ls = markerLines(m);
+          if (!ls.length || ls.some(l => !Number.isInteger(l) || l < 1 || l > p.scheme.length)) out.push(`${at}: ${m.id} needs line: the scheme line (1–${p.scheme.length}) that earns or refuses it`);
+        }
       }
       if (p.kind === 'slips') {
         if (!p.parts.some(s => s.fix)) out.push(`${at}: no slips`);

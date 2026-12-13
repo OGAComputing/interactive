@@ -77,6 +77,7 @@ export const CHUNKS = [
           body: `<p>A <b>LAN</b> covers a <mark>small geographical area, such as one building or site</mark>, and uses the organisation's <mark>own hardware</mark>.</p>
             <p>A <b>WAN</b> covers a <mark>large geographical area</mark>, connecting LANs, and uses <mark>third-party infrastructure</mark> such as telephone lines or satellites. The internet is the largest WAN.</p>`,
           trap: '"Small" on its own doesn\'t say small what: say a small <i>area</i>, or one building.',
+          trapSrc: 'ours',
         },
       },
       {
@@ -93,6 +94,7 @@ export const CHUNKS = [
             <li><b>Wireless access point</b>: <mark>lets wireless devices join</mark> the network.</li>
             <li><b>Server</b>: stores files and data, and answers the clients' requests.</li></ul>`,
           trap: 'Connecting to the internet is the <b>router</b>\'s job. "It connects to the internet" never scores for a switch.',
+          trapSrc: 'ER 2025/01 Q4ei',
         },
       },
     ],
@@ -174,6 +176,7 @@ export const CHUNKS = [
             <p><b>Mesh</b>: devices connect to one or more others, with <mark>many routes</mark> between them and <mark>no central switch</mark>.
             Benefits: <mark>no single point of failure</mark>; no switch to buy. Drawbacks: <mark>many more cables/connections</mark>; <mark>less central control</mark>, so less secure; uses more power.</p>`,
           trap: '"Faster" or "cheaper" on its own scores nothing. For a mesh, "faster" is never accepted: speed depends on the media.',
+          trapSrc: 'ER 2022/01 overview',
         },
       },
       {
@@ -192,6 +195,7 @@ export const CHUNKS = [
             <li>relies on the switch <mark>so if it fails, nothing can communicate</mark></li>
             <li>many routes <mark>so if one cable breaks, data takes another route</mark></li></ul>`,
           trap: 'A reason that is true but doesn\'t follow from the point (or isn\'t true at all, like "a mesh is always faster") adds nothing.',
+          trapSrc: 'ours',
         },
       },
     ],
@@ -211,17 +215,17 @@ export const CHUNKS = [
             ],
             answer: 'Benefit: it\'s faster, because there are more routes between the devices. Drawback: it is more expensive because you need loads of cables.',
             mps: [
-              { id: 'b1', text: 'Benefit: "it\'s faster"' },
-              { id: 'b2', text: 'Benefit: "because there are more routes between the devices"' },
-              { id: 'd1', text: 'Drawback: "it is more expensive"' },
-              { id: 'd2', text: 'Drawback: "because you need loads of cables"' },
+              { id: 'b1', text: 'Benefit: "it\'s faster"', line: 4 },
+              { id: 'b2', text: 'Benefit: "because there are more routes between the devices"', line: 2 },
+              { id: 'd1', text: 'Drawback: "it is more expensive"', line: 5 },
+              { id: 'd2', text: 'Drawback: "because you need loads of cables"', line: 3 },
             ],
             award: ['b2', 'd2'],
             why: {
-              b1: 'No mark. "Faster" is on the do-not-accept list: speed depends on the media and many other factors.',
-              b2: 'Mark. More routes/paths is a benefit on the scheme. A creditworthy point still scores even after a wrong one.',
-              d1: 'No mark. "More expensive" on its own is not enough (NE): it doesn\'t say what costs more.',
-              d2: 'Mark. More connections/cables is a drawback on the scheme, so Jordan gets 2 of the 4 marks.',
+              b1: 'No mark (line 4). "Faster" is on the do-not-accept list: speed depends on the media and many other factors.',
+              b2: 'Mark (line 2). More routes/paths is a benefit on the scheme. A creditworthy point still scores even after a wrong one.',
+              d1: 'No mark (line 5). "More expensive" on its own is not enough (NE): it doesn\'t say what costs more.',
+              d2: 'Mark (line 3). More connections/cables is a drawback on the scheme, so Jordan gets 2 of the 4 marks.',
             },
           },
         ],
@@ -299,6 +303,7 @@ export const CHUNKS = [
             <li><b>Distance / interference</b>: <mark>weaker signal</mark>, so <mark>errors, and data has to be sent again</mark>.</li></ul>
             <p>An Explain [4] needs: <b>factor</b> + <b>so… / because…</b>, twice.</p>`,
           trap: 'Name the factor itself. "The internet speed" on its own never earns a mark.',
+          trapSrc: 'ours',
         },
       },
       {
@@ -316,6 +321,7 @@ export const CHUNKS = [
             <li>walls / distance <mark>so a weaker signal, and data is sent again</mark></li>
             <li>more bandwidth <mark>so more data per second</mark></li></ul>`,
           trap: 'A true fact that doesn\'t explain the speed (e.g. what a router does) earns no expansion mark.',
+          trapSrc: 'ER 2025/01 Q4cii',
         },
       },
     ],
@@ -385,6 +391,7 @@ export const CHUNKS = [
           body: `<p><b>Client-server</b>: <mark>a server manages files, security, backups and updates</mark> in one place; <mark>clients send requests and the server responds</mark>. Suits a large organisation.</p>
             <p><b>Peer-to-peer</b>: <mark>no server, all computers are equal</mark>; <mark>each stores and shares its own files</mark>. Suits a few computers in a small home or office.</p>`,
           trap: 'Peer-to-peer has no server at all: a P2P answer that mentions "the server" loses the mark.',
+          trapSrc: 'ours',
         },
       },
       {
@@ -403,6 +410,7 @@ export const CHUNKS = [
           body: `<p>Drawbacks: <mark>needs an internet connection</mark>, so no access without one; <mark>data could be hacked, stolen or intercepted</mark>; <mark>ongoing subscription cost</mark>; <mark>provider could go down</mark>; may not know <mark>where the data is stored</mark> (Data Protection Act).</p>
             <p>Benefits: access from any device; automatic backups; storage easy to increase; no hardware to buy.</p>`,
           trap: '"Less secure" or "expensive" on its own is not enough: say what could happen, or what is paid.',
+          trapSrc: 'ER 2025/01 Q4d',
         },
       },
     ],
@@ -506,6 +514,7 @@ export const CHUNKS = [
           body: `<p>A question like this needs a fact from more than one pool: the <b>change</b> (hardware or topology) and its <b>effect</b> (performance).</p>
             <p>Write: <mark>change</mark> + <mark>so… (the effect on performance)</mark>. For example: <i>"Add a second wireless access point in the back room, <mark>so the tablets are closer to it and get a stronger signal</mark>."</i></p>`,
           trap: '"Make it faster" or "improve the Wi-Fi" names no change: say exactly what the surgery would do.',
+          trapSrc: 'ours',
         },
       },
     ],

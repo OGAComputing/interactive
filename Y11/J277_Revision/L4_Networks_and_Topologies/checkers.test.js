@@ -144,10 +144,13 @@ describe('the hardware table, the marker and match the reason', () => {
       'Upgrade to a higher bandwidth so more data can be sent per second.')).toBe(4);
     expect(markPart(part('q8a'), { q8a_b0: 'Make the Wi-Fi better', q8a_b1: 'Use cables' }).marks).toBe(1);
   });
-  test('the marker scores each decision', () => {
-    const r = markPart(part('q2a'), { q2a_b1: 'no', q2a_b2: 'yes', q2a_d1: 'yes', q2a_d2: 'yes' });
+  test('the marker scores each decision with the scheme line that decides it', () => {
+    const lines = { q2a_b1_line: 4, q2a_b2_line: 2, q2a_d1_line: 5, q2a_d2_line: 3 };
+    const r = markPart(part('q2a'), { q2a_b1: 'no', q2a_b2: 'yes', q2a_d1: 'yes', q2a_d2: 'yes', ...lines });
     expect(r.marks).toBe(3);
     expect(r.res.q2a_d1).toBe(false);
+    // the right decision on the wrong line earns nothing
+    expect(markPart(part('q2a'), { q2a_b1: 'no', q2a_b2: 'yes', q2a_d1: 'no', q2a_d2: 'yes', ...lines, q2a_b2_line: 3 }).marks).toBe(3);
   });
 });
 

@@ -5,6 +5,7 @@ import { test, expect } from '@playwright/test';
 import { CHUNKS } from '../Y11/J277_Revision/L4_Networks_and_Topologies/checkers.js';
 import * as M from '../Y11/J277_Revision/exam-room-marking.js';
 import * as L4 from '../Y11/J277_Revision/L4_Networks_and_Topologies/checkers.js';
+import * as L1 from '../Y11/J277_Revision/L1_Systems_Architecture/checkers.js';
 import { rushItems } from '../Y11/J277_Revision/exam-rush-items.js';
 
 const URL = '/Y11/J277_Revision/L4_Networks_and_Topologies/1_Networks_and_Topologies.html';
@@ -142,12 +143,13 @@ test('match the reason: pick a reason, then a point; decoys stay in the bank', a
   await expect(page.locator('#card-w2b')).toBeVisible();
 });
 
-test('you be the marker: the examiner reasons stay hidden until a decision is right', async ({ page }) => {
+test('you be the marker: a decision and its scheme line; the examiner reasons stay hidden until right', async ({ page }) => {
   await warmupsDone(page, 'hw', 'topo');
   await page.locator('#tab-1').click();
   await expect(page.locator('#ans-q2a .xr-why').first()).toBeHidden();
-  for (const [mp, v] of [['b1', 'no'], ['b2', 'yes'], ['d1', 'no'], ['d2', 'yes']]) {
+  for (const [mp, v, line] of [['b1', 'no', 4], ['b2', 'yes', 2], ['d1', 'no', 5], ['d2', 'yes', 3]]) {
     await page.locator(`input[name="q2a_${mp}"][value="${v}"]`).check({ force: true });
+    await page.locator(`input[name="q2a_${mp}_line"][value="${line}"]`).check({ force: true });
   }
   await page.locator('#check-q2a').click();
   await expect(page.locator('#fb-q2a')).toContainText('Full marks');
@@ -199,7 +201,8 @@ test('Exam Rush opens once every question is done; right answers score, three wr
   await warmupsDone(page, 'everything');
   await page.locator('#tab-r').click();
   await page.locator('#rush-start').click();
-  const items = Object.fromEntries(rushItems(L4).map(i => [i.id, i]));
+  // This lesson's items, plus the earlier lessons' (their ids carry the folder).
+  const items = Object.fromEntries([...rushItems(L4), ...rushItems(L1).map(i => ({ ...i, id: `L1_Systems_Architecture:${i.id}` }))].map(i => [i.id, i]));
   const plain = s => s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
   // The options on screen, without their key numbers; the item on the card says which is right.
   const shown = async () => {

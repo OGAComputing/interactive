@@ -39,8 +39,9 @@ Build: `node build_template.cjs` (needs `npm install -g pptxgenjs`). Check: rend
 
 | Recipe | Pillar | What it is |
 |---|---|---|
-| `knowSlide` | New information | The chunk's knowledge as the page's card: 2–3 points with the mark-earning words highlighted (`==words==`), a picture beside it, the exam trap on a click. ISYS phrases go here |
-| `marksSlide` | New information (I do) or Feedback (stop) | How the marks go: an exam question, an answer written line by line (one click each), the examiner's ✓ / NE / ✗ in the margin, the total, then the rule. The I do uses a **fresh question, never one on the page**; the stop slide uses the page's question, with a made-up answer showing the slips most of the class made |
+| `knowSlide` | New information | The chunk's knowledge as the page's card: 2–3 points with the mark-earning words highlighted (`==words==`), a picture beside it, the exam trap on a click. `reveal: true` brings each later point (and its part of the picture, `a.at(i, fn)`) on a click, for a list of separate ideas. ISYS phrases go here |
+| `marksSlide` | New information (I do) or Feedback (stop) | How the marks go: an exam question and a student's whole answer, unmarked (as on `markItSlide`); the teacher says how many marks they think it gets, then each click marks a line (✓ / NE / ✗ in the margin, the earning words highlighted); the total and the rule on the last click. The I do uses a **fresh question, never one on the page**; the stop slide uses the page's question, with a made-up answer showing the slips most of the class made |
+| `markItSlide` | Deliberate practice (you do) | You mark it on boards: a made-up student's answer, unmarked; students write the mark out of N **and the words that earned it**. Click 1: the examiner's ✓ / NE / ✗, the earning words highlighted, the total; click 2: the rule. Only after a `marksSlide` I do has modelled the marking; it replaces the later I do slides. Fresh question; vary the score across the deck (0, part, full) and make one 0 sound good |
 | `boardsSlide` | Deliberate practice | Hinge question on mini-whiteboards: four options, ✓ and ✗ and the reason on a click. Vary the right letter |
 | `taskSlide` | Deliberate practice | Open this tab: the steps, the timer |
 | `workedSlide` | New information (I do) | Skills: a worked example in OCR exam reference language, its tests (input → output) on clicks, sub-goal strip |
@@ -53,16 +54,16 @@ Build: `node build_template.cjs` (needs `npm install -g pptxgenjs`). Check: rend
 | Minutes | Slides | Pillar | What happens |
 |---|---|---|---|
 | (before) | hidden 0: assign on the hub · hidden 1: ISYS list | — | Teacher only |
-| 0–4 | Recap & Recall | Recap & Recall | Do now on paper: four 1-mark exam questions, one from each of four earlier lessons (two at least 3 weeks back), one multiple choice |
+| 0–4 | Recap & Recall | Recap & Recall | Do now on paper: four written exam questions (1 or 2 marks each, no multiple choice), one from each of four earlier lessons (two at least 3 weeks back) |
 | 4–5 | Recap & Recall — answers | Recap & Recall | Self-mark; wrong ones go on their revision list |
 | 5–6 | Title · questions | Clarity | Topic question (every lesson): *How do I turn what I know into marks in the J277 exams?* Lesson question: today's pools |
 | 6–12 | Task: tab 1, the warm-up | Deliberate practice | A pre-test: they try first, then read the cards that open |
 | 12–14 | `knowSlide` | New information | The card's key words; **ISYS 1** |
-| 14–16 | `marksSlide` (I do) | New information | One fresh exam question answered line by line, the examiner's marks, the rule |
+| 14–16 | `marksSlide` (I do) | New information | One fresh exam question with a whole answer; the teacher thinks aloud how many marks, then marks it line by line; the rule |
 | 16–17 | `boardsSlide` | Deliberate practice | Hinge on boards; reteach from the card if many miss it |
 | 17–25 | Task: tab 1, the exam questions | Deliberate practice | From memory (cards folded); first go is the exam mark |
 | 25–27 | `marksSlide` (stop) | Feedback | The mark most of the class dropped, on a made-up answer |
-| 27–45 | The same five chunk slides for tab 2 | | **ISYS 2** on its `knowSlide`; warm-up 5 min |
+| 27–45 | The same five chunk slides for tab 2 | | **ISYS 2** on its `knowSlide`; warm-up 5 min; `markItSlide` (you mark it) in place of the I do |
 | 45–47 | `knowSlide` (Put it together) | New information | How the pools combine (point, then effect); ISYS 3 if the lesson has one |
 | 47–55 | Task: tab 3 | Deliberate practice | The combined Explain question |
 | 55–60 | `plenary` | Recap & Recall | Exit task on boards, then Spec check reds; early finishers ★ Exam Rush |
@@ -88,9 +89,10 @@ Recall, questions, task, a stop slide halfway, plenary.
 
 ## Recap & Recall
 
-Four cards from four different earlier lessons, at least two from 3+ weeks back once the series allows; each a real
-1-mark exam question; at least one multiple choice; no two cards on the same method; no card that gives its answer
-away (§7). Pills name the lesson ("Lesson 4", "Last lesson"). Lesson 1 has no earlier lesson: its cards come from Y10.
+Four cards from four different earlier lessons, at least two from 3+ weeks back once the series allows. **No multiple
+choice** (Nick, 2026-12-13): each card tests a knowledge point as a written exam question worth **1 or 2 marks**
+(State / Give / Identify [1], Describe or a point + expansion [2]), with its marks shown and the answers slide giving
+the mark scheme's words for each mark. No two cards on the same method; no card that gives its answer away (§7). Pills name the lesson ("Lesson 4", "Last lesson"). Lesson 1 has no earlier lesson: its cards come from Y10.
 
 ## ISYS phrases (from the past papers, for Nick to review before each deck is built)
 
@@ -103,7 +105,7 @@ need), then the **most-tested points** (series, then marks). The evidence, count
 
 | Lesson | Phrases |
 |---|---|
-| L1 1.1 | CPU … fetches and executes instructions · Program counter … address of next instruction · Embedded system … computer inside a device ★ |
+| L1 1.1 | CPU … fetches, decodes, executes instructions · Program counter … address of next instruction · Embedded system … computer inside a device ★ |
 | L2 Programming 1 | Variable … named value that changes ★ · MOD … the remainder · Casting … changing the data type |
 | L3 1.2a | Volatile … lost when power off · ROM … stores start-up instructions · Characteristics … capacity, speed, durability, cost ★ · + Storage types … magnetic, optical, solid state ★ |
 | L4 1.2b | Binary … base 2 · Left shift … ×2 each place ★ · Nibble … 4 bits · + Hexadecimal … base 16 · + Kilobyte … 1000 bytes |
@@ -134,3 +136,22 @@ Lesson decks are published as Google Slides to Key Stage 4 › [GCSE Computer Sc
 ## Feedback
 
 (Dated entries go here once lessons are taught: `/log-feedback`.)
+
+- **2026-12-13 · Cognitive load: one idea per knowledge slide** (Nick, on L1's "The CPU and its registers": too dense
+  even for revision). A knowledge slide teaches one idea: at most 2–3 new terms, 2 short points (one line or two each),
+  one or two highlighted phrases per point (when everything is highlighted, nothing is). The picture shows only what the
+  words name (no extra parts), and has no captions that repeat the card. Banners (trap, rule, hinge answer) are one line;
+  the rest goes in the notes and is said. Split a slide rather than squeeze it: L1's became "The fetch-execute cycle"
+  and "Two registers". Every deck gets a cognitive load pass, slide by slide, before it is published.
+- **2026-12-13 · Reveal a list of separate ideas, don't split it** (Nick, on L1's "Three things that make a CPU faster").
+  Three independent factors (clock speed, cache size, cores) stay on one slide but arrive one per click, each with its row
+  of the picture, a check before the next click, the trap last; one or two highlights per point. Reveal suits ideas that
+  don't depend on each other; ideas that must be held together to make sense still get split into slides. The cognitive
+  load pass is `audit_load.py` plus the checklist in `../ppt-guidelines.md` §5.
+- **2026-12-13 · Students mark it, after the first I do** (Nick, on L1's "How the marks go" slides). The first marks
+  slide in a lesson stays an I do (`marksSlide`): students have to see the marking before they can do it. Later ones
+  become `markItSlide`: a made-up answer worth anything from 0 to full marks, and students write on boards the mark
+  and the words that earned it. Vary the score across the deck and make one 0 sound good. L1: CU and ALU (I do, 2/2),
+  clock speed (1/2), the right CPU (0/2, then the full answer modelled aloud).
+  The I do matches it (Nick, same day): the whole answer is on screen from the start, the teacher says how many marks
+  they think it gets and why, then marks it a line a click. Stop slides work the same way.

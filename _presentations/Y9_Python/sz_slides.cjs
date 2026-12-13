@@ -267,7 +267,7 @@ function plenarySlide(K, o) {
   const s = K.newSlide('SZ_DARK', o.section, o.title || 'Plenary');
   K.box(s, { x: M, y: 1.65, w: 12.13, h: 1.2, fill: P.panel, line: P.gold, lw: 2, r: 0.08 });
   K.text(s, 'LESSON QUESTION', { x: M + 0.4, y: 1.78, w: 4, h: 0.3, fontSize: 13, bold: true, color: P.gold, charSpacing: 2 });
-  K.text(s, o.lesson, { x: M + 0.4, y: 2.08, w: 11.3, h: 0.65, fontFace: HEAD, fontSize: 26, bold: true, valign: 'middle' });
+  K.text(s, o.lesson, { x: M + 0.4, y: 2.08, w: 11.3, h: 0.65, fontFace: HEAD, fontSize: o.lessonSize || 26, bold: true, valign: 'middle' });
   o.tasks.forEach((t, i) => {
     const y = 3.15 + i * 1.25;
     K.badge(s, i + 1, M, y + 0.08);

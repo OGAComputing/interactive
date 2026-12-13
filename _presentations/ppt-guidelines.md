@@ -83,6 +83,38 @@ Each teaching lesson (1–4) runs a **complete PRIMM cycle**: Predict → Run �
 | **Worked examples** | Show a complete, annotated piece of code before asking students to write. Use **faded guidance** across the unit: full example (L1) → partially complete (L2–3) → prompt only (L4). Fading is the fix for the expertise reversal effect: move on to the next stage when the class shows it is secure, not just because the lesson number has changed. |
 | **Sub-goal labels** | Name the steps: *"Step 1: ask for input. Step 2: cast it. Step 3: do the maths."* These become the cognitive hooks students reuse when writing their own code. |
 | **Notional machine** | Use explicit tracing — a table of variable values at each line — to build a shared mental model of execution. Slides can show a blank trace table; completing it is the deliberate practice. |
+| **One idea at a time** (element interactivity) | A teaching slide teaches one idea: at most 2–3 new terms that must be held together. Too much for one slide → split it, don't shrink it. |
+| **Pre-training** (define before use) | A term is taught before any slide uses it: in a label, a hinge option, a task step or a worked example. |
+| **Coherence** | Nothing on screen that isn't needed for this idea: no decorative pictures, no story art on teaching slides, no extra parts in a diagram. |
+
+### Checking a deck (every deck, every unit, before it is published)
+
+Nick, 2026-12-13. Two parts: a measured audit, then a judgement pass slide by slide. Report both.
+
+**1 · Measured:** `python audit_load.py <deck>.pptx --table --detail` (in this folder). It reads each slide's pillar
+icon to know which slides teach, and flags: more than 3 points or 40 words on a teaching slide before any click (70
+on other slides); a point over 2 lines or a banner (trap, rule, hinge answer) over 1, wrapped with the real fonts;
+more than 2 highlighted phrases in a point, or a point almost all highlighted; more than 3 new key terms on a
+slide; a term used before the slide that teaches it; a caption repeating the points; a point the notes repeat
+word for word; text shrunk to fit; code over 6 lines; anything that leaves the slide on a click. A flag is a slide
+to look at, not a verdict: fix it or say why it stays.
+
+**2 · Judgement** (render the deck and look at each slide; the `--table` numbers help):
+
+| Check | Passes when |
+|---|---|
+| One idea | Each teaching slide teaches one idea; the title names it |
+| Short points | Points of one or two lines; banners one line; the rest is in the notes and said |
+| Signalling | One or two highlighted phrases per point: the words that earn the mark. What is highlighted is what the notes say to point at |
+| Picture | Shows only what the words name, beside them (spatial contiguity), with no caption repeating the card |
+| Modality | The picture or code is explained aloud, not with on-screen text beside it |
+| Redundancy | Nothing on screen that the teacher will read out (ISYS phrases excepted) |
+| Segmenting | A slide with several parts builds on clicks, with a check between; earlier parts stay on screen |
+| Worked example, then problem | Every "you do" has an "I do" of the same shape just before it, on a fresh example, on screen (not only spoken) |
+| Expertise reversal | Full support only for what is new; secured content gets a completion problem or a straight "you do" (MTP and earlier decks) |
+| Define before use | No term on a slide before the slide that teaches it (lesson question and Recap & Recall excepted) |
+| Coherence | No decorative art or extra diagram parts on teaching slides |
+
 
 ---
 

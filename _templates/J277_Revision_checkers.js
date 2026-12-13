@@ -62,6 +62,9 @@ const SCENARIO = '<p>FILL IN: a short scenario, like the paper\'s, that the exam
 // start it with the command word ("Explain…", "Tick (✓)…") and it gets its meaning on hover.
 // A warm-up part also has feeds: [the part ids its card teaches for] and
 //   card: { title, body: HTML (put the words that earn the marks in <mark>), trap: the NE/TV trap (HTML) }
+//     trapSrc: where the trap comes from: 'ER 2024/01 Q6b' (a row in _teacher/j277-mark-schemes/examiner_report_tags.csv;
+//     'ER 2022/01 overview' for a report's overview), 'MS 2024/01 Q6b' (mark-scheme guidance) or 'ours'. An ER trap shows
+//     "Seen in OCR's <year> examiners' report." under it.
 //
 // Writing mark points (short, explain): accept is a list of rules; any one matching earns the point.
 //   'few/less collision'    every group (space) must appear, / is "or", words match as prefixes
@@ -110,7 +113,7 @@ export const CHUNKS = [
         stem: 'Tick (✓) <b>one</b> box to identify the attack that floods a server with requests.',
         opts: [['dos', 'Denial of service'], ['phish', 'Phishing'], ['brute', 'Brute-force attack'], ['sql', 'SQL injection']], a: 'dos',
         card: { title: 'Name the attack', body: '<p>Name the attack, not "hacking": <mark>malware</mark>, <mark>phishing</mark>, <mark>brute-force</mark>, <mark>denial of service</mark>, <mark>SQL injection</mark>.</p>',
-          trap: '"Hacker" is a threat on its own, but "hacking" doesn\'t say how: in a Describe, name the attack.' } },
+          trap: '"Hacker" is a threat on its own, but "hacking" doesn\'t say how: in a Describe, name the attack.', trapSrc: 'ours' } },
       // gaps: "Complete the description using the words in the box". [[answer]] or [[answer|also accepted]];
       // the bank must hold every answer plus extra words that don't fit. 1 mark per gap.
       { id: 'w1b', label: '', kind: 'gaps', spec: 'threats', feeds: ['q1a', 'q2a'],
@@ -118,7 +121,7 @@ export const CHUNKS = [
         bank: ['tricks', 'password', 'floods', 'virus'],
         text: 'Phishing [[tricks]] the user into giving away personal details, such as a [[password]].',
         card: { title: 'Phishing', body: '<p>Phishing is a fake message that <mark>tricks the user into giving away personal details</mark>.</p>',
-          trap: 'Trying every password is a brute-force attack, not phishing.' } },
+          trap: 'Trying every password is a brute-force attack, not phishing.', trapSrc: 'ours' } },
     ],
     questions: [
       {
@@ -174,7 +177,7 @@ export const CHUNKS = [
         cols: ['Software', 'Physical'],
         rows: [{ id: 'w2a1', text: 'Firewall', a: 0 }, { id: 'w2a2', text: 'Locked server room', a: 1 }],
         card: { title: 'Prevention methods', body: '<ul><li><b>Firewall</b>: <mark>checks traffic in and out, blocks what breaks the rules</mark></li><li><b>Encryption</b>: <mark>scrambles data, unreadable without the key</mark></li></ul>',
-          trap: '"Stops hackers" says what, not how: too vague (TV).' } },
+          trap: '"Stops hackers" says what, not how: too vague (TV).', trapSrc: 'ours' } },
       // pairs: match each point to the reason that follows from it (teaches point + expansion). The bank holds
       // every reason plus decoys (true-sounding but wrong). 1 mark per pair. pick: the empty slot's words.
       { id: 'w2b', label: '', kind: 'pairs', spec: 'prevent', feeds: ['q4c'],
@@ -185,21 +188,22 @@ export const CHUNKS = [
         ],
         decoys: ['…because encryption makes the files smaller.'],
         card: { title: 'Point, then reason', body: '<p>The second mark is for the reason that follows from the point: access levels <mark>so fewer people can leak it</mark>.</p>',
-          trap: 'A reason that is true but doesn\'t follow from the point adds nothing.' } },
+          trap: 'A reason that is true but doesn\'t follow from the point adds nothing.', trapSrc: 'ours' } },
     ],
     questions: [
       {
         id: 'q3', style: 'technique', title: 'You be the marker',
         parts: [
           // marker: a candidate's answer and the mark scheme; students decide Mark / No mark for each piece.
-          // One mark per right decision. why (each piece) shows once that decision is right: write it as the examiner.
+          // line: the scheme line (1-based) that earns or refuses it, or [a, b] when two lines both decide it; students pick it too.
+          // One mark per right decision with its line. why (each piece) shows once that decision is right: write it as the examiner.
           { id: 'q3a', label: '', kind: 'marker', spec: 'prevent', by: 'Sam',
             q: 'Describe how a firewall protects a network. [2]',
             scheme: ['Checks incoming and outgoing traffic …', '… and blocks traffic that breaks the rules.', '"Stops hackers" on its own is too vague (TV).'],
             answer: 'A firewall stops hackers. It checks the data coming into the network.',
-            mps: [{ id: 'm1', text: '"A firewall stops hackers."' }, { id: 'm2', text: '"It checks the data coming into the network."' }],
+            mps: [{ id: 'm1', text: '"A firewall stops hackers."', line: 3 }, { id: 'm2', text: '"It checks the data coming into the network."', line: 1 }],
             award: ['m2'],
-            why: { m1: 'No mark: too vague. It doesn\'t say how.', m2: 'Mark: checking incoming traffic is on the scheme.' } },
+            why: { m1: 'No mark (line 3): too vague. It doesn\'t say how.', m2: 'Mark (line 1): checking incoming traffic is on the scheme.' } },
         ],
       },
       {
@@ -244,7 +248,7 @@ export const CHUNKS = [
         pairs: [{ point: 'Malware', reason: 'Anti-malware software' }, { point: 'Phishing', reason: 'Staff training' }],
         decoys: ['A faster router'],
         card: { title: 'Threat → defence', body: '<p>Name the threat, then <mark>the method that prevents it</mark>, then <mark>how</mark>.</p>',
-          trap: 'A method that doesn\'t stop that threat earns nothing.' } },
+          trap: 'A method that doesn\'t stop that threat earns nothing.', trapSrc: 'ours' } },
     ],
     questions: [
       {

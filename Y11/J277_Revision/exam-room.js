@@ -154,17 +154,23 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
         <div class="xr-flag" id="fl-${id}" hidden></div></div>`;
     }).join('');
   }
+  // You be the marker: for each piece of the answer, Mark / No mark, then the scheme line that decides it
+  // (the line that earns it, or the line that refuses it), as an examiner annotates a script.
   function markerHTML(p) {
+    const lines = p.scheme.map((s, i) => `<li value="${i + 1}"><span class="n" aria-hidden="true">${i + 1}</span><span>${s}</span></li>`).join('');
     return `<p class="xr-script-q">${p.q}</p>
       <div class="xr-script"><span class="xr-by">${esc(p.by)}'s answer</span>${p.answer}</div>
-      <div class="xr-scheme"><h4>Mark scheme</h4><ul>${p.scheme.map(s => `<li>${s}</li>`).join('')}</ul></div>
+      <div class="xr-scheme"><h4>Mark scheme</h4><ol>${lines}</ol></div>
       <div class="xr-decide">${p.mps.map(m => {
-        const name = `${p.id}_${m.id}`;
+        const name = `${p.id}_${m.id}`, ln = `${name}_line`;
         return `<div class="xr-dec" data-qw="${name}"><span class="q">${m.text}</span>
           <span class="xr-seg" role="radiogroup" aria-label="${esc(plain(m.text))}">
             <label><input type="radio" name="${name}" value="yes"${A[name] === 'yes' ? ' checked' : ''}${dis(p.id)}>${TICK.replace('class="tick"', 'width="16" height="16"')} Mark</label>
             <label><input type="radio" name="${name}" value="no"${A[name] === 'no' ? ' checked' : ''}${dis(p.id)}>${CROSS.replace('class="cross"', 'width="14" height="14"')} No mark</label>
-          </span><span class="xr-why" hidden>${p.why[m.id]}</span></div>`;
+          </span>
+          <span class="xr-lineq" id="lq-${name}">Which line of the mark scheme decides it?</span>
+          <span class="xr-seg xr-linepick" role="radiogroup" aria-labelledby="lq-${name}">${p.scheme.map((s, i) => `<label title="${esc(plain(s))}"><input type="radio" name="${ln}" value="${i + 1}" aria-label="Line ${i + 1}: ${esc(plain(s))}"${String(A[ln]) === String(i + 1) ? ' checked' : ''}${dis(p.id)}>${i + 1}</label>`).join('')}</span>
+          <span class="xr-why" hidden>${p.why[m.id]}</span></div>`;
       }).join('')}</div>`;
   }
   function slipsHTML(p) {
@@ -219,7 +225,7 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
     return `<aside class="xr-card" id="card-${p.id}" aria-label="Knowledge card: ${esc(c.title)}" hidden>
       <h4><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>${esc(c.title)}</h4>
       <div class="xr-cardbody">${c.body}</div>
-      ${c.trap ? `<p class="xr-trap"><b>Exam trap</b> ${c.trap}</p>` : ''}</aside>`;
+      ${c.trap ? `<p class="xr-trap"><b>Exam trap</b> ${c.trap}${M.trapSeen(c.trapSrc)}</p>` : ''}</aside>`;
   }
   const showCard = pid => { const c = document.getElementById('card-' + pid); if (c) c.hidden = false; };
   function redrawPart(pid) {
@@ -342,7 +348,55 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
     redrawPart(pid);
     document.querySelector(`[data-gap="${gapId}"]`)?.focus();
   }
+  // Drag and drop as well (mouse or touch): drag a word onto a gap, or a filled gap's word to another gap.
+  // A drag only starts after a 6px move, so a plain click still picks the word up.
+  let drag = null, justDragged = false;
+  const gapAt = (x, y, pid) => document.elementFromPoint(x, y)?.closest(`#ans-${pid} .xr-gap:not(:disabled)`) || null;
+  const endDrag = () => {
+    if (!drag) return;
+    drag.ghost?.remove();
+    drag.src.classList.remove('dragging');
+    document.querySelectorAll('.xr-gap.over').forEach(x => x.classList.remove('over'));
+    drag = null;
+  };
+  document.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const src = e.target.closest('.xr-word:not(.used), .xr-gap');
+    if (!src || src.disabled) return;
+    const pid = src.closest('.xr-part')?.id.slice(5);
+    const word = src.classList.contains('xr-word') ? src.dataset.word : A[src.dataset.gap];
+    if (!pid || !word) return;
+    drag = { pid, word, src, from: src.classList.contains('xr-gap') ? src.dataset.gap : null, x: e.clientX, y: e.clientY, ghost: null };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.ghost) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      drag.ghost = Object.assign(document.createElement('div'), { className: 'xr-word xr-ghost', textContent: drag.word });
+      drag.ghost.setAttribute('aria-hidden', 'true');
+      document.body.append(drag.ghost);
+      drag.src.classList.add('dragging');
+    }
+    e.preventDefault();
+    drag.ghost.style.transform = `translate(${e.clientX + 8}px, ${e.clientY + 8}px)`;
+    const over = gapAt(e.clientX, e.clientY, drag.pid);
+    document.querySelectorAll('.xr-gap.over').forEach(x => x !== over && x.classList.remove('over'));
+    over?.classList.add('over');
+  });
+  document.addEventListener('pointerup', e => {
+    if (!drag?.ghost) { drag = null; return; }
+    const { pid, word, from } = drag, gap = gapAt(e.clientX, e.clientY, pid);
+    endDrag();
+    justDragged = true;
+    setTimeout(() => { justDragged = false; }, 0);
+    if (!gap || gap.dataset.gap === from) return;
+    if (from) delete A[from];
+    placeWord(pid, gap.dataset.gap, word);
+  });
+  document.addEventListener('pointercancel', endDrag);
+
   document.addEventListener('click', e => {
+    if (justDragged) return;
     const w = e.target.closest('.xr-word'), g = e.target.closest('.xr-gap'), s = e.target.closest('.xr-sent');
     if (w && !w.disabled) {
       const pid = w.closest('.xr-part').id.slice(5);

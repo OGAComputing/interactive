@@ -134,6 +134,12 @@ describe('flags upheld by the examiner', () => {
     const qs = [{ id: 'q', style: 'exam', title: 't', parts: [{ id: 't1', kind: 'tick', spec: 's', flag: true, stem: 'Tick…', opts: [['a', 'A'], ['b', 'B']], a: 'a' }] }];
     expect(dataProblems(qs, { s: 'S' }).join()).toMatch(/only short and explain/);
   });
+  it('refuses two gaps with no word between them (Nick, 2026-12-13)', () => {
+    const gaps = text => [{ id: 'q', style: 'exam', title: 't', parts: [{ id: 'g', kind: 'gaps', spec: 's', stem: 'Fill…', bank: ['a', 'b', 'c'], text }] }];
+    expect(dataProblems(gaps('The [[a]] [[b]] it.'), { s: 'S' }).join()).toMatch(/next to each other/);
+    expect(dataProblems(gaps('The [[a]], [[b]] it.'), { s: 'S' }).join()).toMatch(/next to each other/);
+    expect(dataProblems(gaps('The [[a]] then [[b]] it.'), { s: 'S' }).join()).not.toMatch(/next to each other/);
+  });
 });
 
 describe('OCR conventions: bold needs the concept, underlined needs the exact words', () => {
