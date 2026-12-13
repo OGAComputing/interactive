@@ -8,7 +8,7 @@
 
 import { readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { boxList, flaggable, maxMarks, sheetsOf } from './exam-room-marking.js';
+import { boxList, flaggable, maxMarks, openFor, sheetsOf } from './exam-room-marking.js';
 import { SERIES } from './series.js';
 
 const plain = s => String(s ?? '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
@@ -18,11 +18,14 @@ export function schemeOf(p, q) {
   const list = boxList(p);
   return {
     kind: p.kind,
+    // The area (tab) the part is in: the web app counts lost flags per area.
+    area: q.chunk,
     question: plain(p.stem),
     context: plain(q.context || ''),
     marks: maxMarks(p),
     perBox: p.kind === 'explain' ? (p.per || 2) : (p.perBox || 1),
-    boxes: list.map(b => ({ label: plain(b.label), ...(b.only ? { only: b.only } : {}) })),
+    // open: the scheme's points are examples ("e.g."), and any valid answer of the category earns.
+    boxes: list.map(b => { const o = openFor(p, b); return { label: plain(b.label), ...(b.only ? { only: b.only } : {}), ...(o ? { open: { category: o.category, fit: o.fit || '' } } : {}) }; }),
     // Mark point text keeps OCR's **bold** (concept needed) and __underlined__ (exact words) markup.
     mps: p.mps.map(m => ({ id: m.id, text: plain(m.text), ...(m.exp?.length ? { exp: m.exp.map(e => plain(e.text)) } : {}) })),
     // Only the scheme's own refusals, with the line they come from: never our hints ('ours').

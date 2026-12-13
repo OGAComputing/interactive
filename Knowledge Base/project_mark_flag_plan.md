@@ -22,10 +22,11 @@ twice, and Nick reviews them to teach the page's own rules the wordings it misse
 | AI service (2026-12-11) | Google's, to stay inside the trust's Google agreements: Gemini through **Vertex AI** in a trust Google Cloud project (or the paid Gemini API). Never the free AI Studio key (its data may be used for training), never a non-Google service |
 | A "yes" (2026-12-11) | Gives the mark straight away: it goes into the student's best marks and score. The **First go** exam mark doesn't change |
 | Gold (2026-12-12) | A "yes" on words unchanged since the first check of the attempt counts as full marks first time (gold) |
-| Limit | 3 flags per student per lesson page, checked on the page and again on the server |
+| Limit (2026-12-13) | **Like a cricket review:** a flag the examiner upholds is kept; one it doesn't is lost. **2 lost flags per student per area** (a tab of questions, the scheme's `area`) and a **ceiling of 6 flags per area** in all, upheld or not, so a lenient AI can't make flags free; both checked on the page and again on the server |
 | Store (2026-12-11) | A Google Sheet in a **trust shared drive** (2026-12-12; not a Doc: Apps Script reads and filters a Sheet's rows directly). Every judged answer kept, right and wrong: the history |
 | Cloud project (2026-12-12) | To be decided. Everything is built to connect to it, and starts switched off |
 | What can be flagged (2026-12-11) | **Only short written answers marked by keyword rules** (`short` and `explain`). Programming and SQL never: they are checked by running them (see below) |
+| Guard rails (2026-12-13) | **The AI never writes words a student sees.** It replies with fixed fields only: verdict, mark point ids, a reason code (`ISSUES` in `Code.gs`) and a quote. The page turns the code into its own sentence (`FLAG_ISSUES` in `flag-config.js`), shows the quote only if it is the student's own words, and names the missing mark point only once the scheme shows every point. Only answers Nick has reviewed go to the AI as examples. Offensive answers are refused before any AI call and not stored, as are answers Google's safety filters block (filters on as a backstop; dangerous content only at "high", since J277 teaches malware and attacks). Chosen over safety filters alone (they miss rude-but-not-harmful text) and prompt guidance alone (it can't reliably beat prompt injection) |
 | Nick's review | Answers he accepts become accept rules in the lesson's `checkers.js` with a test. An answer he overturns is "no" from then on; marks already given are never taken back |
 
 ## What can and can't be flagged
@@ -60,7 +61,9 @@ for code by mistake.
 3. While waiting: "Asking an examiner…" (a few seconds). Then one of:
    - **Upheld:** "An examiner agrees: this earns [mark point]." The mark is added, the margin gets a ✓ marked
      "flag", the score is sent to Classroom as usual (`submitGrade`), and the evidence file records it.
-   - **Not upheld:** the reason in one line ("This says what, but not why: no expansion."). The flag is used.
+   - **Not upheld:** a reason built by the page from fixed parts: the student's own quoted words, the reason
+     code's sentence and (once the scheme shows every point) the mark point needed, e.g. "“stores data” makes
+     the point but doesn't explain it: add why, or what it leads to. The mark scheme needs: …". The flag is used.
    - **Can't check now** (service off, over the daily cap, no network): says so, and the flag is **not** used.
 4. Must fail silently: a flag that fails never blocks the page, the check button or the score.
 
@@ -69,17 +72,20 @@ for code by mistake.
 1. **Check the student:** the ID token with Google (`tokeninfo`), a trust school's domain, the page is a
    flaggable lesson. The account is kept only as a keyed hash (HMAC with a secret in Script Properties), for
    counting flags; no names or emails are stored.
-2. **Check the limit:** fewer than 3 flags for this hashed account on this page, and under the daily cap.
+2. **Check the limit:** fewer than 2 lost flags and 6 flags in all for this hashed account in this area, and under the daily cap.
 3. **Find the mark scheme itself.** It never trusts one sent by a page (a changed scheme in a student's browser
    could put wrong "yes" answers in the store for everyone). The build writes the schemes of every flaggable
    part to `Y11/J277_Revision/mark-schemes.json` (published with the site); a test fails if it is out of date.
 4. **Look in the store** (normalised: lower case, no punctuation, word stems, numbers kept):
    - the same answer to the same space already judged → that verdict, no AI call, no cost;
    - similar ones (most words shared) are **not** reused as verdicts ("not" changes the meaning), but the 5
-     closest go to the AI as examples, so it judges consistently.
+     closest that Nick has reviewed go to the AI as examples, so it judges consistently (unreviewed answers
+     never do: one student's words never reach the prompt for another's).
 5. **Ask Gemini** (temperature 0, a fixed JSON reply): the question, the mark points not yet earned in that
    space, the scheme's "do not accept" lines, the examples, and the answer, clearly marked as the candidate's
-   words to judge, never instructions. The reply: `{ mark_point: id | null, quote, reason }`.
+   words to judge, never instructions. The reply: `{ verdict, credit: [ids], quote, issue: code, missing: id }`,
+   no free text. Offensive answers are refused before this step (`offensive`), and a reply Google's filters
+   block counts as "doesn't answer the question"; neither is stored.
 6. **Check the reply before believing it:** `mark_point` must be one the space hadn't earned and the space
    could earn (`only` spaces, an expansion only after its point); `quote` must be words that really are in
    the answer; anything else counts as "not upheld".
@@ -87,7 +93,7 @@ for code by mistake.
 
 ### The Sheet
 
-One row per judged answer: date, page, part, space, answer, normalised answer, verdict, mark point, reason,
+One row per judged answer: date, page, part, space, answer, normalised answer, verdict, mark point, issue, missing,
 quote, model, times seen, Nick's verdict (blank until reviewed). A second tab counts flags per hashed account
 per page (for the limit), and a third the calls per day (for the cap and the cost).
 
@@ -131,9 +137,12 @@ Estimate 2026-12-11; check Google's pricing page before deciding:
 | Gemini 3.1 Flash-Lite ($0.25 / $1.50 per million tokens) | about $0.0008 | about £0.65 |
 | A full Flash model (about $1.50 / $7.50 from Jan 2027) | about $0.0045 | about £3.50 |
 
-At most students × 13 lessons × 3 flags: 120 students is 4,680 calls a year, about **£3** (Flash-Lite) or
-**£17** (Flash); answers already judged cost nothing. Apps Script and the Sheet are free within Workspace
-limits. A budget alert on the Cloud project, and the script's own daily cap (e.g. 300 calls) as a hard stop.
+**Typical (the figure for the DPIA, 2026-12-13):** about 3 flags per student per lesson (the button only appears on
+answers that lost marks, and 2 wrong flags close an area), so 120 students × 13 lessons is about **4,700 flags a
+year**, of which perhaps a third are answered from the store as the history grows: about **3,000–4,000 AI calls**,
+roughly **£2–3** a year on Flash-Lite or **£11–14** on Flash. Check against the pilot's Calls tab. (Worst case, every
+student using all 6 flags in every area: about 46,800 a year, £30 / £165; not in the DPIA.) Answers already judged cost nothing. Apps Script and the Sheet are free within Workspace
+limits. A budget alert on the Cloud project, and the script's own daily cap (1,000 calls, 2026-12-13: about 65p a day on Flash-Lite, £3.50 on Flash) as a hard stop.
 
 ## Phases
 
@@ -150,10 +159,13 @@ limits. A budget alert on the Cloud project, and the script's own daily cap (e.g
    added on "yes", gold, failing silently), `Classroom.askMarkFlag` in `classroom.js`, the ID-token meta on the
    J277 pages and template; marking in `exam-room-marking.test.js`, the page in `tests/j277-revision.spec.js`
    with the web app faked.
-5. **Pilot (to do):** one revision lesson, Grange only. Nick reviews every verdict for the first lessons; widen
+5. **Pilot (to do):** one revision lesson, Grange only. Nick reviews verdicts after lessons, as time allows (2026-12-13: not a requirement, nothing waits for it); widen
    once the "yes" verdicts he overturns are rare.
 
 ## Open questions
 
 - The trust Cloud project and who owns its billing.
 - The model (Phase 2).
+- Open lists ("e.g." schemes, 2026-12-13): the AI is asked only when a student flags an amber "not recognised"
+  answer, and may give `other`. Should the AI judge NR answers automatically instead, and should NR count 0 or be
+  left out of the score until judged? Defaults: student-asks, 0.

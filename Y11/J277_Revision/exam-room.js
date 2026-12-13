@@ -12,7 +12,7 @@
 // the score's 20%; Try for Gold starts a new attempt). None of them ever goes down.
 
 import * as M from './exam-room-marking.js';
-import { FLAG_URL, FLAGS_PER_LESSON } from './flag-config.js';
+import { FLAG_URL, FLAGS_PER_AREA, FLAGS_MAX_PER_AREA, FLAG_ISSUES } from './flag-config.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const plain = s => String(s ?? '').replace(/<[^>]*>/g, '');
@@ -22,7 +22,7 @@ const LOCK = '<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentC
 // Mark scheme text keeps OCR's conventions as markup: **bold** (the concept must be there) and
 // __underlined__ (the exact words). Escaped first, so only that markup becomes HTML.
 const msText = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>');
-const ANN = { NE: 'Not enough', TV: 'Too vague', REP: 'Repeat', BOD: 'Benefit of the doubt', FLAG: 'Given by an examiner after your flag' };
+const ANN = { NE: 'Not enough', TV: 'Too vague', REP: 'Repeat', NR: 'Not recognised: not on our list, but it may be right', BOD: 'Benefit of the doubt', FLAG: 'Given by an examiner after your flag' };
 
 export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], UNLOCK = {}, GLOSSARY = [], storageKey, title }) {
   // A lesson is a list of chunks: a warm-up that teaches one pool of knowledge, then exam questions on
@@ -37,7 +37,7 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
   const qOf = Object.fromEntries(QUESTIONS.flatMap(q => q.parts.map(p => [p.id, q])));
 
   // ── State ─────────────────────────────────────────────────────────────────────
-  const state = { seed: null, answers: {}, best: {}, first: {}, mastery: {}, full: {}, stale: {}, checks: {}, coolUntil: {}, unlocked: [], cardsOpen: {}, flags: {}, flagsUsed: 0, firstText: {}, celebrated: false };
+  const state = { seed: null, answers: {}, best: {}, first: {}, mastery: {}, full: {}, stale: {}, checks: {}, coolUntil: {}, unlocked: [], cardsOpen: {}, flags: {}, flagsLost: {}, flagsTried: {}, firstText: {}, celebrated: false };
   const save = () => { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {} };
   try { const s = JSON.parse(localStorage.getItem(storageKey)); if (s && typeof s === 'object') Object.assign(state, s); } catch {}
   if (!state.seed) { state.seed = Math.random().toString(36).slice(2, 10); save(); }
@@ -314,7 +314,7 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
   });
 
   // ── Answering ─────────────────────────────────────────────────────────────────
-  const clearMarks = el => el?.classList.remove('is-correct', 'is-wrong', 'is-part');
+  const clearMarks = el => el?.classList.remove('is-correct', 'is-wrong', 'is-part', 'is-unrec');
   document.addEventListener('change', e => {
     const t = e.target;
     if (!t.matches?.('.xr-main input[type=radio], .xr-main input[type=checkbox]')) return;
@@ -429,12 +429,13 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
   function showOpenResult(p, r) {
     for (const [id, b] of Object.entries(r.boxes)) {
       const space = document.querySelector(`[data-qw="${id}"]`), mg = document.getElementById('mg-' + id), nt = document.getElementById('nt-' + id);
-      space.classList.remove('is-correct', 'is-wrong', 'is-part');
-      space.classList.add(b.marks >= b.max ? 'is-correct' : b.marks ? 'is-part' : 'is-wrong');
+      space.classList.remove('is-correct', 'is-wrong', 'is-part', 'is-unrec');
+      space.classList.add(b.marks >= b.max ? 'is-correct' : b.marks ? 'is-part' : b.unrec ? 'is-unrec' : 'is-wrong');
       mg.innerHTML = TICK.repeat(b.marks) + (b.flag?.length ? `<span class="xr-ann flag" title="${ANN.FLAG}">FLAG</span>` : '')
         + (b.ann ? `<span class="xr-ann" title="${esc(ANN[b.ann] || b.ann)}">${esc(b.ann)}</span>` : '') + (!b.marks && !b.ann ? CROSS : '');
       const words = `${b.marks} of ${b.max} mark${b.max === 1 ? '' : 's'}${b.ann ? `, ${ANN[b.ann] || b.ann}` : ''}`;
-      nt.innerHTML = `<span class="sr-only">${words}. </span>${b.why ? esc(b.why) : ''}`;
+      const ask = b.unrec && !(flagUrl() && M.flaggable(p)) ? ' If you think it does, ask your teacher.' : '';
+      nt.innerHTML = `<span class="sr-only">${words}. </span>${b.why ? esc(b.why + ask) : ''}`;
       nt.hidden = !b.why;
       space.setAttribute('aria-label', words);
       paintFlag(p, id, b);
@@ -451,6 +452,9 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
       const exps = (m.exp || []).map((x, k) => `<div class="exp">${got.has(`${m.id}.${k}`) ? '✓ ' : ''}${msText(x.text)}</div>`).join('');
       return `<tr class="${has ? 'got' : ''}"><td class="mp">MP${n + 1}${has ? ' ✓' : ''}</td><td>${msText(m.text)}${exps}</td></tr>`;
     }).join('');
+    // An open list ("e.g."): the points above are examples, and any valid answer of the kind earns.
+    const opens = [...new Map(M.boxList(p).map(b => M.openFor(p, b)).filter(Boolean).map(o => [o.category, o])).values()];
+    const other = opens.map(o => `<tr class="eg${got.has(M.OTHER) ? ' got' : ''}"><td class="mp">e.g.${got.has(M.OTHER) ? ' ✓' : ''}</td><td>Any other valid ${esc(o.category)}${o.fit ? `: ${esc(o.fit)}` : ''}</td></tr>`).join('');
     const hidden = p.mps.filter(m => !got.has(m.id)).length;
     // The scheme's own refusals only: our hints ('ours') show in the margin note, never as mark scheme.
     const guide = (p.refuse || []).filter(x => x.src && x.src !== 'ours')
@@ -461,7 +465,7 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
     const per = p.kind === 'explain' ? `1 mark for each point, 1 more for its expansion, to max ${M.maxMarks(p)}.` : `1 mark for each point, to max ${M.maxMarks(p)}.`;
     document.getElementById('ms-' + p.id).innerHTML = `<details class="xr-ms" open><summary>Mark scheme <small>${esc(per)}</small></summary>
       <table><thead><tr><th>Point</th><th>Answer</th></tr></thead><tbody>${rows}
-      ${!full && hidden ? `<tr class="hid"><td></td><td>${hidden} more mark point${hidden === 1 ? '' : 's'}: shown after your next check.</td></tr>` : ''}
+      ${!full && hidden ? `<tr class="hid"><td></td><td>${hidden} more mark point${hidden === 1 ? '' : 's'}: shown after your next check.</td></tr>` : ''}${other}
       ${full ? guide : ''}</tbody></table>${conv.length ? `<p class="xr-conv">${conv.join(' ')}</p>` : ''}</details>`;
   }
 
@@ -517,37 +521,58 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
   // ── "I think this deserves a mark" (off while FLAG_URL is empty) ─────────────────
   // After a check, an answer space that lost marks offers a flag: the web app asks an AI examiner to
   // compare the words with the mark scheme. A "yes" gives the mark at once (best marks, and gold if
-  // the words are the ones checked first time; never the First go mark). FLAGS_PER_LESSON per page.
+  // the words are the ones checked first time; never the First go mark). Like a cricket review: a flag
+  // the examiner upholds is kept, one it doesn't is lost; FLAGS_PER_AREA to lose in each area (tab),
+  // and FLAGS_MAX_PER_AREA in all, upheld or not.
   const flagUrl = () => globalThis.XR_FLAG_URL || FLAG_URL;
-  const flagsLeft = () => Math.max(0, FLAGS_PER_LESSON - (state.flagsUsed || 0));
+  const areaOf = pid => qOf[pid]?.chunk || 'all';
+  const count = (k, pid) => (state[k] || {})[areaOf(pid)] || 0;
+  const flagsLeft = pid => Math.max(0, Math.min(FLAGS_PER_AREA - count('flagsLost', pid), FLAGS_MAX_PER_AREA - count('flagsTried', pid)));
+  const setCount = (k, pid, n) => { state[k] = { ...(state[k] || {}), [areaOf(pid)]: n }; };
   const lessonFolder = () => decodeURIComponent(location.pathname).split('/').slice(-2, -1)[0];
   function paintFlag(p, boxId, b) {
     const el = document.getElementById('fl-' + boxId);
     if (!el) return;
     const text = String(A[boxId] || ''), seen = state.flags[boxId];
     const judged = seen && seen.t === text;
-    const can = !!flagUrl() && M.flaggable(p) && !locked(p.id) && b.marks < b.max && text.trim() && !judged && flagsLeft() > 0;
+    const left = flagsLeft(p.id);
+    const can = !!flagUrl() && M.flaggable(p) && !locked(p.id) && b.marks < b.max && text.trim() && !judged && left > 0;
     if (judged && seen.verdict === 'no') {
       el.hidden = false;
-      el.innerHTML = `<p class="xr-flag-no"><b>Examiner:</b> no mark for these words. ${esc(seen.reason || '')}</p>`;
+      el.innerHTML = `<p class="xr-flag-no"><b>Examiner:</b> no mark for these words. ${flagWhy(p, seen, text)}</p>`;
     } else if (can) {
       el.hidden = false;
       el.innerHTML = `<button type="button" class="xr-btn2 xr-flag-btn" data-flag="${boxId}">I think this deserves a mark</button>
-        <span class="xr-note">${flagsLeft()} flag${flagsLeft() === 1 ? '' : 's'} left in this lesson. An examiner checks your words against the mark scheme.</span>`;
+        <span class="xr-note">${left} flag${left === 1 ? '' : 's'} left in ${esc(chunkById[areaOf(p.id)]?.title || 'this section')}. An examiner checks your words against the mark scheme. Like a cricket review: if the examiner agrees, you keep your flag (up to ${FLAGS_MAX_PER_AREA} flags in a section).</span>`;
     } else { el.hidden = true; el.innerHTML = ''; }
+  }
+  // Why a flag wasn't upheld, built by the page from fixed parts: the reason code's own sentence,
+  // the student's own words (only if they really are in the answer) and the mark point it needed
+  // (only once the scheme shows every point). No words written by the AI are shown.
+  function flagWhy(p, seen, text) {
+    const phrase = FLAG_ISSUES[seen.issue] || FLAG_ISSUES.none;
+    const q = String(seen.quote || '').trim();
+    const quoted = q && text.toLowerCase().includes(q.toLowerCase()) ? `“${esc(q)}” ` : 'Your answer ';
+    const [mid, k] = String(seen.missing || '').split('.');
+    const m = p.mps.find(x => x.id === mid), mp = m && (k === undefined ? m.text : m.exp?.[Number(k)]?.text);
+    const full = locked(p.id) || (state.checks[p.id] || 0) >= 2;
+    const need = !mp ? '' : full ? ` The mark scheme needs: ${msText(mp)}.` : ' The point it needs shows in the mark scheme after your next check.';
+    return `${quoted}${phrase}.${need}`;
   }
   async function sendFlag(boxId) {
     const pid = boxId.replace(/_b\d+$/, ''), p = byId[pid], box = Number(boxId.match(/_b(\d+)$/)[1]);
     const el = document.getElementById('fl-' + boxId), text = String(A[boxId] || '');
-    if (!p || !el || flagsLeft() <= 0) return;
+    if (!p || !el || flagsLeft(pid) <= 0) return;
     el.innerHTML = '<p class="xr-flag-wait" role="status">Asking an examiner…</p>';
     const r0 = M.markPart(p, A), have = r0.boxes[boxId]?.credit || [];
     const res = window.Classroom?.askMarkFlag
       ? await window.Classroom.askMarkFlag(flagUrl(), { lesson: lessonFolder(), part: pid, box, answer: text, have })
       : { ok: false, error: 'signed-out' };
     if (res?.ok && (res.verdict === 'yes' || res.verdict === 'no')) {
-      state.flagsUsed = typeof res.used === 'number' ? res.used : (state.flagsUsed || 0) + 1;
-      state.flags[boxId] = { t: text, verdict: res.verdict, reason: String(res.reason || '').slice(0, 300) };
+      const lost = count('flagsLost', pid), tried = count('flagsTried', pid);
+      setCount('flagsLost', pid, typeof res.lost === 'number' ? res.lost : res.verdict === 'yes' ? lost : lost + 1);
+      setCount('flagsTried', pid, typeof res.used === 'number' ? res.used : tried + 1);
+      state.flags[boxId] = { t: text, verdict: res.verdict, issue: String(res.issue || ''), missing: String(res.missing || ''), quote: String(res.quote || '').slice(0, 120) };
       if (res.verdict === 'yes' && Array.isArray(res.credit) && res.credit.length) {
         A[boxId + '_fl'] = { t: text, c: res.credit.map(String) };
         const r = M.markPart(p, A);
@@ -573,8 +598,8 @@ export function mountExamRoom({ PAPER, SPEC, CHUNKS, QUESTIONS: QS, RUSH = [], U
       }
       return;
     }
-    if (res?.error === 'limit') { state.flagsUsed = FLAGS_PER_LESSON; save(); }
-    const why = res?.error === 'limit' ? 'You have used all your flags in this lesson.'
+    if (res?.error === 'limit') { setCount('flagsLost', pid, FLAGS_PER_AREA); save(); }
+    const why = res?.error === 'limit' ? 'You have no flags left in this section.'
       : res?.error === 'signed-out' || res?.error === 'no-token' ? 'Open this page from Google Classroom to use a flag.'
       : 'The examiner can\'t check right now. Your flag hasn\'t been used: try again later.';
     el.innerHTML = `<p class="xr-flag-no" role="status">${why}</p>`;

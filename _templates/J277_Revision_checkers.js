@@ -77,6 +77,20 @@ const SCENARIO = '<p>FILL IN: a short scenario, like the paper\'s, that the exam
 //   Underlining in a mark point is an exact-word rule; in the Guidance column or a heading it is only
 //   emphasis, so don't copy it. Paper 1 schemes hardly underline; Paper 2 underlines identifiers and code.
 //   The page shows the bold and underlining in the mark scheme, with a line saying what each means.
+// open: how the scheme lists the answers (every short and explain part says; dataProblems checks it).
+//   Read the scheme's own words for the part:
+//   open: false     closed: "Mark any two correct points", "1 mark per bullet": only the points listed earn.
+//   open: { category, fit }   an open list: "1 mark each to max N e.g.": the points are examples, and any
+//                   valid answer of the kind earns. category finishes "Any other valid …" ('drawback of the
+//                   cloud for the surgery'); fit is the scheme's rule for what counts, in a student's words
+//                   ('"less secure" on its own is not enough.'). A space may set its own: { label, only, open }.
+//   An answer of 3+ words on an open list that matches nothing is shown amber, "NR" (not recognised: 0 marks,
+//   "Check yours" with the fit, then the flag or the teacher), never a cross; the scheme gets an
+//   "e.g. Any other valid …" row. Write accept rules for every point the scheme lists, plus the obvious
+//   others: an open list's NR should be rare.
+//   byExample: true on a mark point the scheme writes "// by example" (earned in general words or as an
+//   instance from the scenario): put the instance rules in accept too ('remove/move furniture/wall').
+//   The id 'other' is kept for an answer the flag's examiner accepts on an open list.
 // refuse: answers to turn down when a space earns nothing: { m: rule, src, ann?, why }.
 //   src: the guidance line, quoted: '2024/01 Q2(c)(ii): "Speed, cheaper etc. on its own is NE"'.
 //   ann: 'NE' or 'TV' only when that line says so (dataProblems checks the src says it); a "do not
@@ -94,7 +108,7 @@ export const CHUNKS = [
         stem: 'Tick (✓) <b>one</b> box to identify the attack that floods a server with requests.',
         opts: [['dos', 'Denial of service'], ['phish', 'Phishing'], ['brute', 'Brute-force attack'], ['sql', 'SQL injection']], a: 'dos',
         card: { title: 'Name the attack', body: '<p>Name the attack, not "hacking": <mark>malware</mark>, <mark>phishing</mark>, <mark>brute-force</mark>, <mark>denial of service</mark>, <mark>SQL injection</mark>.</p>',
-          trap: '"Hacking" on its own is too vague (TV).' } },
+          trap: '"Hacker" is a threat on its own, but "hacking" doesn\'t say how: in a Describe, name the attack.' } },
       // gaps: "Complete the description using the words in the box". [[answer]] or [[answer|also accepted]];
       // the bank must hold every answer plus extra words that don't fit. 1 mark per gap.
       { id: 'w1b', label: '', kind: 'gaps', spec: 'threats', feeds: ['q1a', 'q2a'],
@@ -111,16 +125,23 @@ export const CHUNKS = [
           // short: State / Identify / Give / Describe "1 mark each". boxes: n numbered spaces, or labels
           // ['Benefit', 'Drawback'] or { label, only: [mpIds] } so a space earns only its own points.
           // perBox: marks one space can earn (one big "Describe [3]" space: boxes: 1, perBox: 3). lines: dotted lines.
-          { id: 'q1a', label: '(a)', kind: 'short', spec: 'threats', boxes: 2, lines: 2, src: 'FILL IN: e.g. 2023/01 Q3(a)',
+          { id: 'q1a', label: '(a)', kind: 'short', spec: 'threats', boxes: 2, lines: 2, src: '2023/01 Q4(c), threat names',
+            // "1 mark for threat … e.g.": the threats listed are examples. "If threat is vague award matching description."
+            open: { category: 'threat to the company\'s network', fit: 'name the threat itself, e.g. a kind of malware or attack.' },
             stem: 'Identify <b>two</b> threats to the company\'s network.',
             mps: [
               { id: 'mal', text: 'Malware // virus // ransomware', accept: ['malware/virus/worm/trojan/spyware/ransomware'] },
               { id: 'phish', text: 'Phishing // social engineering', accept: ['phish/social_engineer'] },
               // A bold word on the scheme: copy the markup, and give each bold concept a key rule.
               { id: 'brute', text: '**Brute-force** attack // trying every password', accept: ['brute', 'every/all/many/lots password/combination'], key: ['brute/every/all/many/lots/repeated/guess'] },
+              { id: 'dos', text: 'Denial of service // DOS // DDOS', accept: ['denial', '=dos', '=ddos', 'flood server/requests/network'] },
+              { id: 'hacker', text: 'Hacker // unauthorised access', accept: ['hack', 'unauthoris access'] },
+              { id: 'shoulder', text: 'Shoulder surfing // pharming', accept: ['shoulder', 'pharm'] },
+              // "// by example" in the scheme: earned in general words or as an instance (a flood, a fire, a dropped laptop).
+              { id: 'physical', text: 'Physical threat // by example', byExample: true, accept: ['physical/damag/theft/stolen/steal/fire/flood/water hardware/computer/laptop/server/device/threat', 'fire/flood/spill'] },
             ],
             // Our own hint (no scheme line): no NE/TV. A scheme line would be src: '<paper> <question>: "<the line>"'.
-            refuse: [{ m: 'hack', src: 'ours', why: '"Hacking" on its own doesn\'t name the attack: say which one.' }] },
+            refuse: [{ m: 'internet/online/web', src: 'ours', why: 'The internet isn\'t a threat in itself: name what attacks the network, e.g. malware.' }] },
         ],
       },
       {
@@ -196,10 +217,17 @@ export const CHUNKS = [
             rows: [['Malware', { a: 'anti-malware|anti malware|antivirus|anti-virus' }], ['SQL injection', { a: 'input validation|validation' }]] },
           // explain: Explain / Describe "point + expansion". Each space: 1 for a point, 1 more for one of that
           // point's exp. per: marks per space (2). needExp: the note when a point has no expansion.
-          { id: 'q4c', label: '(c)', kind: 'explain', spec: 'prevent', boxes: 1, per: 2, lines: 3,
+          { id: 'q4c', label: '(c)', kind: 'explain', spec: 'prevent', boxes: 1, per: 2, lines: 3, src: '2022/01 Q5(b), user access levels',
+            // "1 mark for each name, 1 per bullet … e.g.": the bullets are examples, so this is an open list.
+            open: { category: 'way user access levels protect the data', fit: 'say what the levels limit, then how that protects the data.' },
             stem: 'Explain how user access levels help to protect the company\'s data.',
-            mps: [{ id: 'lvl', text: 'Users only get access to the data they need', accept: ['only/limit/restrict/certain access/see/view/data/files'],
-              exp: [{ text: '…so fewer people can leak or change it', accept: ['leak/change/delet/edit/steal', 'fewer/less people/staff/users'] }] }] },
+            mps: [
+              { id: 'lvl', text: 'Limits the data users can access', accept: ['only/limit/restrict/certain access/see/view/data/files'],
+                exp: [{ text: '…prevents accidental changes // fewer people can leak or change it', accept: ['accident/mistake change/delet/edit', 'leak/change/delet/edit/steal fewer/less/only/cannot/cant'] }] },
+              // "Data can be read/write/read-write // by example": an instance (receptionists can only read the files) earns it.
+              { id: 'rw', text: 'Data can be read / write / read-write // by example', byExample: true, accept: ['read/write/edit/view only/write/edit', 'read_only/read_write'],
+                exp: [{ text: '…so it cannot be changed or deleted by mistake', accept: ['accident/mistake/cannot/cant/not change/delet/edit/alter'] }] },
+            ] },
         ],
       },
     ],
@@ -220,13 +248,14 @@ export const CHUNKS = [
       {
         id: 'q5', style: 'exam', title: 'FILL IN: scenario, the big one', context: SCENARIO,
         parts: [{ id: 'q5a', label: '', kind: 'explain', spec: ['threats', 'prevent'], boxes: 1, per: 2, lines: 4,
+          open: { category: 'way to protect staff from phishing', fit: 'say what the company would do and how it stops phishing.' },
           stem: 'Explain how the company could protect its staff from phishing.',
           mps: [{ id: 'train', text: 'Train staff to spot fake emails', accept: ['train/teach/educat staff/users/employees/people'],
             exp: [{ text: '…so they don\'t click links or give away details', accept: ['not/dont/never click/give/enter/open'] }] }] }],
       },
       {
         id: 'q6', level: 'challenge', style: 'exam', title: '★ FILL IN',
-        parts: [{ id: 'q6a', label: '', kind: 'short', spec: 'prevent', boxes: 1, perBox: 2, lines: 3,
+        parts: [{ id: 'q6a', label: '', kind: 'short', spec: 'prevent', boxes: 1, perBox: 2, lines: 3, open: false,
           stem: 'Describe what is meant by penetration testing.',
           mps: [{ id: 'p1', text: 'Attacking your own system', accept: ['own/their/company system/network', 'authoris/permission/pretend/simulat'] },
             { id: 'p2', text: 'To find weaknesses', accept: ['weak/vulnerab/hole/flaw'] }] }],

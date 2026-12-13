@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   ruleMatches, matchesAny, commandWord, cellOk, evalWorking, markPart, maxMarks, partBlocker,
   calcScore, examMark, examShare, specSummary, dataProblems, tooManyWrong, unlockedBy, flaggable,
-  boldRuns, exactRules, earns,
+  boldRuns, exactRules, earns, openFor, boxList, OTHER,
 } from './exam-room-marking.js';
 
 describe('rules', () => {
@@ -169,5 +169,48 @@ describe('OCR conventions: bold needs the concept, underlined needs the exact wo
     expect(out).toMatch(/refusal "x" is ours, so it can't carry the examiner's TV/);
     expect(out).toMatch(/refusal "y" needs src/);
     expect(out).toMatch(/refusal "z" is TV, but its src doesn't say TV/);
+  });
+});
+
+describe('open lists ("e.g." in the scheme)', () => {
+  const base = { id: 'o', kind: 'short', spec: 's', boxes: 2, mps: [{ id: 'a', text: 'Needs internet', accept: ['internet'] }] };
+  const open = { ...base, open: { category: 'drawback of the cloud', fit: '"less secure" alone is not enough.' } };
+  const mark = (p, b0, b1 = '') => markPart(p, { o_b0: b0, o_b1: b1 });
+  test('an answer we do not know is not recognised (amber), not wrong, and scores 0', () => {
+    const r = mark(open, 'needs the internet', 'the provider might put prices up');
+    expect(r.marks).toBe(1);
+    expect(r.boxes.o_b1).toMatchObject({ marks: 0, ann: 'NR', unrec: true });
+    expect(r.boxes.o_b1.why).toMatch(/any valid drawback of the cloud\. Check yours: "less secure"/);
+  });
+  test('a closed list gives a cross, and so does a very short answer on an open one', () => {
+    expect(mark(base, 'the provider might put prices up').boxes.o_b0).toMatchObject({ ann: null });
+    expect(mark(open, 'prices').boxes.o_b0).toMatchObject({ ann: null });
+    expect(mark(open, 'prices').boxes.o_b0.unrec).toBeUndefined();
+  });
+  test('a refusal or a repeat still wins over not recognised', () => {
+    const p = { ...open, refuse: [{ m: 'secur', ann: 'NE', src: 'x: "NE"', why: 'Say what could happen.' }] };
+    expect(mark(p, 'it is a lot less secure').boxes.o_b0.ann).toBe('NE');
+    expect(mark(open, 'needs internet', 'needs the internet too').boxes.o_b1.ann).toBe('REP');
+  });
+  test('a space can set its own open, or open: false', () => {
+    const p = { ...base, boxes: [{ label: 'A', open: { category: 'x' } }, { label: 'B', open: false }], open: { category: 'y' } };
+    expect(openFor(p, boxList(p)[0]).category).toBe('x');
+    expect(openFor(p, boxList(p)[1])).toBe(null);
+    expect(openFor(open, boxList(open)[0]).category).toBe('drawback of the cloud');
+  });
+  test('the examiner can give "other" for a valid answer not on the list, in more than one space', () => {
+    const fl = t => ({ t, c: [OTHER] });
+    const a = 'the provider might put prices up', b = 'staff will need to be trained to use it';
+    const r = markPart(open, { o_b0: a, o_b0_fl: fl(a), o_b1: b, o_b1_fl: fl(b) });
+    expect(r.marks).toBe(2);
+    expect(markPart(base, { o_b0: a, o_b0_fl: fl(a) }).marks).toBe(0);
+    const ex = { ...open, kind: 'explain', boxes: 1, per: 2, mps: [{ id: 'a', text: 'x', accept: ['internet'], exp: [{ text: 'y', accept: ['offline'] }] }] };
+    expect(markPart(ex, { o_b0: a, o_b0_fl: { t: a, c: [OTHER, `${OTHER}.0`] } }).marks).toBe(2);
+  });
+  test('dataProblems wants every written part tagged, a category on each open list, and no mark point called other', () => {
+    const q = parts => [{ id: 'q', style: 'exam', parts }];
+    expect(dataProblems(q([base]), { s: 'S' }).join()).toMatch(/say how the scheme lists its answers/);
+    expect(dataProblems(q([{ ...base, open: { fit: 'x' } }]), { s: 'S' }).join()).toMatch(/needs a category/);
+    expect(dataProblems(q([{ ...base, open: false, mps: [...base.mps, { id: 'other', text: 'x', accept: ['x'] }] }]), { s: 'S' }).join()).toMatch(/"other" is kept/);
   });
 });

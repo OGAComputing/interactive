@@ -111,6 +111,22 @@ test('the mark scheme shows OCR\'s bold words, says what bold means, and lists o
   await expect(page.locator('#ms-q1a .guide')).toHaveCount(0);
 });
 
+test('on an open list ("e.g." in the scheme) an answer we don\'t know is amber, not a cross, and the scheme says any valid one counts', async ({ page }) => {
+  await warmupsDone(page, 'hw', 'topo');
+  await page.locator('#tab-1').click();
+  await page.locator('#q3a_b0').fill('Staff will find the layout simple to understand');
+  await page.locator('#q3a_b1').fill('If the switch fails the whole network fails');
+  await page.locator('#check-q3a').click();
+  await expect(page.locator('#got-q3a')).toHaveText('1');
+  await expect(page.locator('[data-qw="q3a_b0"]')).toHaveClass(/is-unrec/);
+  await expect(page.locator('#mg-q3a_b0 .xr-ann')).toHaveText('NR');
+  await expect(page.locator('#mg-q3a_b0 .cross')).toHaveCount(0);
+  // The flag is off, so the teacher decides.
+  await expect(page.locator('#nt-q3a_b0')).toContainText('Not on our list, but the mark scheme accepts any valid benefit of a star over a mesh');
+  await expect(page.locator('#nt-q3a_b0')).toContainText('ask your teacher');
+  await expect(page.locator('#ms-q3a tr.eg')).toHaveText([/Any other valid benefit of a star/, /Any other valid drawback of a star/]);
+});
+
 test('match the reason: pick a reason, then a point; decoys stay in the bank', async ({ page }) => {
   await warmupsDone(page, 'hw');
   await page.locator('#tab-1').click();
@@ -234,8 +250,8 @@ test('an upheld flag gives the mark at once (and gold), but not the First go mar
   await page.reload();
   await lostMarkOnQ1a(page);
   await expect(page.locator('#fl-q1a_b0 .xr-flag-btn')).toHaveCount(0);   // full marks there already
-  await expect(page.locator('#fl-q1a_b1')).toContainText('3 flags left');
-  await fakeFlag(page, { ok: true, verdict: 'yes', credit: ['own'], reason: 'Not using third-party hardware.', used: 1 });
+  await expect(page.locator('#fl-q1a_b1')).toContainText('2 flags left in LANs and hardware');
+  await fakeFlag(page, { ok: true, verdict: 'yes', credit: ['own'], issue: '', missing: '', quote: 'equipment', lost: 0, used: 1 });
   await page.locator('#fl-q1a_b1 .xr-flag-btn').click();
   await expect(page.locator('#fb-q1a')).toContainText('Full marks: 2 / 2. An examiner agreed');
   await expect(page.locator('#mg-q1a_b1 .xr-ann.flag')).toHaveText('FLAG');
@@ -250,16 +266,22 @@ test('an upheld flag gives the mark at once (and gold), but not the First go mar
   await expect(page.locator('#got-q1a')).toHaveText('2');
 });
 
-test('a flag that isn\'t upheld shows the examiner\'s reason and uses a flag; a failed one doesn\'t', async ({ page }) => {
+test('a flag that isn\'t upheld gives the page\'s own reason and uses a flag; a failed one doesn\'t', async ({ page }) => {
   await page.addInitScript(() => { window.XR_FLAG_URL = 'https://flag.example/exec'; });
   await page.reload();
   await lostMarkOnQ1a(page);
   await fakeFlag(page, { ok: false, error: 'failed' });
   await page.locator('#fl-q1a_b1 .xr-flag-btn').click();
   await expect(page.locator('#fl-q1a_b1')).toContainText('hasn\'t been used');
-  await expect(page.locator('#fl-q1a_b1')).toContainText('3 flags left', { timeout: 10000 });
-  await fakeFlag(page, { ok: true, verdict: 'no', credit: [], reason: 'Say who owns the hardware.', used: 1 });
+  await expect(page.locator('#fl-q1a_b1')).toContainText('2 flags left', { timeout: 10000 });
+  // Fields the page doesn't know (a reason in the AI's words) are never shown; a quote not in the answer isn't either.
+  await fakeFlag(page, { ok: true, verdict: 'no', credit: [], issue: 'vague', missing: 'own', quote: 'equipment', reason: 'Something rude', lost: 1, used: 1 });
   await page.locator('#fl-q1a_b1 .xr-flag-btn').click();
-  await expect(page.locator('#fl-q1a_b1')).toContainText('Examiner: no mark for these words. Say who owns the hardware.');
+  await expect(page.locator('#fl-q1a_b1')).toHaveText('Examiner: no mark for these words. “equipment” is too vague: say exactly what it is or what it does. The point it needs shows in the mark scheme after your next check.');
+  await page.evaluate(k => { const st = JSON.parse(localStorage.getItem(k)); Object.assign(st.flags.q1a_b1, { quote: 'my teacher is rubbish', issue: 'made_up' }); localStorage.setItem(k, JSON.stringify(st)); }, KEY);
+  await page.reload();
+  await page.locator('#check-q1a').click();   // the second check: the scheme now shows every point
+  await expect(page.locator('#fl-q1a_b1')).toContainText('Examiner: no mark for these words. Your answer doesn\'t match a point the mark scheme gives for this answer space. The mark scheme needs:');
+  await expect(page.locator('#fl-q1a_b1')).not.toContainText('rubbish');
   await expect(page.locator('#got-q1a')).toHaveText('1');
 });

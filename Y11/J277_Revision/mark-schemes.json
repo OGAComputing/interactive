@@ -5,6 +5,7 @@
   "parts": {
    "q1a": {
     "kind": "short",
+    "area": "hw",
     "question": "Identify two reasons why the surgery's network is a LAN and not a WAN.",
     "context": "A dental surgery has eight computers, two printers and four tablets, all in one building. The computers and printers are connected in a star topology.",
     "marks": 2,
@@ -35,13 +36,18 @@
    },
    "q1c": {
     "kind": "short",
+    "area": "hw",
     "question": "Describe the role of the switch in the surgery's network.",
     "context": "A dental surgery has eight computers, two printers and four tablets, all in one building. The computers and printers are connected in a star topology.",
     "marks": 3,
     "perBox": 3,
     "boxes": [
      {
-      "label": "1"
+      "label": "1",
+      "open": {
+       "category": "thing a switch does",
+       "fit": "it must be the switch's job, not the router's (connecting to the internet is the router)."
+      }
      }
     ],
     "mps": [
@@ -74,6 +80,7 @@
    },
    "q3a": {
     "kind": "short",
+    "area": "topo",
     "question": "Give one benefit and one drawback to the surgery of using a star topology instead of a mesh topology.",
     "context": "A dental surgery has eight computers, two printers and four tablets, all in one building. The computers and printers are connected in a star topology.",
     "marks": 2,
@@ -87,15 +94,24 @@
        "fast",
        "collide",
        "oneFails",
-       "cable"
-      ]
+       "cable",
+       "fault"
+      ],
+      "open": {
+       "category": "benefit of a star over a mesh",
+       "fit": "say what is better: faster or cheaper on its own is not enough, and the server has nothing to do with it."
+      }
      },
      {
       "label": "Drawback",
       "only": [
        "spof",
        "switchCost"
-      ]
+      ],
+      "open": {
+       "category": "drawback of a star compared with a mesh",
+       "fit": "say what is worse: dearer on its own is not enough, and the server has nothing to do with it."
+      }
      }
     ],
     "mps": [
@@ -124,6 +140,10 @@
       "text": "Less cost of **cables** // less cable needed"
      },
      {
+      "id": "fault",
+      "text": "Easier to find a fault (each device has its own cable)"
+     },
+     {
       "id": "spof",
       "text": "If the switch fails, the whole network fails // single point of failure"
      },
@@ -147,13 +167,18 @@
    },
    "q3b": {
     "kind": "explain",
+    "area": "topo",
     "question": "Describe one benefit to the surgery of using a mesh topology instead of a star topology.",
     "context": "A dental surgery has eight computers, two printers and four tablets, all in one building. The computers and printers are connected in a star topology.",
     "marks": 2,
     "perBox": 2,
     "boxes": [
      {
-      "label": "1"
+      "label": "1",
+      "open": {
+       "category": "benefit of a mesh over a star",
+       "fit": "it must say what is better for the surgery. Faster transmission is never accepted."
+      }
      }
     ],
     "mps": [
@@ -177,6 +202,20 @@
       "exp": [
        "…easier to add devices // can add/remove nodes without affecting the others"
       ]
+     },
+     {
+      "id": "latency",
+      "text": "Decrease in latency // fewer collisions",
+      "exp": [
+       "…data can take a different (shorter / less busy) route"
+      ]
+     },
+     {
+      "id": "area",
+      "text": "Can cover a larger area // devices act as repeaters",
+      "exp": [
+       "…the signal is passed on from device to device"
+      ]
      }
     ],
     "refuse": [
@@ -189,6 +228,7 @@
    },
    "q5a": {
     "kind": "explain",
+    "area": "perf",
     "question": "Explain two factors that could affect the performance of the surgery's network.",
     "context": "A dental surgery has eight computers, two printers and four tablets, all in one building. The computers and printers are connected in a star topology.",
     "marks": 4,
@@ -248,16 +288,25 @@
    },
    "q7a": {
     "kind": "explain",
+    "area": "cloud",
     "question": "Explain two drawbacks to the surgery of storing its patient records in the cloud.",
     "context": "The surgery is thinking of storing its patient records in the cloud instead of on its own server.",
     "marks": 4,
     "perBox": 2,
     "boxes": [
      {
-      "label": "1"
+      "label": "1",
+      "open": {
+       "category": "drawback of the cloud for the surgery",
+       "fit": "it must be a drawback of keeping the records in the cloud. \"Less secure\" or \"expensive\" on its own is not enough."
+      }
      },
      {
-      "label": "2"
+      "label": "2",
+      "open": {
+       "category": "drawback of the cloud for the surgery",
+       "fit": "it must be a drawback of keeping the records in the cloud. \"Less secure\" or \"expensive\" on its own is not enough."
+      }
      }
     ],
     "mps": [
@@ -323,6 +372,34 @@
       "exp": [
        "…data is not retrievable if it is lost"
       ]
+     },
+     {
+      "id": "space",
+      "text": "May be a limited amount of storage",
+      "exp": [
+       "…pay more for extra space // records may not all fit"
+      ]
+     },
+     {
+      "id": "owner",
+      "text": "Concerns over ownership of the data",
+      "exp": [
+       "…the provider may claim rights over / keep the patient data"
+      ]
+     },
+     {
+      "id": "login",
+      "text": "Need to remember login details",
+      "exp": [
+       "…staff locked out if forgotten // details could be stolen"
+      ]
+     },
+     {
+      "id": "train",
+      "text": "Staff may need training",
+      "exp": [
+       "…takes time / costs money"
+      ]
      }
     ],
     "refuse": [
@@ -340,16 +417,25 @@
    },
    "q8a": {
     "kind": "explain",
+    "area": "all",
     "question": "Explain two changes the surgery could make to improve the performance of its network.",
     "context": "A dental surgery has eight computers, two printers and four tablets, all in one building. The computers and printers are connected in a star topology.At busy times the network is slow, and the tablets in the back room keep losing their connection.",
     "marks": 4,
     "perBox": 2,
     "boxes": [
      {
-      "label": "1"
+      "label": "1",
+      "open": {
+       "category": "change that improves the network's performance",
+       "fit": "name the change itself, then say how it helps. \"Reduce interference\" on its own is not enough."
+      }
      },
      {
-      "label": "2"
+      "label": "2",
+      "open": {
+       "category": "change that improves the network's performance",
+       "fit": "name the change itself, then say how it helps. \"Reduce interference\" on its own is not enough."
+      }
      }
     ],
     "mps": [
@@ -399,16 +485,25 @@
    },
    "q9a": {
     "kind": "explain",
+    "area": "all",
     "question": "Explain two reasons why the surgery should use a client-server network instead of peer-to-peer.",
     "context": "The surgery's computers are set up as a client-server network.",
     "marks": 4,
     "perBox": 2,
     "boxes": [
      {
-      "label": "1"
+      "label": "1",
+      "open": {
+       "category": "reason client-server suits the surgery better than peer-to-peer",
+       "fit": "it must be something a server does for the whole network that peer-to-peer can't."
+      }
      },
      {
-      "label": "2"
+      "label": "2",
+      "open": {
+       "category": "reason client-server suits the surgery better than peer-to-peer",
+       "fit": "it must be something a server does for the whole network that peer-to-peer can't."
+      }
      }
     ],
     "mps": [

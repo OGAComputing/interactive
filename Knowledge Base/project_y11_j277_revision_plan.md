@@ -65,7 +65,7 @@ room/device is TV", "Less reliable is TV on its own", "'More efficient' / 'Faste
 | 14 | Draw / complete a logic circuit; identify the gate | `logic` | pick gates into slots, checked by its truth table | planned |
 | 15 | Write / complete an algorithm in OCR ERL (Paper 2 Section B) | `code` | `pseudocode-editor.js` runs it on test inputs; each mark point is a test or a pattern ("inputs score", "uses a loop"). Never AI-judged or flaggable: a failed test shows its input, expected and actual output | planned |
 | 16 | Identify the errors and write the refined line / Refine / Rewrite the SQL | `refine` | click the wrong line, type the fix, run it; SQL runs on a sample database (Pyodide `sqlite3`) and its rows are compared with the expected rows. Never AI-judged or flaggable | planned |
-| 17 | Discuss … [8] (1.6 impacts, open source vs proprietary) | `extended` | not auto-marked: a planning frame checks each strand is covered (legal/ethical, benefits, drawbacks, recommendation); the student levels it against the band descriptors; completion-scored, never gold | planned |
+| 17 | Discuss … [8] (any Paper 1 area; usually 1.6, June 2026 star vs mesh) | `extended` | not auto-marked: a planning frame checks each strand is covered (legal/ethical, benefits, drawbacks, recommendation); the student levels it against the band descriptors; completion-scored, never gold | planned |
 
 **Exam technique** (`style: 'technique'`):
 
@@ -133,6 +133,27 @@ word or phrase must be in the answer exactly; a **bold** one needs that concept,
   internet speed "do not accept" (2025/01 Q4b(ii), Q4c(ii)); the rest became our hints. Bold added to 12 mark
   points; mark points the schemes credit but L4 missed were added (star: faster data transmission; mesh:
   scalable; cloud: control over security / access / backup, where in the world, misuse).
+
+### Open and closed lists: "e.g." in the scheme (2026-12-13)
+
+Read across the 10 J277 schemes, "e.g." follows a pattern: (1) **open list**, "1 mark each to max N e.g.", where
+the points are examples and any valid answer of the kind earns, often with a fit rule ("Read whole benefit and
+award a valid benefit", "must be clearly RAM"); (2) **by example**, "// by example" (~40 lines): an abstract point
+earned in general words or as an instance from the scenario; (3) alternative methods, a fixed set; (4) code, where
+"e.g." shows one form and the logic is marked; (5) "Do not accept … (e.g. …)"; (6) 8-mark levels of response.
+
+- Every `short` / `explain` part says which it is (`dataProblems` checks): `open: false` (closed: "Mark any two
+  correct points", "1 mark per bullet") or `open: { category, fit }`; a space may set its own (Benefit / Drawback).
+  A mark point the scheme writes "// by example" has `byExample: true`, with the instance rules in `accept`.
+- On an open list, an answer of 3+ words that matches no point, refusal or repeat is **NR, not recognised**: amber
+  (dashed bar, no cross), 0 marks, the note "Not on our list, but the mark scheme accepts any valid … Check yours:
+  [fit]", then "ask your teacher" while the flag is off. The scheme gets an "e.g. Any other valid …" row.
+- The flag's examiner is told the points are examples, and may give the reserved point `other` (and `other.0` for
+  its expansion) on an open space only. Answers Nick agrees with go into the accept rules, so NR stays rare.
+- L4 retagged: q1a (2025/01 Q4a) and q5a (2025/01 Q4c(ii)) closed; q1c, q3a, q3b, q7a, q8a, q9a open. Points the
+  schemes list that L4 missed added: mesh lower latency / larger area (repeaters); cloud limited storage, ownership,
+  login details, training; q8a "remove obstructions" tagged by example. Ours: star "easier to find a fault".
+- Defaults until Nick says otherwise: the AI is asked only when a student flags; NR counts 0.
 
 ### Marks and score
 
@@ -230,7 +251,10 @@ its result rows are compared with the expected ones.
 
 **Revisit lessons** (L22, L24, L25, L27) cover two areas at once, in new scenarios. Their questions combine the
 areas: the chunk model's "Put it together", across topics. They use the second-visit question types: Fix the
-slips (change the answer, not just find the slips), harder Explain [6]s, and an 8-mark Discuss in L27.
+slips (change the answer, not just find the slips), harder Explain [6]s, and **an 8-mark Discuss on their own
+areas** (L22 networks, e.g. star vs mesh; L24 architecture and memory; L25 data representation; L27 security and
+impacts). The 8-marker can be on any Paper 1 area, usually 1.6, so it is practised on several, not only ethics;
+each mini paper (L28, L31) has one, one of them on an area other than 1.6.
 Exam Rush in a revisit draws on everything before it.
 
 **Trace tables** (L5, L8, L17, L26): an OCR ERL listing beside a `table` with `markBy: 'row'`. The first time,
@@ -252,7 +276,7 @@ own Spec check (the first-go marks every earlier lesson saved in this browser): 
 | L5 | 2 | Trace tables beside an ERL listing (`table`, `markBy: 'row'`, already built) on the skills page |
 | L11 | 4 | **SQL**: queries run on a sample database (Pyodide `sqlite3`: the package file to add to `pyodide/`), rows compared with the expected ones |
 | L19 | 7 | `logic`: pick gates into a circuit, checked by its truth table |
-| L27 | 9 | `extended`: the 8-mark Discuss, levelled against the band descriptors |
+| L22 | 8 | `extended`: the 8-mark Discuss, levelled against the band descriptors (first used in L22, the first revisit; then L24, L25, L27 and the mini papers) |
 | L28–L33 | 10 | mini paper and Section B practice (timed, paper order), Your reds (built from the other lessons' saved marks) |
 
 The 1.3a prototype (now `L4_Networks_and_Topologies`) becomes L7, and its folder is renamed before it is
@@ -316,6 +340,22 @@ straight away. Judged answers and their history are kept in a Sheet for Nick to 
 are never flagged: they are marked by running them on tests (`code`, `refine`).
 
 ## Decisions
+
+- **2026-12-13 · "e.g." schemes: open lists marked amber, not wrong.** Nick asked how to mark "e.g." questions with a
+  broad range of right answers. Each written part is tagged open or closed from its scheme's words; an unknown
+  answer on an open list is "not recognised" (amber, 0 marks) with the scheme's fit rule to check against, and the
+  flag's AI can credit it as `other`. Details above; L4 retagged first.
+
+- **2026-12-13 · Past papers guide emphasis, not exclusion.** Nick: 12 papers are too few to say anything definitely
+  will or won't come up (bandwidth could), so the counts only choose ISYS phrases and how much practice a point
+  gets; every spec point is still taught. The 8-mark Discuss can be on any Paper 1 area (usually 1.6; June 2026 was
+  star vs mesh), so every revisit lesson ends with one on its own areas, and one mini paper's is not on 1.6. The
+  `extended` question type moves from week 9 (L27) to week 8 (L22).
+
+- **2026-12-13 · ISYS phrases from the past papers.** Nick: each lesson's phrases are the area's foundation (what
+  its other points need), then its most-tested points. All 12 J277 papers (sample, June 2022–2026; 960 marks) tagged
+  by knowledge point (`_teacher/j277-mark-schemes/past_paper_tags.csv`, `isys_counts.py`); results and proposals in
+  `Knowledge Base/j277_isys_evidence.md`, table in the deck README. Nick reviews; `/new-lesson` confirms each lesson's.
 
 - **2026-12-13 · A colour per spec area.** Nick: see at a glance which spec area a class is on. Each area (1.1–2.5,
   plus skills) has a colour in `Y11/J277_Revision/spec-colours.css`, the one source: a dark shade for light

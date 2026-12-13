@@ -102,6 +102,7 @@ export const CHUNKS = [
         parts: [
           {
             id: 'q1a', label: '(a)', kind: 'short', spec: 'types', boxes: 2, lines: 2, src: '2025/01 Q4(a); J276 Nov 2020 Q2(a)',
+            open: false, // closed: "Mark any two correct points as long as not contradicted"
             stem: 'Identify <b>two</b> reasons why the surgery\'s network is a LAN and not a WAN.',
             mps: [
               { id: 'area', text: 'Covers a small (geographical) area // one building/site', accept: ['one/single/same/small building/site/area/location/place/premises/surgery', 'small geograph', 'geograph small/limited', 'not wide/large/big area', 'not spread'] },
@@ -122,6 +123,7 @@ export const CHUNKS = [
           },
           {
             id: 'q1c', label: '(c)', kind: 'short', spec: 'hardware', boxes: 1, perBox: 3, lines: 4, src: '2024/01 Q2(c)(iii)',
+            open: { category: 'thing a switch does', fit: 'it must be the switch\'s job, not the router\'s (connecting to the internet is the router).' }, // "1 mark each to max 3 e.g."
             stem: 'Describe the role of the switch in the surgery\'s network.',
             mps: [
               { id: 'conn', text: 'Connects the devices together // lets them communicate', accept: ['connect/link/join devices/computers/nodes/printers/together/everything', 'devices/computers communicat'] },
@@ -230,7 +232,13 @@ export const CHUNKS = [
           {
             id: 'q3a', label: '(a)', kind: 'short', spec: 'topology', lines: 2, src: '2024/01 Q2(c)(ii)',
             stem: 'Give <b>one</b> benefit and <b>one</b> drawback to the surgery of using a star topology instead of a mesh topology.',
-            boxes: [{ label: 'Benefit', only: ['add', 'control', 'fast', 'collide', 'oneFails', 'cable'] }, { label: 'Drawback', only: ['spof', 'switchCost'] }],
+            // "1 mark for benefit e.g. … 1 mark for drawback e.g.", "Read whole benefit and award a valid benefit"
+            boxes: [
+              { label: 'Benefit', only: ['add', 'control', 'fast', 'collide', 'oneFails', 'cable', 'fault'],
+                open: { category: 'benefit of a star over a mesh', fit: 'say what is better: faster or cheaper on its own is not enough, and the server has nothing to do with it.' } },
+              { label: 'Drawback', only: ['spof', 'switchCost'],
+                open: { category: 'drawback of a star compared with a mesh', fit: 'say what is worse: dearer on its own is not enough, and the server has nothing to do with it.' } },
+            ],
             mps: [
               { id: 'add', text: 'Easier to add new devices', accept: ['eas/simple/quick add/connect/install/setup/set_up/expand'] },
               { id: 'control', text: 'Central device can monitor/control **transmissions** // data only sent to the device it is for', key: ['transmi/data/traffic/messag/packet/sent/send/sends'], accept: ['central/switch control/manage/monitor/direct', 'switch send/sends/direct only/destination/correct/right/intended', 'not sent/send every/all computers/devices'] },
@@ -238,6 +246,7 @@ export const CHUNKS = [
               { id: 'collide', text: 'Fewer data collisions', accept: ['few/less/reduc/no collision/collide'] },
               { id: 'oneFails', text: 'If one device/connection fails, the rest still work', accept: ['one/single/a/1 device/computer/connection/cable/node/link fail/break/broke/down/stop still/rest/others/continue/unaffected/not_affect/keep'] },
               { id: 'cable', text: 'Less cost of **cables** // less cable needed', accept: ['less/fewer/cheaper/reduc/not_as_much cabl/cable/wir'], key: ['cabl/wire/wiring'] },
+              { id: 'fault', text: 'Easier to find a fault (each device has its own cable)', accept: ['eas/simple/quick find/locat/identif/spot/fix/diagnos/troubleshoot/trace fault/problem/error/issue/break'] }, // ours: an "e.g." list
               { id: 'spof', text: 'If the switch fails, the whole network fails // single point of failure', accept: ['switch/central/hub fail/break/broke/down/stop/crash', 'single_point fail', 'rel/depend switch/central/hub'] },
               { id: 'switchCost', text: 'Extra cost of **central device/switch**', accept: ['cost/expens/buy/pay/price switch/central/hub'], key: ['switch/central/hub'] },
             ],
@@ -248,6 +257,7 @@ export const CHUNKS = [
           },
           {
             id: 'q3b', label: '(b)', kind: 'explain', spec: 'topology', boxes: 1, per: 2, lines: 3, src: '2025/01 Q4(b)(ii)',
+            open: { category: 'benefit of a mesh over a star', fit: 'it must say what is better for the surgery. Faster transmission is never accepted.' }, // "e.g."
             stem: 'Describe <b>one</b> benefit to the surgery of using a mesh topology instead of a star topology.',
             needExp: 'Good benefit. Now say what it means for the surgery: "…so if one cable breaks…".',
             mps: [
@@ -259,6 +269,10 @@ export const CHUNKS = [
                 exp: [{ text: '…lower cost to install/maintain the network // no need to set up/connect to a central device', accept: ['install/maintain/maintenance/set_up/setup/setting_up/run', 'cheaper/lower/less cost/money/spend', 'connect central/switch'] }] },
               { id: 'scale', text: 'More scalable // can have more devices/connections', accept: ['scal', 'more/extra/lots/many devices/computers/nodes/connections add/join/connect/have'],
                 exp: [{ text: '…easier to add devices // can add/remove nodes without affecting the others', accept: ['eas/simple/quick add/connect/join', 'without affect/impact/disrupt', 'add/remove node/device/computer'] }] },
+              { id: 'latency', text: 'Decrease in latency // fewer collisions', accept: ['latenc', 'few/less/reduc collision/collide'],
+                exp: [{ text: '…data can take a different (shorter / less busy) route', accept: ['different/other/another/shorter/quicker/less_busy route/path/way', 'route/path around'] }] },
+              { id: 'area', text: 'Can cover a larger area // devices act as repeaters', accept: ['larger/bigger/wider/large area/distance/range/space', 'repeat/relay/pass_on/passes_on/forward'],
+                exp: [{ text: '…the signal is passed on from device to device', accept: ['pass/relay/repeat/forward device/computer/node/on', 'device to device', 'reach/further/far/whole'] }] },
             ],
             refuse: [{ m: 'fast/speed/quick', src: '2025/01 Q4(b)(ii): "Do not accept faster/slower transmission speeds – dependent on media and many other factors"', why: '"Faster" is never accepted for a mesh: speed depends on the media and many other factors.' }],
           },
@@ -326,6 +340,7 @@ export const CHUNKS = [
         parts: [
           {
             id: 'q5a', label: '', kind: 'explain', spec: 'performance', boxes: 2, per: 2, lines: 3, src: '2025/01 Q4(c)(ii)',
+            open: false, // closed: "1 mark per bullet to max 2 for each factor" (bandwidth, number of users; the other factors are ours)
             stem: 'Explain <b>two</b> factors that could affect the performance of the surgery\'s network.',
             needExp: 'Good factor. Now explain how it changes performance, e.g. "…so less data can be sent each second".',
             mps: [
@@ -428,6 +443,7 @@ export const CHUNKS = [
         parts: [
           {
             id: 'q7a', label: '', kind: 'explain', spec: 'internet', boxes: 2, per: 2, lines: 3, src: '2025/01 Q4(d)',
+            open: { category: 'drawback of the cloud for the surgery', fit: 'it must be a drawback of keeping the records in the cloud. "Less secure" or "expensive" on its own is not enough.' }, // "1 mark each to max 5 e.g."
             stem: 'Explain <b>two</b> drawbacks to the surgery of storing its patient records in the cloud.',
             needExp: 'Good drawback. Now say what it would mean for the surgery, e.g. "…so staff could not see a patient\'s record".',
             mps: [
@@ -453,6 +469,14 @@ export const CHUNKS = [
               { id: 'backup', text: 'No **control** over **backup** // may not have (automatic) backups', accept: ['backup/back_up/backed/backups'],
                 key: ['control/rely/depend/may_not/might_not/no/not/choose/decide/provider', 'backup/back_up/backed/backups'],
                 exp: [{ text: '…data is not retrievable if it is lost', accept: ['lost/lose/delet/gone/destroy', 'retriev/recover/get_back/restore/forever/for_good'] }] },
+              { id: 'space', text: 'May be a limited amount of storage', accept: ['limit/limited/maximum/max/run_out/full/not_enough storage/space/capacity/room'],
+                exp: [{ text: '…pay more for extra space // records may not all fit', accept: ['pay/cost/more/upgrade/extra/buy', 'fit/room/run_out/full'] }] },
+              { id: 'owner', text: 'Concerns over ownership of the data', accept: ['owner/ownership', 'who own/owns/controls data/record'],
+                exp: [{ text: '…the provider may claim rights over / keep the patient data', accept: ['provider/company keep/use/claim/right/rights/sell', 'patient/personal/medical/sensitive'] }] },
+              { id: 'login', text: 'Need to remember login details', accept: ['login/log_in/password/username/credential'],
+                exp: [{ text: '…staff locked out if forgotten // details could be stolen', accept: ['forget/forgot/lock/lost/cannot/cant', 'stole/steal/hack/phish/guess'] }] },
+              { id: 'train', text: 'Staff may need training', accept: ['train/teach/learn'],
+                exp: [{ text: '…takes time / costs money', accept: ['time/cost/money/pay/expens/slow'] }] },
             ],
             refuse: [
               { m: 'secur/safe/risk', ann: 'NE', src: '2025/01 Q4(d): "MP3 just poor/low security is NE"', why: '"Less secure" on its own is not enough: say what could happen, e.g. the records could be hacked or intercepted.' },
@@ -492,6 +516,7 @@ export const CHUNKS = [
         parts: [
           {
             id: 'q8a', label: '', kind: 'explain', spec: ['performance', 'hardware'], boxes: 2, per: 2, lines: 3, src: 'J276 Nov 2020 Q2(c)(ii), with expansions of ours',
+            open: { category: 'change that improves the network\'s performance', fit: 'name the change itself, then say how it helps. "Reduce interference" on its own is not enough.' }, // "1 mark per way e.g."
             stem: 'Explain <b>two</b> changes the surgery could make to improve the performance of its network.',
             needExp: 'Good change. Now say how it helps: "…so the tablets get a stronger signal" or "…so more data can be sent each second".',
             mps: [
@@ -503,7 +528,8 @@ export const CHUNKS = [
                 exp: [{ text: '…more data per second // copes with more users', accept: ['data per/a/each second', 'more data at_once/same_time', 'more/many users/devices/staff'] }] },
               { id: 'users', text: 'Reduce the number of users/devices at busy times', accept: ['fewer/less/reduc/limit/restrict users/devices/people/staff/tablets', 'stop/ban stream/download/video'],
                 exp: [{ text: '…bandwidth shared between fewer devices', accept: ['bandwidth shar/split/less', 'more bandwidth each/per', 'less traffic/congest/collision'] }] },
-              { id: 'clear', text: 'Remove obstructions / change channel or frequency', accept: ['remove/move/clear obstruct/obstacle/wall/furniture/metal', 'channel/frequency/5ghz/band'],
+              { id: 'clear', text: 'Remove obstructions / change channel or frequency', byExample: true, // "Remove obstructions // by example"
+                accept: ['remove/move/clear obstruct/obstacle/wall/furniture/metal/cabinet/shelf/object', 'channel/frequency/ghz/band'],
                 exp: [{ text: '…less interference, stronger signal', accept: ['interfer', 'signal stronger/better/block', 'other/neighbour network'] }] },
             ],
             refuse: [
@@ -519,6 +545,7 @@ export const CHUNKS = [
         parts: [
           {
             id: 'q9a', label: '', kind: 'explain', spec: 'roles', boxes: 2, per: 2, lines: 3, src: 'J276 Nov 2020 Q2(d), in reverse ("Accept reasonable points in reverse")',
+            open: { category: 'reason client-server suits the surgery better than peer-to-peer', fit: 'it must be something a server does for the whole network that peer-to-peer can\'t.' }, // "1 mark per bullet to max 3 e.g."
             stem: 'Explain <b>two</b> reasons why the surgery should use a client-server network instead of peer-to-peer.',
             mps: [
               { id: 'backup', text: 'Backups made centrally', accept: ['backup/back_up/backed'],

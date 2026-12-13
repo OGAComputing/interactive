@@ -150,3 +150,28 @@ describe('the hardware table, the marker and match the reason', () => {
     expect(r.res.q2a_d1).toBe(false);
   });
 });
+
+describe('open and closed lists, as each source scheme writes them', () => {
+  const boxes = (id, ...texts) => markPart(part(id), Object.fromEntries(texts.map((t, i) => [`${id}_b${i}`, t]))).boxes;
+  test('closed parts (no "e.g." in the scheme) are tagged open: false; the rest have a category', () => {
+    const written = QUESTIONS.flatMap(q => q.parts).filter(p => p.kind === 'short' || p.kind === 'explain');
+    expect(written.filter(p => p.open === false).map(p => p.id)).toEqual(['q1a', 'q5a']);
+    expect(written.filter(p => p.open || (Array.isArray(p.boxes) && p.boxes.every(b => b.open))).map(p => p.id)).toEqual(['q1c', 'q3a', 'q3b', 'q7a', 'q8a', 'q9a']);
+  });
+  test('the cloud drawbacks the 2025 scheme lists that we had missed now earn', () => {
+    expect(marksFor('q7a', 'There may be a limited amount of storage so they have to pay more for extra space',
+      'Staff need to remember the login details, so they could be locked out if they forget')).toBe(4);
+    expect(marksFor('q7a', 'There are concerns over the ownership of the patient data, the provider might sell it',
+      'Staff may need training which takes time')).toBe(4);
+  });
+  test('mesh benefits from the 2025 scheme: lower latency, a larger area', () => {
+    expect(marksFor('q3b', 'Lower latency because data can take a different route')).toBe(2);
+    expect(marksFor('q3b', 'It can cover a larger area because devices pass the signal on from device to device')).toBe(2);
+  });
+  test('"Remove obstructions // by example": an instance from the surgery earns it', () =>
+    expect(marksFor('q8a', 'Move the metal filing cabinet away from the access point so there is less interference', '')).toBe(2));
+  test('an unlisted answer on an open list is not recognised (amber); on a closed list it is a cross', () => {
+    expect(boxes('q7a', 'The provider might change its terms and conditions at any time', '').q7a_b0).toMatchObject({ marks: 0, ann: 'NR' });
+    expect(boxes('q1a', 'Everyone in it knows each other well', '').q1a_b0).toMatchObject({ marks: 0, ann: null });
+  });
+});

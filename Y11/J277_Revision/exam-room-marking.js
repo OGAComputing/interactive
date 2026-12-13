@@ -146,6 +146,25 @@ export const flagCredit = (f, text) => (f && typeof f === 'object' && f.t === St
 export const FLAG_KINDS = new Set(['short', 'explain']);
 export const flaggable = p => FLAG_KINDS.has(p.kind) && p.flag !== false;
 
+// How the scheme lists a part's answers (tag every short/explain part from its scheme's own words):
+//   no open      closed: "Mark any two correct points", "1 mark per bullet": only the points listed earn.
+//   open         an open list: "1 mark each to max N e.g.": the points are examples, and any valid answer
+//                of the kind earns. { category: 'benefit of a star topology for the surgery', fit: the scheme's
+//                own rule for what counts, e.g. 'it must be about the surgery's network, not the internet.' }
+//                A box may set its own open (a Benefit / Drawback pair) or open: false.
+//   byExample    on a mark point: the scheme's "// by example" (earned in general words or as an instance
+//                from the scenario). Its instance rules sit in accept like any other; the tag says so.
+// An unmatched answer of 3 words or more on an open part is shown as NR (not recognised: amber, 0 marks),
+// never as a cross.
+// "other": the mark point an examiner (the flag) gives a valid answer that is not on an open list. It is
+// never a mark point's own id, and can be earned in more than one space (each a different answer).
+export const OTHER = 'other';
+const wordCount = t => String(t).trim().split(/\s+/).filter(Boolean).length;
+export function openFor(p, b) {
+  if (b && b.open !== undefined) return b.open || null;
+  return p.open || null;
+}
+
 export function markOpen(p, given) {
   const used = new Set(), boxes = {}, list = boxList(p), perBox = p.kind === 'explain' ? (p.per || 2) : (p.perBox || 1);
   let total = 0;
@@ -168,9 +187,9 @@ export function markOpen(p, given) {
       // Marks an examiner (the flag) gave this exact wording: a point the rules missed, or its expansion.
       for (const c of flagged) {
         const [pid, ex] = c.split('.');
-        const m = mps.find(x => x.id === pid);
+        const m = pid === OTHER ? (openFor(p, b) && { id: OTHER }) : mps.find(x => x.id === pid);
         if (!m || box.marks >= perBox) continue;
-        if (ex === undefined && !box.credit.length && !used.has(pid)) { used.add(pid); box.credit.push(pid); box.flag.push(pid); box.marks = 1; }
+        if (ex === undefined && !box.credit.length && !used.has(pid)) { if (pid !== OTHER) used.add(pid); box.credit.push(pid); box.flag.push(pid); box.marks = 1; }
         else if (ex !== undefined && box.credit[0] === pid && perBox > 1 && box.marks === 1) { box.credit.push(c); box.flag.push(c); box.marks = 2; }
       }
       if (box.marks === 1 && perBox > 1) { box.ann = 'NE'; box.why = p.needExp || 'Good point. Now give the reason or the result: add "because…" or "so…".'; }
@@ -180,7 +199,8 @@ export function markOpen(p, given) {
         if (!used.has(mp.id) && earns(text, mp)) { used.add(mp.id); box.credit.push(mp.id); box.marks++; }
       }
       for (const c of flagged) {
-        if (box.marks < perBox && mps.some(m => m.id === c) && !used.has(c)) { used.add(c); box.credit.push(c); box.flag.push(c); box.marks++; }
+        if (c === OTHER && openFor(p, b) && box.marks < perBox && !box.credit.includes(c)) { box.credit.push(c); box.flag.push(c); box.marks++; }
+        else if (box.marks < perBox && mps.some(m => m.id === c) && !used.has(c)) { used.add(c); box.credit.push(c); box.flag.push(c); box.marks++; }
       }
     }
     if (!box.marks) {
@@ -190,6 +210,13 @@ export function markOpen(p, given) {
       if (r) { box.ann = r.ann || null; box.why = r.why || ''; }
       else if (repeat) { box.ann = 'REP'; box.why = 'You have already made this point in another answer. Each mark needs a different point.'; }
       else if (elsewhere) { box.why = `That point belongs in another answer space, not "${b.label}".`; }
+      else if (openFor(p, b) && wordCount(text) >= 3) {
+        // An open list ("e.g." in the scheme): any valid answer of the kind earns, so an answer our rules
+        // don't know is not wrong, only not recognised. It scores 0 until a teacher or the flag says yes.
+        const o = openFor(p, b);
+        box.ann = 'NR'; box.unrec = true;
+        box.why = `Not on our list, but the mark scheme accepts any valid ${o.category}.${o.fit ? ` Check yours: ${o.fit}` : ''}`;
+      }
     }
     total += box.marks;
   });
@@ -402,6 +429,9 @@ export function dataProblems(qs, spec = {}) {
       }
       if (p.kind === 'short' || p.kind === 'explain') {
         if (!p.mps?.length) out.push(`${at}: no mark points`);
+        if (p.open === undefined && boxList(p).some(b => b.open === undefined)) out.push(`${at}: say how the scheme lists its answers: open: { category, fit } for an "e.g." list, open: false for a closed one`);
+        for (const o of [p.open, ...boxList(p).map(b => b.open)]) if (o && !String(o.category || '').trim()) out.push(`${at}: an open list needs a category ("any valid …")`);
+        if ((p.mps || []).some(m => m.id === OTHER)) out.push(`${at}: "${OTHER}" is kept for answers the examiner accepts on an open list`);
         else if (p.mps.length < maxMarks(p) / (p.kind === 'explain' ? (p.per || 2) : 1)) out.push(`${at}: fewer mark points than marks`);
         for (const m of p.mps || []) {
           if (!m.accept?.length) out.push(`${at} ${m.id}: no accept rules`);

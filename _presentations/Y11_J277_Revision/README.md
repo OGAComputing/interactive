@@ -92,35 +92,39 @@ Four cards from four different earlier lessons, at least two from 3+ weeks back 
 1-mark exam question; at least one multiple choice; no two cards on the same method; no card that gives its answer
 away (§7). Pills name the lesson ("Lesson 4", "Last lesson"). Lesson 1 has no earlier lesson: its cards come from Y10.
 
-## ISYS phrases (proposed, for Nick to approve before each deck is built)
+## ISYS phrases (from the past papers, for Nick to review before each deck is built)
 
-Each lesson has 1–3 (§10): the J277 keyword and a plain fact of 1–4 words, worded the same on the slide and the page.
-Check and Reverse default to "What is *fact*?" / "What does *term* mean?"; ★ marks a fact that needs its own questions.
+Each lesson aims for **3** (a target, not a limit: Nick, 2026-12-13): critical foundation knowledge or a point the
+exams test very often (most series, or many marks) may take it to 4 or 5. Each is the J277 keyword and a plain fact of 1–4 words, worded the same on the slide and the page.
+Chosen from the 12 J277 papers (sample, June 2022–2026): first the area's **foundation** (what its other points
+need), then the **most-tested points** (series, then marks). The evidence, counts and what changed are in
+`Knowledge Base/j277_isys_evidence.md`. Check and Reverse default to "What is *fact*?" / "What does *term* mean?";
+★ marks a fact that needs its own questions; **+** marks a phrase past the target of 3.
 
 | Lesson | Phrases |
 |---|---|
-| L1 1.1 | CPU … processes instructions ★ · Cache … small fast CPU memory · Clock speed … cycles per second |
-| L2 Programming 1 | Casting … changing the data type · MOD … the remainder · DIV … whole-number division |
-| L3 1.2a | RAM … volatile main memory · Virtual memory … storage used as RAM · Secondary storage … long-term non-volatile storage |
-| L4 1.2b | Hexadecimal … base 16 · Overflow … too many bits ★ · Left shift … multiplies by 2 ★ |
-| L5 Programming 2 | Selection … choosing which code runs · Trace table … variable values each line |
-| L6 1.2b | Colour depth … bits per pixel · Sample rate … samples per second · Compression … making files smaller |
-| L7 1.3a | LAN … network on one site · Bandwidth … data per second |
-| L8 Programming 3 | Iteration … repeating code · Count-controlled loop … repeats set times ★ |
-| L9 1.3b | Protocol … rules for communication · Packet … small piece of data |
-| L10 1.4 | Malware … harmful software · Phishing … fake messages for details · Firewall … blocks unwanted traffic ★ |
-| L11 SQL 1 | Record … one row · Field … one column · Query … a request for data |
-| L12 1.5 | Operating system … manages the hardware ★ · Utility software … keeps the computer running ★ · Defragmentation … reorders files on disk ★ |
-| L13 1.6 | Open source … source code shared · Proprietary … source code kept private |
-| L14 Programming 4 | Concatenation … joining strings · Substring … part of a string |
-| L15 2.1 | Abstraction … removing unnecessary detail · Decomposition … breaking into parts |
-| L16 2.2 | Integer … whole number · Real … decimal number · Boolean … True or False |
-| L17 Programming 5 | Array … fixed list of items · Index … position in an array |
-| L18 2.3 | Validation … checks data is sensible ★ · Authentication … confirms who you are ★ · Boundary data … edge of the range |
-| L19 2.4 | AND … both must be true ★ · OR … either can be true ★ · Truth table … every input and output |
+| L1 1.1 | CPU … fetches and executes instructions · Program counter … address of next instruction · Embedded system … computer inside a device ★ |
+| L2 Programming 1 | Variable … named value that changes ★ · MOD … the remainder · Casting … changing the data type |
+| L3 1.2a | Volatile … lost when power off · ROM … stores start-up instructions · Characteristics … capacity, speed, durability, cost ★ · + Storage types … magnetic, optical, solid state ★ |
+| L4 1.2b | Binary … base 2 · Left shift … ×2 each place ★ · Nibble … 4 bits · + Hexadecimal … base 16 · + Kilobyte … 1000 bytes |
+| L5 Programming 2 | Selection … chooses which code runs · Trace table … tracks variable values |
+| L6 1.2b | Character set … every character's binary code ★ · Sample rate … samples per second · Bit depth … bits per sample · + Metadata … data about the file · + Lossy compression … permanently removes data |
+| L7 1.3a | LAN … network on one site · Star topology … all connect to a switch ★ · Mesh topology … devices connect to each other ★ · + The cloud … storage on remote servers |
+| L8 Programming 3 | Iteration … repeating code · Count-controlled loop … repeats set times ★ · Condition-controlled loop … repeats until a condition ★ |
+| L9 1.3b | Protocol … rules for communication · IP address … identifies a device on a network ★ · MAC address … unique hardware address |
+| L10 1.4 | Malware … malicious software · Firewall … prevents unauthorised access · Penetration testing … finds weaknesses first ★ |
+| L11 SQL 1 | Field … one column · Record … one row · WHERE … picks the records ★ |
+| L12 1.5 | Operating system … manages the hardware ★ · Utility software … housekeeping and maintenance tasks · Defragmentation … moves file parts together ★ |
+| L13 1.6 | Ethical issue … is it right? ★ · Data Protection Act … protects personal data · Computer Misuse Act … unauthorised access is illegal ★ · + Copyright Act … protects creators' work |
+| L14 Programming 4 | Concatenation … joining strings · Substring … part of a string · .length … number of characters |
+| L15 2.1 | Abstraction … removing unnecessary detail · Binary search … needs sorted data · Bubble sort … swaps adjacent pairs ★ · + Decomposition … breaking into smaller parts · + Merge sort … split, then merge in order ★ |
+| L16 2.2 | Integer … whole number · Real … decimal number · Three constructs … sequence, selection, iteration ★ · + Boolean … True or False |
+| L17 Programming 5 | Array … fixed list, one data type ★ · Index … position, starting at 0 ★ · + 2D array … rows and columns |
+| L18 2.3 | Validation … checks input is sensible · Boundary data … edge of the valid range · Logic error … runs, wrong result ★ · + Erroneous data … should be rejected ★ |
+| L19 2.4 | AND … both inputs 1 ★ · OR … either input 1 ★ · NOT … flips the input ★ |
 | L20 Programming 6 | Function … returns a value ★ · Procedure … returns no value ★ · Parameter … value passed in |
-| L21 2.5 | Compiler … translates the whole program ★ · Interpreter … translates line by line ★ |
-| L22–L27 | Revisits and Robust code: the earlier lessons' phrases again, Check and Reverse only; L23 adds File … data kept after closing; L26 adds Syntax error … breaks the language's rules ★ · Logic error … runs, wrong result ★ |
+| L21 2.5 | High-level language … English-like, needs translating ★ · IDE … tools for writing code · Compiler … translates all at once ★ · + Interpreter … translates line by line ★ |
+| L22–L27 | Revisits: the earlier lessons' phrases again, Check and Reverse only; L23 adds File … data kept after closing; L26 adds Syntax error … breaks the language's rules ★ · Maintainability … easy to read and change ★ · Authentication … confirms who you are ★ |
 | L28–L33 | The phrases behind the most-dropped marks (chosen once the mini paper is marked) |
 
 ## Publishing to Drive
