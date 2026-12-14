@@ -16,6 +16,12 @@ Checks every visible slide (the hidden teacher slide is skipped):
   title      a slide with no title placeholder, or a title used on another slide too (screen readers list slides
              by title)
   order      text that a screen reader reaches before the slide title (reading order = drawing order)
+  leak       build text left on a slide: TODO, FILL IN, TBC (in capitals: "fill in the table" is teaching),
+             lorem ipsum, {{…}}, undefined, NaN, [object Object]
+             (template guidance boxes named templateNote excepted)
+  generic    an Office or web default font on a slide (Calibri, Cambria, Arial, Aptos, Times New Roman, Segoe UI,
+             Inter, Roboto, …): the generic look, and Slides swaps Windows-only fonts. Once per font per deck.
+             Y9 Python keeps Cambria / Calibri (its kit's defaults), so expect it there and nowhere else
 
 Text boxes are judged by their centre point, so text that spills out of its box (a story log longer than its
 panel) is not caught: look at the rendered slides as well.
@@ -29,6 +35,9 @@ A = '{%s}' % NS['a']
 EMU = 914400
 GREEN_OK = {'1B6E35', '7FD99A', '4ADE80', '2E7D4F', '16A34A', '22C55E'}
 EXEMPT = re.compile(r'station status|isys|footer|templateNote', re.I)
+LEAK = re.compile(r'(?i:lorem ipsum)|\bTODO\b|\bFILL IN\b|\bTB[CD]\b|\{\{|\}\}|\bundefined\b|\bNaN\b|\[object Object\]')
+GENERIC = re.compile(r'^(Calibri|Cambria|Arial|Aptos|Times New Roman|Segoe UI|Inter|Roboto|Helvetica|Verdana|Tahoma|'
+                     r'Trebuchet MS|Georgia|Bahnschrift|Century Gothic|Comic Sans MS)\b', re.I)
 
 
 def lum(h):
@@ -112,7 +121,7 @@ def runs_of(el):
             yield r, t
 
 
-def check_run(r, t, bg, no, name, issues):
+def check_run(r, t, bg, no, name, issues, fonts=None):
     rpr = r.find('a:rPr', NS)
     col = solid(rpr)
     size = int(rpr.get('sz')) / 100 if rpr is not None and rpr.get('sz') else None
@@ -120,6 +129,8 @@ def check_run(r, t, bg, no, name, issues):
     lat = rpr.find('a:latin', NS) if rpr is not None else None
     font = lat.get('typeface') if lat is not None else ''
     t = t.strip()
+    if fonts is not None and font and GENERIC.match(font):
+        fonts.setdefault(font, []).append(no)
     if col:
         c = blend(col[0], bg, col[1])
         cr = ratio(c, bg)
@@ -144,7 +155,7 @@ def audit(path):
     z = zipfile.ZipFile(path)
     names = sorted([n for n in z.namelist() if re.match(r'ppt/slides/slide\d+\.xml$', n)],
                    key=lambda n: int(re.search(r'slide(\d+)', n).group(1)))
-    issues, slides, titles = [], [], {}
+    issues, slides, titles, fonts = [], [], {}, {}
     for n in names:
         no = int(re.search(r'slide(\d+)', n).group(1))
         x = etree.fromstring(z.read(n))
@@ -177,7 +188,7 @@ def audit(path):
                     f = solid(tc.find('a:tcPr', NS))
                     cbg = blend(f[0], bg, f[1]) if f else bg
                     for r, t in runs_of(tc):
-                        check_run(r, t, cbg, no, name + ' (table)', issues)
+                        check_run(r, t, cbg, no, name + ' (table)', issues, fonts)
                 continue
             spPr = sp.find('p:spPr', NS)
             ln = spPr.find('a:ln', NS) if spPr is not None else None
@@ -202,7 +213,9 @@ def audit(path):
                 before_title.append(text[:30])
             tbg = shapes[-1][1] if (f and rect) else under
             for r, t in runs_of(txb):
-                check_run(r, t, tbg, no, name, issues)
+                check_run(r, t, tbg, no, name, issues, fonts)
+            if not re.search('templateNote', name, re.I) and LEAK.search(text):
+                issues.append({'slide': no, 'kind': 'leak', 'text': text[:60]})
             # a "correct" mark shown only in green (story terminals are green by design: skipped)
             for p in ([] if tbg in ('0D1310', '0E1512') else txb.iter(A + 'p')):
                 greens = [t for r, t in runs_of(p) if (solid(r.find('a:rPr', NS)) or ('',))[0] in GREEN_OK]
@@ -224,10 +237,13 @@ def audit(path):
         if len(nos) > 1:
             for no in nos:
                 issues.append({'slide': no, 'kind': 'title', 'text': f'title "{t[:40]}" also on slides {[m for m in nos if m != no]}'})
+    for f, nos in fonts.items():
+        nos = sorted(set(nos))
+        issues.append({'slide': nos[0], 'kind': 'generic', 'text': f'{f} on {len(nos)} slides'})
     return {'deck': path, 'slides': slides, 'issues': issues}
 
 
-KINDS = ['contrast', 'dark', 'italic', 'small', 'caps', 'narrow', 'colour', 'alt', 'title', 'order']
+KINDS = ['contrast', 'dark', 'italic', 'small', 'caps', 'narrow', 'colour', 'alt', 'title', 'order', 'leak', 'generic']
 
 if __name__ == '__main__':
     args = sys.argv[1:]

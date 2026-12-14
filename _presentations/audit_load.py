@@ -28,6 +28,11 @@ slides counted.
   shrink     text PowerPoint shrinks to fit its box (split the slide, don't shrink it)
   code       a code block over 6 lines, or more than one code block on a teaching slide
   transient  something removed on a click (an exit animation): earlier steps should stay on screen
+  same       3 or more teaching or practice slides in a row with one layout (the same boxes in the same places):
+             a deck that is one slide repeated looks generic, so vary the layout or say why it stays (a run of
+             hinge questions may well stay). --table gives each slide's layout a letter, so the deck's rhythm
+             shows down the column, and the summary counts the different layouts
+  centred    a teaching slide whose points are all centred (centre a title or one big statement, not points)
 """
 import glob, json, os, re, sys, zipfile
 from lxml import etree
@@ -43,7 +48,9 @@ FURNITURE = re.compile(r'(?i)isys|footer|slide number|spec band|station|template
 MONO = re.compile(r'(?i)consolas|mono|courier|cascadia')
 STOP = set('a an the of to in on and or is it its be for at by as with from that this then so if not one each'
            ' are was can do does what which who how why when your you my we they them their'.split())
-LIMITS = dict(points=3, words_info=40, words=70, lines=2, banner_lines=1, highlights=2, terms=3, code_lines=6)
+LIMITS = dict(points=3, words_info=40, words=70, lines=2, banner_lines=1, highlights=2, terms=3, code_lines=6,
+              same=3)
+TEACHING = ('info', 'practice')
 
 
 def words(t):
@@ -106,8 +113,10 @@ def paragraph(p):
     if cur.strip():
         phrases.append(cur.strip(' .,…'))
     mono = all(MONO.search(r[4] or '') for r in runs)
+    ppr = p.find('a:pPr', NS)
     return {'text': text.strip(), 'size': size, 'runs': runs, 'phrases': phrases, 'lead': lead, 'mono': mono,
-            'hl_words': sum(len(words(x)) for x in phrases)}
+            'hl_words': sum(len(words(x)) for x in phrases),
+            'centred': ppr is not None and ppr.get('algn') == 'ctr'}
 
 
 FONT_DIRS = [os.path.expandvars(r'%LOCALAPPDATA%\Microsoft\Windows\Fonts'), r'C:\Windows\Fonts']
@@ -198,12 +207,20 @@ def read_slide(z, n):
     rels = etree.fromstring(z.read(n.replace('slides/', 'slides/_rels/') + '.rels'))
     steps, exits, clicks = click_steps(x)
     sl = {'slide': no, 'hidden': x.get('show') == '0', 'pillar': None, 'title': '', 'paras': [], 'shrink': False,
-          'exits': exits, 'clicks': clicks, 'isys': [], 'notes': notes_text(z, rels), 'code': []}
+          'exits': exits, 'clicks': clicks, 'isys': [], 'notes': notes_text(z, rels), 'code': [], 'boxes': []}
+
+    def box(kind, rect):
+        # The layout fingerprint: each content box's kind and place, to the nearest half inch
+        if rect and not (rect[2] > 12 and rect[3] > 7):   # full-slide frame art is not layout
+            sl['boxes'].append((kind,) + tuple(round(v * 2) for v in rect))
     for sp in x.find('.//p:cSld/p:spTree', NS).iter(P + 'sp', P + 'pic'):
         cnv = sp.find('.//p:cNvPr', NS)
         name, sid = cnv.get('name') or '', cnv.get('id')
         if etree.QName(sp).localname == 'pic':
-            sl['pillar'] = sl['pillar'] or PILLARS.get(cnv.get('descr') or '')
+            pillar = PILLARS.get(cnv.get('descr') or '')
+            sl['pillar'] = sl['pillar'] or pillar
+            if not pillar and not FURNITURE.search(name):
+                box('pic', xfrm(sp))
             continue
         txb = sp.find('p:txBody', NS)
         if txb is None:
@@ -221,6 +238,8 @@ def read_slide(z, n):
             sl['isys'].append([x.strip() for x in re.split(r'\s*…\s*', text)] + [''])
         if FURNITURE.search(name):
             continue
+        if text:
+            box('text', xfrm(sp))
         rect = xfrm(sp) or (0, 0, 10, 1)
         ins = sum(int(body.get(k, 91440)) for k in ('lIns', 'rIns')) / EMU if body is not None else 0.2
         paras = [q for q in (paragraph(p) for p in txb.iter(A + 'p')) if q]
@@ -302,6 +321,8 @@ def audit(path):
             flag(s, 'code', f'{len(s["code"])} code blocks')
         if s['exits']:
             flag(s, 'transient', 'something leaves the slide on a click: earlier steps should stay on screen')
+        if info and len(points) >= 2 and all(q['centred'] for q in points):
+            flag(s, 'centred', f'all {len(points)} points centred')
         # New key terms
         new = []
         if info:
@@ -321,6 +342,22 @@ def audit(path):
                      'words': nwords, 'lines': maxl, 'hl': max([len(q['phrases']) for q in s['paras']] or [0]),
                      'new': len(new), 'clicks': s['clicks'],
                      'labels': len([q for q in s['paras'] if not is_point(q) and words(q['text'])])})
+    # Layouts: a letter per distinct fingerprint; runs of one layout across teaching and practice slides
+    letters = {}
+    for s, r in zip(vis, rows):
+        sig = tuple(sorted(s['boxes']))
+        r['layout'] = letters.setdefault(sig, chr(65 + len(letters)) if len(letters) < 26 else '?') if sig else '-'
+    run = []
+    for s, r in zip(vis + [None], rows + [None]):
+        if s and s['pillar'] in TEACHING and r['layout'] != '-' and (not run or run[-1][1]['layout'] == r['layout']):
+            run.append((s, r))
+            continue
+        if len(run) >= LIMITS['same']:
+            flag(run[0][0], 'same', f'slides {run[0][0]["slide"]}–{run[-1][0]["slide"]}: {len(run)} in a row with layout '
+                                    f'{run[0][1]["layout"]}')
+        run = [(s, r)] if s and s['pillar'] in TEACHING and r['layout'] != '-' else []
+    teach = [r for s, r in zip(vis, rows) if s['pillar'] in TEACHING]
+    variety = (len({r['layout'] for r in teach}), len(teach))
     for k, (at, raw) in terms.items():
         if len(k) < 3 or k in STOP:
             continue
@@ -331,10 +368,11 @@ def audit(path):
         if early:
             issues.append({'slide': early[0], 'kind': 'early', 'text': f'"{k}" is used here, taught on slide {at}'})
     issues.sort(key=lambda i: i['slide'])
-    return {'deck': path, 'slides': rows, 'issues': issues, 'terms': terms}
+    return {'deck': path, 'slides': rows, 'issues': issues, 'terms': terms, 'layouts': variety}
 
 
-KINDS = ['points', 'words', 'long', 'highlight', 'terms', 'early', 'caption', 'read', 'shrink', 'code', 'transient']
+KINDS = ['points', 'words', 'long', 'highlight', 'terms', 'early', 'caption', 'read', 'shrink', 'code', 'transient',
+         'same', 'centred']
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
@@ -348,10 +386,11 @@ if __name__ == '__main__':
         by = {k: len([i for i in d['issues'] if i['kind'] == k]) for k in KINDS}
         print(d['deck'], f'({len(d["slides"])} slides)')
         print('   ' + ('  '.join(f'{k}: {by[k]}' for k in KINDS if by[k]) or 'no flags'))
+        print(f'   layouts: {d["layouts"][0]} different over {d["layouts"][1]} teaching and practice slides')
         if '--table' in args:
-            print('   slide  pillar    points words lines hl new clicks labels  title')
+            print('   slide  pillar    layout points words lines hl new clicks labels  title')
             for r in d['slides']:
-                print(f'   {r["slide"]:>5}  {r["pillar"]:<9} {r["points"]:>6} {r["words"]:>5} {r["lines"]:>5}'
+                print(f'   {r["slide"]:>5}  {r["pillar"]:<9} {r["layout"]:>6} {r["points"]:>6} {r["words"]:>5} {r["lines"]:>5}'
                       f' {r["hl"]:>2} {r["new"]:>3} {r["clicks"]:>6} {r["labels"]:>6}  {r["title"]}')
         if '--detail' in args:
             for i in d['issues']:

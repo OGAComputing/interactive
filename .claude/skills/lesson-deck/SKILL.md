@@ -18,8 +18,27 @@ Build or update the deck for `$ARGUMENTS`.
 - The lesson's activity page and its MTP section, so the deck teaches exactly what Predict,
   Run and Investigate need, in the same order and with the same code.
 
+## New unit: choose the look first
+
+Before the first deck of a unit that has no theme yet (`ppt-guidelines.md` §9, "Unit theme variants"):
+
+1. See what is taken: `python contact_sheet.py <one deck from each unit>.pptx --slides <a teaching slide>`
+   (in `_presentations/`) and read every unit's entry in §9.
+2. Write three themes, each with its **visual thesis** (§9: Google typefaces, palette, layout system, one
+   signature device tied to the subject): one **safe** (the subject's own conventions), one **bold**, one
+   **wildcard**. None reuses another unit's fonts, background hue or device, and none uses a **banned look**.
+   Check each palette against the Readability standard before building.
+3. Build each as a two-slide preview in the scratchpad: the cover and one real teaching slide from Lesson 1, with
+   the Y9 kit (`createDeck({ palette, fonts, light })`) or a copy of the nearest unit kit. Install the fonts for
+   the render (copy a unit's `install_fonts.ps1`). Run `audit_readability.py` on each.
+4. Put the three on one contact sheet with the existing units' slides from step 1, show Nick, and build what he
+   picks (or mixes). Record the theme and its thesis as a new entry in §9.
+
 ## Build
 
+- **Plan around the pictures:** before writing the slide list, sort the pictures the lesson has into usable and
+  not usable (§9, "Plan around the pictures") and plan the slides around the usable ones; draw a diagram in the
+  build script where there is none, never a stock picture of something nearby.
 - New lesson: copy the latest `build_L<n>.cjs` to `build_L<n+1>.cjs`; change the output name,
   footer, `createDeck({ station: 'L<n+1>' })` and content; keep the slide order. One recipe call
   per slide, with speaker notes. Draw by hand only when no recipe fits, using `sz_kit.cjs`
@@ -42,8 +61,13 @@ Build or update the deck for `$ARGUMENTS`.
 
 ## Check
 
-- Render: `soffice --headless --convert-to pdf <deck>.pptx`, then turn pages into images with
-  Python `pdfplumber` (pdftoppm isn't installed on this machine) and look at every slide.
+- Render: `soffice --headless --convert-to pdf <deck>.pptx`, then turn pages into images
+  (`pdftoppm -png -r 80`, or Python `pypdfium2`) and look at every slide.
+- **The look** (§9 "Checking the look", "Banned looks"): `python contact_sheet.py <deck>.pptx` first, and look
+  at the whole deck at once: layouts change with the job (no run of one slide repeated), every title readable at
+  thumbnail size, the unit's signature device on every slide, nothing centred but the cover. `audit_load.py`
+  flags `same` and `centred`, `audit_readability.py` flags `generic` fonts (expected on Y9 Python only) and
+  `leak` (TODO, FILL IN, `undefined` left on a slide). Fix each or say why it stays.
 - Check against the feedback log: whole lines of code, labels right beside what they label,
   ≤ 3 text areas, no split attention, no redundancy (nothing on screen that you will say), story
   only on title / story-so-far / chapter cards / plenary, damage only in the frame.

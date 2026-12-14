@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 // Demo/ and Animations/ are teacher demos, not graded activities, so they aren't checked.
-const ACTIVITY_ROOTS = ['Y7', 'Y8', 'Y9', 'Y10', 'Y11', 'Y13', 'RS'];
+const ACTIVITY_ROOTS = ['Y7', 'Y8', 'Y9', 'Y10', 'Y11', 'Y13', 'RS', 'Seasonal'];
 const EXEMPTION_PATTERN = /^\s*(?:shared-dependencies|sharedDependencies)\s*:\s*exempt\b/i;
 const REASON_PATTERN = /^\s*(?:shared-dependencies-reason|sharedDependenciesReason)\s*:\s*\S+/i;
 // Redirect stubs left at a moved activity's old path (see CLAUDE.md "Moving an Activity")
