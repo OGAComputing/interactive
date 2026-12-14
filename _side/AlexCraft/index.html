@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
   AlexCraft: Times Table Quest. A personal side project (not a school activity):
-  3-minute times-table rounds earn coins, coins build a robot part by part.
+  3-minute times-table rounds (or a Hot 100: 100 questions in 10 minutes, like his weekly school test)
+  earn coins, coins build a robot part by part, then upgrade it: iron, steel, gold, diamond.
   Progress lives in localStorage on the device he plays on (key alexcraft-v1).
   Robot art: _drafts/alexcraft/ (Gemini source image + chop_robot.py, which writes robot/<skin>/).
 -->
@@ -126,7 +127,8 @@ h2 { font-size: 1.8rem; }
 .home .hello { font-size: 2.6rem; color: var(--ink); }
 .home .lead { font-size: 1.2rem; color: var(--ink); margin: 6px 0 18px; }
 .home-actions { display: flex; flex-wrap: wrap; gap: 14px; }
-.today-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+.today-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.today-row .stat { flex-basis: 90px; padding: 8px 6px; }
 .stat { flex: 1 1 120px; background: var(--paper); border: 3px solid var(--wood-edge); border-radius: 14px; padding: 8px 12px; text-align: center; }
 .stat b { display: block; font: 800 1.8rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
 .stat span { font-size: .95rem; color: var(--ink-soft); }
@@ -149,14 +151,28 @@ h2 { font-size: 1.8rem; }
 .stage.powered img[data-part="gem"].t2 { filter: drop-shadow(0 0 10px #ffa24a); }
 .stage.powered img[data-part="gem"].t3 { filter: drop-shadow(0 0 12px #59c8ff); }
 .stage img.t3 { filter: drop-shadow(0 0 5px rgba(130, 205, 255, .65)); }
+.stage img.t4 { filter: drop-shadow(0 0 6px rgba(255, 205, 60, .75)); }
+.stage img.t5 { filter: drop-shadow(0 0 7px rgba(225, 245, 255, .9)) drop-shadow(0 0 3px rgba(200, 140, 255, .6)); }
+.stage.powered img[data-part="gem"].t4 { filter: drop-shadow(0 0 12px #ff4d5e); }
+.stage.powered img[data-part="gem"].t5 { filter: drop-shadow(0 0 14px #fff) drop-shadow(0 0 6px #d38cff); }
+/* Diamond parts twinkle */
+.stage .sparkle { position: absolute; width: 7%; aspect-ratio: 1; pointer-events: none; z-index: 2; translate: -50% -50%;
+  background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  filter: drop-shadow(0 0 4px #fff); opacity: .7; }
 @media (prefers-reduced-motion: no-preference) {
   .stage.powered img[data-part="gem"].t2, .stage.powered img[data-part="head"].t2 { animation-name: glow-iron; }
   .stage.powered img[data-part="gem"].t3, .stage.powered img[data-part="head"].t3 { animation-name: glow-steel; }
+  .stage.powered img[data-part="gem"].t4, .stage.powered img[data-part="head"].t4 { animation-name: glow-gold; }
+  .stage.powered img[data-part="gem"].t5, .stage.powered img[data-part="head"].t5 { animation-name: glow-diamond; }
+  .stage .sparkle { opacity: 0; animation: twinkle 2.6s ease-in-out infinite; }
   .stage.stage img[data-part].upgraded.upgraded { animation: upflash 900ms ease-out both; }
 }
 @keyframes upflash { 0% { filter: brightness(3) drop-shadow(0 0 20px #fff); transform: scale(1.12); } 60% { transform: scale(.97); } 100% { transform: none; } }
 @keyframes glow-iron { 50% { filter: drop-shadow(0 0 14px rgba(255,160,70,.85)); } }
 @keyframes glow-steel { 50% { filter: drop-shadow(0 0 16px rgba(90,200,255,.9)); } }
+@keyframes glow-gold { 50% { filter: drop-shadow(0 0 16px rgba(255,90,100,.9)); } }
+@keyframes glow-diamond { 50% { filter: drop-shadow(0 0 18px #fff) drop-shadow(0 0 8px rgba(210,140,255,.9)); } }
+@keyframes twinkle { 0%, 60%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 75% { opacity: 1; transform: scale(1) rotate(45deg); } }
 @keyframes blink { 50% { opacity: .2; } }
 /* Googly eyes over the head's eye sockets; the power gem lights them up in the head's colour */
 .stage .googly { position: absolute; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
@@ -169,6 +185,8 @@ h2 { font-size: 1.8rem; }
 .stage .googly.lit { --glow: #6dff6d; --deep: #1fa83a; box-shadow: 0 0 10px 3px var(--glow), inset 0 -3px 4px rgba(0,0,0,.18); }
 .stage .googly.lit.t2 { --glow: #ffb35a; --deep: #d9651a; border-color: #3a3a3a; }
 .stage .googly.lit.t3 { --glow: #8fdcff; --deep: #1d7fd6; border-color: #1d4f86; }
+.stage .googly.lit.t4 { --glow: #ff7a85; --deep: #c4142b; border-color: #8a5a00; }
+.stage .googly.lit.t5 { --glow: #e6b0ff; --deep: #9b2fd6; border-color: #5a7fa6; }
 .stage .googly.lit i { background: radial-gradient(circle, #111 0 26%, var(--glow) 31%, var(--deep) 72%, #111 76%); box-shadow: 0 0 8px 2px var(--glow); }
 @media (prefers-reduced-motion: no-preference) {
   .stage .googly.drop { animation: drop 650ms var(--ease-spring) both; }
@@ -242,6 +260,21 @@ h2 { font-size: 1.8rem; }
 .link-btn { background: none; border: 0; font: 600 1rem var(--body); color: var(--ink); text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 12px; }
 .paused { position: fixed; inset: 0; z-index: 30; background: rgba(20,12,4,.6); display: grid; place-items: center; padding: 16px; }
 
+/* ── Hot 100 ──────────────────────────── */
+.btn.hot { background: #ef5a24; border-color: #a3330c; box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 6px 0 #a3330c; }
+.btn.hot:active { box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 2px 0 #a3330c; }
+.btn.hot svg { filter: drop-shadow(0 0 1px #fff); }
+.hot-track { margin: 4px 0 14px; }
+.hot-track .progress { margin-top: 0; height: 18px; }
+.hot-track .progress > i { background: linear-gradient(180deg, #ffb36b, #ef5a24); border-right-color: #a3330c; }
+.hot-track p { text-align: center; font: 700 1rem var(--display); margin-top: 4px; }
+.hot-track p.behind { color: #a3330c; }
+.hot-review { margin-top: 14px; text-align: left; }
+.hot-review h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.hot-review .tricky span { font-size: 1.05rem; }
+.mode-chip { display: inline-flex; align-items: center; gap: 4px; font: 800 1rem var(--display); color: #fff; background: #ef5a24; border: 3px solid #a3330c; border-radius: 999px; padding: 2px 12px; }
+.mode-chip svg { width: 20px; height: 20px; }
+
 /* ── Results ──────────────────────────── */
 .results { max-width: 640px; margin: 0 auto; text-align: center; }
 .results .big-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
@@ -282,10 +315,16 @@ h2 { font-size: 1.8rem; }
 .chip.t1 { background: #f3d9b5; color: var(--wood-edge); border-color: #c4935a; }
 .chip.t2 { background: #4f5359; color: #fff; border-color: #a0522d; }
 .chip.t3 { background: linear-gradient(180deg, #ffffff, #b9dcf7); color: #0f3a6a; border-color: var(--blue); }
+.chip.t4 { background: linear-gradient(180deg, #ffe680, #e0a400); color: #4a2e00; border-color: #b88400; }
+.chip.t5 { background: linear-gradient(135deg, #ffffff, #d6f3ff 45%, #f0d9ff); color: #4a1f73; border-color: #9b6fd6; }
 .btn.iron { background: #5d6168; border-color: #2f3236; box-shadow: inset 0 3px 0 rgba(255,255,255,.2), 0 6px 0 #2f3236; }
 .btn.iron:active { box-shadow: inset 0 3px 0 rgba(255,255,255,.2), 0 2px 0 #2f3236; }
 .btn.steel { background: linear-gradient(180deg, #f4fbff, #9fd3f7); color: #0f3a6a; text-shadow: none; border-color: var(--blue-dark); box-shadow: inset 0 3px 0 #fff, 0 6px 0 var(--blue-dark); }
 .btn.steel:active { box-shadow: inset 0 3px 0 #fff, 0 2px 0 var(--blue-dark); }
+.btn.diamond { background: linear-gradient(135deg, #ffffff, #c9f0ff 45%, #ecd4ff); color: #3d1a66; text-shadow: none; border-color: #7a4fb8; box-shadow: inset 0 3px 0 #fff, 0 6px 0 #7a4fb8; }
+.btn.diamond:active { box-shadow: inset 0 3px 0 #fff, 0 2px 0 #7a4fb8; }
+.part-row.maxed.t5 { background: linear-gradient(135deg, #ffffff, #e3f6ff 50%, #f3e6ff); border-color: #9b6fd6; }
+.part-row.maxed.t5 .state { color: #5b2f99; }
 .complete-banner { margin-top: 14px; text-align: center; color: #fff; font: 800 1.3rem var(--display); }
 
 /* ── Coin bits ────────────────────────── */
@@ -376,15 +415,18 @@ table.days th { font-size: .85rem; color: var(--ink-soft); font-weight: 600; }
     <div class="home">
       <div class="panel">
         <h1 class="hello" id="helloTitle">Ready, Alex?</h1>
-        <p class="lead">Answer as many as you can in <b>3 minutes</b>. Every right answer earns a coin, and <b>3 or 5 in a row</b> earns bonus coins!</p>
+        <p class="lead">Answer as many as you can in <b>3 minutes</b>. Every right answer earns a coin, and <b>3 or 5 in a row</b> earns bonus coins!
+          Or take on the <b>Hot 100</b>: 100 questions in 10 minutes, like the test at school.</p>
         <div class="home-actions">
           <button class="btn big" id="startBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Start quest</button>
+          <button class="btn hot" id="hotBtn" type="button"><svg aria-hidden="true"><use href="#i-flame"/></svg>Hot 100</button>
           <button class="btn blue" id="workshopBtn" type="button"><svg aria-hidden="true"><use href="#i-wrench"/></svg>Robot workshop</button>
         </div>
         <div class="today-row">
           <div class="stat"><b id="hRounds">0</b><span>quests today</span></div>
-          <div class="stat"><b id="hBest">0</b><span>best quest score</span></div>
+          <div class="stat"><b id="hBest">0</b><span>quest best</span></div>
           <div class="stat"><b id="hStreak">0</b><span>best streak</span></div>
+          <div class="stat"><b id="hHot">–</b><span>Hot 100 best</span></div>
         </div>
         <div class="card next-part" id="homeNext"></div>
       </div>
@@ -397,13 +439,18 @@ table.days th { font-size: .85rem; color: var(--ink-soft); font-weight: 600; }
   <!-- PLAY -->
   <section id="play" class="screen play" aria-label="Times table quest" hidden>
     <div class="hud">
+      <span class="mode-chip" id="hotChip" hidden><svg aria-hidden="true"><use href="#i-flame"/></svg>Hot 100</span>
       <div class="timer" id="timer"><div class="bar" role="progressbar" aria-label="Time left" aria-valuemin="0" aria-valuemax="180" id="timeBar"><i id="timeFill"></i></div><b id="timeText">3:00</b></div>
       <div class="pill score-pill" aria-label="Right answers this quest"><svg aria-hidden="true"><use href="#i-check"/></svg><span id="roundRight">0</span></div>
       <div class="pill" aria-label="Coins earned this quest"><svg aria-hidden="true"><use href="#i-coin"/></svg><span id="roundCoins">0</span></div>
     </div>
     <div class="panel play-grid">
       <div>
-      <div class="combo"><span>Combo</span><div class="pips" id="pips" aria-hidden="true"><i class="pip"></i><i class="pip"></i><i class="pip bonus"></i><i class="pip"></i><i class="pip bonus"></i></div><span id="streakText" class="sr-only"></span></div>
+      <div class="hot-track" id="hotTrack" hidden>
+        <div class="progress" role="progressbar" aria-label="Hot 100 questions done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hotBar"><i id="hotFill"></i></div>
+        <p id="hotPace"></p>
+      </div>
+      <div class="combo" id="comboRow"><span>Combo</span><div class="pips" id="pips" aria-hidden="true"><i class="pip"></i><i class="pip"></i><i class="pip bonus"></i><i class="pip"></i><i class="pip bonus"></i></div><span id="streakText" class="sr-only"></span></div>
       <div class="card question" id="qCard">
         <div class="sum" aria-live="off"><span id="qA">7</span><span aria-hidden="true">×</span><span class="sr-only">times</span><span id="qB">8</span><span>=</span><span class="answer-box" id="answer" aria-label="Your answer"></span></div>
         <div class="feedback" id="feedback" aria-live="assertive"></div>
@@ -418,7 +465,7 @@ table.days th { font-size: .85rem; color: var(--ink-soft); font-weight: 600; }
         <button class="key go" type="button" data-k="go" aria-label="Check answer"><svg aria-hidden="true"><use href="#i-check"/></svg></button>
       </div>
     </div>
-    <div class="play-foot"><button class="link-btn" id="endBtn" type="button">Finish this quest now</button></div>
+    <div class="play-foot"><button class="link-btn" id="skipBtn" type="button" hidden>Skip this one (it comes back at the end)</button><button class="link-btn" id="endBtn" type="button">Finish this quest now</button></div>
   </section>
 
   <!-- RESULTS -->
@@ -430,9 +477,10 @@ table.days th { font-size: .85rem; color: var(--ink-soft); font-weight: 600; }
         <div class="stat"><b id="rRight">0</b><span>right</span></div>
         <div class="stat"><b id="rAnswered">0</b><span>answered</span></div>
         <div class="stat"><b id="rPct">0%</b><span>accuracy</span></div>
-        <div class="stat"><b id="rStreak">0</b><span>best streak</span></div>
+        <div class="stat"><b id="rStreak">0</b><span id="rStreakLabel">best streak</span></div>
       </div>
       <div class="card"><ul class="loot" id="loot"></ul></div>
+      <div class="card hot-review" id="hotReview" hidden></div>
       <div class="actions">
         <button class="btn big" id="againBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Play again</button>
         <button class="btn blue" id="resWorkshopBtn" type="button"><svg aria-hidden="true"><use href="#i-wrench"/></svg>Workshop</button>
@@ -501,6 +549,11 @@ table.days th { font-size: .85rem; color: var(--ink-soft); font-weight: 600; }
       <table class="days"><thead><tr><th scope="col">Day</th><th scope="col">Time</th><th scope="col">Questions</th><th scope="col">Correct</th></tr></thead><tbody id="pDaysBody"></tbody></table>
     </section>
     <section>
+      <h3>Hot 100 tests</h3>
+      <div id="pHot"></div>
+      <p class="muted" style="margin-top:6px">100 questions in 10 minutes, like the weekly test at school. Each question is a different fact from the 2× to 12× tables (×2 to ×12), shown either way round.</p>
+    </section>
+    <section>
       <h3>Each times table (all time)</h3>
       <div class="tables-grid" id="pTables"></div>
       <p class="muted" style="margin-top:8px"><b id="pBias"></b> Each table remembers his last 20 answers. Once a table has at least 12 (and he has 40 overall) and it's more than 5 points below his average, it comes up more often, up to 1.75 times as often. As he improves, it drops back.</p>
@@ -551,15 +604,30 @@ const BIAS = {
   strength: 3,         // 10 points below average -> 1.3x, 20 below -> 1.6x
   max: 1.75,
 };
+// Hot 100: like the weekly school test. Each question is a different fact, either way round.
+const HOT = {
+  count: 100,
+  secs: 600,
+  tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  multipliers: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  rightMs: 350,        // pause after a right answer
+  wrongMs: 1300,       // long enough to read the right answer
+  finishBonus: 10,     // answered all 100 in time
+  perfectBonus: 20,    // 100 out of 100
+  newBest: 10,
+};
 const IDLE_SECS = 120;
 const STORE_KEY = 'alexcraft-v1';
 
-// Each part is built in wood (in this order), then can be upgraded to iron, then steel, in any order.
-// tier 0 = not built, 1 = wood, 2 = iron, 3 = steel. Upgrade cost = the wood cost x mult (to the nearest 5).
+// Each part is built in wood (in this order), then can be upgraded to iron, steel, gold, then diamond, in any order.
+// tier 0 = not built, 1 = wood ... 5 = diamond. Upgrade cost = the wood cost x mult (to the nearest 5).
+// Gold and diamond are the steel parts recoloured (_drafts/alexcraft/recolour_robot.py), so they use steel's LAYOUT.
 const TIERS = [null,
   { skin: 'wooden', name: 'Wood',  mult: 1 },
   { skin: 'iron',   name: 'Iron',  mult: 1.5, blurb: 'Tough polished iron with copper trim.' },
-  { skin: 'steel',  name: 'Steel', mult: 2.5, blurb: 'Super shiny steel. Maximum cool!' },
+  { skin: 'steel',  name: 'Steel', mult: 2.5, blurb: 'Super shiny steel. So cool!' },
+  { skin: 'gold',   name: 'Gold',  mult: 3.5, blurb: 'Gleaming gold with ruby lights.' },
+  { skin: 'diamond', name: 'Diamond', mult: 5, blurb: 'Sparkling diamond. The rarest robot of all!' },
 ];
 const MAX_TIER = TIERS.length - 1;
 const PARTS = [
@@ -605,6 +673,7 @@ const LAYOUT = {
     antenna: {left: 40.966, top: 4.765, width: 18.067, ratio: 0.9172},
   },
 };
+LAYOUT.gold = LAYOUT.diamond = LAYOUT.steel;
 // Back-to-front, so arms sit behind the body's pegs and the gem sits on the body
 const DRAW_ORDER = ['arm_left', 'arm_right', 'leg_left', 'leg_right', 'body', 'gem', 'antenna', 'head'];
 const PRAISE = ['Brilliant!', 'Nailed it!', 'Super!', 'Yes!', 'Awesome!', 'Spot on!', `Great job, ${PLAYER}!`, 'Smashed it!'];
@@ -613,7 +682,7 @@ const PRAISE = ['Brilliant!', 'Nailed it!', 'Super!', 'Yes!', 'Awesome!', 'Spot 
 const $ = id => document.getElementById(id);
 function freshState() {
   return { coins: 0, tier: {}, robotName: 'Sprocket', best: 0, bestStreak: 0, facts: {}, tables: {}, days: {},
-           rounds: [], totalSecs: 0, muted: false, practise: TABLES.slice(), lastBonusDay: '' };
+           rounds: [], totalSecs: 0, muted: false, practise: TABLES.slice(), lastBonusDay: '', hotBest: 0, hot: [] };
 }
 function load() {
   try {
@@ -732,8 +801,25 @@ function drawRobot(stage, changed) {
     stage.appendChild(img);
   });
   if (tierOf('head')) addGooglyEyes(stage, partBox('head'), id => id === changed);
+  addSparkles(stage);
   const built = PARTS.filter(p => tierOf(p.id)).map(p => `${TIERS[tierOf(p.id)].name.toLowerCase()} ${p.name.toLowerCase()}`);
   stage.setAttribute('aria-label', built.length ? `${S.robotName} so far: ${built.join(', ')}` : `${S.robotName} hasn't been started yet`);
+}
+
+// Two twinkles on each diamond part, at random spots inside it, out of step with each other
+function addSparkles(stage) {
+  DRAW_ORDER.forEach(id => {
+    if (tierOf(id) !== 5) return;
+    const L = partBox(id);
+    const h = id === 'gem' ? L.width : L.width * (L.ratio || 1);
+    for (let i = 0; i < (id === 'gem' ? 1 : 2); i++) {
+      const sp = document.createElement('span');
+      sp.className = 'sparkle'; sp.setAttribute('aria-hidden', 'true');
+      Object.assign(sp.style, { left: L.left + L.width * (.2 + Math.random() * .6) + '%',
+        top: L.top + h * FRAME_W_OVER_H * (.15 + Math.random() * .7) + '%', animationDelay: (Math.random() * 2.6).toFixed(2) + 's' });
+      stage.appendChild(sp);
+    }
+  });
 }
 
 // ── Googly eyes ──────────────────────────────────────────
@@ -812,7 +898,7 @@ document.documentElement.addEventListener('pointerleave', () => { gaze = null; w
 
 function nextPartHTML() {
   const g = nextGoal();
-  if (!g) return `<b>${esc(S.robotName)} is pure steel!</b> The ultimate robot. Legendary work, ${PLAYER}!`;
+  if (!g) return `<b>${esc(S.robotName)} is pure diamond!</b> The ultimate robot. Legendary work, ${PLAYER}!`;
   const name = goalName(g);
   const pct = Math.min(100, Math.round(S.coins / g.cost * 100));
   const verb = g.tier === 1 ? 'build' : 'upgrade to';
@@ -829,6 +915,7 @@ function renderHome() {
   $('hRounds').textContent = d.rounds;
   $('hBest').textContent = S.best;
   $('hStreak').textContent = S.bestStreak;
+  $('hHot').textContent = S.hot.length ? S.hotBest : '–';
   $('homeNext').innerHTML = nextPartHTML();
   drawRobot($('homeStage'));
   renderCoins();
@@ -879,12 +966,30 @@ function pickFact() {
 }
 
 // ── Round ────────────────────────────────────────────────
-function startRound() {
-  R = { right: 0, answered: 0, streak: 0, bestStreak: 0, comboCoins: 0, retry: [], lastKey: '', typed: '',
+let lastMode = 'quest';
+// 100 different facts, shuffled; each is shown either way round
+function hotDeck() {
+  const all = HOT.tables.flatMap(t => HOT.multipliers.map(m => ({ t, m })));
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  const deck = [];
+  while (deck.length < HOT.count) deck.push(...all.slice(0, HOT.count - deck.length));   // only repeats if the pool is under 100
+  return deck.map(f => ({ ...f, flip: Math.random() < 0.5 }));
+}
+function startRound(mode = 'quest') {
+  const hot = mode === 'hot';
+  lastMode = mode;
+  R = { mode, hot, secs: hot ? HOT.secs : ROUND_SECS, deck: hot ? hotDeck() : null, wrong: [], skips: 0, finished: false,
+        right: 0, answered: 0, streak: 0, bestStreak: 0, comboCoins: 0, retry: [], lastKey: '', typed: '',
         q: null, locked: false, elapsed: 0, lastTick: performance.now(), running: true, over: false };
   $('roundRight').textContent = '0';
   $('roundCoins').textContent = '0';
+  $('hotChip').hidden = $('hotTrack').hidden = $('skipBtn').hidden = !hot;
+  $('comboRow').hidden = hot;
+  $('endBtn').textContent = hot ? 'Stop the Hot 100' : 'Finish this quest now';
+  $('timeBar').setAttribute('aria-valuemax', R.secs);
+  $('play').setAttribute('aria-label', hot ? 'Hot 100' : 'Times table quest');
   renderPips();
+  renderHot();
   show('play');
   nextQuestion();
   requestAnimationFrame(tick);
@@ -893,23 +998,37 @@ function tick(now) {
   if (!R || R.over) return;
   if (R.running) R.elapsed += (now - R.lastTick) / 1000;
   R.lastTick = now;
-  const left = Math.max(0, ROUND_SECS - R.elapsed);
+  const left = Math.max(0, R.secs - R.elapsed);
   const secs = Math.ceil(left);
-  $('timeFill').style.transform = `scaleX(${left / ROUND_SECS})`;
+  $('timeFill').style.transform = `scaleX(${left / R.secs})`;
   $('timeText').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
   $('timeBar').setAttribute('aria-valuenow', secs);
-  $('timer').classList.toggle('low', left <= 30 && left > 10);
-  $('timer').classList.toggle('vlow', left <= 10);
+  const low = R.hot ? 60 : 30, vlow = R.hot ? 20 : 10;
+  $('timer').classList.toggle('low', left <= low && left > vlow);
+  $('timer').classList.toggle('vlow', left <= vlow);
+  if (R.hot) renderHot();
   if (left <= 0) { if (!R.locked) endRound(); else R.timeUp = true; return; }
   requestAnimationFrame(tick);
 }
+// Hot 100 progress bar, and whether he is on course to finish all 100 in time
+function renderHot() {
+  if (!R || !R.hot) return;
+  const done = R.answered, n = HOT.count;
+  $('hotFill').style.width = done / n * 100 + '%';
+  $('hotBar').setAttribute('aria-valuenow', done);
+  const behind = Math.floor(R.elapsed / R.secs * n) - done;
+  const msg = done >= n ? 'All 100 done!'
+    : `Question ${Math.min(n, done + 1)} of ${n}` + (R.elapsed < 15 ? '' : behind > 3 ? `: speed up, ${behind} behind the pace` : ': on pace to finish');
+  if ($('hotPace').textContent !== msg) { $('hotPace').textContent = msg; $('hotPace').className = behind > 3 ? 'behind' : ''; }
+}
 function nextQuestion() {
   if (R.timeUp) return endRound();
-  const f = pickFact();
+  if (R.hot && !R.deck.length) { R.finished = true; return endRound(); }
+  const f = R.hot ? R.deck.shift() : pickFact();
   R.lastKey = factKey(f.t, f.m);
   R.q = f;
   // Show the table either way round: 7 × 8 or 8 × 7
-  const flip = Math.random() < 0.5;
+  const flip = R.hot ? f.flip : Math.random() < 0.5;
   $('qA').textContent = flip ? f.m : f.t;
   $('qB').textContent = flip ? f.t : f.m;
   R.typed = '';
@@ -919,6 +1038,14 @@ function nextQuestion() {
   $('feedback').className = 'feedback';
   $('feedback').innerHTML = '';
   R.locked = false;
+  renderHot();
+}
+// Hot 100 only: put this question at the back of the pile, like skipping one on the test paper
+function skip() {
+  if (!R || !R.hot || R.locked || R.over || !R.deck.length) return;
+  R.deck.push({ ...R.q, flip: $('qA').textContent !== String(R.q.t) });
+  R.skips++;
+  nextQuestion();
 }
 function press(k) {
   if (!R || R.locked || R.over) return;
@@ -948,28 +1075,30 @@ function submit() {
     $('roundRight').textContent = R.right;
     SFX.right();
     const pos = R.streak % COINS.comboEvery;
-    const bonus = pos === 0 ? COINS.comboBonus : pos === COINS.miniComboAt ? COINS.miniComboBonus : 0;
+    const bonus = R.hot ? 0 : pos === 0 ? COINS.comboBonus : pos === COINS.miniComboAt ? COINS.miniComboBonus : 0;
     if (bonus) {
       R.comboCoins += bonus;
       setTimeout(() => { SFX.coin(); toast(`${R.streak} in a row! +${bonus} coins`); flyCoins($('pips'), bonus + 1); }, 150);
     }
     $('roundCoins').textContent = R.right * COINS.perRight + R.comboCoins;
     renderPips();
-    setTimeout(nextQuestion, 750);
+    setTimeout(nextQuestion, R.hot ? HOT.rightMs : 750);
   } else {
     f.w += 2;
     R.streak = 0;
-    R.retry.push({ t, m, due: 3 });
+    if (R.hot) R.wrong.push({ a: $('qA').textContent, b: $('qB').textContent, ans: t * m, typed: R.typed });
+    else R.retry.push({ t, m, due: 3 });
     $('qCard').classList.add('wrong');
     $('feedback').className = 'feedback wrong';
     $('feedback').innerHTML = `<svg aria-hidden="true"><use href="#i-x"/></svg>Not quite: <span class="correction">${$('qA').textContent} × ${$('qB').textContent} = ${t * m}</span>`;
     SFX.wrong();
     renderPips();
-    setTimeout(nextQuestion, 2600);
+    setTimeout(nextQuestion, R.hot ? HOT.wrongMs : 2600);
   }
   save();
 }
 function renderPips() {
+  if (R && R.hot) return;
   const n = R ? (R.streak % COINS.comboEvery || (R.streak ? COINS.comboEvery : 0)) : 0;
   document.querySelectorAll('.pip').forEach((p, i) => p.classList.toggle('on', i < n));
   $('streakText').textContent = R && R.streak ? `${R.streak} in a row` : '';
@@ -986,22 +1115,41 @@ function endRound() {
     const tier = COINS.accuracy.find(([min]) => pct >= min);
     if (tier) loot.push([`Accuracy bonus (${pct}%)`, tier[1]]);
   }
-  if (R.right > S.best && S.best > 0) loot.push(['New best score!', COINS.newBest]);
+  const timeUsed = Math.min(R.secs, Math.round(R.elapsed));
+  const prevHotBest = S.hotBest;
+  if (R.hot) {
+    if (R.finished) loot.push([`All ${HOT.count} done in ${fmtClock(timeUsed)}!`, HOT.finishBonus]);
+    if (R.right === HOT.count) loot.push(['Perfect Hot 100!', HOT.perfectBonus]);
+    if (R.right > S.hotBest && S.hot.length) loot.push(['New Hot 100 best!', HOT.newBest]);
+  } else if (R.right > S.best && S.best > 0) loot.push(['New best score!', COINS.newBest]);
   if (R.right > 0 && S.lastBonusDay !== dayKey()) { loot.push(['First quest today', COINS.firstQuestOfDay]); S.lastBonusDay = dayKey(); }
   const earned = loot.reduce((a, [, c]) => a + c, 0);
   S.coins += earned;
-  S.best = Math.max(S.best, R.right);
+  if (R.hot && R.answered) {
+    S.hotBest = Math.max(S.hotBest, R.right);
+    S.hot.push({ at: Date.now(), right: R.right, q: R.answered, secs: timeUsed, finished: R.finished });
+    if (S.hot.length > 200) S.hot = S.hot.slice(-200);
+  } else S.best = Math.max(S.best, R.right);
   S.bestStreak = Math.max(S.bestStreak, R.bestStreak);
   d.rounds++;
-  S.rounds.push({ at: Date.now(), q: R.answered, right: R.right, coins: earned });
+  S.rounds.push({ at: Date.now(), q: R.answered, right: R.right, coins: earned, mode: R.mode });
   if (S.rounds.length > 200) S.rounds = S.rounds.slice(-200);
   save();
 
   $('rRight').textContent = R.right;
   $('rAnswered').textContent = R.answered;
   $('rPct').textContent = R.answered ? pct + '%' : '–';
-  $('rStreak').textContent = R.bestStreak;
-  $('resTitle').textContent = R.right >= 20 ? `Legendary quest, ${PLAYER}!` : R.right >= 10 ? `Great quest, ${PLAYER}!` : 'Quest complete!';
+  $('rStreak').textContent = R.hot ? fmtClock(timeUsed) : R.bestStreak;
+  $('rStreakLabel').textContent = R.hot ? 'time taken' : 'best streak';
+  if (R.hot) {
+    $('resTitle').textContent = R.right === HOT.count ? `Perfect 100, ${PLAYER}!` : R.finished ? `You finished the Hot 100, ${PLAYER}!` : `Hot 100: ${R.right} out of ${HOT.count}!`;
+    const best = R.right > prevHotBest && prevHotBest ? `That's your best ever (it was ${prevHotBest}).` : `Your best is ${S.hotBest} out of ${HOT.count}.`;
+    const left = HOT.count - R.answered;
+    $('hotReview').innerHTML = `<p>${best}${left ? ` ${left} question${left === 1 ? ' was' : 's were'} not answered.` : ''}</p>`
+      + (R.wrong.length ? `<h3 style="margin-top:10px">Ones to practise</h3><div class="tricky">${R.wrong.map(w => `<span>${w.a} × ${w.b} = <b>${w.ans}</b></span>`).join('')}</div>`
+        : R.answered ? `<p><b>No mistakes${left ? ' in the ones you answered' : ''}!</b></p>` : '');
+  } else $('resTitle').textContent = R.right >= 20 ? `Legendary quest, ${PLAYER}!` : R.right >= 10 ? `Great quest, ${PLAYER}!` : 'Quest complete!';
+  $('hotReview').hidden = !R.hot;
   $('loot').innerHTML = (loot.length ? loot : [['Answer some questions to earn coins', 0]])
     .map(([label, c], i) => `<li style="animation-delay:${i * 120}ms"><span>${label}</span><b>+${c}</b></li>`).join('')
     + `<li class="total" style="animation-delay:${loot.length * 120}ms"><span>Coins earned</span><b>+${earned}</b></li>`;
@@ -1028,7 +1176,7 @@ function renderWorkshop(justBuilt) {
       cls = 'locked'; blurb = 'Build the parts above first';
       action = `<span class="state" aria-label="Locked, costs ${cost} coins"><svg aria-hidden="true"><use href="#i-lock"/></svg>${cost}</span>`;
     } else if (t === MAX_TIER) {
-      cls = 'built maxed'; blurb = TIERS[t].blurb;
+      cls = `built maxed t${t}`; blurb = TIERS[t].blurb;
       action = `<span class="state"><svg aria-hidden="true"><use href="#i-star"/></svg>Max</span>`;
     } else {
       cls = !t ? 'next' : 'built';
@@ -1046,9 +1194,9 @@ function renderWorkshop(justBuilt) {
   }).join('');
   const lowest = Math.min(...PARTS.map(p => tierOf(p.id)));
   $('completeBanner').hidden = lowest === 0;
-  if (lowest === MAX_TIER) $('completeBanner').textContent = `${S.robotName} is pure steel! Legendary!`;
-  else if (lowest === 2) $('completeBanner').textContent = `All iron! Now make ${S.robotName} shine with steel.`;
-  else if (lowest === 1) $('completeBanner').textContent = `${S.robotName} is built! Upgrade each part to iron, then steel.`;
+  if (lowest === MAX_TIER) $('completeBanner').textContent = `${S.robotName} is pure diamond! Legendary!`;
+  else if (lowest === 1) $('completeBanner').textContent = `${S.robotName} is built! Upgrade each part to iron, steel, gold, then diamond.`;
+  else if (lowest > 1) $('completeBanner').textContent = `All ${TIERS[lowest].name.toLowerCase()}! Now upgrade ${S.robotName} to ${TIERS[lowest + 1].name.toLowerCase()}.`;
   renderCoins();
 }
 $('parts').addEventListener('click', e => {
@@ -1132,9 +1280,11 @@ document.addEventListener('keydown', e => {
   const btn = document.querySelector(`.key[data-k="${k}"]`);
   if (btn) { btn.classList.add('pressed'); setTimeout(() => btn.classList.remove('pressed'), 110); }
 });
-$('startBtn').addEventListener('click', startRound);
-$('againBtn').addEventListener('click', startRound);
-$('wsStartBtn').addEventListener('click', startRound);
+$('startBtn').addEventListener('click', () => startRound('quest'));
+$('hotBtn').addEventListener('click', () => startRound('hot'));
+$('againBtn').addEventListener('click', () => startRound(lastMode));
+$('wsStartBtn').addEventListener('click', () => startRound('quest'));
+$('skipBtn').addEventListener('click', skip);
 $('workshopBtn').addEventListener('click', () => show('workshop'));
 $('resWorkshopBtn').addEventListener('click', () => show('workshop'));
 $('wsHomeBtn').addEventListener('click', () => show('home'));
@@ -1170,6 +1320,7 @@ function fmtTime(secs) {
   return `${secs} s`;
 }
 const pctText = (right, q) => q ? Math.round(right / q * 100) + '%' : '–';
+const fmtClock = secs => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
 function openParent() {
   if (R && !R.over && R.running) { R.running = false; $('paused').hidden = false; }
   renderParent(true);
@@ -1202,6 +1353,13 @@ function renderParent(full) {
     rows.push(`<tr><td>${label}</td><td>${x.secs ? fmtTime(x.secs) : '–'}</td><td>${x.q || '–'}</td><td>${pctText(x.right, x.q)}</td></tr>`);
   }
   $('pDaysBody').innerHTML = rows.join('');
+
+  $('pHot').innerHTML = S.hot.length
+    ? `<p style="margin-bottom:6px">Best: <b>${S.hotBest} out of ${HOT.count}</b> · ${S.hot.length} test${S.hot.length === 1 ? '' : 's'} taken</p>
+       <table class="days"><thead><tr><th scope="col">Date</th><th scope="col">Score</th><th scope="col">Answered</th><th scope="col">Time taken</th></tr></thead><tbody>`
+      + S.hot.slice(-10).reverse().map(h => `<tr><td>${new Date(h.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</td><td>${h.right} / ${HOT.count}</td><td>${h.q}</td><td>${fmtClock(h.secs)}${h.finished ? '' : h.secs >= HOT.secs ? ' (time up)' : ' (stopped early)'}</td></tr>`).join('')
+      + '</tbody></table>'
+    : '<p class="muted">No Hot 100 tests yet.</p>';
 
   const bias = tableBias();
   $('pTables').innerHTML = TABLES.map(t => {

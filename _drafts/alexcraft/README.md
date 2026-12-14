@@ -2,13 +2,19 @@
 
 Game page: `_side/AlexCraft/index.html` (side project, not on the hub).
 
-Three tiers, each from one Gemini image of the whole robot on white:
+Three tiers, each from one Gemini image of the whole robot on white (plus gold and diamond, below):
 
 | Tier | Source | Look |
 |------|--------|------|
 | Wood | `wooden_robot_source.jpg` | light carved wood, brass bolts, green eyes/gem |
 | Iron | `iron_robot_source.jpg` | clean polished charcoal iron, copper trim, round rivets, one-piece arms and legs, orange eyes/gem (redone 2026-11-12: the rusty version looked like a downgrade from wood) |
 | Steel | `steel_robot_source.jpg` | shiny chrome, blue light strips, blue eyes/gem |
+
+Gold and diamond (tiers 4 and 5) are not Gemini images: `recolour_robot.py` makes them from the cut steel
+parts (chrome re-shaded through a gold or icy-crystal ramp, the blue lights turned ruby or violet, the
+diamond's gem made white with colour fire), so they share steel's `LAYOUT` and need no measuring.
+Run it after `chop_robot.py`: `python recolour_robot.py <repo>/_side/AlexCraft/robot [preview.png]`.
+The page adds the diamond twinkles in CSS.
 
 ## Prompts
 
