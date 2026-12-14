@@ -174,6 +174,7 @@ color:  indigo
   .asc-row { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 5px; }
   .asc-row span { display: inline-flex; flex-direction: column; align-items: center; min-width: 27px; padding: 2px 1px; border-radius: 5px; background: #fff; border: 1px solid #E2EAF3; font-size: .78rem; color: var(--text); }
   .asc-row b { font: 700 1rem var(--font-mono); color: var(--accent-dark); }
+  .asc-row em { flex: 0 0 100%; font: 700 .75rem var(--font-body); font-style: normal; color: var(--muted); margin-top: 4px; }
   .dec { border: 1.5px solid #D5E3F0; border-radius: 10px; padding: 10px 12px; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: flex-end; }
   .dec table { border-collapse: collapse; }
   .dec th { font-size: .8rem; color: var(--muted); padding: 0 6px; min-width: 34px; }
@@ -775,10 +776,14 @@ function stepHead(i, step) {
   return `<div class="step-head"><span>Step ${step + 1} of ${n}</span><span class="pips" aria-hidden="true">${pips}</span></div>`;
 }
 
-const OTHER_CHARS = [...'!?0123456789'];
-const ascRow = chars => `<div class="asc-row">${chars.map(c => `<span><b>${c}</b>${c.charCodeAt(0)}</span>`).join('')}</div>`;
+// The full table runs in denary order, smallest first: punctuation and digits (33–63) sit above A (65), so
+// students don't miss them at the bottom (Nick, 2026-12-14: they thought ! and 0–9 weren't in the table).
+const OTHER_CHARS = [...'!0123456789?'];
+const ascRow = (chars, label = '') => `<div class="asc-row">${label ? `<em>${label}</em>` : ''}${chars.map(c => `<span><b>${c}</b>${c.charCodeAt(0)}</span>`).join('')}</div>`;
 const letters = from => Array.from({ length: 26 }, (_, k) => String.fromCharCode(from + k));
-const asciiTable = all => `<div class="asc"><span class="pl">ASCII table</span>${ascRow(letters(65))}${all ? ascRow(letters(97)) + ascRow(OTHER_CHARS) : ''}</div>`;
+const asciiTable = all => `<div class="asc"><span class="pl">ASCII table${all ? ': smallest number first' : ''}</span>${all
+  ? ascRow(OTHER_CHARS, 'Symbols and digits') + ascRow(letters(65), 'Capital letters') + ascRow(letters(97), 'Small letters')
+  : ascRow(letters(65))}</div>`;
 
 const HEADS8 = [128, 64, 32, 16, 8, 4, 2, 1];
 // A worked example on the guided step: A, the first capital letter.
