@@ -551,7 +551,7 @@ table.days th { font-size: .85rem; color: var(--ink-soft); font-weight: 600; }
     <section>
       <h3>Hot 100 tests</h3>
       <div id="pHot"></div>
-      <p class="muted" style="margin-top:6px">100 questions in 10 minutes, like the weekly test at school. Each question is a different fact from the 2× to 12× tables (×2 to ×12), shown either way round.</p>
+      <p class="muted" style="margin-top:6px">100 questions in 10 minutes, like the weekly test at school. 100 different questions from the 2× to 12× tables (×2 to ×12); 7 × 8 and 8 × 7 count as different, as on a test paper, but are kept apart. Facts he gets wrong and his weaker tables are a little more likely to be in it; ×10 questions a little less.</p>
     </section>
     <section>
       <h3>Each times table (all time)</h3>
@@ -604,7 +604,7 @@ const BIAS = {
   strength: 3,         // 10 points below average -> 1.3x, 20 below -> 1.6x
   max: 1.75,
 };
-// Hot 100: like the weekly school test. Each question is a different fact, either way round.
+// Hot 100: like the weekly school test. 100 different questions; see hotDeck().
 const HOT = {
   count: 100,
   secs: 600,
@@ -621,7 +621,6 @@ const STORE_KEY = 'alexcraft-v1';
 
 // Each part is built in wood (in this order), then can be upgraded to iron, steel, gold, then diamond, in any order.
 // tier 0 = not built, 1 = wood ... 5 = diamond. Upgrade cost = the wood cost x mult (to the nearest 5).
-// Gold and diamond are the steel parts recoloured (_drafts/alexcraft/recolour_robot.py), so they use steel's LAYOUT.
 const TIERS = [null,
   { skin: 'wooden', name: 'Wood',  mult: 1 },
   { skin: 'iron',   name: 'Iron',  mult: 1.5, blurb: 'Tough polished iron with copper trim.' },
@@ -672,8 +671,25 @@ const LAYOUT = {
     head: {left: 21.258, top: 15.468, width: 57.273, ratio: 0.642, eyes: [{x: 0.2869, y: 0.4469, d: 0.1932}, {x: 0.7131, y: 0.4469, d: 0.1932}]},
     antenna: {left: 40.966, top: 4.765, width: 18.067, ratio: 0.9172},
   },
+  gold: {
+    leg_left: {left: 24.035, top: 73.541, width: 18.947, ratio: 2.0685},
+    leg_right: {left: 57.162, top: 73.541, width: 18.868, ratio: 2.0685},
+    body: {left: 20.22, top: 42.334, width: 59.56, ratio: 0.8871, socket: {x: 0.5, y: 0.4473, d: 0.2258}},
+    arm_left: {left: -0.211, top: 44.233, width: 17.648, ratio: 2.976},
+    arm_right: {left: 82.563, top: 44.233, width: 17.648, ratio: 2.976},
+    head: {left: 23.577, top: 15.468, width: 52.637, ratio: 0.7601, eyes: [{x: 0.3209, y: 0.52, d: 0.1622}, {x: 0.6791, y: 0.52, d: 0.1622}]},
+    antenna: {left: 43.083, top: 1.489, width: 13.834, ratio: 1.5645},
+  },
+  diamond: {
+    leg_left: {left: 22.902, top: 73.541, width: 21.213, ratio: 1.8477},
+    leg_right: {left: 56.034, top: 73.541, width: 21.125, ratio: 1.8477},
+    body: {left: 21.952, top: 42.334, width: 56.097, ratio: 1.0, socket: {x: 0.5, y: 0.4388, d: 0.3946}},
+    arm_left: {left: -0.116, top: 44.233, width: 17.553, ratio: 3.0083},
+    arm_right: {left: 82.563, top: 44.233, width: 17.553, ratio: 3.0083},
+    head: {left: 21.884, top: 15.468, width: 56.022, ratio: 0.6711, eyes: [{x: 0.3224, y: 0.4461, d: 0.1447}, {x: 0.6809, y: 0.4461, d: 0.1447}]},
+    antenna: {left: 43.185, top: 1.28, width: 13.63, ratio: 1.6118},
+  },
 };
-LAYOUT.gold = LAYOUT.diamond = LAYOUT.steel;
 // Back-to-front, so arms sit behind the body's pegs and the gem sits on the body
 const DRAW_ORDER = ['arm_left', 'arm_right', 'leg_left', 'leg_right', 'body', 'gem', 'antenna', 'head'];
 const PRAISE = ['Brilliant!', 'Nailed it!', 'Super!', 'Yes!', 'Awesome!', 'Spot on!', `Great job, ${PLAYER}!`, 'Smashed it!'];
@@ -967,13 +983,35 @@ function pickFact() {
 
 // ── Round ────────────────────────────────────────────────
 let lastMode = 'quest';
-// 100 different facts, shuffled; each is shown either way round
+// 100 different questions, each exactly as shown (7 × 8 and 8 × 7 are different questions, like on the
+// test paper, but never close together). Which 100 of the 121 get in is nudged, like a quest, towards
+// facts he has been getting wrong and his weaker tables, so the easiest ones are the ones left out.
+function factWeight(t, m, bias) {
+  const f = S.facts[factKey(t, m)];
+  return (1 + (f ? f.w * 1.5 : 0.5)) * (bias[t] || 1);
+}
 function hotDeck() {
-  const all = HOT.tables.flatMap(t => HOT.multipliers.map(m => ({ t, m })));
-  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
-  const deck = [];
-  while (deck.length < HOT.count) deck.push(...all.slice(0, HOT.count - deck.length));   // only repeats if the pool is under 100
-  return deck.map(f => ({ ...f, flip: Math.random() < 0.5 }));
+  const bias = tableBias();
+  // weighted pick without repeats: each question gets a random key, heavier ones tend to score higher.
+  // A fact counts as tricky whichever way round he got it wrong.
+  const picked = HOT.tables.flatMap(a => HOT.multipliers.map(b => {
+    const w = Math.max(factWeight(a, b, bias), factWeight(b, a, bias)) * (a === 10 || b === 10 ? 0.6 : 1);
+    return { t: a, m: b, key: Math.pow(Math.random(), 1 / w) };
+  })).sort((x, y) => y.key - x.key).slice(0, HOT.count);
+  for (let i = picked.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [picked[i], picked[j]] = [picked[j], picked[i]]; }
+  // keep 7 × 8 and 8 × 7 at least 10 questions apart
+  const near = (d, i, q) => d.slice(Math.max(0, i - 10), i + 11).some((x, k) => x !== q && x.t === q.m && x.m === q.t);
+  for (let pass = 0; pass < 20; pass++) {
+    let moved = false;
+    picked.forEach((q, i) => {
+      if (!near(picked, i, q)) return;
+      const j = Math.floor(Math.random() * picked.length);
+      [picked[i], picked[j]] = [picked[j], picked[i]];
+      moved = true;
+    });
+    if (!moved) break;
+  }
+  return picked.map(({ t, m }) => ({ t, m }));
 }
 function startRound(mode = 'quest') {
   const hot = mode === 'hot';
@@ -1028,7 +1066,7 @@ function nextQuestion() {
   R.lastKey = factKey(f.t, f.m);
   R.q = f;
   // Show the table either way round: 7 × 8 or 8 × 7
-  const flip = R.hot ? f.flip : Math.random() < 0.5;
+  const flip = R.hot ? false : Math.random() < 0.5;
   $('qA').textContent = flip ? f.m : f.t;
   $('qB').textContent = flip ? f.t : f.m;
   R.typed = '';
@@ -1043,7 +1081,7 @@ function nextQuestion() {
 // Hot 100 only: put this question at the back of the pile, like skipping one on the test paper
 function skip() {
   if (!R || !R.hot || R.locked || R.over || !R.deck.length) return;
-  R.deck.push({ ...R.q, flip: $('qA').textContent !== String(R.q.t) });
+  R.deck.push({ t: R.q.t, m: R.q.m });
   R.skips++;
   nextQuestion();
 }

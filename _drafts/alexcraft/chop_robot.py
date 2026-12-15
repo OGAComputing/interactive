@@ -2,11 +2,11 @@
 
     python chop_robot.py <repo>/_side/AlexCraft/robot [preview.png]
 
-Writes robot/<skin>/<part>.webp (+ head_off.webp: eyes unlit, covered by googly eyes on the page) for wooden, iron and steel,
+Writes robot/<skin>/<part>.webp (+ head_off.webp: eyes unlit, covered by googly eyes on the page) for wooden, iron, steel, gold and diamond,
 and robot/layout.json. The page copies layout.json into its LAYOUT constant.
 
 All tiers share the wooden robot's frame (476 x 737 px), so parts of different tiers can be
-mixed on one robot. Each iron/steel part keeps its own shape, is scaled to about the size of
+mixed on one robot. Each part of a later tier keeps its own shape, is scaled to about the size of
 the wooden part (geometric mean of the width and height ratios) and is pinned to the joint
 it hangs from: arms by the shoulder, legs and head by their top, the antenna by its base.
 The gem goes in whichever body is built, so each body records where its socket is.
@@ -66,10 +66,27 @@ SKINS = {
                    antenna=box(440, 30, 585, 174)),
         eyes=[(437, 275, 34), (587, 275, 34)], gem=(511, 545, 44),
         off_eye=(26, 40, 66), socket=(22, 34, 58)),
+    # gold and diamond: every part is its own island on white, so plain boxes do (the diamond's antenna
+    # collar touches the head, so the cut is the row where the head's top edge starts)
+    'gold': dict(src='gold_robot_source.jpg',
+        parts=dict(leg_left=box(346, 686, 494, 990), leg_right=box(530, 686, 678, 990), body=box(356, 383, 668, 660),
+                   arm_left=box(222, 404, 349, 778), arm_right=box(675, 404, 802, 778), head=box(363, 147, 661, 374),
+                   antenna=box(480, 39, 544, 138)),
+        eyes=[(459, 265, 24), (565, 265, 24)], gem=(512, 507, 35),
+        off_eye=(70, 18, 30), socket=(64, 16, 26)),
+    'diamond': dict(src='diamond_robot_source.jpg',
+        parts=dict(leg_left=box(344, 693, 497, 973), leg_right=box(527, 693, 680, 973), body=box(364, 398, 660, 694),
+                   arm_left=box(243, 420, 365, 783), arm_right=box(659, 420, 781, 783), head=box(355, 189, 670, 395),
+                   antenna=box(470, 48, 555, 189)),
+        eyes=[(458, 280, 22), (567, 280, 22)], gem=(512, 528, 58),
+        off_eye=(48, 34, 78), socket=(52, 40, 84)),
 }
 # Stretch some parts taller before scaling, so their shape is close to the wooden part's
 # (the iron body is wider and the arms stubbier than wood's; unstretched they crowd each other)
 STRETCH = dict(iron=dict(body=1.12, arm_left=1.2, arm_right=1.2))
+# Shrink some parts after matching the wooden part's size, keeping their shape: the gold and diamond
+# legs are long and thin, so at the wooden leg's size they would run off the bottom of the frame
+SCALE = dict(gold=dict(leg_left=.86, leg_right=.86), diamond=dict(leg_left=.91, leg_right=.91))
 # where each part is pinned to the wooden part's box: (horizontal, vertical)
 ANCHOR = dict(leg_left=('centre', 'top'), leg_right=('centre', 'top'), body=('centre', 'top'),
               arm_left=('right', 'top'), arm_right=('left', 'top'), head=('centre', 'top'),
@@ -162,7 +179,7 @@ for skin, cfg in SKINS.items():
             L, T, W = x0 - FRAME[0], y0 - FRAME[1], pw
         else:
             bx, by, bw, bh = wooden_boxes[part]
-            s = ((bw / pw) * (bh / ph)) ** .5
+            s = ((bw / pw) * (bh / ph)) ** .5 * SCALE.get(skin, {}).get(part, 1)
             W, H = pw * s, ph * s
             ax, ay = ANCHOR[part]
             L = bx + (bw - W) / 2 if ax == 'centre' else bx if ax == 'left' else bx + bw - W
@@ -188,10 +205,10 @@ if os.path.exists(old):
 
 if PREVIEW:
     # one robot per tier plus a mixed one, side by side
-    sheet = Image.new('RGBA', (FW * 4, FH), (90, 150, 210, 255))
-    mixes = [{p: 'wooden' for p in PARTS}, {p: 'iron' for p in PARTS}, {p: 'steel' for p in PARTS},
-             dict(leg_left='steel', leg_right='iron', body='wooden', arm_left='iron', arm_right='steel',
-                  head='steel', antenna='iron', gem='iron')]
+    sheet = Image.new('RGBA', (FW * 6, FH), (90, 150, 210, 255))
+    mixes = [{p: sk for p in PARTS} for sk in ('wooden', 'iron', 'steel', 'gold', 'diamond')] + [
+             dict(leg_left='diamond', leg_right='gold', body='steel', arm_left='gold', arm_right='diamond',
+                  head='diamond', antenna='gold', gem='gold')]
     order = ['arm_left', 'arm_right', 'leg_left', 'leg_right', 'body', 'gem', 'antenna', 'head']
     for i, mix in enumerate(mixes):
         mix.setdefault('gem', mix['body'])
