@@ -554,11 +554,11 @@ color:  red
   <div class="feedback" id="feedback-5" role="status"></div>
 </section>
 
-<!-- ── ★ Challenge, part 2 (optional): outline, a picture in the words, a grade, and a JPG to share ─── -->
+<!-- ── ★ Challenge, part 2 (optional): outline, a picture in the words, snow behind the animal, a grade, and a JPG to share ─── -->
 <section class="panel" id="panel-6">
   <span class="level">★ Challenge · optional</span>
   <div class="task-head"><span class="task-num">★</span><h2 class="task-title">Make it sparkle</h2></div>
-  <p class="goal">🎯 Three finishing touches, then a picture to share. Check your file again in Task 5: the ★ list ticks them off.</p>
+  <p class="goal">🎯 Four finishing touches, then a picture to share. Check your file again in Task 5: the ★ list ticks them off.</p>
   <div class="assets" id="assets-sparkle"></div>
   <ol class="steps" id="ps-steps-star">
     <li class="sg"><b>★ Outline</b> <button type="button" class="watch" data-clip="stroke" aria-expanded="false">▶ Watch it</button></li>
@@ -566,6 +566,10 @@ color:  red
     <li class="sg"><b>★ Picture in the words</b> <button type="button" class="watch" data-clip="inside" aria-expanded="false">▶ Watch it</button></li>
     <li>Click your words' layer. <span class="path">File › Place Embedded</span> → <code>Glitter.jpg</code>. Drag it over your words. <kbd>Enter</kbd>.</li>
     <li><span class="path">Layer › Create Clipping Mask</span> (<kbd>Alt</kbd>+<kbd>Ctrl</kbd>+<kbd>G</kbd>). The glitter now shows only inside your letters.</li>
+    <li class="sg"><b>★ Depth</b> ① snow behind ② softer snow in front <button type="button" class="watch" data-clip="depth" aria-expanded="false">▶ Watch it</button></li>
+    <li>Scroll down the Layers panel and click your <b>Background</b> layer: a new layer goes just above the one you click.</li>
+    <li><span class="path">File › Place Embedded</span> → <code>Snow.png</code> → <kbd>Enter</kbd>. Set it to <b>Screen</b>. Now snow falls <b>behind</b> your animal too.</li>
+    <li>Click your <b>top</b> Snow layer (above your animal) and lower its <b>Opacity</b> to about 40%: soft snow in front, more behind, so your animal looks closer.</li>
     <li class="sg"><b>★ Grade</b> <button type="button" class="watch" data-clip="grade" aria-expanded="false">▶ Watch it</button></li>
     <li>Click the top layer. Layers panel › <b>New fill or adjustment layer</b> <span class="ico ico-adj" aria-hidden="true"></span> › <b>Color Lookup</b>.</li>
     <li>In Properties, open the <b>3DLUT File</b> list and try looks: <i>Candlelight</i>, <i>Crisp_Winter</i>, <i>FoggyNight</i>. Too strong? Lower the layer's <b>Opacity</b>.</li>
@@ -725,10 +729,13 @@ color:  red
   // ── State ── (ph: the animal's box, sn: the snow's, gl: the glitter's, all on the grid)
   const start = () => ({ screen: 'home', tab: '', dirty: false, opts: 'marquee', tool: 'marquee', props: 'doc', ctx: 'import',
     layers: [{ name: 'Background', th: 'bg' }], sel: 0, ph: null, phBox: false, ants: false, masked: false,
-    sn: null, snBox: false, blend: 'Normal', gl: null, glBox: false, glClip: false, stroke: 0, text: null, typing: false, tctx: false, guide: false, lut: null, op: 100, opPop: false,
+    sn: null, snBox: false, blend: 'Normal', snb: null, snbBox: false, blendB: 'Normal', snOp: 100, lscroll: null, gl: null, glBox: false, glClip: false, stroke: 0, text: null, typing: false, tctx: false, guide: false, lut: null, op: 100, opPop: false,
     menu: null, sub: null, dlg: null, tip: null, toast: '' });
   const add = (S, l) => { S.layers.splice(S.sel, 0, l); };   // a placed or new layer goes just above the selected one, and is selected
   const close = (S) => { S.menu = S.sub = S.dlg = null; };
+  const boxOf = (S) => (S.phBox ? S.ph : S.snBox ? S.sn : S.snbBox ? S.snb : S.glBox ? S.gl : null);   // the box being transformed
+  // The Opacity field shows the clicked layer's: the grade's, the front snow's (★ Depth), else 100%
+  const opOf = (S) => { const l = S.layers[S.sel]; return l?.th === 'adj' ? S.op : l?.th === 'snow' && !l.behind ? S.snOp : 100; };
   const file = (k, l) => (S) => { S.menu = { key: k, hi: mi(k, l) }; };
   const openMenu = (k) => (S) => { S.menu = { key: k, hi: -1 }; };
   const H_ROOT = [{ n: 'Computing', ic: 'folder', t: 'File folder' }, { n: 'Creative Media', ic: 'folder', t: 'File folder' }, { n: 'Music', ic: 'folder', t: 'File folder' }];
@@ -877,39 +884,60 @@ color:  red
       { at: [930, 706], step: 3, cap: 'A little arrow: the glitter is clipped to your words, so it only shows inside the letters.',
         set: (S) => { close(S); S.glClip = true; S.layers[S.sel].clip = true; }, wait: 2800 },
     ],
+    // ★ Depth: a second Snow.png placed just above the Background (under the animal), then the front snow softened.
+    // The Layers panel is scrolled (lscroll) so the Background row shows: five layers and the words' Stroke row don't fit.
+    depth: [
+      { at: [930, 760], step: 4, cap: 'Scroll down the Layers panel to your <b>Background</b>…', set: (S) => { S.lscroll = 72; }, wait: 1200 },
+      { at: [930, 817], click: true, step: 4, cap: '…and click it. A new layer goes just above the one you click.', set: (S) => selLayer(S, (l) => l.th === 'bg', 'Background, RGB/8', 'doc', 'import') },
+      { at: [46, 13], click: true, step: 5, cap: '<b>File › Place Embedded…</b>', set: openMenu('file') },
+      { at: pick('file', 'Place Embedded…'), click: true, step: 5, cap: '<b>File › Place Embedded…</b>', set: file('file', 'Place Embedded…') },
+      { at: [260, rowY(2)], click: true, step: 5, cap: 'Click <b>Snow</b> again…', set: (S) => { close(S); S.dlg = fileDlg('place', 'Snow', true); } },
+      { at: [790, 505], click: true, step: 5, cap: '…then <b>Place</b>.', set: (S) => { close(S); S.snb = { ...CARD }; S.snbBox = true; S.opts = 'transform'; S.ctx = 'transform'; S.props = 'none';
+        S.tab = `${PSD}.psd @ 33.3% (Snow, RGB/8)`; add(S, { name: 'Snow', file: 'Snow.png', th: 'snow', smart: true, behind: true }); } },
+      { at: [400, 480], step: 5, cap: 'Black covers the background, but your animal stays in front of it.', wait: 1800 },
+      { key: 'Enter', step: 5, cap: 'Press <b>Enter</b>.', set: (S) => { S.snbBox = false; S.opts = 'marquee'; S.ctx = 'subject'; S.props = 'smart'; } },
+      { at: [863, 621], click: true, step: 5, cap: 'Set it to <b>Screen</b>, like the first snow…', set: (S) => { S.menu = { key: 'blend', hi: 0 }; } },
+      { at: pick('blend', 'Screen'), click: true, step: 5, cap: 'Set it to <b>Screen</b>, like the first snow…', set: file('blend', 'Screen') },
+      { at: [400, 480], step: 5, cap: '…now snow falls behind your animal as well as in front.', set: (S) => { close(S); S.blendB = 'Screen'; }, wait: 2400 },
+      { at: [930, 735], click: true, step: 6, cap: 'Click your <b>top</b> Snow layer, the one above your animal.', set: (S) => selLayer(S, (l) => l.th === 'snow' && !l.behind, 'Snow, RGB/8', 'smart', 'subject') },
+      { at: [1014, 621], click: true, step: 6, cap: 'Open its <b>Opacity</b> slider…', set: (S) => { S.opPop = true; } },
+      { at: [1022, 644], step: 6, cap: '…and drag it down to about <b>40%</b>.', wait: 300 },
+      { at: [966, 644], drag: true, step: 6, cap: '…and drag it down to about <b>40%</b>.', set: (S) => { S.snOp = 40; } },
+      { at: [640, 520], step: 6, cap: 'Soft snow in front, more behind: your animal looks closer.', set: (S) => { S.opPop = false; S.lscroll = null; }, wait: 2600 },
+    ],
     grade: [
-      { at: [930, 685], click: true, step: 4, cap: 'Click the <b>top</b> layer, so the grade goes over everything.', set: (S) => selLayer(S, (l, i) => i === 0, 'Glitter, RGB/8', 'smart', 'subject') },
-      { at: [966, 853], click: true, step: 4, cap: 'At the bottom of the Layers panel: <b>New fill or adjustment layer</b>.', set: openMenu('adj') },
-      { at: pick('adj', 'Color Lookup…'), click: true, step: 4, cap: 'Pick <b>Color Lookup…</b>', set: file('adj', 'Color Lookup…') },
-      { at: [966, 306], step: 4, cap: 'Its settings open in <b>Properties</b>.', set: (S) => { close(S); S.props = 'lut';
+      { at: [930, 685], click: true, step: 7, cap: 'Click the <b>top</b> layer, so the grade goes over everything.', set: (S) => selLayer(S, (l, i) => i === 0, 'Glitter, RGB/8', 'smart', 'subject') },
+      { at: [966, 853], click: true, step: 7, cap: 'At the bottom of the Layers panel: <b>New fill or adjustment layer</b>.', set: openMenu('adj') },
+      { at: pick('adj', 'Color Lookup…'), click: true, step: 7, cap: 'Pick <b>Color Lookup…</b>', set: file('adj', 'Color Lookup…') },
+      { at: [966, 306], step: 7, cap: 'Its settings open in <b>Properties</b>.', set: (S) => { close(S); S.props = 'lut';
         S.ctx = 'mask'; S.tab = `${PSD}.psd @ 33.3% (Color Lookup 1, Layer Mask/8)`; add(S, { name: 'Color Lookup 1', th: 'adj' }); }, wait: 1600 },
-      { at: [966, 306], click: true, step: 5, cap: 'Open the <b>3DLUT File</b> list…', set: (S) => { S.menu = { key: 'lut', hi: 0 }; } },
-      { at: pick('lut', 'Candlelight.CUBE'), click: true, step: 5, cap: '…and try <b>Candlelight</b>.', set: file('lut', 'Candlelight.CUBE') },
-      { at: [640, 520], step: 5, cap: 'Warm, like a fire.', set: (S) => { close(S); S.lut = 'Candlelight.CUBE'; }, wait: 1800 },
-      { at: [966, 306], click: true, step: 5, cap: 'Try another…', set: (S) => { S.menu = { key: 'lut', hi: mi('lut', 'Candlelight.CUBE') }; } },
-      { at: pick('lut', 'Crisp_Winter.look'), click: true, step: 5, cap: '…<b>Crisp_Winter</b>.', set: file('lut', 'Crisp_Winter.look') },
-      { at: [640, 520], step: 5, cap: 'Cold and frosty.', set: (S) => { close(S); S.lut = 'Crisp_Winter.look'; }, wait: 2000 },
-      { at: [1014, 621], click: true, step: 5, cap: 'Too strong? Open the layer\'s <b>Opacity</b> slider…', set: (S) => { S.opPop = true; } },
-      { at: [1022, 644], step: 5, cap: '…and drag it down to about <b>60%</b>.', wait: 300 },
-      { at: [984, 644], drag: true, step: 5, cap: '…and drag it down to about <b>60%</b>.', set: (S) => { S.op = 60; } },
-      { at: [640, 520], step: 5, cap: 'Same card, a different mood. Pick the one you like.', set: (S) => { S.opPop = false; }, wait: 2400 },
+      { at: [966, 306], click: true, step: 8, cap: 'Open the <b>3DLUT File</b> list…', set: (S) => { S.menu = { key: 'lut', hi: 0 }; } },
+      { at: pick('lut', 'Candlelight.CUBE'), click: true, step: 8, cap: '…and try <b>Candlelight</b>.', set: file('lut', 'Candlelight.CUBE') },
+      { at: [640, 520], step: 8, cap: 'Warm, like a fire.', set: (S) => { close(S); S.lut = 'Candlelight.CUBE'; }, wait: 1800 },
+      { at: [966, 306], click: true, step: 8, cap: 'Try another…', set: (S) => { S.menu = { key: 'lut', hi: mi('lut', 'Candlelight.CUBE') }; } },
+      { at: pick('lut', 'Crisp_Winter.look'), click: true, step: 8, cap: '…<b>Crisp_Winter</b>.', set: file('lut', 'Crisp_Winter.look') },
+      { at: [640, 520], step: 8, cap: 'Cold and frosty.', set: (S) => { close(S); S.lut = 'Crisp_Winter.look'; }, wait: 2000 },
+      { at: [1014, 621], click: true, step: 8, cap: 'Too strong? Open the layer\'s <b>Opacity</b> slider…', set: (S) => { S.opPop = true; } },
+      { at: [1022, 644], step: 8, cap: '…and drag it down to about <b>60%</b>.', wait: 300 },
+      { at: [984, 644], drag: true, step: 8, cap: '…and drag it down to about <b>60%</b>.', set: (S) => { S.op = 60; } },
+      { at: [640, 520], step: 8, cap: 'Same card, a different mood. Pick the one you like.', set: (S) => { S.opPop = false; }, wait: 2400 },
     ],
     export: [
-      { at: [46, 13], click: true, step: 6, cap: 'Open the <b>File</b> menu.', set: openMenu('file') },
-      { at: pick('file', 'Save'), click: true, step: 6, cap: '<b>File › Save</b>, then check it again in Task 5.', set: file('file', 'Save') },
-      { at: [956, 283], click: true, step: 6, cap: '<b>File › Save</b>, then check it again in Task 5.', set: (S) => { close(S); S.dlg = { kind: 'compat' }; } },
-      { at: [956, 283], step: 6, cap: '<b>File › Save</b>, then check it again in Task 5.', set: (S) => { S.dlg = null; S.dirty = false; S.toast = `💾 ${PSD}.psd saved`; }, wait: 1200 },
-      { at: [46, 13], click: true, step: 7, cap: 'Now <b>File › Export › Export As…</b>', set: (S) => { S.toast = ''; openMenu('file')(S); } },
-      { at: pick('file', 'Export ›'), step: 7, cap: 'Now <b>File › Export › Export As…</b>', set: (S) => { S.menu.hi = mi('file', 'Export ›'); S.sub = { key: 'export', hi: -1 }; } },
-      { at: pick('export', 'Export As…'), click: true, step: 7, cap: 'Now <b>File › Export › Export As…</b>', set: (S) => { S.sub.hi = mi('export', 'Export As…'); } },
-      { at: [963, 115], step: 7, cap: 'It opens on <b>PNG</b>…', set: (S) => { close(S); S.dlg = { kind: 'export', fmt: 'PNG' }; }, wait: 1400 },
-      { at: [963, 115], click: true, step: 7, cap: '…so change <b>Format</b> to <b>JPG</b>…', set: (S) => { S.menu = { key: 'fmt', hi: 0 }; } },
-      { at: pick('fmt', 'JPG'), click: true, step: 7, cap: '…so change <b>Format</b> to <b>JPG</b>…', set: (S) => { S.menu.hi = mi('fmt', 'JPG'); } },
-      { at: [1046, 862], step: 7, cap: '…then click <b>Export</b>.', set: (S) => { S.menu = null; S.dlg.fmt = 'JPG'; } },
-      { at: [1046, 862], click: true, step: 7, cap: '…then click <b>Export</b>.', set: (S) => { S.dlg = saveDlg({ title: 'Save', nav: 'Home Folder (H:)', path: ['This PC', 'Home Folder (H:)'],
+      { at: [46, 13], click: true, step: 9, cap: 'Open the <b>File</b> menu.', set: openMenu('file') },
+      { at: pick('file', 'Save'), click: true, step: 9, cap: '<b>File › Save</b>, then check it again in Task 5.', set: file('file', 'Save') },
+      { at: [956, 283], click: true, step: 9, cap: '<b>File › Save</b>, then check it again in Task 5.', set: (S) => { close(S); S.dlg = { kind: 'compat' }; } },
+      { at: [956, 283], step: 9, cap: '<b>File › Save</b>, then check it again in Task 5.', set: (S) => { S.dlg = null; S.dirty = false; S.toast = `💾 ${PSD}.psd saved`; }, wait: 1200 },
+      { at: [46, 13], click: true, step: 10, cap: 'Now <b>File › Export › Export As…</b>', set: (S) => { S.toast = ''; openMenu('file')(S); } },
+      { at: pick('file', 'Export ›'), step: 10, cap: 'Now <b>File › Export › Export As…</b>', set: (S) => { S.menu.hi = mi('file', 'Export ›'); S.sub = { key: 'export', hi: -1 }; } },
+      { at: pick('export', 'Export As…'), click: true, step: 10, cap: 'Now <b>File › Export › Export As…</b>', set: (S) => { S.sub.hi = mi('export', 'Export As…'); } },
+      { at: [963, 115], step: 10, cap: 'It opens on <b>PNG</b>…', set: (S) => { close(S); S.dlg = { kind: 'export', fmt: 'PNG' }; }, wait: 1400 },
+      { at: [963, 115], click: true, step: 10, cap: '…so change <b>Format</b> to <b>JPG</b>…', set: (S) => { S.menu = { key: 'fmt', hi: 0 }; } },
+      { at: pick('fmt', 'JPG'), click: true, step: 10, cap: '…so change <b>Format</b> to <b>JPG</b>…', set: (S) => { S.menu.hi = mi('fmt', 'JPG'); } },
+      { at: [1046, 862], step: 10, cap: '…then click <b>Export</b>.', set: (S) => { S.menu = null; S.dlg.fmt = 'JPG'; } },
+      { at: [1046, 862], click: true, step: 10, cap: '…then click <b>Export</b>.', set: (S) => { S.dlg = saveDlg({ title: 'Save', nav: 'Home Folder (H:)', path: ['This PC', 'Home Folder (H:)'],
         files: H_ROOT, name: PSD, nameSel: true, type: 'JPG (*.jpg)', plain: true }); } },
-      { at: [790, 573], step: 7, cap: `It is already called <b>${PSD}</b>…`, wait: 1400 },
-      { at: [790, 573], click: true, step: 7, cap: `…so <b>Save</b>. <b>${PSD}.jpg</b> is easy to send or print.`, set: (S) => { close(S); S.toast = `✓ ${PSD}.jpg exported`; }, wait: 2400 },
+      { at: [790, 573], step: 10, cap: `It is already called <b>${PSD}</b>…`, wait: 1400 },
+      { at: [790, 573], click: true, step: 10, cap: `…so <b>Save</b>. <b>${PSD}.jpg</b> is easy to send or print.`, set: (S) => { close(S); S.toast = `✓ ${PSD}.jpg exported`; }, wait: 2400 },
     ],
   };
 
@@ -955,7 +983,7 @@ color:  red
       + B(1007, 33, 24, 22, `${fs(12)}border:1.5px solid #cfcfcf;border-radius:50%;width:calc(var(--u)*20);height:calc(var(--u)*20)`, '?', 'sym') + B(1038, 33, 26, 22, fs(15), '▭', 'sym');
     if (S.opts === 'transform') {
       return base + right + B(62, 33, 26, 22, fs(14), '⊞', 'sym g') + T(172, 44, 'X:') + B(186, 35, 70, 19, '', '1000.00 px', 'fld') + T(268, 44, 'Y:') + B(282, 35, 66, 19, '', '1000.00 px', 'fld')
-        + T(352, 44, 'W:') + B(368, 35, 56, 19, '', `${(() => { const b = S.phBox ? S.ph : S.snBox ? S.sn : S.glBox ? S.gl : null; return b ? Math.round(b.w * 3 / b.nw * 10000) / 100 : 100; })()}%`, 'fld') + B(428, 35, 18, 19, fs(13), '∞', 'sym')
+        + T(352, 44, 'W:') + B(368, 35, 56, 19, '', `${(() => { const b = boxOf(S); return b ? Math.round(b.w * 3 / b.nw * 10000) / 100 : 100; })()}%`, 'fld') + B(428, 35, 18, 19, fs(13), '∞', 'sym')
         + T(448, 44, 'H:') + B(464, 35, 56, 19, '', 'linked', 'fld g') + T(530, 44, '∠') + B(544, 35, 46, 19, '', '0.00', 'fld') + T(610, 44, 'Anti-alias', '', 'g')
         + B(842, 33, 24, 22, fs(15), '⊘', 'sym') + B(872, 33, 24, 22, fs(15), '✓', 'sym');
     }
@@ -982,7 +1010,7 @@ color:  red
     switch (S.props) {
       case 'none': return h(270, 'No Properties');
       case 'smart': {
-        const th = S.layers[S.sel].th, p = (th === 'snow' ? S.sn : th === 'glit' ? S.gl : S.ph) || CARD;
+        const th = S.layers[S.sel].th, p = (th === 'snow' ? (S.layers[S.sel].behind ? S.snb : S.sn) : th === 'glit' ? S.gl : S.ph) || CARD;
         return h(270, '▣ Embedded Smart Object') + h(306, '<b>Transform</b>') + h(306, '⟲', 990) + h(332, `W:  ${Math.round(p.w * 3)} px`) + h(332, `H:  ${Math.round(p.h * 3)} px`, 918)
           + h(354, 'X:') + B(822, 344, 62, 19, '', `${Math.round((p.x - DX) * 3)} px`, 'fld') + h(354, 'Y:', 918) + B(938, 344, 60, 19, '', `${Math.round((p.y - DY) * 3)} px`, 'fld') + h(379, '∠') + B(822, 369, 50, 19, '', '0.00°', 'fld')
           + h(412, esc(S.layers[S.sel].file || S.layers[S.sel].name)) + B(805, 427, 252, 20, '', 'Don\'t Apply Layer Comp', 'fld g')
@@ -1017,7 +1045,7 @@ color:  red
     // Rows are 41 px (a layer with an effect has two more, 20 px each); the list scrolls so the selected layer shows
     const ys = []; let y0 = 665;
     S.layers.forEach((l) => { ys.push(y0); y0 += 41 + (l.fx ? 40 : 0); });
-    const off = Math.max(0, ys[S.sel] + 41 + (S.layers[S.sel].fx ? 40 : 0) - 838);
+    const off = S.lscroll ?? Math.max(0, ys[S.sel] + 41 + (S.layers[S.sel].fx ? 40 : 0) - 838);   // lscroll: scrolled by hand (★ Depth)
     const rows = S.layers.map((l, i) => {
       const y = ys[i] - off, sel = i === S.sel, adj = l.th === 'adj' || l.th === 'fill';
       const th = l.th === 'photo' ? `background:url(${img('ps_dog')}) center/contain no-repeat #fff` : l.th === 'snow' ? 'background:#000'
@@ -1035,12 +1063,12 @@ color:  red
         + (l.fx ? T(1040, y + 20, '<i>fx</i>') + T(1058, y + 20, '˄', fs(10)) + B(845, y + 44, 14, 14, fs(10), '◉', 'sym') + T(865, y + 51, 'Effects', fs(11))
           + B(862, y + 63, 14, 14, fs(10), '◉', 'sym') + T(882, y + 70, 'Stroke', fs(11)) : '');
     }).join('');
-    const sel = S.layers[S.sel], one = S.layers.length === 1, op = sel.th === 'adj' ? S.op : 100;
+    const sel = S.layers[S.sel], one = S.layers.length === 1, op = opOf(S);
     const slider = S.opPop ? B(912, 632, 118, 26, 'z-index:4;background:#3a3a3a;border:1px solid #666;box-shadow:0 3px 8px rgba(0,0,0,.5)')
       + B(928, 641, 94, 3, 'z-index:4;background:#9a9a9a') + B(928 + op * .94 - 5, 638, 10, 12, 'z-index:4;background:#f2f2f2;clip-path:polygon(50% 0,100% 40%,100% 100%,0 100%,0 40%)', '', 'op-thumb') : '';
     return B(797, 550, 285, 20, 'background:#424242') + T(805, 559, '<b>Layers</b>') + T(851, 559, 'Channels', 'color:#bdbdbd') + T(911, 559, 'Paths', 'color:#bdbdbd') + T(1063, 559, '≡')
       + B(800, 583, 86, 20, '', '⌕ Kind ˅', `fld${one ? ' g' : ''}`) + T(898, 593, '▣  ◐  T  ⊡  ⊟  ●', fs(11))
-      + B(800, 611, 128, 20, '', `${one ? 'Normal' : sel.blendShown || (sel.th === 'snow' ? S.blend : 'Normal')}<span style="margin-left:auto">˅</span>`, `fld${one ? ' g' : ''}`)
+      + B(800, 611, 128, 20, '', `${one ? 'Normal' : sel.blendShown || (sel.th === 'snow' ? (sel.behind ? S.blendB : S.blend) : 'Normal')}<span style="margin-left:auto">˅</span>`, `fld${one ? ' g' : ''}`)
       + T(930, 621, 'Opacity:', one ? 'color:#8c8c8c' : '') + B(973, 611, 32, 20, '', `<span class="op-val">${Math.round(op)}%</span>`, `fld${one ? ' g' : ''}`)
       + B(1006, 611, 16, 20, S.opPop ? 'border-color:#1473e6' : '', '˅', `fld${one ? ' g' : ''}`) + slider
       + T(805, 648, 'Lock:  ▦  ✎  ✥  ⊡  ▢', fs(11)) + T(957, 648, 'Fill:', one ? 'color:#8c8c8c' : '') + B(977, 639, 48, 19, '', '100%', `fld${one ? ' g' : ''}`)
@@ -1217,9 +1245,10 @@ color:  red
   }
 
   const rel = (b) => `left:${(b.x - DX) / DW * 100}%;top:${(b.y - DY) / DH * 100}%;width:${b.w / DW * 100}%;height:${b.h / DH * 100}%;`;
-  // The layers, bottom to top: the background photo, the animal (masked), the snow (Screen), the words (glitter clipped inside), the glitter
+  // The layers, bottom to top: the background photo, (★ Depth) snow behind, the animal (masked), the snow (Screen), the words (glitter clipped inside), the glitter
   function stackHtml(S) {
     let h = '';
+    if (S.snb) h += `<div class="lay L-snb" style="background:${SNOW_SVG};mix-blend-mode:${S.blendB === 'Screen' ? 'screen' : 'normal'}"></div>`;   // ★ Depth: snow behind the animal
     if (S.ph) h += `<img class="L-ph${S.masked ? ' masked' : ''}" src="${img('ps_dog')}" alt="" style="--m:url(${img('ps_mask')})">`;
     if (S.ants) h += '<div class="lay L-ants ants"></div>';
     if (S.sn) h += `<div class="lay L-sn" style="background:${SNOW_SVG};mix-blend-mode:${S.blend === 'Screen' ? 'screen' : 'normal'}"></div>`;
@@ -1249,16 +1278,17 @@ color:  red
     const all = (q, f) => el.querySelectorAll(q).forEach(f);
     all('.L-ph', (n) => { n.style.cssText += rel(S.ph); });
     all('.L-ants', (n) => { n.style.cssText += rel(S.ph); });
-    all('.L-sn', (n) => { n.style.cssText += rel(S.sn); });
+    all('.L-sn', (n) => { n.style.cssText += rel(S.sn) + `opacity:${S.snOp / 100};`; });
+    all('.L-snb', (n) => { n.style.cssText += rel(S.snb); });
     all('.L-gl', (n) => { n.style.cssText += rel(S.gl); });
     all('.words', (n) => { n.style.left = `${(S.text.x - DX) / DW * 100}%`; n.style.top = `${(S.text.y - DY) / DH * 100}%`;
       n.style.webkitTextStroke = S.stroke ? `calc(var(--u) * ${S.stroke * .5} * var(--k, 1)) #000` : ''; });   // Size is in card pixels: 1500 of them across 500
     all('.st-thumb', (n) => { n.style.left = `${(530 + S.stroke) / GW * 100}%`; });
     all('.st-val', (n) => { n.textContent = Math.round(S.stroke); });
     all('.L-grade', (n) => { n.style.opacity = S.op / 100; });
-    all('.op-thumb', (n) => { n.style.left = `${(928 + S.op * .94 - 5) / GW * 100}%`; });
-    all('.op-val', (n) => { n.textContent = `${Math.round(S.op)}%`; });
-    const svg = el.querySelector('.tbx'), b = S.phBox ? S.ph : S.snBox ? S.sn : S.glBox ? S.gl : null;
+    all('.op-thumb', (n) => { n.style.left = `${(928 + opOf(S) * .94 - 5) / GW * 100}%`; });
+    all('.op-val', (n) => { n.textContent = `${Math.round(opOf(S))}%`; });
+    const svg = el.querySelector('.tbx'), b = boxOf(S);
     if (svg) {
       svg.innerHTML = b ? (() => {
         const { x, y, w, h } = b, hs = 7, pts = [[x, y], [x + w / 2, y], [x + w, y], [x + w, y + h / 2], [x + w, y + h], [x + w / 2, y + h], [x, y + h], [x, y + h / 2]];
@@ -1315,7 +1345,8 @@ color:  red
     // A drag slides the animal / snow / glitter box, the words, the opacity or stroke slider from S0 to S1 with the cursor
     move: (el, S0, S1, k, corner) => {
       const text = S0.text && S1.text ? { ...S1.text, x: S0.text.x + (S1.text.x - S0.text.x) * k, y: S0.text.y + (S1.text.y - S0.text.y) * k } : S1.text;
-      place(el, { ...S1, ph: lerp(S0.ph, S1.ph, k), sn: lerp(S0.sn, S1.sn, k), gl: lerp(S0.gl, S1.gl, k), text, op: S0.op + (S1.op - S0.op) * k,
+      place(el, { ...S1, ph: lerp(S0.ph, S1.ph, k), sn: lerp(S0.sn, S1.sn, k), snb: lerp(S0.snb, S1.snb, k), gl: lerp(S0.gl, S1.gl, k), text, op: S0.op + (S1.op - S0.op) * k,
+        snOp: S0.snOp + (S1.snOp - S0.snOp) * k,
         stroke: S0.stroke + (S1.stroke - S0.stroke) * k }, corner);
     },
   };
@@ -1971,7 +2002,7 @@ async function cardFile(file) {
   }
   const before = Number(state.answers._cardBest) || 0;
   const { pct, starsAll } = cardResults(psd, file.name);
-  if (starsAll && !state.completed[STAR_T]) { markDone(STAR_T); fb(STAR_T, '✨ All three finishing touches: your card sparkles.', 'correct'); window.ActivityUI?.showToast('✨ Your card sparkles!'); }
+  if (starsAll && !state.completed[STAR_T]) { markDone(STAR_T); fb(STAR_T, '✨ All four finishing touches: your card sparkles.', 'correct'); window.ActivityUI?.showToast('✨ Your card sparkles!'); }
   cardScored(pct);
   await handInPsd(file, pct, before, psd);
   cvBusy = false;
@@ -2094,7 +2125,7 @@ function init() {
     if (coolLeft(i)) startCooldown(i);
     if (state.completed[i]) {
       showDone(i);
-      fb(i, TASKS[i].kind === 'card' ? '🎄 Every check passed: your card is done.' : TASKS[i].kind === 'sparkle' ? '✨ All three finishing touches: your card sparkles.'
+      fb(i, TASKS[i].kind === 'card' ? '🎄 Every check passed: your card is done.' : TASKS[i].kind === 'sparkle' ? '✨ All four finishing touches: your card sparkles.'
         : TASKS[i].kind === 'plan' ? '✅ Plan saved.' : state.firstAttempt[i] ? '🥇 Completed first time' : '✅ Completed', 'correct');
     }
   }

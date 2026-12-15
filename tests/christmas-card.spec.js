@@ -88,7 +88,7 @@ test('Part 2 is locked until the word; the .psd checker marks a real file and ke
   await page.locator('#cv-file').setInputFiles(FIX('cover_complete.psd'));
   await expect(page.locator('#cv-now')).toHaveText('3 / 5');
   await expect(page.locator('#cv-checks .cv-check.is-wrong')).toHaveCount(2);
-  await expect(page.locator('#cv-stars .cv-check')).toHaveCount(3);
+  await expect(page.locator('#cv-stars .cv-check')).toHaveCount(4);
   await expect(page.locator('#cv-best')).toHaveText('Your best: 60%');
   await expect(page.locator('#cv-status')).toContainText('Open this page from your Classroom assignment');
 
@@ -124,11 +124,19 @@ test('"Watch it" plays each step group under its heading, and the ★ card carri
   await expect(player).toHaveCount(0);
 
   await page.locator('.tab[data-idx="6"]').click();
-  await expect(page.locator('#panel-6 .watch')).toHaveCount(4);
+  await expect(page.locator('#panel-6 .watch')).toHaveCount(5);
   await page.locator('#panel-6 .watch[data-clip="inside"]').click();
   const star = page.locator('#panel-6 li.anim');
   await expect(star.locator('.doc .words')).toContainText('Merry Christmas');                     // Task 4's words are there
   for (let i = 0; i < 12; i++) await star.locator('[data-do="next"]').click();
   await expect(star.locator('.wi-cap p')).toContainText('inside the letters');
   await expect(star.locator('.doc img.L-gl')).toHaveCount(0);                                      // clipped: only in the words
+
+  // ★ Depth: a second snow under the animal (on Screen), and the front snow softened
+  await page.locator('#panel-6 .watch[data-clip="inside"]').click();
+  await page.locator('#panel-6 .watch[data-clip="depth"]').click();
+  for (let i = 0; i < 16; i++) await star.locator('[data-do="next"]').click();
+  await expect(star.locator('.wi-cap p')).toContainText('looks closer');
+  await expect(star.locator('.doc .L-snb')).toHaveCSS('mix-blend-mode', 'screen');
+  await expect(star.locator('.doc .L-sn')).toHaveCSS('opacity', '0.4');
 });

@@ -8,7 +8,7 @@ export const PSD_LIMIT_MB = 400;
 // The card itself, in the order students build it (step = the step group on Task 4). These are the task's score.
 export const CHECKS = [
   { id: 'cutout', label: 'Your animal cut out with a layer mask', step: 'Cut out' },
-  { id: 'snow', label: 'Snow on top, set to Screen', step: 'Snow' },
+  { id: 'snow', label: 'Snow set to Screen, over the whole card', step: 'Snow' },
   { id: 'words', label: 'Your words in text', step: 'Words' },
   { id: 'colour', label: 'The words in a colour of your own', step: 'Words' },
   { id: 'tidy', label: 'No stray text layers', step: 'Words' },
@@ -18,6 +18,7 @@ export const STAR_CHECKS = [
   { id: 'stroke', label: 'An outline (Stroke) on the words', step: '★ Outline' },
   { id: 'grade', label: 'A Color Lookup grade on top', step: '★ Grade' },
   { id: 'inside', label: 'A picture inside the words', step: '★ Picture in the words' },
+  { id: 'depth', label: 'Snow behind your animal as well as in front', step: '★ Depth' },
 ];
 export const CHECK_COUNT = CHECKS.length;
 
@@ -57,10 +58,13 @@ export function checkCard(psd) {
   else if (sub.mask.shown !== null && sub.mask.shown < 0.02) core.push(res('cutout', false, `The mask on "${sub.name}" hides all of your animal. Delete it, then Select › Subject and Add a layer mask again.`));
   else core.push(res('cutout', true, `"${sub.name}" is cut out with a layer mask.`));
 
-  // 2 · Snow: a picture above the cut-out, set to Screen, over the whole card (not clipped to the animal).
+  // 2 · Snow: a picture above the cut-out, set to Screen, over the whole card (not clipped to the animal). Snow on Screen
+  // under the animal passes too (the ★ Depth step puts a copy there; a student who only has that one still has snow).
   const above = sub ? layers.slice(0, at(sub)).filter(l => isPicture(l) && !l.hidden && !(l.clipped && l.clippedTo && words && l.clippedTo === words.name)) : [];
   const snow = above.find(l => l.blend === 'scrn' && !l.clipped) || above.find(l => l.blend === 'scrn') || above[above.length - 1];
+  const screensUnder = sub ? layers.slice(at(sub) + 1).filter(l => isPicture(l) && !l.hidden && !l.clipped && l.blend === 'scrn') : [];
   if (!sub) core.push(res('snow', false, 'Place your animal first, then the snow on top of it.'));
+  else if (!snow && screensUnder.length) core.push(res('snow', true, `"${screensUnder[0].name}" is set to Screen, behind your animal.`));
   else if (!snow) {
     const under = layers.slice(at(sub) + 1).find(l => isPicture(l) && !l.hidden);
     core.push(res('snow', false, under
@@ -111,6 +115,14 @@ export function checkCard(psd) {
   if (inside) star.push(res('inside', true, `"${inside.name}" shows inside "${clip(inside.clippedTo)}".`));
   else if (loose) star.push(res('inside', false, `"${loose.name}" covers the whole card. Drag it to just above your words, then Layer › Create Clipping Mask (Alt + Ctrl + G).`));
   else star.push(res('inside', false, 'Click your words\' layer, File › Place Embedded → Glitter.jpg, then Layer › Create Clipping Mask (Alt + Ctrl + G).'));
+
+  // ★ Depth: snow on Screen both in front of the animal and behind it (a second Snow.png placed above the Background).
+  const front = sub ? layers.slice(0, at(sub)).find(l => isPicture(l) && !l.hidden && !l.clipped && l.blend === 'scrn') : null;
+  if (!sub) star.push(res('depth', false, 'Place your animal first, then the snow.'));
+  else if (front && screensUnder.length) star.push(res('depth', true, `Snow behind and in front of "${sub.name}"`
+    + (front.opacity < 100 ? `, the front at ${front.opacity}%.` : '. Lower the front snow\'s Opacity to make it softer.')));
+  else if (front) star.push(res('depth', false, 'Snow only in front. Click your Background layer, then File › Place Embedded → Snow.png and set it to Screen, so snow falls behind your animal too.'));
+  else star.push(res('depth', false, `All your snow is behind "${sub.name}". Click your animal's layer, then File › Place Embedded → Snow.png, set it to Screen and lower its Opacity.`));
 
   return { core, star };
 }

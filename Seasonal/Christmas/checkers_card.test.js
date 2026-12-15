@@ -26,9 +26,9 @@ describe('a finished card', () => {
     const { core } = checkCard(psd([snow(), text('Happy Holidays'), masked(), bg]));
     expect(passedCount(core)).toBe(5);
   });
-  test('the ★ checks: stroke, a grade on top, glitter clipped to the words', () => {
+  test('the ★ checks: stroke, a grade on top, glitter clipped to the words, snow behind the animal too', () => {
     const words = text('Merry Christmas', { effects: { stroke: { size: 5 } } });
-    const { core, star } = checkCard(psd([grade(), pic('Glitter', { clipped: true, clippedTo: 'Merry Christmas' }), words, snow(), masked(), bg]));
+    const { core, star } = checkCard(psd([grade(), pic('Glitter', { clipped: true, clippedTo: 'Merry Christmas' }), words, snow({ opacity: 40 }), masked(), snow(), bg]));
     expect(passedCount(core)).toBe(5);
     expect(star.map(r => r.ok)).toEqual(STAR_CHECKS.map(() => true));
   });
@@ -51,8 +51,8 @@ describe('each check names the fix', () => {
     expect(r.snow.ok).toBe(false);
     expect(r.snow.msg).toMatch(/Normal: change it to Screen/);
   });
-  test('snow under the animal', () => {
-    const r = byId(checkCard(psd([text('Merry Christmas'), masked(), snow(), bg])).core);
+  test('snow under the animal, still on Normal (on Screen it would pass: see ★ Depth)', () => {
+    const r = byId(checkCard(psd([text('Merry Christmas'), masked(), pic('Snow'), bg])).core);
     expect(r.snow.ok).toBe(false);
     expect(r.snow.msg).toMatch(/Drag it to the top/);
   });
@@ -105,4 +105,33 @@ describe('real school files (Y9 L1 covers)', () => {
 test('the best score never goes down', () => {
   expect(bestScore(80, 40)).toBe(80);
   expect(bestScore(undefined, 40)).toBe(40);
+});
+
+describe('★ Depth: snow in front and behind', () => {
+  test('front and behind passes, and says the front opacity', () => {
+    const d = byId(checkCard(psd([text('Merry Christmas'), snow({ opacity: 40 }), masked(), snow(), bg])).star).depth;
+    expect(d.ok).toBe(true);
+    expect(d.msg).toMatch(/40%/);
+  });
+  test('front at 100% still passes, with a tip to soften it', () => {
+    const d = byId(checkCard(psd([text('Merry Christmas'), snow(), masked(), snow(), bg])).star).depth;
+    expect(d.ok).toBe(true);
+    expect(d.msg).toMatch(/Opacity/);
+  });
+  test('snow only in front: place a second one above the Background', () => {
+    const d = byId(checkCard(psd([text('Merry Christmas'), snow(), masked(), bg])).star).depth;
+    expect(d.ok).toBe(false);
+    expect(d.msg).toMatch(/Background layer/);
+  });
+  test('snow only behind: the core snow check still passes, the ★ asks for snow in front', () => {
+    const r = checkCard(psd([text('Merry Christmas'), masked(), snow(), bg]));
+    expect(byId(r.core).snow.ok).toBe(true);
+    expect(byId(r.star).depth.ok).toBe(false);
+    expect(byId(r.star).depth.msg).toMatch(/behind/);
+  });
+  test('a Normal picture under the animal is not snow behind it', () => {
+    const r = checkCard(psd([text('Merry Christmas'), masked(), pic('Snow'), bg]));
+    expect(byId(r.core).snow.ok).toBe(false);
+    expect(byId(r.star).depth.ok).toBe(false);
+  });
 });

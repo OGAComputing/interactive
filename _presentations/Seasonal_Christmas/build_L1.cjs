@@ -105,7 +105,7 @@ const sSave = K.columns({ title: 'Save a .psd, check it, hand it in', lead: 'Two
 
 K.task({ title: 'Part 2: make your card', mins: 30, unlock: 'TINSEL',
   steps: [['Task 4', 'Pick your files. Follow the steps in Photoshop.'], ['Task 5', 'Check your .psd. Fix anything red.']],
-  extra: '★ Finished? Make it sparkle: an outline, glitter in the words, a grade.',
+  extra: '★ Finished? Make it sparkle: an outline, glitter in the words, snow behind your animal, a grade.',
   notes: 'Everyone should have the background open and saved within 5 minutes; check Year 8 screens first. Task 5 reads their saved .psd and says exactly what to fix; their best mark is kept. Give a 5-minute warning to save and check.' });
 
 // ── Feedback and exit ──
