@@ -248,6 +248,8 @@ stars, lightning bolts, thick black outlines and hard offset shadows. Buttons pr
 - Think Town in each later lesson: copy Lesson 1's 🎮 tab. Add the lesson's district, and its questions with every other one a key idea for that lesson. Keep the earlier districts' questions in the pool. The district comes first after the town hall.
   Question types per district (Lesson 2 What comes next?, 3 Keep or remove?, 4 Which shape?, 5 True or false?, 6 How many checks?). Each lesson can also add one rule that uses its idea; these are rough ideas for Nick to agree: patterns in where the specials are, junctions, planning moves as steps, gates with conditions, finding a buried chest by binary search.
 - Show me questions (Nick, 2026-12-05): check the lesson's definition and its process (what you do next), not sorting examples. The pupils sort examples in the tasks. Lesson 1: "What is decomposition?" and "A job is still too big… what do you do?"
+- Recap & Recall "Last lesson" questions (Nick, 2026-12-15): ask what last lesson's key term means and/or what it is for (why programmers use it), never the details of one example or diagram (Lesson 2's football "which is a Level 2 part?" was too specific). The Everyday question stays.
+- An example before the first Show me (Nick, 2026-12-15): the definition slide is followed by a worked example slide, then the Show me questions, even if two Show me slides end up back to back (Lesson 2: "Alike, not the same" moved up).
 
 ## Questions for Nick
 None open. Nick approved the look and the Lesson 1 build (2026-12-04).

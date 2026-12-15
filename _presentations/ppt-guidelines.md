@@ -141,6 +141,7 @@ to look at, not a verdict: fix it or say why it stays.
 - **At least one question must be highly guessable** — a true/false, a fill-in-the-blank with a strong contextual cue, or a multiple-choice option. If every question is open-ended, students who feel uncertain will write nothing ("?" or "idk") and the retrieval practice is lost. A guessable question forces a committed answer from every student and gives you something to correct.
 - Open-ended questions are fine alongside guessable ones, but should be short and concrete (e.g. "What does `print()` do?" not "Explain how Python programs work").
 - **No two questions practise the same method** (Nick, 2026-11-27). Binary → hex and binary → denary both start with 8 4 2 1 over the bits, so together they are one question twice; turn one round (denary → binary) or swap it for another lesson's skill.
+- **"Last lesson" questions in a concept unit test the key term, not an example** (Nick, 2026-12-15, Y7 Computational Thinking). Ask what last lesson's term means and/or why we use it ("Why do programmers break a problem down?"), not a detail of one worked example ("Which of these is a Level 2 part of the football match diagram?").
 - Avoid questions that reward vague answers. "What did we learn last lesson?" invites nothing. "What is the word for a named storage location in a program?" does not.
 | Learning intentions | Clarity of Learning Intentions | Topic question (unit-level); lesson question (today) |
 | Declarative knowledge | New Information | Key term + visual or analogy; max 2 bullets |

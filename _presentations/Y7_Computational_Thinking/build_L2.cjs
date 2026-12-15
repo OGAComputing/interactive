@@ -20,20 +20,21 @@ const K = createDeck({ lesson: 2, title: 'Lesson 2: Pattern recognition', setup:
   'Timings: recap 4 min, question and road 2, Part 1 teaching 6, Part 1 tasks 15, Part 2 teaching 10, Part 2 tasks 20, plenary 3.',
 ] });
 
-// ── Recap & Recall: Lesson 1 (decomposition, and the football match diagram that Task 3 reuses), plus one everyday
-// question that is easy to guess and sets up today's idea (same steps, new details).
+// ── Recap & Recall: Lesson 1's key term, its meaning and its purpose only (Nick, 2026-12-15: not the details of
+// an example such as the football diagram), plus one everyday question that is easy to guess and sets up today's
+// idea (same steps, new details).
 const RECALL = [
   { tag: 'Last lesson', q: 'What is decomposition?',
     options: ['Spotting what is the same', 'Breaking a problem down', 'Writing a program', 'Testing a program'], a: 1 },
   { tag: 'Everyday', q: 'You can make a cheese sandwich. Now you want a ham one. What do you do?',
     options: ['Learn sandwiches from nothing', 'Buy a new kitchen', 'Same steps, new filling', 'Give up'], a: 2 },
-  { tag: 'Last lesson', q: 'The football match diagram. Which of these is a part (Level 2)?',
-    options: ['Teams', 'Pick the players', 'Sell tickets at lunch', 'Organise the match'], a: 0 },
-  { tag: 'Last lesson', q: 'A job is still too big to do in one go. What do you do?',
-    options: ['Leave it out', 'Start the diagram again', 'Give it to the computer', 'Break it down again'], a: 3 },
+  { tag: 'Last lesson', q: 'Why do programmers break a problem down?',
+    options: ['Small parts are easier to solve', 'The computer does all the work', 'It makes the problem harder', 'So there is no need to plan'], a: 0 },
+  { tag: 'Last lesson', q: 'After breaking a problem down, what do programmers do with the parts?',
+    options: ['Delete the smallest parts', 'Throw the problem away', 'Swap them for new ones', 'Build each, then join them'], a: 3 },
 ];
 K.recall({ questions: RECALL,
-  notes: 'Three questions from Lesson 1 and one from everyday life. Everyone writes four letters. The football match (question 3) comes back in Part 2 today.' });
+  notes: 'Three questions from Lesson 1 (what decomposition is and why programmers use it) and one from everyday life. Everyone writes four letters.' });
 K.recall({ questions: RECALL, answers: true,
   notes: 'Tick or fix. Then ask about question 2: why not learn sandwiches from nothing? (You already know the steps; only the filling changes.) Today we give that a name.' });
 
@@ -59,11 +60,7 @@ K.isys(sDef, { term: 'Pattern recognition', fact: 'spotting similarities',
   check: 'What do we call spotting similarities?', reverse: 'What does pattern recognition mean?',
   say: 'Pattern recognition is spotting similarities between problems.' });
 
-K.hinge({ title: 'Show me: what does it mean?', question: 'What is pattern recognition?',
-  options: ['Breaking a problem down', 'Fixing a broken program', 'Drawing a pattern on screen', 'Spotting similarities'], answer: 'D',
-  notes: 'Whiteboards: one letter. Answer D: pattern recognition is spotting similarities. A is decomposition, from last lesson. Then the reverse out loud: what do we call spotting similarities?' });
-
-K.compare({ title: 'Alike, not the same', lead: 'Alike steps: only a detail changes. Watch.',
+K.compare({ title: 'Alike, not the same', lead: 'An example: Monday and Saturday. Alike steps: only a detail changes. Watch.',
   heads: ['Monday', 'Saturday', 'One step for both'], gN: 5,
   rows: [
     { l: { t: '⏰ Wake up at 7', d: '7' }, r: { t: '⏰ Wake up at 9', d: '9' }, g: 'Get up', n: 1 },
@@ -71,10 +68,14 @@ K.compare({ title: 'Alike, not the same', lead: 'Alike steps: only a detail chan
     { l: { t: '🏊 Swim at 4', d: '4' }, r: { t: '🏊 Swim at 10', d: '10' }, g: 'Go swimming', n: 3 },
     { l: '📝 Do homework', r: null, n: 4 },
   ],
-  notes: `One row a click. Ask before each click: which Saturday step is like this one?
+  notes: `The example of pattern recognition, before the first check (Nick, 2026-12-15). One row a click. Ask before each click: which Saturday step is like this one?
 1–3: the steps are alike. They are not word for word the same: the shaded words are the detail that changes (a time, a food). That is still a pattern.
 4: Monday has homework; Saturday has nothing like it. No match, so it is not part of the pattern.
 5: one step that fits both days: it leaves the detail out. Step 3 of Task 2 asks for this.` });
+
+K.hinge({ title: 'Show me: what does it mean?', question: 'What is pattern recognition?',
+  options: ['Breaking a problem down', 'Fixing a broken program', 'Drawing a pattern on screen', 'Spotting similarities'], answer: 'D',
+  notes: 'Whiteboards: one letter. Answer D: pattern recognition is spotting similarities. A is decomposition, from last lesson. Then the reverse out loud: what do we call spotting similarities?' });
 
 K.hinge({ title: 'Show me: which are alike?', question: 'Which two steps are alike?',
   options: ['Feed the cat / Wake up at 8', 'Eat toast / Play football', 'Go to bed at 9 / Go to bed at 10', 'Brush teeth / Do homework'], answer: 'C',
