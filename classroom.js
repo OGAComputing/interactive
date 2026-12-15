@@ -1659,7 +1659,12 @@
       params.set('nonce', nonce);
       try { sessionStorage.setItem(ID_NONCE_KEY, nonce); } catch (_) {}
     }
+    // A random `state` that oauth-callback.html checks, so it only accepts a token from a
+    // sign-in this tab started (not one in a link someone else made).
+    const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    params.set('state', state);
     try {
+      sessionStorage.setItem('oga_oauth_state', state);
       sessionStorage.setItem('oga_return_url', window.location.href);
       // Tells oauth-callback.html whether an error is an expected silent-auth
       // miss or a real failure the student should see.

@@ -4,6 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CS Activities</title>
+  <!-- Security (Knowledge Base/project_security_hardening.md). GitHub Pages can't send headers, so:
+       the policy below limits where the hub's scripts can send data (a signed-in teacher's token
+       can act in Classroom), and the frame guard stops another site hiding the hub in a frame to
+       trick a teacher into clicking. Scripts stay inline ('unsafe-inline': the page is one file).
+       A new Google API, or a new site the hub talks to, must be added to connect-src;
+       tests/hub-security.spec.js fails on any blocked request. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://oauth2.googleapis.com https://script.google.com https://script.googleusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script>
+    // Frame guard: in a frame, stop loading (so no sign-in runs) and offer the hub in its own tab.
+    if (window.top !== window.self) {
+      window.stop();
+      document.documentElement.innerHTML = '<body style="font:16px system-ui,sans-serif;padding:2em">'
+        + '<p id="framed">The hub only works in its own tab. <a href="./" target="_blank" rel="noopener">Open the hub</a></p></body>';
+    }
+  </script>
   <!-- Demo mode (index.html?demo): made-up classes, no Google. First, so it can stand in for Google before the hub runs. -->
   <script src="hub-demo.js"></script>
   <!-- Year-group fonts, for the Live view's lesson themes (downloaded only when used). -->
@@ -843,7 +859,13 @@
       params.set('nonce', nonce);
       try { sessionStorage.setItem('oga_hist_nonce', nonce); } catch (_) {}
     }
-    try { sessionStorage.setItem('oga_return_url', window.location.href); } catch (_) {}
+    // oauth-callback.html only accepts a token that comes back with this tab's `state`.
+    const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    params.set('state', state);
+    try {
+      sessionStorage.setItem('oga_oauth_state', state);
+      sessionStorage.setItem('oga_return_url', window.location.href);
+    } catch (_) {}
     window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params;
   }
 

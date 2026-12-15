@@ -1,0 +1,53 @@
+# .github/workflows/codeql.yml
+#
+# GitHub's code scanner (free for public repos) reads the site's JavaScript for security
+# bugs, above all text from outside (a student's evidence-file fields, Classroom, the URL)
+# reaching innerHTML unescaped. Findings appear under the repo's Security › Code scanning;
+# it never blocks a deploy. Plan: Knowledge Base/project_security_hardening.md.
+
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'activities.json'
+      - 'meta.json'
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1'   # Mondays, for new checks on unchanged code
+
+jobs:
+  analyze:
+    name: analyse JavaScript
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      # The decks and Knowledge Base are most of the repo and hold no site code.
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/_presentations/
+            !/Knowledge Base/
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+          config: |
+            paths-ignore:
+              - pyodide
+              - node_modules
+              - tests
+              - _drafts
+              - '**/*.test.js'
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:javascript-typescript

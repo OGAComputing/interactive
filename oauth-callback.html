@@ -43,10 +43,13 @@
 
   let returnUrl = null;
   let mode = null; // 'silent' (prompt=none) or 'interactive'; null from older cached classroom.js
+  let sentState = null; // the random `state` this tab sent to Google (classroom.js / the hub)
   try {
     returnUrl = sessionStorage.getItem('oga_return_url');
     mode = sessionStorage.getItem('oga_auth_mode');
     sessionStorage.removeItem('oga_auth_mode');
+    sentState = sessionStorage.getItem('oga_oauth_state');
+    sessionStorage.removeItem('oga_oauth_state');
   } catch (_) {}
 
   if (error) {
@@ -89,6 +92,17 @@
 
   authLog(`← Back from Google with a token (${expiresIn}s); permissions: ` +
     (scope.split(' ').filter(Boolean).map(s => s.replace('https://www.googleapis.com/auth/', '')).join(', ') || 'none listed'));
+
+  // A token must come back with the `state` this tab sent, so a link someone else made
+  // (oauth-callback.html#access_token=THEIR_TOKEN) can't sign a student in as them.
+  // No saved state = a page still running an older cached classroom.js, which sent none:
+  // it falls back to the return-page check below, as before.
+  if (sentState && params.get('state') !== sentState) {
+    authLog('Token dropped: it did not come back with the state this tab sent (a sign-in this tab did not start)');
+    try { sessionStorage.removeItem('oga_return_url'); } catch (_) {}
+    location.replace(returnUrl || './');
+    return;
+  }
 
   if (!returnUrl) {
     // Usually an old callback URL reopened from browser history (the address bar

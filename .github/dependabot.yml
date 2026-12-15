@@ -1,0 +1,18 @@
+# Dependabot: opens a PR when something CI runs on needs an update.
+# Actions: monthly, grouped into one PR. npm (only test tools: Vitest, Playwright): security
+# fixes only, since a Playwright bump must move with the image tag in test.yml (ci-config.test.js).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0   # 0 = security updates only
