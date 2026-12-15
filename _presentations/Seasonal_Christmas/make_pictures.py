@@ -13,7 +13,7 @@ stands in for Photoshop's Select › Subject.
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 HERE = Path(__file__).parent
 SRC = HERE.parent.parent / '_drafts' / 'Christmas' / 'assets'
@@ -67,6 +67,40 @@ def words_layer(text='Merry Christmas', fill=(255, 214, 92), outline=(60, 20, 10
     x = (CW - (box[2] - box[0])) / 2 - box[0]
     d.text((x, 190), text, font=f, fill=fill, stroke_width=10, stroke_fill=outline)
     return layer
+
+
+def glitter_words_layer(text='Merry Christmas'):
+    """The ★ words: Glitter.jpg clipped inside the letters, with a dark Stroke round them (as the ★ Outline and Picture in the words steps)."""
+    plain = words_layer(text, fill=(255, 255, 255), outline=(60, 20, 10))
+    letters = Image.new('L', (CW, CH), 0)
+    d = ImageDraw.Draw(letters)
+    size = 200
+    while True:
+        f = ImageFont.truetype(str(TITAN), size)
+        box = d.textbbox((0, 0), text, font=f, stroke_width=10)
+        if box[2] - box[0] <= CW - 140:
+            break
+        size -= 6
+    x = (CW - (box[2] - box[0])) / 2 - box[0]
+    d.text((x, 190), text, font=f, fill=255)
+    glit = load('Glitter.jpg').resize((CW, CH)).convert('RGBA')
+    glit = ImageEnhance.Contrast(ImageEnhance.Brightness(glit).enhance(1.35)).enhance(1.4)   # brighter, so the sparkle reads on a slide
+    out = Image.new('RGBA', (CW, CH), (0, 0, 0, 0))
+    out.alpha_composite(plain)                     # the stroke (and white fill, covered next)
+    out.paste(glit, (0, 0), letters)
+    return out
+
+
+def wow_card(bg, snow, animal):
+    """The finished card with every ★ touch, for the cover: snow behind the animal and softer (40%) in front, glitter words
+    with an outline, and a light cold Crisp_Winter-ish grade (the page's ★ Watch it clips end on it at 60%)."""
+    behind = screen(bg, snow).convert('RGBA')
+    behind.alpha_composite(animal)
+    base = behind.convert('RGB')
+    front = Image.blend(base, screen(base, snow), 0.4).convert('RGBA')
+    front.alpha_composite(glitter_words_layer())
+    final = front.convert('RGB')
+    return Image.blend(final, grade(final, (5, 20, 45), (225, 238, 255), 0.30, 0.8), 0.4)
 
 
 def grade(im, dark, light, amount, sat=1.0):
@@ -170,6 +204,7 @@ def main():
     snowy.alpha_composite(words)
     final = snowy.convert('RGB')
     save(final, 'card_final.jpg')
+    save(wow_card(bg, snow, dog), 'card_wow.jpg')   # the cover: every ★ touch
     save(nosnow, 'card_nosnow.jpg')
     save(screen(nosnow, snow), 'card_snow.jpg')
     save(snow, 'snow_black.jpg')

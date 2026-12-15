@@ -9,7 +9,7 @@ const FIX = name => path.join(import.meta.dirname, 'fixtures', 'psd', name);
 
 test('Task 1: jobs are placed by clicking, wrong ones go back to the tray, and a wait follows', async ({ page }) => {
   await page.goto(PAGE);
-  await expect(page.locator('#ps-art .doc .words')).toHaveText('Merry Christmas');   // the Watch it drawing of Photoshop, with the finished card
+  await expect(page.locator('#ps-art .doc .words').first()).toHaveText('Merry Christmas');   // the Watch it drawing of Photoshop, with the finished ★ card (graded: drawn twice)
   await expect(page.locator('.job')).toHaveCount(ZONES.length);
   // Everything one place along: all wrong.
   for (let k = 0; k < ZONES.length; k++) {

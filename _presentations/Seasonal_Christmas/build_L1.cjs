@@ -31,9 +31,9 @@ K.recall({ questions: RECALL, answers: true,
   notes: 'Tick or fix. Ask about question 2: if you peel the sticker off, is the photo still there? (Yes.) Today\'s card is made of stickers like that, called layers.' });
 
 K.cover({ line: 'Christmas card in Photoshop', standfirst: 'By the end of today you will have made a card front like this one.',
-  img: 'card_final.jpg', alt: 'A Christmas card: a Yorkshire terrier in a Christmas jumper and Santa hat, big in front of a snowy cabin at night, snow falling over it, Merry Christmas in gold at the top',
+  img: 'card_wow.jpg', alt: 'A Christmas card: a Yorkshire terrier in a Christmas jumper and Santa hat, big in front of a snowy cabin at night, snow falling behind it and softly in front, Merry Christmas in outlined gold glitter at the top',
   credit: 'Photos: Pexels (free to use)',
-  notes: 'This card is one background, one animal cut out, a snow layer and some words: the same steps students follow. They pick their own background and animal from four of each.' });
+  notes: 'This is the card with every ★ touch: snow behind the dog as well as in front, an outline and glitter in the words, a colour grade. The core is one background, one animal cut out, a snow layer and some words; the ★ steps add the rest. Students pick their own background and animal from seven of each.' });
 
 K.questions({ topic: 'How do designers build one picture out of many parts?', lesson: LESSON,
   notes: 'Year 9 met layers and layer masks in Creative Media; Year 8 have not used Photoshop at all, so teach from scratch and let Year 9 help. Today\'s question comes back in the exit ticket.' });

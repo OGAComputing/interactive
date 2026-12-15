@@ -1254,7 +1254,7 @@ color:  red
     if (S.sn) h += `<div class="lay L-sn" style="background:${SNOW_SVG};mix-blend-mode:${S.blend === 'Screen' ? 'screen' : 'normal'}"></div>`;
     if (S.text) {
       const t = S.text, words = t.sel ? `<span class="tsel">${esc(t.t)}</span>` : esc(t.t);
-      const fill = S.glClip ? `background:linear-gradient(rgba(255,236,170,.3),rgba(255,236,170,.3)),url(${img('glitter')}) center/cover;-webkit-background-clip:text;background-clip:text;color:transparent` : `color:${t.col || '#111'}`;
+      const fill = S.glClip ? `background:linear-gradient(rgba(255,236,170,.45),rgba(255,236,170,.45)),url(${img('glitter')}) center/cover;-webkit-background-clip:text;background-clip:text;color:transparent` : `color:${t.col || '#111'}`;
       h += `<div class="words" style="--fpx:${fpx(t.pt)};font-family:${cssFont(t.font)};${fill}">${words}${S.typing && !t.sel ? '<span class="caret"></span>' : ''}</div>`;
     }
     if (S.gl && !S.glClip) h += `<img class="L-gl" src="${img('glitter')}" alt="">`;
@@ -1282,7 +1282,7 @@ color:  red
     all('.L-snb', (n) => { n.style.cssText += rel(S.snb); });
     all('.L-gl', (n) => { n.style.cssText += rel(S.gl); });
     all('.words', (n) => { n.style.left = `${(S.text.x - DX) / DW * 100}%`; n.style.top = `${(S.text.y - DY) / DH * 100}%`;
-      n.style.webkitTextStroke = S.stroke ? `calc(var(--u) * ${S.stroke * .5} * var(--k, 1)) #000` : ''; });   // Size is in card pixels: 1500 of them across 500
+      n.style.webkitTextStroke = S.stroke ? `calc(var(--u) * ${S.stroke * .5} * var(--k, 1)) ${S.strokeCol || '#000'}` : ''; });   // Size is in card pixels: 1500 of them across 500
     all('.st-thumb', (n) => { n.style.left = `${(530 + S.stroke) / GW * 100}%`; });
     all('.st-val', (n) => { n.textContent = Math.round(S.stroke); });
     all('.L-grade', (n) => { n.style.opacity = S.op / 100; });
@@ -1357,8 +1357,11 @@ color:  red
       <feMorphology in="b" operator="dilate" radius="1.5" result="d"/><feComposite in="d" in2="b" operator="out" result="ring"/>
       <feComposite in="SourceGraphic" in2="ring" operator="in"/></filter></svg>`;
   const afterTask4 = () => { const S = start(); for (const acts of Object.values(CLIPS)) { settle(S); for (const a of acts) a.set?.(S); } settle(S); return S; };
-  // Task 1 shows the same drawing, still: the finished card, its words' layer picked (so Properties shows the font, size and colour)
-  window.drawPsScreen = (el) => draw(el, afterTask4());
+  // Task 1 (and the deck's "five main areas" slide, from ps_screen.mjs) shows the finished card with every ★ touch, as a wow:
+  // outline, glitter in the words, snow behind the dog, the grade; its words' layer picked, so Properties shows the font
+  const afterStar = () => { const S = afterTask4(), { tool, opts } = S; for (const acts of Object.values(STAR)) { settle(S); for (const a of acts) a.set?.(S); } settle(S);
+    selLayer(S, (l) => l.th === 'type', `${MSG}, RGB/8`, 'type', null); Object.assign(S, { tool, opts, lscroll: null, stroke: 2, strokeCol: '#FFF4D6' }); return S; };   // the Move tool, as Task 4 ends; a thin cream outline (the Color box), so it reads on the night sky
+  window.drawPsScreen = (el) => draw(el, afterStar());
   WatchIt.mount({ ...common, list, clips: CLIPS, start, extras: ANTS });
   // The ★ card carries on from where Task 4's clips end
   if (starList) {
