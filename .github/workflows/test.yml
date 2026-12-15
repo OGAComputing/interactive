@@ -10,13 +10,8 @@ on:
       - 'meta.json'
   pull_request:
 
-# Serialise deployments to the single github-pages environment. Rapid
-# successive pushes previously launched overlapping deploys that knocked
-# each other out (actions/deploy-pages failing). Queue them instead of
-# cancelling, so an in-flight deploy always finishes cleanly.
-concurrency:
-  group: pages
-  cancel-in-progress: false
+# The deploy job alone is serialised (its own `concurrency` below), so a second
+# push starts its tests straight away instead of queuing behind the first run.
 
 jobs:
   unit:
@@ -41,8 +36,10 @@ jobs:
 
   test:
     # The E2E suite is CPU-bound (each Python activity boots Pyodide), so it is split
-    # across four runners that work in parallel. Deploy waits for all four to pass.
-    name: test (shard ${{ matrix.shard }}/4)
+    # across six runners that work in parallel (free: the repo is public). Deploy waits
+    # for all six to pass. Playwright splits by test count, not time, so shards finish
+    # minutes apart; more shards shrink the slowest one.
+    name: test (shard ${{ matrix.shard }}/6)
     runs-on: ubuntu-24.04
     # Playwright's own image has Chromium and its system libraries already installed.
     # `playwright install --with-deps` took 25 s to 10 min per shard (apt mirrors), and
@@ -56,9 +53,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
+      # The decks and Knowledge Base are ~300 MB of the ~400 MB checkout and no spec
+      # loads them (only the unit tests do), so leave them out: blob:none fetches
+      # only the files checked out.
       - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/_presentations/
+            !/Knowledge Base/
 
       - uses: actions/setup-node@v7
         with:
@@ -69,7 +76,7 @@ jobs:
         run: npm ci
 
       - name: Run tests
-        run: npx playwright test --shard=${{ matrix.shard }}/4
+        run: npx playwright test --shard=${{ matrix.shard }}/6
 
       - name: Upload test report
         uses: actions/upload-artifact@v7
@@ -84,6 +91,14 @@ jobs:
     runs-on: ubuntu-latest
     # Only deploy on pushes to main, not on pull requests
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Serialise deployments to the single github-pages environment. Rapid
+    # successive pushes previously launched overlapping deploys that knocked
+    # each other out (actions/deploy-pages failing). Queue them instead of
+    # cancelling, so an in-flight deploy always finishes cleanly. Every deploy
+    # checks out the tip of main, so whichever runs last publishes the latest.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       contents: read
       actions: read   # to list this run's artifacts (the wait below)
@@ -100,12 +115,20 @@ jobs:
       # deploy job runs that commit is already on main. Pinning to the
       # trigger SHA (the default) would publish the *previous* manifest and
       # leave the site permanently one activity behind.
+      #
+      # Not for the public site, and no page uses them: the decks are on Google Drive.
+      # Leaving them out of the checkout saves ~300 MB of download; the rm below
+      # stays as a guard. Both folders stay in the repo.
       - uses: actions/checkout@v7
         with:
           ref: main
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/_presentations/
+            !/Knowledge Base/
 
-      # Not for the public site, and no page uses them: the decks are on Google Drive.
-      # Only this runner's copy is deleted; both folders stay in the repo.
       - name: Leave out the slides and Knowledge Base
         run: rm -rf _presentations "Knowledge Base"
 
