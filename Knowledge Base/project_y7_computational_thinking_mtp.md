@@ -136,6 +136,12 @@ reuse a solution.
 2. **Rock concert:** find which jobs from the football match can be reused, and which are new.
 3. **Code patterns:** see two lines of code and what they print, then work out a third. No writing code
    from nothing.
+4. **Fill the code** (Task 5): four programs with gaps.
+5. **Reuse a program** (Task 6, added 2026-12-15; Nick: the lesson was light on content). From the Drive unit's Code
+   Assembly sheet (Task 3, question 5): a working program that asks a question with `input` and replies, and
+   blocks to turn it into a new one (film bot, age bot, two questions), then their own bot typed into gaps. Each
+   finished program runs on the page. It is adapting a program, not writing one from nothing, so flag 14 still
+   holds; the sheet's variable sums and adding two inputs (which needs `int`) stay in Y8.
 
 ★ Part 1: write a third day that shares two steps. ★ Part 2: a longer code pattern.
 

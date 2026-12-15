@@ -5,7 +5,7 @@
 title:  Pattern recognition
 type:   Practice
 stars:  1
-desc:   Spot what two problems share, reuse a solution, and use code patterns to predict new code.
+desc:   Spot what two problems share, reuse a solution, and turn one working program into another.
 color:  red
 -->
 <meta charset="UTF-8">
@@ -50,7 +50,7 @@ color:  red
     -webkit-mask-image: linear-gradient(90deg, transparent 55%, #000 92%); mask-image: linear-gradient(90deg, transparent 55%, #000 92%); }
   .topbar > * { position: relative; z-index: 1; }
   .stripe { height: 10px; background: linear-gradient(115deg, var(--teal) 0 47%, var(--yellow) 47% 50%, var(--pink) 50% 100%); border-bottom: 3px solid var(--ink); }
-  .bar { max-width: 1180px; margin: 0 auto; padding: 4px 16px 0; display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; }
+  .bar { max-width: 1340px; margin: 0 auto; padding: 4px 16px 0; display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand .logo { font-size: 1.6rem; line-height: 1; }
   .brand h1 { font-size: 1.4rem; }
@@ -58,8 +58,8 @@ color:  red
   .lq { margin: 0 0 0 auto; font-weight: 700; background: var(--yellow); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 3px 12px; }
 
   /* ── tabs: a stepper; each step shows its own ✓ / ★, so no separate progress dots ── */
-  .tab-bar { max-width: 1180px; margin: 0 auto; padding: 6px 16px 9px; display: flex; gap: 6px; flex-wrap: wrap; }
-  .tab { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 3px solid var(--ink); padding: 2px 8px 2px 3px; font-weight: 700; font-size: .92rem; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); white-space: nowrap; min-height: 38px; }
+  .tab-bar { max-width: 1340px; margin: 0 auto; padding: 6px 16px 9px; display: flex; gap: 5px; flex-wrap: wrap; }
+  .tab { display: inline-flex; align-items: center; gap: 5px; background: var(--card); border: 3px solid var(--ink); padding: 2px 6px 2px 3px; font-weight: 700; font-size: .84rem; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); white-space: nowrap; min-height: 38px; }
   .tab .num { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; background: var(--bg); font-family: var(--display); font-weight: 400; }
   .tab.ext { border-style: dashed; }
   .tab.active { background: var(--pink); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
@@ -417,7 +417,24 @@ color:  red
   .gap.is-wrong { border: 2px dashed var(--err); background: var(--err-bg); }
   .gap.is-right { border-color: var(--ok); background: var(--ok-bg); }
   .puz.solved h3::after { content: ' ✓'; color: var(--ok); }
-  @media (max-width: 720px) { .puz-grid, .ref-days { grid-template-columns: 1fr; } }
+  /* Task 6: a working program, then blocks to build the new one, then run it */
+  .bot-from { background: var(--bg); border: 3px dashed var(--ink); padding: 10px 16px 14px; margin: 0 0 18px; }
+  .bot-from h3, .bot-new h3 { font-size: 1.15rem; margin: 0 0 8px; }
+  .bot-from ol { margin: 10px 0 0; padding-left: 24px; font-size: .95rem; }
+  .bot-from .code, .bot-from .out { line-height: 1.7; white-space: pre-wrap; }
+  .bot-new { background: var(--card); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 12px 16px; margin: 14px 0 0; }
+  .bline { display: flex; align-items: center; gap: 4px; margin: 0 0 8px; white-space: pre; font-size: 1.05rem; }
+  .bline .ln { width: 1.6em; flex-shrink: 0; color: var(--muted); }
+  .bline .zone { min-height: 50px; min-width: 110px; padding: 2px 6px; }
+  .bline .zone.whole { flex: 1; }
+  .card.mono { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 1rem; text-align: left; white-space: pre-wrap; }
+  .bline .gap { padding: 4px 6px; min-width: 0; }
+  .term { background: #1E1E24; color: #fff; border: 3px solid var(--ink); padding: 10px 14px; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 1.05rem; line-height: 1.7; min-height: 84px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .term .in { color: var(--yellow); }
+  .term .ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .term input { flex: 1; min-width: 160px; font: inherit; color: var(--yellow); background: transparent; border: 0; border-bottom: 2px solid var(--yellow); padding: 0 4px; }
+  .term input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  @media (max-width: 720px) { .puz-grid, .ref-days { grid-template-columns: 1fr; } .bline { flex-wrap: wrap; } }
   /* Think Town: code in a question */
   .tt-code { display: inline-block; text-align: left; font-family: 'Cascadia Mono', Consolas, monospace; background: #fff; border: 3px solid var(--ink); padding: 4px 14px; margin: 0 0 10px; white-space: pre; font-weight: 600; }
   .tt-chip.got.pat { background: #FFE27A; }
@@ -440,8 +457,9 @@ color:  red
     <button class="tab" data-idx="3"><span class="num">3</span><span class="lbl">Rock concert</span><span class="lock" id="lock-3">🔒</span></button>
     <button class="tab" data-idx="4"><span class="num">4</span><span class="lbl">Code patterns</span><span class="lock" id="lock-4">🔒</span></button>
     <button class="tab" data-idx="5"><span class="num">5</span><span class="lbl">Fill the code</span><span class="lock" id="lock-5">🔒</span></button>
-    <button class="tab" data-idx="6"><span class="num">6</span><span class="lbl">Plenary</span><span class="lock" id="lock-6">🔒</span></button>
-    <button class="tab ext" data-idx="7"><span class="num">🎮</span><span class="lbl">Think Town</span><span class="lock" id="lock-7">🔒</span></button>
+    <button class="tab" data-idx="6"><span class="num">6</span><span class="lbl">Reuse code</span><span class="lock" id="lock-6">🔒</span></button>
+    <button class="tab" data-idx="7"><span class="num">7</span><span class="lbl">Plenary</span><span class="lock" id="lock-7">🔒</span></button>
+    <button class="tab ext" data-idx="8"><span class="num">🎮</span><span class="lbl">Think Town</span><span class="lock" id="lock-8">🔒</span></button>
   </nav>
 </header>
 
@@ -503,15 +521,24 @@ color:  red
 
   <!-- ── Task 6 ── -->
   <section class="panel" id="panel-6" aria-labelledby="title-6">
-    <div class="task-header"><div class="badge">6</div><h2 class="task-title" id="title-6">Plenary</h2></div>
-    <p class="goal">🎯 5 in a row. A wrong answer starts a new set.</p>
+    <div class="task-header"><div class="badge">6</div><h2 class="task-title" id="title-6">Reuse a program</h2></div>
+    <div class="idea"><span class="ic" aria-hidden="true">🤖</span><div><b>Keep the pattern, change the details.</b>
+      <span class="mono">input( )</span> asks a question. The program saves the answer, so it can use it later.</div></div>
     <div id="area-6"></div>
-    <input type="text" class="ev" id="ev-6" readonly tabindex="-1" data-title="Task 6 Plenary: answers" aria-hidden="true">
+    <input type="text" class="ev" id="ev-6" readonly tabindex="-1" data-title="Task 6 Reuse a program: answers" aria-hidden="true">
+  </section>
+
+  <!-- ── Task 7 ── -->
+  <section class="panel" id="panel-7" aria-labelledby="title-7">
+    <div class="task-header"><div class="badge">7</div><h2 class="task-title" id="title-7">Plenary</h2></div>
+    <p class="goal">🎯 5 in a row. A wrong answer starts a new set.</p>
+    <div id="area-7"></div>
+    <input type="text" class="ev" id="ev-7" readonly tabindex="-1" data-title="Task 7 Plenary: answers" aria-hidden="true">
   </section>
 
   <!-- ── 🎮 Think Town ── -->
-  <section class="panel" id="panel-7" aria-labelledby="title-7">
-    <div class="task-header"><div class="badge star">🎮</div><h2 class="task-title" id="title-7">Think Town</h2></div>
+  <section class="panel" id="panel-8" aria-labelledby="title-8">
+    <div class="task-header"><div class="badge star">🎮</div><h2 class="task-title" id="title-8">Think Town</h2></div>
     <p class="goal">🎯 Answer right to roll. Get both badges, then pass the town hall. (Not scored.)</p>
     <!-- Drawn icons, in the page's style: thick ink outline, flat palette fills -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -537,7 +564,7 @@ color:  red
       <symbol id="tt-i-pat" viewBox="0 0 40 40"><g stroke="#1E1E24" stroke-width="2.5" stroke-linejoin="round"><circle cx="10" cy="11" r="7" fill="#FFD93D"/><rect x="23" y="4" width="14" height="14" fill="#2DD4C4"/>
         <rect x="3" y="22" width="14" height="14" fill="#2DD4C4"/><circle cx="30" cy="29" r="7" fill="#FFD93D"/></g></symbol>
     </defs></svg>
-    <div id="area-7"></div>
+    <div id="area-8"></div>
   </section>
 
   <div class="row" id="gold-row" hidden><button class="btn" id="go-gold">↺ Try for gold: redo this task</button></div>
@@ -555,6 +582,7 @@ import {
   LADDERS, DAYS, pairsOf, checkPairs, FOOTBALL, CONCERT, BINS, checkSort,
   slotRows, slotCards, checkSlots, CODE_STEPS, codeQuestion,
   sharedStep, checkThirdDay, THIRD_MIN, THIRD_MAX, PUZZLES, puzzleGaps, checkPuzzle, PUZZLE_TASK,
+  BUILDS, buildCards, buildCode, checkBuild, runProgram, ownCode, cleanOwn, checkOwn, upgradeSave,
   TT_SQUARES, TT_WAIT, TT_RECENT, TT_SPECIAL, TT_SHORTCUT, TT_DISTRICTS, ttDistrict, ttStart, ttQuestion, ttPick, ttIsRight, ttAnswerText,
   ttMultiplier, ttPay, ttLapCoins, ttMove, ttAllBadges, ttNewTag, ttLiveFields, ttGhostsFrom, TT_GHOST_WRONG,
 } from './checkers.js';
@@ -565,24 +593,24 @@ const TEACHER = new URLSearchParams(location.search).has('teacher');
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// Tabs: 8 panels, 6 scored tasks. TASK_OF[tab] = task index (extensions have none).
-const TASK_OF = { 0: 0, 1: 1, 3: 2, 4: 3, 5: 4, 6: 5 };
-const TAB_OF = { 0: 0, 1: 1, 2: 3, 3: 4, 4: 5, 5: 6 };
-const NEEDS = { 1: 0, 2: 1, 3: 1, 4: 2, 5: 3, 6: 4, 7: 5 };   // tab → task that must be passed first
+// Tabs: 9 panels, 7 scored tasks. TASK_OF[tab] = task index (extensions have none).
+const TASK_OF = { 0: 0, 1: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6 };
+const TAB_OF = { 0: 0, 1: 1, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7 };
+const NEEDS = { 1: 0, 2: 1, 3: 1, 4: 2, 5: 3, 6: 4, 7: 5, 8: 6 };   // tab → task that must be passed first
 const WORD_TAB = 3;                                           // Part 2 (Task 3 on) also needs the unlock word
 
 // ── State ──
 const fresh = () => ({
   seed: Math.floor(Math.random() * 2 ** 31), tab: 0,
   done: Array(TASK_COUNT).fill(false), first: Array(TASK_COUNT).fill(true), passed: [],
-  cp: { 0: { round: 0, pos: 0, msg: null }, 5: { round: 0, pos: 0, msg: null } },
-  ld: { 1: { step: 0 }, 2: { step: 0 }, 3: { step: 0 } },
+  cp: { 0: { round: 0, pos: 0, msg: null }, 6: { round: 0, pos: 0, msg: null } },
+  ld: { 1: { step: 0 }, 2: { step: 0 }, 3: { step: 0 }, 5: { step: 0 } },
   best: {}, bd: {}, wait: {}, att: {}, cmsg: {}, unlocked: false,
-  third: { steps: Array(THIRD_MIN).fill('') }, puz: {}, log: {},
+  third: { steps: Array(THIRD_MIN).fill('') }, puz: {}, own: {}, log: {},
 });
 let S;
-try { S = { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { S = fresh(); }
-if (S.done.length !== TASK_COUNT || !S.cp[5]) S = fresh();   // saved before Fill the code became a task
+try { S = { ...fresh(), ...(upgradeSave(JSON.parse(localStorage.getItem(KEY))) || {}) }; } catch { S = fresh(); }
+if (S.done.length !== TASK_COUNT || !S.cp[6]) S = fresh();   // saved before Fill the code became a task (upgradeSave moves later ones on)
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 function logAnswer(task, line) {
@@ -595,8 +623,9 @@ function logAnswer(task, line) {
 // ═══════════════ SCORING ═══════════════
 // Every chain answer (best run so far) and every ladder step counts towards the score.
 const solvedCount = () => PUZZLES.filter(p => S.puz[p.id]?.ok).length;
+const built = t => (S.bd[`${t}:${S.ld[t]?.step}`]?.ok ? 1 : 0);   // Task 6: a program that is right counts before it is run
 const progress = () => Array.from({ length: TASK_COUNT }, (_, t) =>
-  (CHAINS[t] ? (S.best?.[t] || 0) : t === PUZZLE_TASK ? solvedCount() : (S.ld[t]?.step || 0)) / taskSteps(t));
+  (CHAINS[t] ? (S.best?.[t] || 0) : t === PUZZLE_TASK ? solvedCount() : (S.ld[t]?.step || 0) + built(t)) / taskSteps(t));
 const pct = () => calcScore(S.done, S.first, progress());
 function report() {
   window.Classroom?.setLive?.({ task: `${S.done.filter(Boolean).length}/${TASK_COUNT}` }, ACTIVITY_TITLE);
@@ -637,8 +666,8 @@ function renderChrome() {
     const lk = $('lock-' + tab); if (lk) lk.hidden = !isLocked(tab);
   });
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + S.tab));
-  document.body.classList.toggle('tt-on', S.tab === 7 && !isLocked(7));
-  if (S.tab !== 7) ttStopGhosts();   // ghosts are only read while the game is open
+  document.body.classList.toggle('tt-on', S.tab === 8 && !isLocked(8));
+  if (S.tab !== 8) ttStopGhosts();   // ghosts are only read while the game is open
   const task = TASK_OF[S.tab];
   $('gold-row').hidden = !(S.done.every(Boolean) && task !== undefined && !S.first[task]);
 }
@@ -652,7 +681,8 @@ const LOCK_TEXT = {
   4: 'Pass Task 3 first.',
   5: 'Pass Task 4 first.',
   6: 'Pass Task 5 first.',
-  7: 'Pass the plenary first.',
+  7: 'Pass Task 6 first.',
+  8: 'Pass the plenary first.',
 };
 function renderLock(tab) {
   const area = $('area-' + tab), kind = isLocked(tab);
@@ -673,10 +703,10 @@ function renderLock(tab) {
 function renderTab(tab) {
   if (isLocked(tab)) { renderLock(tab); return; }
   for (const d of $('panel-' + tab).querySelectorAll('details.method, .idea')) d.hidden = false;
-  if (tab === 0 || tab === 6) renderChain(TASK_OF[tab]);
+  if (tab === 0 || tab === 7) renderChain(TASK_OF[tab]);
   else if (tab === 2) renderThird();
   else if (tab === 5) renderPuzzles();
-  else if (tab === 7) renderGame();
+  else if (tab === 8) renderGame();
   else renderLadder(TASK_OF[tab]);
 }
 
@@ -697,11 +727,11 @@ const doneCard = (task, what) => `<div class="done-card ${S.first[task] ? 'gold'
   <b>${what}${S.first[task] ? ', right first time!' : '!'}</b>${nextHint(task)}</div>`;
 function nextHint(task) {
   const nxt = { 0: 'Next: Task 2, Two days.', 1: 'Next: the ★ Third day while you wait for Part 2.', 2: 'Next: Task 4, Code patterns.',
-    3: 'Next: Task 5, Fill the code.', 4: 'Next: Task 6, the plenary.', 5: 'Next: 🎮 Think Town.' }[task];
+    3: 'Next: Task 5, Fill the code.', 4: 'Next: Task 6, Reuse a program.', 5: 'Next: Task 7, the plenary.', 6: 'Next: 🎮 Think Town.' }[task];
   return nxt ? `<p style="margin:6px 0 0">${nxt}</p>` : '';
 }
 
-// ═══════════════ CHAINS (Tasks 1 and 5) ═══════════════
+// ═══════════════ CHAINS (Tasks 1 and 7) ═══════════════
 function renderChain(task) {
   const tab = TAB_OF[task], box = $('area-' + tab), cp = S.cp[task], len = CHAINS[task].len;
   if (S.done[task]) { box.innerHTML = doneCard(task, `${len} in a row`); return; }
@@ -736,7 +766,7 @@ function renderChain(task) {
   });
 }
 
-// ═══════════════ LADDERS (Tasks 2, 3 and 4) ═══════════════
+// ═══════════════ LADDERS (Tasks 2, 3, 4 and 6) ═══════════════
 const icon = x => x.icon ? `<span class="ic" aria-hidden="true">${x.icon}</span>` : '';
 const nodeIn = (x, cls = '') => `<div class="node ${cls}">${icon(x)}<span>${esc(x.t ?? x.name)}</span></div>`;
 const topNode = prob => `<div class="tree-top-wrap"><div class="node top">${icon(prob)}<span>${esc(prob.top)}</span></div></div>`;
@@ -764,13 +794,13 @@ function showMsg(task, ok, text) { const m = $('msg-' + task); if (m) { m.classN
 function cardHTML(c, b) {
   const st = b.right[c.id] ? 'is-right' : b.wrong[c.id] ? 'is-wrong' : '';
   const lock = !!b.right[c.id];
-  return `<button class="card ${st}" data-id="${c.id}" draggable="${!lock}" aria-pressed="${sel === c.id}" ${lock ? 'aria-disabled="true"' : ''}>${icon(c)}<span class="txt"><span>${esc(c.t)}</span></span></button>`;
+  return `<button class="card ${c.mono ? 'mono ' : ''}${st}" data-id="${c.id}" draggable="${!lock}" aria-pressed="${sel === c.id}" ${lock ? 'aria-disabled="true"' : ''}>${icon(c)}<span class="txt"><span>${esc(c.t)}</span></span></button>`;
 }
 const pileHTML = (cards, b, salt) => shuffle(cards, S.seed, salt).filter(c => !b.place[c.id]).map(c => cardHTML(c, b)).join('')
   || '<span class="empty">✅ All placed. Now press Check.</span>';
 const zoneHTML = (id, ph, inside, cls = '') => `<div class="zone ${cls}" data-zone="${id}" role="button" tabindex="0" aria-label="${esc(ph)}">${inside || `<span class="ph">${esc(ph)}</span>`}</div>`;
 
-function stepCards(L) { return L.kind === 'bins' ? CONCERT : L.kind === 'slots' ? slotCards(L.rows) : []; }
+function stepCards(L) { return L.kind === 'bins' ? CONCERT : L.kind === 'slots' ? slotCards(L.rows) : L.kind === 'build' ? buildCards(BUILDS[L.build]) : []; }
 function judge(task, step) {
   const L = LADDERS[task][step], b = board(task, step);
   if (L.kind === 'pairs') {
@@ -779,15 +809,18 @@ function judge(task, step) {
   }
   if (L.kind === 'bins') return checkSort(b.place);
   if (L.kind === 'slots') return checkSlots(L.rows, b.place);
+  if (L.kind === 'build') return checkBuild(BUILDS[L.build], b.place);
 }
 
 function renderLadder(task) {
   const tab = TAB_OF[task], area = $('area-' + tab), method = $('method-' + tab);
-  if (S.done[task]) { area.innerHTML = doneCard(task, { 1: 'Both days and the shared list right', 2: 'Concert sorted', 3: 'All 5 code patterns right' }[task]); return; }
+  if (S.done[task]) { area.innerHTML = doneCard(task, { 1: 'Both days and the shared list right', 2: 'Concert sorted', 3: 'All 5 code patterns right', 5: 'All 4 programs built' }[task]); return; }
   const step = S.ld[task].step, L = LADDERS[task][step], b = board(task, step);
   if (method && !method.dataset.set) { method.open = step === 0; method.dataset.set = '1'; }
   let html = stepHead(task);
   if (L.kind === 'code') { renderCode(task, step, html); return; }
+  if (b.ok) { renderRun(task, step, html); return; }
+  if (L.kind === 'own') { renderOwn(task, step, html); return; }
   if (L.kind === 'pairs') {
     const need = pairsOf(L.a, L.b).length;
     html += todo('🔗', L.help, countChip(b.links.length, need, 'linked'));
@@ -818,7 +851,7 @@ function renderLadder(task) {
       r.left.map(x => `<div class="chip">${icon(x)}<span>${esc(x.t)}</span></div>`).join('') + '<span class="slot-arrow" aria-hidden="true">→</span>' +
       zoneHTML(r.id, ph, cards.filter(c => b.place[c.id] === r.id).map(c => cardHTML(c, b)).join(''), 'slot')).join('')}</div>`;
     html += checkRow(task);
-  }
+  } else if (L.kind === 'build') html += buildHTML(BUILDS[L.build], b, task, step) + checkRow(task);
   area.innerHTML = html;
   wireBoard(task, step, area);
   glossify(area);
@@ -845,7 +878,7 @@ function wireBoard(task, step, area) {
   } else {
     const place = (id, zoneId) => {
       if (!cards.some(c => c.id === id) || b.right[id]) return;
-      if (zoneId && L.kind === 'slots') for (const [k, v] of Object.entries(b.place)) if (v === zoneId && k !== id) { if (b.right[k]) { sel = null; return rerender(); } delete b.place[k]; }
+      if (zoneId && L.kind !== 'bins') for (const [k, v] of Object.entries(b.place)) if (v === zoneId && k !== id) { if (b.right[k]) { sel = null; return rerender(); } delete b.place[k]; }
       if (zoneId) b.place[id] = zoneId; else delete b.place[id];
       delete b.wrong[id]; sel = null; rerender();
     };
@@ -889,6 +922,7 @@ function check(task, step) {
     for (const id of r.wrong) delete b.place[id];   // wrong cards go back to the pile, to be placed again
   }
   logAnswer(task, `Step ${step + 1}: ${r.allRight ? 'all right' : `${r.wrong.length} wrong`}`);
+  if (r.allRight && L.kind === 'build') { botDone(task, step); return; }
   if (r.allRight) {
     delete S.wait[task];
     save(); renderLadder(task);
@@ -905,6 +939,7 @@ function check(task, step) {
   let text;
   if (L.kind === 'pairs') text = `✗ ${n} wrong ${n === 1 ? 'link' : 'links'}: undone. Try again.`;
   else text = `✗ ${n} wrong ${n === 1 ? 'card' : 'cards'}: back in the pile.`;
+  if (L.kind === 'build') text = `✗ ${n} wrong ${n === 1 ? 'block' : 'blocks'}: back in the pile. ${BUILDS[L.build].why}`;
   startWait(task);
   S.wait[task].text = text;
   save(); renderLadder(task);
@@ -953,6 +988,74 @@ function renderCode(task, step, html) {
       setTimeout(() => renderLadder(task), 900);
     }
   });
+}
+
+// ── Task 6: reuse a program. Build it from blocks (or type your own), then run it and answer its questions ──
+const screenText = (lines, answers) => runProgram(lines, answers).screen.map(x => esc(x.t) + (x.a !== undefined ? `<b>${esc(x.a)}</b>` : '')).join('\n');
+function buildHTML(B, b, task, step) {
+  const F = B.from, cards = buildCards(B).map(c => ({ ...c, mono: true }));
+  let k = 0;
+  const line = (l, n) => `<div class="bline mono"><span class="ln" aria-hidden="true">${n + 1}</span>${l.map(x => {
+    if (typeof x !== 'object') return `<span>${esc(x)}</span>`;
+    const id = 'z' + k++, whole = l.length === 1;
+    return zoneHTML(id, whole ? `Line ${n + 1} here` : 'Block here', cards.filter(c => b.place[c.id] === id).map(c => cardHTML(c, b)).join(''), whole ? 'whole' : '');
+  }).join('')}</div>`;
+  return `<div class="bot-from"><h3>✅ ${esc(F.title)} already works</h3>
+      <div class="puz-grid"><div class="code">${F.lines.map(esc).join('\n')}</div><div class="out">${screenText(F.lines, F.answers)}</div></div>
+      <ol>${F.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ol></div>` +
+    todo(B.icon, B.ask) + `<div class="pile" data-pile aria-label="Blocks of code">${pileHTML(cards, b, 'pile' + task + step)}</div>
+    <div class="bot-new"><h3>${esc(B.title)}</h3><div class="puz-grid"><div>${B.lines.map(line).join('')}</div>
+      <div><div class="lbl">What it should print</div><div class="out" style="white-space:pre-wrap">${screenText(buildCode(B), B.answers)}</div></div></div></div>`;
+}
+// A program is right: it counts straight away, then the student runs it.
+function botDone(task, step) {
+  const b = board(task, step);
+  b.ok = true; b.run = []; delete S.wait[task];
+  save(); report(); renderLadder(task);
+  window.ActivityUI?.miniCelebration($('area-' + TAB_OF[task]).querySelector('.bot-new'));
+}
+function renderOwn(task, step, html) {
+  const area = $('area-' + TAB_OF[task]), o = S.own ||= {};
+  const gap = (k, w, label) => `<input class="gap mono" data-k="${k}" value="${esc(o[k] || '')}" maxlength="${k[0] === 'v' ? 20 : 60}" style="width:${w}em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${label}">`;
+  area.onclick = null;
+  area.innerHTML = html + todo('🤖', 'Now make your own bot: your question, your reply.') +
+    `<p class="help">💡 Ideas: a game, a pet, a sport, a song, a place.</p>
+    <div class="bot-new"><h3>My bot</h3>
+      <div class="bline mono"><span class="ln" aria-hidden="true">1</span>${gap('v', 7, 'Line 1: what the answer is saved as')}<span> = input("</span>${gap('q', 20, 'Line 1: your question')}<span> ")</span></div>
+      <div class="bline mono"><span class="ln" aria-hidden="true">2</span><span>print("</span>${gap('m', 14, 'Line 2: words to print')}<span>", </span>${gap('v2', 7, 'Line 2: the saved answer')}<span>)</span></div></div>` + checkRow(task);
+  area.querySelectorAll('.gap').forEach(g => g.oninput = () => { o[g.dataset.k] = g.value; g.classList.remove('is-wrong'); save(); });
+  $('check-' + task).onclick = () => {
+    if (window.Classroom?.verifyAuth?.() === false) return;
+    const r = checkOwn(o);
+    if (r.ok) { S.own = cleanOwn(o); logAnswer(task, 'My bot: ' + ownCode(S.own).join(' / ')); botDone(task, step); return; }
+    area.querySelectorAll('.gap').forEach(g => g.classList.toggle('is-wrong', r.bad.includes(g.dataset.k)));
+    showMsg(task, false, '✗ ' + r.msg);   // their own idea: no wait, and it doesn't cost the gold
+    area.querySelector(`.gap[data-k="${r.bad[0]}"]`)?.focus();
+  };
+}
+function renderRun(task, step, html) {
+  const area = $('area-' + TAB_OF[task]), L = LADDERS[task][step], b = board(task, step), last = step === LADDERS[task].length - 1;
+  const own = L.kind === 'own', lines = own ? ownCode(S.own) : buildCode(BUILDS[L.build]);
+  const r = runProgram(lines, b.run ||= []), over = r.waiting === null;
+  const shown = r.screen.map(x => `<div>${esc(x.t)}${x.a !== undefined ? `<span class="in">${esc(x.a)}</span>` : ''}</div>`).join('');
+  area.onclick = null;
+  area.innerHTML = html + todo('▶️', over ? 'It works! You reused the pattern.' : 'All right! Your program is running. Type an answer, then press Enter.') +
+    `<div class="bot-new"><h3>${esc(own ? 'My bot' : BUILDS[L.build].title)} ✓</h3><div class="puz-grid"><div class="code" style="white-space:pre-wrap">${lines.map(esc).join('\n')}</div>
+      <div class="term" role="log" aria-label="Your program's screen">${shown}${over ? '' : `<form class="ask" id="run-form"><label for="run-in">${esc(r.waiting)}</label><input id="run-in" maxlength="40" autocomplete="off"></form>`}</div></div></div>
+    <div class="row">${over ? `<button class="btn" id="run-next">${last ? 'Finish' : 'Next program'}</button><button class="btn alt" id="run-again">↺ Run it again</button>` : '<button class="btn" id="run-enter">Enter</button>'}</div>`;
+  if (!over) {
+    const go = e => {
+      e.preventDefault();
+      const v = $('run-in').value.trim();
+      if (!v) { $('run-in').focus(); return; }
+      b.run.push(v); save(); renderRun(task, step, html);
+    };
+    $('run-form').onsubmit = go; $('run-enter').onclick = go;
+    $('run-in').focus({ preventScroll: true });
+    return;
+  }
+  $('run-again').onclick = () => { b.run = []; save(); renderRun(task, step, html); };
+  $('run-next').onclick = () => { if (last) markDone(task); else S.ld[task].step++; save(); renderLadder(task); };
 }
 
 // ═══════════════ ★ THIRD DAY ═══════════════
@@ -1072,7 +1175,7 @@ function renderGame() {
   S.tt.tag ||= ttNewTag(Math.random);   // your ghost's random name tag: no name or ID ever leaves the page
   S.tt.wx ||= [];
   const run = ++ttRun;
-  $('area-7').innerHTML = `<div class="tt-stats" id="tt-stats"></div>
+  $('area-8').innerHTML = `<div class="tt-stats" id="tt-stats"></div>
     <div class="tt-board"><svg id="tt-board" viewBox="0 0 1000 560" role="img" aria-label="The Think Town board: a loop of 28 squares round the town, starting at the town hall"></svg>
       <section class="tt-card" id="tt-card" aria-live="polite" hidden></section>
       <div class="tt-toast" id="tt-toast" role="status" hidden></div>
@@ -1372,6 +1475,7 @@ $('go-gold').onclick = () => {
   else {
     S.ld[task] = { step: 0 };
     for (const k of Object.keys(S.bd)) if (k.startsWith(task + ':')) delete S.bd[k];
+    if (task === 5) S.own = {};
     if (task === 3) for (let s = 0; s < CODE_STEPS.length; s++) S.att[s] = (S.att[s] || 0) + 1;   // new versions of the code steps
   }
   $('done-banner').className = 'done-banner'; $('glow-overlay').className = '';
@@ -1386,6 +1490,7 @@ const GLOSSARY = [
   ['canteen', 'The room in a school where you buy and eat lunch.'],
   ['kits', 'The matching shirts, shorts and socks a team wears.'],
   ['captain', 'The player in charge of a team.'],
+  ['bot', 'A program that chats: it asks questions and replies.'],
 ];
 const GL_RE = new RegExp(`\\b(?:${GLOSSARY.map(g => g[0]).join('|')})\\b`, 'gi');
 const glossaryDef = w => GLOSSARY.find(g => g[0] === w.toLowerCase())?.[1];

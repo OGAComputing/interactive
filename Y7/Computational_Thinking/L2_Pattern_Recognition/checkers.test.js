@@ -5,6 +5,7 @@ import {
   DAYS, GENERAL, pairsOf, checkPairs, FOOTBALL, CONCERT, CONCERT_PARTS, BINS, checkSort, likeJobs,
   CODE_STEPS, codeQuestion, LADDERS, slotRows, slotCards, checkSlots,
   sharedStep, checkThirdDay, PUZZLES, puzzleGaps, checkPuzzle, normCode, PUZZLE_TASK,
+  BUILDS, buildCards, buildCode, checkBuild, runProgram, ownCode, checkOwn, upgradeSave,
   TT_KEY, TT_APPLY, TT_KEY_DEC, TT_APPLY_DEC, TT_RECENT, TT_DISTRICTS, TT_SQUARES, ttDistrict, ttQuestion, ttPick, ttIsRight, ttAnswerText,
   ttPay, ttLapCoins, ttMove, ttStart, ttAllBadges, ttNewTag, ttLiveFields, ttGhostsFrom,
 } from './checkers.js';
@@ -14,14 +15,14 @@ describe('scoring', () => {
     const all = Array(TASK_COUNT).fill(true), none = Array(TASK_COUNT).fill(false);
     expect(calcScore(all, all)).toBe(100);
     expect(calcScore(all, none)).toBe(80);
-    expect(calcScore([true, false, false, false, false, false], all)).toBe(Math.round(80 / 6 + 20 / 6));
+    expect(calcScore([true, false, false, false, false, false, false], all)).toBe(Math.round(80 / 7 + 20 / 7));
     expect(calcScore(none, all)).toBe(0);
   });
   it('counts each step of an unfinished task, and a finished task in full', () => {
     const none = Array(TASK_COUNT).fill(false), all = Array(TASK_COUNT).fill(true);
-    expect(calcScore(none, all, [0.5, 0, 0, 0, 0, 0])).toBe(Math.round(0.5 * 80 / 6));
-    expect(calcScore(all, all, [0, 0, 0, 0, 0, 0])).toBe(100);
-    expect([0, 1, 2, 3, 4, 5].map(taskSteps)).toEqual([4, 3, 3, 5, PUZZLES.length, 5]);
+    expect(calcScore(none, all, [0.5, 0, 0, 0, 0, 0, 0])).toBe(Math.round(0.5 * 80 / 7));
+    expect(calcScore(all, all, [0, 0, 0, 0, 0, 0, 0])).toBe(100);
+    expect([0, 1, 2, 3, 4, 5, 6].map(taskSteps)).toEqual([4, 3, 3, 5, PUZZLES.length, BUILDS.length + 1, 5]);
   });
   it('waits 5, 10, then 15 s, never longer', () => expect([1, 2, 3, 4, 9].map(cooldownSeconds)).toEqual([5, 10, 15, 15, 15]));
 });
@@ -44,14 +45,14 @@ describe('seeded order', () => {
 
 describe('chains', () => {
   it('draw different questions, and a new set each round', () => {
-    for (const task of [0, 5]) {
+    for (const task of [0, 6]) {
       const r0 = drawChain(task, 7, 0);
       expect(new Set(r0).size).toBe(CHAINS[task].len);
       expect(new Set([0, 1, 2, 3, 4].map(r => drawChain(task, 7, r).join())).size).toBeGreaterThan(1);
     }
   });
   it('the key ideas only use Part 1 ideas', () => {
-    for (const id of CHAINS[0].pool) expect(['detail', 'concert', 'spot', 'code1', 'code2', 'code3']).not.toContain(id);
+    for (const id of CHAINS[0].pool) expect(['detail', 'concert', 'spot', 'code1', 'code2', 'code3', 'input']).not.toContain(id);
   });
   it('every question has one right answer and 3 different wrong ones', () => {
     for (const q of allChainQuestions()) {
@@ -234,6 +235,57 @@ describe('Task 5: fill the code', () => {
       const lines = p.lines.map(l => l.map(x => (typeof x === 'object' ? gaps[k++] : x)).join(''));
       expect(lines.map(run), p.id).toEqual(p.out);
     }
+  });
+});
+
+describe('Task 6: reuse a program', () => {
+  const solve = b => {
+    const place = {}, cards = buildCards(b);
+    b.lines.flat().filter(x => x.g).forEach((x, i) => { place[cards.find(c => c.t === x.g && !place[c.id]).id] = 'z' + i; });
+    return place;
+  };
+  it('each program is right with its blocks, and spare blocks are marked wrong', () => {
+    for (const b of BUILDS) {
+      const place = solve(b), spare = buildCards(b).at(-1).id, [first] = Object.keys(place);
+      expect(checkBuild(b, place).allRight, b.id).toBe(true);
+      expect(checkBuild(b, {}).allPlaced).toBe(false);
+      const bad = { ...place, [spare]: place[first] };
+      delete bad[first];
+      expect(checkBuild(b, bad)).toMatchObject({ wrong: [spare], allPlaced: true, allRight: false });
+    }
+  });
+  it('two blocks that say the same can be swapped', () => {
+    const b = BUILDS.find(x => x.id === 'age');
+    expect(checkBuild(b, { b2: 'z0', b1: 'z1', b0: 'z2', b3: 'z3' }).allRight).toBe(true);
+  });
+  it('the programs print what they should', () => {
+    expect(BUILDS.map(b => runProgram(buildCode(b), b.answers).screen.at(-1).t)).toEqual(['I like Star Wars', '12 is not old!', 'My cat eats pizza']);
+    expect(BUILDS.map(b => runProgram(b.from.lines, b.from.answers).screen.at(-1).t)).toEqual(['Hello Bob', 'I like Star Wars', 'Hello Zara Khan']);
+  });
+  it('waits for each answer in turn', () => {
+    const code = buildCode(BUILDS[2]);
+    expect(runProgram(code, []).waiting).toBe('What animal do you like? ');
+    expect(runProgram(code, ['dog']).waiting).toBe('What food do you like? ');
+    expect(runProgram(code, ['dog', 'a "big" bun, print(x)']).screen.at(-1).t).toBe('My dog eats a "big" bun, print(x)');
+  });
+  it('your own bot: any real question and reply works, and it runs', () => {
+    const ok = { v: 'game', q: 'What game do you play?', m: 'I love', v2: 'game' };
+    expect(checkOwn(ok).ok).toBe(true);
+    expect(checkOwn({ ...ok, m: "Let's play (now)", v2: ' game ' }).ok).toBe(true);
+    expect(runProgram(ownCode({ ...ok, q: 'What (one) game?', m: 'I love (a lot)' }), ['FIFA']).screen.at(-1).t).toBe('I love (a lot) FIFA');
+    for (const [k, v] of [['v', ''], ['v', 'my game'], ['v', '"game"'], ['v', '2game'], ['v', 'print'], ['v', 'name'], ['q', 'sdfghj'],
+      ['q', '"What game?"'], ['m', 'xxxxxx'], ['v2', 'Game'], ['v2', '"game"']]) expect(checkOwn({ ...ok, [k]: v }).bad, `${k}=${v}`).toEqual([k]);
+  });
+  it('progress saved before this task was added moves on, and a finished student stays finished', () => {
+    const old = { done: [true, true, true, true, true, false], first: [true, true, false, true, true, true], passed: [0, 1, 2, 3, 4], tab: 6,
+      cp: { 0: {}, 5: { round: 1, pos: 3 } }, best: { 0: 4, 5: 3 }, wait: {}, log: { 6: ['a'] }, ld: { 3: { step: 4 } } };
+    const s = upgradeSave(old);
+    expect(s).toMatchObject({ done: [true, true, true, true, true, false, false], tab: 7, cp: { 6: { pos: 3 } }, best: { 0: 4, 6: 3 }, log: { 7: ['a'] }, ld: { 5: { step: 0 } } });
+    expect(upgradeSave(s)).toBe(s);
+    const end = upgradeSave({ ...old, done: Array(6).fill(true), first: Array(6).fill(true), passed: [0, 1, 2, 3, 4, 5], tab: 7 });
+    expect(calcScore(end.done, end.first)).toBe(100);
+    expect(end.tab).toBe(8);
+    expect(upgradeSave(null)).toBe(null);
   });
 });
 

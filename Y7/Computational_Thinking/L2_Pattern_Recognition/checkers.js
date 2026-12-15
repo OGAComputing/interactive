@@ -12,11 +12,13 @@
 //                      A wrong answer explains, waits, and brings a new version of the same step
 //   4  Fill the code   4 programs with gaps in the code; fill them from the pattern and what it prints.
 //                      Each program solved counts; a wrong check marks each gap and waits
-//   5  Plenary         5 in a row from both parts
+//   5  Reuse a program ladder of 4: a working program that asks a question and replies; rebuild it from blocks
+//                      to do something new (film, age, two questions), then type your own. Each one then runs
+//   6  Plenary         5 in a row from both parts
 // Extension (not scored): ★ Third day (after Task 2).
 // 🎮 Think Town (not scored, after the plenary): Lesson 1's board with this lesson's district added.
 
-export const TASK_COUNT = 6;
+export const TASK_COUNT = 7;
 export const PUZZLE_TASK = 4;
 export const UNLOCK_WORDS = ['encore', 'outwood'];   // the first is the slide's word (the hub's Live view shows it)
 export const COOLDOWNS = [5, 10, 15];   // never more than 15 s
@@ -58,7 +60,7 @@ export const taskSteps = task => CHAINS[task]?.len ?? LADDERS[task]?.length ?? (
 export const cooldownSeconds = strikes => COOLDOWNS[Math.min(Math.max(strikes, 1), COOLDOWNS.length) - 1];
 export const isUnlockWord = w => UNLOCK_WORDS.includes(String(w).toLowerCase().replace(/[^a-z]/g, ''));
 
-// ═══════════════ CHAINS: key ideas (Task 1) and plenary (Task 6) ═══════════════
+// ═══════════════ CHAINS: key ideas (Task 1) and plenary (Task 7) ═══════════════
 // Correct answers are not usually the longest option (house rule; checked in the tests).
 const Q = {
   def: { q: 'What is pattern recognition?', a: 'Spotting similarities',
@@ -100,10 +102,13 @@ const Q = {
   code3: { q: 'print("5 + 1") prints 5 + 1. What does print("20 + 1") print?', a: '20 + 1',
     w: ['21', '"20 + 1"', '201'],
     why: 'Quotes mean "print this exactly as it is written", so Python does not work out the sum.' },
+  input: { q: 'pet = input("What is your pet? ") What does this line do?', a: 'Asks, then saves the answer as pet',
+    w: ['Prints the word pet on the screen', 'Looks for a picture of your own pet', 'Makes the computer guess your pet'],
+    why: 'input( ) asks a question and waits. The answer is saved as pet, so the program can use it later.' },
 };
 export const CHAINS = {
   0: { len: 4, pool: ['def', 'why', 'reuse', 'time', 'ex', 'alike', 'diff'] },
-  5: { len: 5, pool: ['def', 'why', 'time', 'detail', 'concert', 'spot', 'code1', 'code2', 'code3'] },
+  6: { len: 5, pool: ['def', 'why', 'time', 'detail', 'concert', 'spot', 'code1', 'code2', 'code3', 'input'] },
 };
 export const chainQuestion = id => ({ id, ...Q[id] });
 export const drawChain = (task, seed, round) => shuffle(CHAINS[task].pool, seed, `chain${task}:${round}`).slice(0, CHAINS[task].len);
@@ -268,10 +273,96 @@ export function codeQuestion(step, seed, attempt) {
   return { ...q, step, opts: shuffle([q.a, ...q.w], seed, `copts${step}:${attempt}`) };
 }
 
+// ═══════════════ TASK 6: REUSE A PROGRAM ═══════════════
+// From the department's "Code Assembly" sheet: a working program (from) that asks and replies, and blocks to turn it
+// into a new one. lines: strings and slots ({ g: the block that goes there }); spare: blocks that don't fit.
+export const BUILDS = [
+  { id: 'film', title: 'Film bot', icon: '🎬', ask: 'Build a program that asks for a favourite film, then says it likes it.',
+    from: { title: 'Name bot', lines: ['name = input("What is your name? ")', 'print("Hello", name)'], answers: ['Bob'],
+      notes: ['Asks, then saves the answer as name.', 'Prints Hello, then the saved answer.'] },
+    lines: [[{ g: 'film = input("What is your favourite film? ")' }], [{ g: 'print("I like", film)' }]],
+    spare: ['print("I like", name)', 'print("I like film")'], answers: ['Star Wars'],
+    why: 'Use the name the answer is saved as, with no quotes.' },
+  { id: 'age', title: 'Age bot', icon: '🎂', ask: 'Build a program that asks for an age, then says it is not old.',
+    from: { title: 'Film bot', lines: ['film = input("What is your favourite film? ")', 'print("I like", film)'], answers: ['Star Wars'],
+      notes: ['Asks, then saves the answer as film.', 'Prints I like, then the saved answer.'] },
+    lines: [[{ g: 'age' }, ' = input(', { g: '"How old are you? "' }, ')'], ['print(', { g: 'age' }, ', ', { g: '"is not old!"' }, ')']],
+    spare: ['film', '"age"'], answers: ['12'],
+    why: 'Look at what is printed first: the saved answer, then the words.' },
+  { id: 'pet', title: 'Silly sentence bot', icon: '🍕', ask: 'Build a program that asks 2 questions, then uses both answers.',
+    from: { title: 'Full name bot', lines: ['first = input("First name? ")', 'last = input("Last name? ")', 'print("Hello", first, last)'], answers: ['Zara', 'Khan'],
+      notes: ['Saves the first answer as first.', 'Saves the second answer as last.', 'Prints Hello, then both answers.'] },
+    lines: [[{ g: 'animal = input("What animal do you like? ")' }], [{ g: 'food = input("What food do you like? ")' }], [{ g: 'print("My", animal, "eats", food)' }]],
+    spare: ['print("My", food, "eats", animal)', 'print("My animal eats food")'], answers: ['cat', 'pizza'],
+    why: 'Follow the order on the screen: which question comes first?' },
+];
+const slotsOf = b => b.lines.flat().filter(x => typeof x === 'object');
+export const buildCards = b => [...slotsOf(b).map(x => x.g), ...b.spare].map((t, i) => ({ id: 'b' + i, t }));
+export const buildCode = b => b.lines.map(l => l.map(x => (typeof x === 'object' ? x.g : x)).join(''));
+// place = { cardId: 'z' + slot number }. Compared by text: two blocks can say the same (age, age).
+export function checkBuild(b, place) {
+  const cards = buildCards(b), slots = slotsOf(b), right = [], wrong = [];
+  for (const [id, z] of Object.entries(place)) (cards.find(c => c.id === id)?.t === slots[+z.slice(1)]?.g ? right : wrong).push(id);
+  const allPlaced = slots.every((_, i) => Object.values(place).includes('z' + i));
+  return { right, wrong, allPlaced, allRight: allPlaced && !wrong.length };
+}
+// Runs the only two kinds of line these programs have: x = input("…") and print(words and saved answers).
+// Returns what is on the screen so far ([{ t, a? }], a = what was typed) and the question it is waiting on, if any.
+export function runProgram(lines, answers) {
+  const vars = {}, screen = [];
+  let k = 0;
+  for (const line of lines) {
+    const ask = line.match(/^(\w+) = input\("(.*)"\)$/);
+    if (ask) {
+      if (k >= answers.length) return { screen, waiting: ask[2] };
+      vars[ask[1]] = answers[k];
+      screen.push({ t: ask[2], a: answers[k++] });
+      continue;
+    }
+    const args = line.match(/^print\((.*)\)$/)[1].match(/"[^"]*"|\w+/g) || [];
+    screen.push({ t: args.map(x => (x[0] === '"' ? x.slice(1, -1) : vars[x])).join(' ') });
+  }
+  return { screen, waiting: null };
+}
+// The last step: the student's own bot. v = the name the answer is saved as (typed on both lines: v2), q = question, m = words.
+export const ownCode = o => [`${o.v} = input("${o.q} ")`, `print("${o.m}", ${o.v2})`];
+const PY_WORDS = ['print', 'input', 'if', 'else', 'elif', 'for', 'while', 'in', 'is', 'and', 'or', 'not', 'def', 'class', 'from', 'import', 'as', 'with', 'try', 'pass', 'return', 'break', 'continue', 'del', 'global', 'lambda', 'None', 'True', 'False'];
+const USED = ['name', 'film', 'age', 'first', 'last', 'animal', 'food'];
+export function cleanOwn(o) {
+  const t = s => String(s ?? '').trim().replace(/\s+/g, ' ');
+  return { v: t(o?.v), q: t(o?.q), m: t(o?.m), v2: t(o?.v2) };
+}
+export function checkOwn(raw) {
+  const o = cleanOwn(raw), no = (msg, ...bad) => ({ ok: false, msg, bad });
+  const empty = ['v', 'q', 'm', 'v2'].filter(k => !o[k]);
+  if (empty.length) return no('Fill in every gap.', ...empty);
+  for (const k of ['q', 'm']) if (/["\u201C\u201D]/.test(o[k])) return no('The quotes are already there. Take yours out.', k);
+  if (!/^[A-Za-z_]\w*$/.test(o.v)) return no('Save the answer as one word, like pet or game, with no spaces or quotes.', 'v');
+  if (PY_WORDS.includes(o.v)) return no(`Python already uses the word ${o.v}. Pick another.`, 'v');
+  if (USED.includes(o.v.toLowerCase())) return no(`We have already used ${o.v}. Ask about something new.`, 'v');
+  if (mashed(o.q) || o.q.split(' ').length < 2) return no('Ask a real question, like: What game do you play?', 'q');
+  if (mashed(o.m)) return no('Print some real words before the answer.', 'm');
+  if (o.v2 !== o.v) return no(`The answer is saved as ${o.v}. Type exactly the same word on line 2.`, 'v2');
+  return { ok: true, msg: '', bad: [] };
+}
+
+// Progress saved before Reuse a program was added (6 tasks, plenary = 5): move the plenary along one.
+// Anyone who had already passed the plenary keeps it all: the new task counts as done.
+export function upgradeSave(s) {
+  if (!Array.isArray(s?.done) || s.done.length !== 6 || !s.cp?.[5]) return s;
+  const had = !!(s.done[5] || s.passed?.includes(5));
+  const ins = (a, v) => [...a.slice(0, 5), v, a[5]];
+  const move = (o, from, to) => { const n = { ...o }; if (from in n) { n[to] = n[from]; delete n[from]; } return n; };
+  return { ...s, done: ins(s.done, had), first: ins(s.first, true),
+    passed: [...(s.passed || []).map(t => (t === 5 ? 6 : t)), ...(had ? [5] : [])],
+    tab: s.tab >= 6 ? s.tab + 1 : s.tab, cp: move(s.cp, 5, 6), best: move(s.best, 5, 6), wait: move(s.wait, 5, 6), log: move(s.log, 6, 7),
+    ld: { ...s.ld, 5: { step: 0 } } };
+}
+
 // ═══════════════ THE LADDERS ═══════════════
 //   pairs: link the alike steps in two days      slots: drop one card beside each row
 //   click: click jobs in the football diagram    bins: sort every card into one of the bins
-//   code: a code pattern (see CODE_STEPS)
+//   code: a code pattern (see CODE_STEPS)     build: make a program from blocks (see BUILDS)     own: type one
 export const LADDERS = {
   1: [
     { kind: 'pairs', a: 'monday', b: 'tuesday',
@@ -290,6 +381,7 @@ export const LADDERS = {
       help: 'Drag the football job each concert job is like. 3 cards are spare.' },
   ],
   3: CODE_STEPS.map((s, i) => ({ kind: 'code', step: i, help: s.help })),
+  5: [...BUILDS.map((b, i) => ({ kind: 'build', build: i })), { kind: 'own' }],
 };
 // The rows of a slots step: [{ id, left (what the row shows), want (the card that goes beside it) }] and its cards.
 export function slotRows(name) {

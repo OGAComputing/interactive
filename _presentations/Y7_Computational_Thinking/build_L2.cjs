@@ -17,7 +17,7 @@ const K = createDeck({ lesson: 2, title: 'Lesson 2: Pattern recognition', setup:
   'Assign "Pattern recognition" from the hub (Year 7 › Computational Thinking › Lesson 2), so scores and evidence come back to Classroom.',
   'The unlock word for Part 2 is ENCORE. Show it on the Part 2 task slide; tell anyone who was absent.',
   'Mini whiteboards and pens on desks: four Show me questions and the plenary.',
-  'Timings: recap 4 min, question and road 2, Part 1 teaching 6, Part 1 tasks 15, Part 2 teaching 10, Part 2 tasks 20, plenary 3.',
+  'Timings: recap 4 min, question and road 2, Part 1 teaching 6, Part 1 tasks 12, Part 2 teaching 12, Part 2 tasks 21, plenary 3.',
 ] });
 
 // ── Recap & Recall: Lesson 1's key term, its meaning and its purpose only (Nick, 2026-12-15: not the details of
@@ -81,7 +81,7 @@ K.hinge({ title: 'Show me: which are alike?', question: 'Which two steps are ali
   options: ['Feed the cat / Wake up at 8', 'Eat toast / Play football', 'Go to bed at 9 / Go to bed at 10', 'Brush teeth / Do homework'], answer: 'C',
   notes: 'Whiteboards: one letter. Answer C: only the time changes. The others are two different jobs. Ask: what one step fits both? (Go to bed.)' });
 
-K.task({ title: 'Your task: Part 1', mins: 15,
+K.task({ title: 'Your task: Part 1', mins: 12,
   steps: [['Task 1', 'Key ideas. Get 4 in a row.'], ['Task 2', 'Two days. Link the alike steps.']],
   extra: 'Finished? Do the ★ Third day: write Mia\'s Sunday.',
   notes: 'Task 2 opens only when Task 1 is passed. Task 2 has three steps: Mia\'s days, Ben\'s days, then one step that fits both of Ben\'s days. A wrong check costs a wait (5, 10, then 15 seconds), so reading beats guessing. Students who finish write Mia\'s Sunday (★, not scored) while they wait for Part 2.' });
@@ -108,7 +108,7 @@ K.code({ title: 'Code has patterns too', lead: 'print( ) shows something on the 
   rows: [['print("Hello Ella")', 'Hello Ella'], ['print("Hello Kai")', 'Hello Kai']],
   ask: { code: 'print("Hello Priya")', out: 'Hello Priya', n: 1 }, mark: ['Ella', 'Kai', 'Priya'],
   side: { tag: 'Remember', points: ['Words in quotes are printed as they are.', 'The quotes are not printed.'] },
-  notes: `No coding today: we read code and spot its pattern. print( ) shows what is inside the brackets on the screen.
+  notes: `We read code first and spot its pattern; later we reuse it. print( ) shows what is inside the brackets on the screen.
 Point at the shaded part: the name is the only thing that changes. Ask: what will the last line print? Whiteboards, then click.
 Common wrong answer: "Hello Priya" with the quotes. The quotes tell Python where the words start and end; they are not printed.` });
 
@@ -137,10 +137,23 @@ K.code({ title: 'Fill the code', pink: true, lead: 'Now work backwards: what cod
   notes: `Task 5 on the page: programs with gaps in the code. Ask: what goes in the gap? Whiteboards, then click.
 Python is fussy: Print with a capital, or a missing quote, does not work. The page marks those wrong too, but spaces don't matter.` });
 
-K.task({ title: 'Your task: Part 2', mins: 20, unlock: 'encore',
-  steps: [['Task 3', 'Rock concert. Reuse the football match.'], ['Task 4', 'Code patterns. Predict the next line.'], ['Task 5', 'Fill the code.'], ['Task 6', 'Plenary. Get 5 in a row.']],
+K.code({ title: 'A program can ask a question', lead: 'input( ) asks, then saves the answer.',
+  rows: [['name = input("Name? ")', 'Name? Bob'], ['print("Hello", name)', 'Hello Bob']],
+  side: { tag: 'How it works', points: ['Line 1 saves the answer as name.', 'Line 2 prints the saved answer.', 'No quotes round name.'] },
+  notes: `New: input( ). Act it out: you are the computer. Ask a student "Name?", write the answer on a board labelled name, then read it back: Hello …
+Ask: what would it print for Priya? (Hello Priya.) And what if name had quotes round it? (Hello name: quotes print the word itself.)` });
+
+K.code({ title: 'Reuse the program', pink: true, lead: 'Same pattern, new details: now it asks about a film.',
+  rows: [['name = input("Name? ")', 'Name? Bob'], ['print("Hello", name)', 'Hello Bob'], ['film = input("Film? ")', 'Film? Shrek']],
+  ask: { code: 'print("I like", film)', out: 'I like Shrek', n: 1, gap: true },
+  side: { tag: 'Remember', points: ['Keep the pattern.', 'Change the details.'] },
+  notes: `The first two lines are the program that already works. The last two reuse it. Ask: what code prints I like Shrek? Whiteboards, then click.
+Common wrong answer: print("I like", name). The answer is saved as film this time. This is Task 6: reuse a program that works, so you don't start from nothing.` });
+
+K.task({ title: 'Your task: Part 2', mins: 21, unlock: 'encore',
+  steps: [['Task 3', 'Rock concert. Reuse the football match.'], ['Task 4', 'Code patterns. Predict the next line.'], ['Task 5', 'Fill the code.'], ['Task 6', 'Reuse a program. Build your own bot.'], ['Task 7', 'Plenary. Get 5 in a row.']],
   extra: 'Finished? Play Think Town.',
-  notes: 'Type the unlock word on the Rock concert tab: encore. Task 3: match the football parts to the concert\'s, sort the concert jobs (like a football job, or new), then match each job to the football job it is like. Task 4: a wrong answer shows why, waits, then gives a new version of the same step. Task 5: four programs with gaps; capitals and quotes matter. Think Town now has a Pattern recognition district.' });
+  notes: 'Type the unlock word on the Rock concert tab: encore. Task 3: match the football parts to the concert\'s, sort the concert jobs (like a football job, or new), then match each job to the football job it is like. Task 4: a wrong answer shows why, waits, then gives a new version of the same step. Task 5: four programs with gaps; capitals and quotes matter. Task 6: turn a working program into a new one with blocks of code, run it, then type their own. Think Town now has a Pattern recognition district.' });
 
 // ── Plenary ──
 K.plenary({ lesson: LESSON, asks: ['What is pattern recognition?', 'How does it help a programmer?'],

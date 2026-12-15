@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { expectPageTitle, expectNoClassroomBanner } from './helpers/activityHelpers.js';
 import {
-  CHAINS, drawChain, chainQuestion, LADDERS, DAYS, pairsOf, CONCERT, slotRows, codeQuestion, PUZZLES, puzzleGaps, ttQuestion, ttAnswerText,
+  CHAINS, drawChain, chainQuestion, LADDERS, DAYS, pairsOf, CONCERT, slotRows, codeQuestion, PUZZLES, puzzleGaps, BUILDS, buildCards, ttQuestion, ttAnswerText,
 } from '../Y7/Computational_Thinking/L2_Pattern_Recognition/checkers.js';
 
 const URL = '/Y7/Computational_Thinking/L2_Pattern_Recognition/1_Pattern_Recognition.html';
@@ -58,6 +58,25 @@ async function passPuzzles(page) {
     await expect(page.locator(`#area-5 .puz[data-p="${p.id}"]`)).toHaveClass(/solved/);
   }
   await expect(page.locator('#area-5 .done-card')).toBeVisible();
+}
+async function answerBot(page, ...answers) {
+  for (const a of answers) { await page.locator('#run-in').fill(a); await page.locator('#run-in').press('Enter'); }
+}
+async function passBots(page) {
+  await openTab(page, 6);
+  for (const B of BUILDS) {
+    const cards = buildCards(B);
+    for (let z = 0; z < cards.length - B.spare.length; z++) await put(page, 6, cards[z].id, 'z' + z);
+    await page.locator('#check-5').click();
+    await answerBot(page, ...B.answers);
+    await page.locator('#run-next').click();
+  }
+  for (const [k, v] of Object.entries({ v: 'game', q: 'What game do you play?', m: 'I love', v2: 'game' })) await page.locator(`#area-6 .gap[data-k="${k}"]`).fill(v);
+  await page.locator('#check-5').click();
+  await answerBot(page, 'chess');
+  await expect(page.locator('#area-6 .term')).toContainText('I love chess');
+  await page.locator('#run-next').click();
+  await expect(page.locator('#area-6 .done-card')).toBeVisible();
 }
 async function passLadder(page, task, tab) {
   await openTab(page, tab);
@@ -141,7 +160,7 @@ test('rock concert: cards can be dragged into the bins, and a wrong one goes bac
 });
 
 test('code patterns: a wrong answer explains, waits even after a refresh, then gives a new version', async ({ page }) => {
-  await patch(page, s => { s.done = [true, true, true, false, false, false]; s.passed = [0, 1, 2]; s.unlocked = true; });
+  await patch(page, s => { s.done = [true, true, true, false, false, false, false]; s.passed = [0, 1, 2]; s.unlocked = true; });
   await openTab(page, 4);
   const s = await saved(page), q = codeQuestion(0, s.seed, 0);
   await expect(page.locator('#area-4 .code.ask')).toHaveText(q.ask);
@@ -168,12 +187,13 @@ test('every task right first time gives gold and 100%', async ({ page }) => {
   await passLadder(page, 2, 3);
   await passLadder(page, 3, 4);
   await passPuzzles(page);
-  await passChain(page, 5, 6);
+  await passBots(page);
+  await passChain(page, 6, 7);
   await expect(page.locator('#done-banner')).toHaveClass(/gold/);
   await expect(page.locator('#glow-overlay')).toHaveClass(/gold/);
   const s = await saved(page);
-  expect(s.done).toEqual([true, true, true, true, true, true]);
-  expect(s.first).toEqual([true, true, true, true, true, true]);
+  expect(s.done).toEqual(Array(7).fill(true));
+  expect(s.first).toEqual(Array(7).fill(true));
   await expect(page.locator('#activity-ui-score')).toContainText('100%');
 });
 
@@ -192,7 +212,7 @@ test('★ third day: needs 2 shared steps and 2 new ones, and shows which are sh
 });
 
 test('fill the code: wrong gaps are marked and wait, a right program stays solved and counts', async ({ page }) => {
-  await patch(page, s => { s.done = [true, true, true, true, false, false]; s.passed = [0, 1, 2, 3]; s.unlocked = true; });
+  await patch(page, s => { s.done = [true, true, true, true, false, false, false]; s.passed = [0, 1, 2, 3]; s.unlocked = true; });
   await openTab(page, 5);
   const p = PUZZLES[0], sec = page.locator(`#area-5 .puz[data-p="${p.id}"]`), gaps = puzzleGaps(p);
   for (const [i, g] of gaps.entries()) await sec.locator(`.gap[data-g="${i}"]`).fill(i === 1 ? g.toLowerCase() : g);   // capitals matter
@@ -213,9 +233,36 @@ test('fill the code: wrong gaps are marked and wait, a right program stays solve
   await expect(page.locator('#activity-ui-score')).toContainText('Score:');
 });
 
+test('reuse a program: a wrong block goes back and waits, a right program runs and survives a refresh, your own bot is checked', async ({ page }) => {
+  await patch(page, s => { s.done = [true, true, true, true, true, false, false]; s.passed = [0, 1, 2, 3, 4]; s.unlocked = true; });
+  await openTab(page, 6);
+  await put(page, 6, 'b0', 'z0');
+  await put(page, 6, buildCards(BUILDS[0]).find(c => c.t === 'print("I like film")').id, 'z1');
+  await page.locator('#check-5').click();
+  await expect(page.locator('#msg-5')).toContainText('1 wrong block');
+  await expect(page.locator('#area-6 [data-zone="z0"] .card')).toHaveClass(/is-right/);
+  await expect(page.locator('#check-5')).toContainText('wait');
+  await patch(page, s => { s.wait[5].until = 0; });
+  await put(page, 6, 'b1', 'z1');
+  await page.locator('#check-5').click();
+  await expect(page.locator('#run-in')).toBeFocused();
+  await page.reload();
+  await answerBot(page, 'Shrek <b>');
+  await expect(page.locator('#area-6 .term')).toContainText('I like Shrek <b>');
+  await page.locator('#run-next').click();
+  await expect(page.locator('#area-6 .step-head')).toContainText('Step 2 of 4');
+  expect((await saved(page)).first[5]).toBe(false);
+  // your own bot: a different word on line 2 is explained, with no wait
+  await patch(page, s => { s.ld[5] = { step: 3 }; s.own = { v: 'pet', q: 'What is your pet?', m: 'I like your', v2: 'cat' }; });
+  await page.locator('#check-5').click();
+  await expect(page.locator('#msg-5')).toContainText('saved as pet');
+  await expect(page.locator('#area-6 .gap[data-k="v2"]')).toHaveClass(/is-wrong/);
+  await expect(page.locator('#check-5')).toBeEnabled();
+});
+
 test('Think Town: Pattern recognition first, its yellow district earns its badge, a wrong answer waits', async ({ page }) => {
   test.setTimeout(60000);
-  await patch(page, s => { s.done = [true, true, true, true, true, true]; s.passed = [0, 1, 2, 3, 4, 5]; s.unlocked = true; s.tab = 7; });
+  await patch(page, s => { s.done = Array(7).fill(true); s.passed = [0, 1, 2, 3, 4, 5, 6]; s.unlocked = true; s.tab = 8; });
   await expect(page.locator('#tt-board rect#tt-sq1')).toHaveAttribute('fill', '#FFE27A');
   await expect(page.locator('#tt-board rect#tt-sq20')).toHaveAttribute('fill', '#FF8FB4');
   await page.locator('#tt-begin').click();
