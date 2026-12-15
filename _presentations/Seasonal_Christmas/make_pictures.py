@@ -6,7 +6,9 @@ Snow.png set to Screen, the words on top.
     python make_pictures.py          (needs Pillow and numpy; reads _drafts/Christmas/assets/, writes the git-ignored images/)
 
 The full-size files are on Drive (Y9 Creative Media › Assets › Christmas); copy them into _drafts/Christmas/assets/ first.
-The dog's mask (Subject_Dog_mask.png) is made from its plain blue backdrop: see the Watch it notes on the page.
+The example card is the Yorkie (Subject_Yorkie.jpg) in front of the snowy cabin (Background_Cabin.jpg), the same as the page's
+Watch it drawing. Its mask (Subject_Yorkie_mask.png, 800 × 1100, in the same folder) was made with rembg's u2net model; it
+stands in for Photoshop's Select › Subject.
 """
 from pathlib import Path
 
@@ -25,16 +27,24 @@ def load(name):
     return Image.open(SRC / name).convert('RGB')
 
 
-def dog_layer():
-    """The dog cut out (RGBA), placed like the Watch it clip: nearly card-wide, standing on the bottom edge."""
-    dog = load('Subject_Dog.jpg')
-    mask = Image.open(SRC / 'Subject_Dog_mask.png').convert('L').resize(dog.size, Image.LANCZOS)
-    w = 1380
-    h = round(dog.height * w / dog.width)
+ANIMAL, ANIMAL_MASK, BACKGROUND = 'Subject_Yorkie.jpg', 'Subject_Yorkie_mask.png', 'Background_Cabin.jpg'
+# The photo's place on the card, as in the Watch it clip (the drawing's grid × 3): 1176 × 1617, its right edge near the card's,
+# so the cabin shows on the left; the dog is about 70% of the card's height and stands on the bottom edge.
+PHOTO_BOX = (312, 2100 - 1515, 1176, 1617)
+
+
+def animal_mask():
+    return Image.open(SRC / ANIMAL_MASK).convert('L')
+
+
+def animal_layer():
+    """The animal cut out (RGBA), placed like the Watch it clip."""
+    photo = load(ANIMAL)
+    x, y, w, h = PHOTO_BOX
     layer = Image.new('RGBA', (CW, CH), (0, 0, 0, 0))
-    d = dog.resize((w, h), Image.LANCZOS).convert('RGBA')
-    d.putalpha(mask.resize((w, h), Image.LANCZOS))
-    layer.alpha_composite(d, (CW - w, CH - h))
+    d = photo.resize((w, h), Image.LANCZOS).convert('RGBA')
+    d.putalpha(animal_mask().resize((w, h), Image.LANCZOS))
+    layer.paste(d, (x, y), d)   # paste, not alpha_composite: the photo runs off the bottom edge
     return layer
 
 
@@ -150,8 +160,8 @@ def decorations():
 def main():
     OUT.mkdir(exist_ok=True)
     decorations()
-    bg, snow = load('Background_Forest.jpg'), load('Snow.png')
-    dog, words = dog_layer(), words_layer()
+    bg, snow = load(BACKGROUND), load('Snow.png')
+    dog, words = animal_layer(), words_layer()
 
     card = bg.convert('RGBA')
     card.alpha_composite(dog)
@@ -170,13 +180,13 @@ def main():
     save(grade(final, (5, 20, 45), (225, 238, 255), 0.30, 0.8), 'card_cold.jpg')
 
     # The layer mask: the photo, its mask, what you see
-    d = load('Subject_Dog.jpg')
-    m = Image.open(SRC / 'Subject_Dog_mask.png').convert('L').resize(d.size, Image.LANCZOS)
-    save(d, 'dog_photo.jpg')
-    save(m.convert('RGB'), 'dog_mask.jpg')
+    d = load(ANIMAL)
+    m = animal_mask().resize(d.size, Image.LANCZOS)
+    save(d, 'animal_photo.jpg')
+    save(m.convert('RGB'), 'animal_mask.jpg')
     cut = checker(d.size, 60)
     cut.paste(d, (0, 0), m)
-    save(cut, 'dog_cut.jpg')
+    save(cut, 'animal_cut.jpg')
 
     # The stack, pulled apart: bottom first
     ex = exploded([bg, dog, snow, words])   # Snow.png is a black photo until it is set to Screen

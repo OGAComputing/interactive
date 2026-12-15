@@ -12,7 +12,7 @@ const LESSON = 'How does Photoshop stack a photo, snow and words into one card?'
 const K = createDeck({ title: 'Christmas card in Photoshop', setup: [
   'Assign "Christmas Card in Photoshop" from the hub (the Other section, Seasonal › Christmas), so scores and each student\'s .psd come back to Classroom.',
   'Check a student account can download from Drive: Y9 Creative Media › Assets › Christmas (the "Download my files" button in Task 4 fetches the files from it).',
-  'Open Photoshop 2024 before the lesson: the first start is slow. Have Background_Forest, Subject_Dog and Snow.png from that folder ready for the demo.',
+  'Open Photoshop 2024 before the lesson: the first start is slow. Have Background_Cabin, Subject_Yorkie and Snow.png from that folder ready for the demo.',
   'Unlock word: TINSEL opens Part 2 (Photoshop), on the Part 2 slide. Year 8 have never used Photoshop: everyone gets the Part 1 tasks first, and the demo before they start.',
   'Timings: recap 4, screen and layers 6, Part 1 10, mask and Screen 6, demo 5, Part 2 30 (checked by minute 50), share and exit 4.',
 ] });
@@ -31,7 +31,7 @@ K.recall({ questions: RECALL, answers: true,
   notes: 'Tick or fix. Ask about question 2: if you peel the sticker off, is the photo still there? (Yes.) Today\'s card is made of stickers like that, called layers.' });
 
 K.cover({ line: 'Christmas card in Photoshop', standfirst: 'By the end of today you will have made a card front like this one.',
-  img: 'card_final.jpg', alt: 'A Christmas card: a border collie in a Santa hat in a snowy forest at night, snow falling over it, Merry Christmas in gold at the top',
+  img: 'card_final.jpg', alt: 'A Christmas card: a Yorkshire terrier in a Christmas jumper and Santa hat, big in front of a snowy cabin at night, snow falling over it, Merry Christmas in gold at the top',
   credit: 'Photos: Pexels (free to use)',
   notes: 'This card is one background, one animal cut out, a snow layer and some words: the same steps students follow. They pick their own background and animal from four of each.' });
 
@@ -40,12 +40,12 @@ K.questions({ topic: 'How do designers build one picture out of many parts?', le
 
 // ── Part 1: Photoshop's screen and layers (Tasks 1–3 on the page) ──
 const sLayer = K.stack({ title: 'A layer is a see-through sheet', lead: 'The card is four layers in a stack. The top one covers the ones under it.',
-  img: 'layers_exploded.jpg', alt: 'The card pulled apart into four slanted sheets: the words at the top, then the snow on black, then the dog with see-through checks round it, then the forest at the bottom',
-  labels: [['Words', 'Type on see-through'], ['Snow', 'A black photo of snow'], ['Dog', 'Cut out, checks round it'], ['Background', 'The forest photo']],
+  img: 'layers_exploded.jpg', alt: 'The card pulled apart into four slanted sheets: the words at the top, then the snow on black, then the dog with see-through checks round it, then the cabin photo at the bottom',
+  labels: [['Words', 'Type on see-through'], ['Snow', 'A black photo of snow'], ['Dog', 'Cut out, checks round it'], ['Background', 'The cabin photo']],
   result: 'card_final.jpg', resultAlt: 'The finished card',
   notes: `One click per layer, from the bottom up, then the finished card.
 The grey checks are Photoshop's way of showing see-through: nothing there, so you see the layer underneath.
-Ask: what would happen if the forest were the top layer? (It would cover everything.) That is Task 2 on the page; next, where the layers live in Photoshop.` });
+Ask: what would happen if the cabin photo were the top layer? (It would cover everything.) That is Task 2 on the page; next, where the layers live in Photoshop.` });
 K.isys(sLayer, { term: 'Layer', fact: 'a see-through sheet', check: 'In Photoshop, what is a see-through sheet called?', reverse: 'What is a layer?',
   say: 'A layer is a see-through sheet, and the top one covers the ones under it.' });
 
@@ -67,9 +67,9 @@ K.task({ title: 'Part 1: the areas and the stack', mins: 10,
 
 // ── Part 2: the card in Photoshop ──
 const sMask = K.pictures({ title: 'A layer mask hides without deleting', lead: 'Black hides. White shows. Select › Subject makes the mask for you.',
-  pics: [{ img: 'dog_photo.jpg', alt: 'The dog photo on its blue backdrop', cap: 'The photo' },
-    { img: 'dog_mask.jpg', alt: 'Its layer mask: the dog in white on black', cap: 'Its layer mask', link: '+' },
-    { img: 'dog_cut.jpg', alt: 'The dog with the blue hidden: grey checks where the backdrop was', cap: 'What you see', link: '=' }],
+  pics: [{ img: 'animal_photo.jpg', alt: 'The dog photo on its plain black backdrop', cap: 'The photo' },
+    { img: 'animal_mask.jpg', alt: 'Its layer mask: the dog in white on black', cap: 'Its layer mask', link: '+' },
+    { img: 'animal_cut.jpg', alt: 'The dog with the black backdrop hidden: grey checks where the backdrop was', cap: 'What you see', link: '=' }],
   foot: 'Photo: Pexels (free to use)',
   notes: 'One click per picture. The dog is white on the mask, so the dog shows; the backdrop is black, so it hides. Nothing is deleted: paint white on the mask and it comes back. Year 9 did this with their artist in Creative Media.' });
 K.isys(sMask, { term: 'Layer mask', fact: 'hides without deleting', check: 'What hides without deleting?', reverse: 'What does a layer mask do?',
@@ -78,7 +78,7 @@ K.isys(sMask, { term: 'Layer mask', fact: 'hides without deleting', check: 'What
 const sScreen = K.pictures({ title: 'Screen makes black disappear', lead: 'Screen is a blend mode. It keeps the light and drops the black.',
   pics: [{ img: 'snow_black.jpg', alt: 'Snow.png: white flakes on black', cap: 'Snow.png (Normal)' },
     { img: 'card_nosnow.jpg', alt: 'The card without snow', cap: 'Your card', link: '+' },
-    { img: 'card_snow.jpg', alt: 'The card with snow falling over the dog and the forest', cap: 'Snow set to Screen', link: '=' }],
+    { img: 'card_snow.jpg', alt: 'The card with snow falling over the dog and the cabin', cap: 'Snow set to Screen', link: '=' }],
   notes: `One click per picture. Link it to the recap: black is no light at all, so Screen adds nothing there; white is all light, so it stays.
 Ask: on Normal, what would you see? (A black square.)` });
 K.isys(sScreen, { term: 'Screen', fact: 'makes black disappear', check: 'Which blend mode makes black disappear?', reverse: 'What does Screen do?',
@@ -86,15 +86,15 @@ K.isys(sScreen, { term: 'Screen', fact: 'makes black disappear', check: 'Which b
 
 K.hinge({ title: 'Black square?', question: 'You place Snow.png and your whole card goes black with white dots. What do you change?',
   options: ['Set the snow\'s blend mode to Screen', 'Add a layer mask to the snow', 'Drag the snow under the background'], answer: 'A',
-  notes: 'Whiteboards: one letter. Answer A. B would hide the snow, not the black; C hides the snow behind the forest. The blend mode list is at the top of the Layers panel and says Normal.' });
+  notes: 'Whiteboards: one letter. Answer A. B would hide the snow, not the black; C hides the snow behind the cabin photo. The blend mode list is at the top of the Layers panel and says Normal.' });
 
 K.columns({ title: 'Watch the demo', lead: 'Hands off the mouse. Watch, then follow the steps on the page.',
   cols: [{ head: 'Set up', points: ['1. File › Open your background', '2. Save As a .psd'] },
     { head: 'Cut out', points: ['1. Place your animal', '2. Select › Subject', '3. Add a layer mask'] },
     { head: 'Snow and words', points: ['1. Place Snow.png', '2. Normal to Screen', '3. Type your message'] }],
   notes: `LIVE DEMO in Photoshop 2024, about 5 minutes. Click to show each group, then do it.
-SET UP: File > Open > Downloads > Background_Forest > Open (it is already card-shaped). File > Save As > Home Folder (H:) (Year 9: into Creative Media) > Christmas_Card, Save as type Photoshop (*.PSD) > Save.
-CUT OUT: File > Place Embedded > Subject_Dog. Drag the middle to move it, a corner to resize, Enter. Select > Subject, wait for the dotted line. Add a layer mask (bottom of the Layers panel).
+SET UP: File > Open > Downloads > Background_Cabin > Open (it is already card-shaped). File > Save As > Home Folder (H:) (Year 9: into Creative Media) > Christmas_Card, Save as type Photoshop (*.PSD) > Save.
+CUT OUT: File > Place Embedded > Subject_Yorkie. Drag a corner to make it big (most of the card), the middle to move it to the bottom, Enter. Select > Subject, wait for the dotted line. Add a layer mask (bottom of the Layers panel).
 SNOW AND WORDS: File > Place Embedded > Snow.png, Enter: a black square. Blend mode Normal > Screen. Type tool, click near the top, type Merry Christmas over Lorem Ipsum. Ctrl + A, font, size and colour in Properties. Move tool, drag to the middle. File > Save.
 Every group has a Watch it button on the step card: point it out for anyone who gets stuck.` });
 
