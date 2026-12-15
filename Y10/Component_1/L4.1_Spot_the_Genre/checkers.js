@@ -130,7 +130,7 @@ export const WRITING = {
 export const REVEALS = {
   conv: {
     prompt: 'Which genre do these conventions belong to?',
-    auto: 7,   // a new clue every 7 s, under the 10 s a wrong guess costs, so waiting beats a wild guess
+    auto: 14,  // a new clue every 14 s (Nick, 2026-12-15: 7 s was too quick to read; Y9 Creative Media L1 went the same way)
     opts: [['soap', 'Soap opera'], ['sitcom', 'Sitcom'], ['quiz', 'Quiz show'], ['tabloid', 'Tabloid newspaper'],
       ['broad', 'Broadsheet newspaper'], ['site', 'News website'], ['race', 'Racing game'], ['horror', 'Horror film']],
     rounds: [

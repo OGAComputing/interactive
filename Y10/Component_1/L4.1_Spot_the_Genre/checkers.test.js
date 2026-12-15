@@ -162,9 +162,8 @@ describe('Task 3: name it from its conventions (reveal)', () => {
       }
     }
   });
-  test('clues come by themselves, faster than the wait after a wrong guess', () => {
-    expect(g.auto).toBeGreaterThan(3);
-    expect(g.auto).toBeLessThan(cooldownSeconds());
+  test('clues come by themselves, slowly enough to read', () => {
+    expect(g.auto).toBeGreaterThanOrEqual(12);   // time to read each clue (Nick, 2026-12-15)
   });
   test('right answers pass and a wrong one fails', () => {
     const right = Object.fromEntries(g.rounds.map(r => [r.id, r.a]));

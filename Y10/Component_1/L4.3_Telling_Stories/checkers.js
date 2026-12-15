@@ -147,7 +147,8 @@ export const WRITING = {
 // gold and starts the cooldown. Solved rounds become "case files" showing img, label, answer and note.
 // Markup: <div class="reveal-game" data-reveal="t3"></div>, a feedback div and a reset button, but no check-N button.
 // auto: n shows the next clue by itself every n seconds, with a shrinking bar, and a wrong guess then shows no extra clue
-// (Nick, 2026-11-24: students guessed on clue 1 without reading). Keep n under cooldownSeconds(), so waiting beats guessing.
+// (Nick, 2026-11-24: students guessed on clue 1 without reading). Use 12–14 s (Nick, 2026-12-15: 6–7 s was too quick to
+// read); a wrong guess still loses stars and gold, so reading the clues is what pays.
 // Use for: identifying from evidence (producer type, genre from the first shot, audience from clues).
 export const REVEALS = {};
 

@@ -115,7 +115,7 @@ describe('Task 2: be the foley artist (reveal)', () => {
     }
     expect(new Set(rv.rounds.map(r => r.a)).size).toBe(rv.rounds.length);
     expect(rv.opts.length).toBeGreaterThan(rv.rounds.length);
-    expect(rv.auto).toBeLessThan(cooldownSeconds());
+    expect(rv.auto).toBeGreaterThanOrEqual(12);   // time to read each clue (Nick, 2026-12-15)
   });
   test('no clue names the sound it makes', () => {
     for (const r of rv.rounds) expect(r.clues.join(' '), r.id).not.toMatch(/bone|hoof|hooves|horse|snow|fire|wing|bird|punch|fight|rain/i);

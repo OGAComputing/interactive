@@ -1049,8 +1049,8 @@ function renderReveal(box) {
   }
 }
 // auto: n (seconds) in a reveal's data shows the next clue by itself after n seconds, with a shrinking bar (Nick, 2026-11-24:
-// students guessed on clue 1 without reading). Keep n under the cooldown, so a wild guess costs more than waiting; a wrong
-// guess then shows no extra clue. The countdown only runs while its tab is open and the page is in view.
+// students guessed on clue 1 without reading). Use 12–14 s (Nick, 2026-12-15: 6–7 s was too quick to read); a wrong
+// guess shows no extra clue. The countdown only runs while its tab is open and the page is in view.
 const clueTimer = {};   // task key → { id, n: clues shown, left: ms to the next clue }
 function drawClueTimer(box) {
   const t = clueTimer[box.dataset.reveal], secs = REVEALS[box.dataset.reveal].auto;
