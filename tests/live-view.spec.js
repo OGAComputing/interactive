@@ -26,6 +26,9 @@ test.describe('classroom.js setLive', () => {
     // mockAsStudent's handler matches '/courseWork' before '/studentSubmissions', so the
     // submission lookup never finds one; answer it properly (a later route wins).
     await page.route('https://classroom.googleapis.com/**/studentSubmissions**', r => r.fulfill({ json: { studentSubmissions: [{ id: 'mock-submission-123' }] } }));
+    // The host page loads Pyodide, which freezes the page for 5 s or more on a busy machine and
+    // holds up setLive's 1 s timer. Nothing here runs Python, so never load it (local copy or CDN).
+    await page.route('**/pyodide/**', r => r.abort());
   });
 
   test('live fields go up with the grade', async ({ page }) => {
