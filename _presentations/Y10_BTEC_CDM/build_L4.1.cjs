@@ -7,7 +7,7 @@
 // The page's own examples (the Dune, Superman and How to Train Your Dragon clips; the Five Nights at Freddy's still
 // and the Mandalorian poster; EastEnders, The Simpsons, The Chase, the 1966 Sunday Mirror, BBC Sport and F1 25;
 // Beetlejuice Beetlejuice and Despicable Me) are not worked through here, so no slide gives a task's answer away.
-// Worked models: Harry Potter (iconography), Bake Off (conventions), a 1945 Daily Mirror and the 1938 New York Times
+// Worked models: Harry Potter (iconography), Bake Off (conventions), a 1938 Daily Mirror and a 1938 New York Times
 // (tabloid and broadsheet). Five Nights at Freddy's appears once, as a poster: one genre in two sectors.
 //
 //   node build_L4.1.cjs   → L4.1_Spot_the_Genre.pptx
@@ -107,13 +107,13 @@ K.isys(sConv, { term: 'Conventions', fact: 'what we expect',
   say: 'Conventions are what we expect from a genre.' });
 
 K.compare({ title: 'Newspapers: two genres',
-  a: { name: 'Tabloid', img: img('daily_mirror_1925.jpg'), imgLabel: 'Daily Mirror front page, 23 April 1925 · public domain (Wikimedia Commons)' },
+  a: { name: 'Tabloid', img: img('daily_mirror_1938.jpg'), imgLabel: 'Daily Mirror, 15 September 1938 · public domain (Wikimedia Commons)' },
   b: { name: 'Broadsheet', img: img('war_of_the_worlds_nyt_1938.jpg'), imgLabel: 'The New York Times, 31 October 1938 (cropped)' },
   rows: [['Masthead', 'The name, often in a red box', 'The name in old-style letters'],
     ['Headline', 'Huge, a few words, often a pun or "!"', 'Smaller, longer, gives the facts'],
     ['Photos', 'One big photo fills the page', 'Small, or none'],
     ['Stories', 'Short and punchy', 'Long, with lots of detail']],
-  notes: 'Spec B1: conventions of national newspapers. One row per click. The masthead is the name across the top of the front page; tabloids with a red one are called "red tops". Today\'s tabloids: The Sun, Daily Mirror, Daily Star; broadsheets (many now printed smaller, but written the same way): The Times, The Guardian, The Telegraph.' });
+  notes: 'Spec B1: conventions of national newspapers. One row per click. Both front pages are from autumn 1938. The Mirror\'s news: the Prime Minister, Neville Chamberlain, flies to meet Hitler to try to stop a war (it began a year later). Look at the size of its headline next to the New York Times. At the Photos row, say that this old Mirror has two small photos; most tabloids today fill the page with one big one. The masthead is the name across the top of the front page; tabloids with a red one are called "red tops". Today\'s tabloids: The Sun, Daily Mirror, Daily Star; broadsheets (many now printed smaller, but written the same way): The Times, The Guardian, The Telegraph.' });
 
 // Deliberate practice, not a list (Nick, 2026-11-24: the old "Every sector has conventions" slide only told them).
 // Students find the conventions first; the markers come one per click afterwards.
