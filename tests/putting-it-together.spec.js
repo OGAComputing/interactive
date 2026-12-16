@@ -94,11 +94,12 @@ test('Task 2: a box with no technique goes red; linked answers save', async ({ p
   await expect(page.locator('#feedback-1')).toContainText('Saved');
 });
 
-test('Task 3 reteaches the rule of thirds with pictures: Feathers in the middle, then on a line', async ({ page }) => {
+test('Task 3 reteaches the rule of thirds by its effect: where the eye goes in the middle, then a third across', async ({ page }) => {
   await page.goto(URL);
   await unlock(page, 2, UNLOCK[3]);
   await expect(page.locator('#r3 .r3-pic')).toHaveCount(3);
-  for (const c of ['r3-mid', 'r3-line']) await expect(page.locator(`#r3 img.${c}`)).toHaveAttribute('src', /^data:image/);
+  for (const img of await page.locator('#r3 img').all()) await expect(img).toHaveAttribute('src', /^data:image/);
+  await expect(page.locator('#r3 .r3-feel')).toHaveCount(2);
 });
 
 test('Task 3 crop: the whole picture is too wide for the mystery; cropped in, both pass', async ({ page }) => {

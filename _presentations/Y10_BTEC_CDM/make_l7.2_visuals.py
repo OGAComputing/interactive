@@ -1,6 +1,6 @@
 """Pictures for the 7.2 deck, saved in images/ (git-ignored): python make_l7.2_visuals.py
  - one photo cropped two ways (Planet Earth II's iguana, with and without the snake)
- - the rule of thirds: three columns, Feathers in the middle, Feathers on a line (as on the page)
+ - the rule of thirds: where the eye goes with Feathers in the middle, then a third across (as on the page)
  - which one follows the rule? (three crops of Wallace)
  - a PSD's layers and a JPG's one flat layer
  - three close-ups of the Crop tool, cut from screenshots of the page's own drawing (l72_ps_*_full.png)"""
@@ -28,14 +28,25 @@ ig = src('planet_earth_ii_iguana.jpg')
 save(crop(ig, 0.52, 0.625, 0.35), 'l72_iguana_alone.jpg')
 save(crop(ig, 0.28, 0.38, 0.60), 'l72_iguana_snake.jpg')
 
-cols = Image.new('RGB', (W, H), '#1d2733')
-f = ImageFont.truetype('arialbd.ttf', 220)
-for i in range(3):
-    ImageDraw.Draw(cols).text((W * (2 * i + 1) / 6, H / 2), str(i + 1), font=f, fill='white', anchor='mm')
-save(lines(cols), 'l72_thirds_columns.jpg')
+def eye(im, third):
+    """Where the eye goes: a ring on his face, then equal gaps (the middle) or an arrow into the gap (a third across)."""
+    d, cy = ImageDraw.Draw(im), 330
+    for col, w in (('black', 26), ('#FFD34D', 14)):
+        e = (w - 14) // 2   # the black edge is a little bigger all round
+        cx = W // 3 if third else W // 2
+        fx = cx - 35   # his eyes sit a little left of the middle of his face
+        d.ellipse((fx - 125 - e, cy - 125 - e, fx + 125 + e, cy + 125 + e), outline=col, width=w)
+        if third:
+            d.line((cx + 150, cy, 1000, cy), fill=col, width=w)
+            d.line((940, cy - 60, 1004, cy, 940, cy + 60), fill=col, width=w, joint='curve')
+        else:
+            for x0, x1 in ((50, 430), (850, 1230)): d.line((x0, 650, x1, 650), fill=col, width=w)
+    if third: d.text((1130, cy), '?', font=ImageFont.truetype('arialbd.ttf', 260), fill='#FFD34D', stroke_width=8, stroke_fill='black', anchor='mm')
+    return im
 cell = src('wallace_gromit_cell.jpg')
-save(lines(crop(cell, 0.257, 0.05, 0.5)), 'l72_thirds_middle.jpg')
-save(lines(crop(cell, 0.34, 0.05, 0.5)), 'l72_thirds_line.jpg')
+for name, x in (('middle', 0.257), ('third', 0.34)):
+    pic = crop(cell, x, 0.05, 0.5)
+    save(pic, f'l72_eye_{name}_plain.jpg'); save(eye(pic.copy(), name == 'third'), f'l72_eye_{name}.jpg')
 
 wal = src('wallace_gromit_wallace_scared.jpg')
 for name, x in (('edge', 0.0), ('line', 0.132), ('middle', 0.228)):

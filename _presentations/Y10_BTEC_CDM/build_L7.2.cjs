@@ -5,7 +5,8 @@
 // Most Fowl trailer (Warm-up, Task 1 Fix Ali's notes, ★ Your own trailer); the Zootopia 2 trailer together (Task 2, ★ Two
 // crime comedies; unlock word HISS); then one still cropped two ways, in the browser and in Photoshop (Task 3, Task 4,
 // ★ A square crop; unlock word NORBOT).
-// Part 3 teaches the rule of thirds again from nothing: 6.1 taught it, but it didn't land (Nick, 2026-12-15).
+// Part 3 teaches the rule of thirds again: 6.1 taught it, but it didn't land. Teach the effect and why it happens (the eye
+// stops in the middle; a third across, it moves into the gap and we wonder); the lines are only a tool (Nick, 2026-12-15).
 // The page's answers stay unanswered (the cell's lighting, Norbot's close-ups and Wallace's gadgets in Ali's notes; Gary the
 // snake; both crops of the sitting-room still). Worked models: Jaws, Wallace in the firelight, The Bad Guys, Planet Earth II.
 // Its drawn pictures come from make_l7.2_visuals.py.
@@ -123,17 +124,25 @@ const sCrop = K.visualPoints({ title: 'Crop it, change it', standfirst: 'To crop
 K.isys(sCrop, { term: 'Crop', fact: 'cut off the edges', check: 'Which word means to cut off the edges of a picture?', reverse: 'What do you do when you crop a picture?',
   say: 'When you crop a picture, you cut off the edges.' });
 
-K.visualPoints({ title: 'The rule of thirds, from the start', standfirst: 'Where do you put the most important face? On a line.',
-  points: [['Three columns', 'Two upright lines cut the picture into three.', img('l72_thirds_columns.jpg'), 'Third lines'],
-    ['In the middle', 'No line through his face. Like a passport photo.', img('l72_thirds_middle.jpg'), WG],
-    ['On a line', 'A line through his face. What is he looking at?', img('l72_thirds_line.jpg'), WG]],
-  notes: 'A reteach: 6.1 covered this and it didn\'t stick, so start from nothing. One per click. 1: count the columns out loud; the lines between them are the third lines. 2: he is in the middle column and no line touches his face. 3: we slid the picture along until a line went through his face. Now there is empty space on the side he is looking at, so we wonder what he is planning. The rule: put the main thing on a line, not in the middle. Either line counts. Photoshop and phone cameras can show you these lines.' });
+K.visualPoints({ title: 'Where does your eye go?', standfirst: 'Which one makes you wonder what he is up to?', reveal: false,
+  points: [['Picture one', '', img('l72_eye_middle_plain.jpg'), WG],
+    ['Picture two', '', img('l72_eye_third_plain.jpg'), WG]],
+  notes: 'Ask before you explain anything. 10 seconds looking at each: where does your eye go first? Where does it go next? Then hands up for one or two. Most pick two, but few can say why. Take a couple of ideas; the next slide gives the reason.' });
 
-K.visualPoints({ title: 'Which one follows the rule?', standfirst: 'Hold up 1, 2 or 3. Look for the line through his face.', reveal: false,
+K.visualPoints({ title: 'The rule of thirds: why it works', standfirst: 'Put the main thing a third of the way across, and the eye moves.',
+  points: [['In the middle: the eye stops', 'Same space each side. It feels still, like a passport photo.', img('l72_eye_middle.jpg'), WG],
+    ['A third across: the eye moves', 'We look into the gap. What is he planning?', img('l72_eye_third.jpg'), WG]],
+  notes: 'One per click. 1: the space on each side is the same, so the picture is balanced. Your eye lands on him and has nowhere else to go. Effect: still, calm, posed. 2: now one side has far more space. Your eye lands on him, then follows his look into the gap. Nothing is there, so your brain asks a question: what is he looking at, what is coming? Effect: it feels as if something is about to happen. So whatever you put in the gap is what the audience thinks about next: empty space makes us wonder; another character makes us ask what is going on between them. The middle isn\'t wrong: directors choose it to make someone look still, powerful or creepy. It is a guide, not a law.' });
+
+K.choice({ title: 'Why move him?', question: 'Wallace sees the fire. Why put his face a third of the way across, not in the middle?',
+  options: ['The picture looks balanced, so the moment feels calm and still', 'His face looks bigger, so we can see every detail of it clearly', 'Our eye moves from him to the fire, so we fear what is coming'], answer: 'C',
+  notes: 'Answer C: it says where the eye goes and what we feel. A is the effect of the middle, the exact opposite. B is a close-up: that is about size, not position. If many chose A, go back one slide and trace the eye\'s path with your finger.' });
+
+K.visualPoints({ title: 'Finding the spot', standfirst: 'Two lines cut the picture into three. Which face is on a line?', reveal: false,
   points: [['Picture one', '', img('l72_which_edge.jpg'), WG],
     ['Picture two', '', img('l72_which_line.jpg'), WG],
     ['Picture three', '', img('l72_which_middle.jpg'), WG]],
-  notes: 'Fingers up: 1, 2 or 3. It is picture 2: the right-hand line goes through his face. In 1 he is squashed against the edge and no line touches his face. In 3 he is in the middle. If many are wrong, go back one slide and slide your hand along the picture to show the crop moving.' });
+  notes: 'Quick: the lines are only a tool for finding the spot. Photoshop and phone cameras can show them. Fingers up: it is picture 2, where the right-hand line goes through his face. Then ask the question that matters: what does that do to us? (Our eye goes from his face into the room and the fire: what is going to happen?) In 3 he is in the middle, so the eye stops. In 1 he is squashed against the edge.' });
 
 const sJpg = K.visualPoints({ title: 'Two ways to save', standfirst: 'You will save both today.',
   points: [['PSD', 'Photoshop\'s own file. Every layer is kept, so you can change it later.', img('l72_psd.png'), 'A PSD: separate layers'],
@@ -153,7 +162,7 @@ K.task({ title: 'One picture, two stories', mins: 30, unlock: 'norbot', where: W
   steps: ['Task 3 · Crop it two ways: a comedy, then a mystery.',
     'Task 4 · Do the same in Photoshop. Stuck? Press Watch it.',
     'Hand in both JPGs. Finished? ★ A square crop.'],
-  criteria: ['A line goes through the main face', 'Nothing in that spoils the story', 'Two JPGs, one PSD'],
+  criteria: ['Where does the eye go next?', 'Nothing in that spoils the story', 'Two JPGs, one PSD'],
   notes: 'Unlock word NORBOT opens Tasks 3 and 4 and ★ A square crop. Task 3: about 5 minutes; a wrong check costs 10 s and says what to change. Task 4: about 25 minutes, double the first guess as Photoshop always takes longer. It says "Shot 1" in Task 3: that means crop 1. They attach both JPGs to the Classroom post. If time runs out, the PSD lets them carry on next lesson.' });
 
 K.plenary({ lesson: LESSON, task: 'Pick one of your crops, or one moment from a trailer. Say how two things in it work together.',

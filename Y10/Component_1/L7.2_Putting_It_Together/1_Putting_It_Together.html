@@ -523,7 +523,10 @@ color:  red
   .r3-pic img.r3-line { left: -54.7%; }   /* his face at 33.3% */
   .r3-pic i { position: absolute; top: 0; bottom: 0; left: 33.33%; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 3px #000; }
   .r3-pic i + i { left: 66.67%; }
-  .r3-grid { display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; color: #fff; font-size: 2rem; }
+  .r3-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #FFD34D; stroke-width: 2; stroke-linecap: round; }   /* where the eye goes */
+  .r3-pic svg .r3-halo { stroke: #000; stroke-width: 4; }
+  .r3-pic svg text { fill: #FFD34D; stroke: #000; stroke-width: 3; paint-order: stroke; font: 700 26px sans-serif; text-anchor: middle; }
+  .r3-feel { display: block; margin-top: 4px; font-weight: 700; }
   .psw { background: #535353; color: #e3e3e3; font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.25; }
   .psw * { box-sizing: border-box; }
   .psw .wi-live { font-size: calc(var(--u) * 12); }   /* not on .psw itself: cqw there would measure the page, not the drawing */
@@ -743,19 +746,22 @@ color:  red
   <div class="task-head"><span class="task-num">3</span><h2 class="task-title">Crop it two ways</h2></div>
   <div class="terms">
     <div><b>Crop</b>Cut off the edges. Keep only part of the picture.</div>
-    <div><b>Rule of thirds</b>Put the main thing on one of the lines a third of the way across, not in the middle.</div>
+    <div><b>Rule of thirds</b>Put the main thing a third of the way across, not in the middle. The audience's eye then moves into the gap, and they wonder what is happening.</div>
   </div>
   <div class="r3" id="r3">
-    <h3>The rule of thirds, one step at a time</h3>
+    <h3>The rule of thirds: where does your eye go?</h3>
     <div class="r3-row">
-      <figure><div class="r3-pic r3-grid" role="img" aria-label="An empty screen cut into three equal columns by two upright lines"><b>1</b><b>2</b><b>3</b><i></i><i></i></div>
-        <figcaption><b>1. Cut the screen into three equal columns.</b> The two white lines between them are the third lines.</figcaption></figure>
-      <figure><div class="r3-pic"><img data-img="wg_cell" class="r3-mid" alt="Feathers McGraw the penguin in the middle of the picture, between the two white lines"><i></i><i></i></div>
-        <figcaption><b>2. In the middle.</b> No line goes through Feathers. It looks like a passport photo: just a penguin.</figcaption></figure>
-      <figure><div class="r3-pic"><img data-img="wg_cell" class="r3-line" alt="The same picture moved along, so the left white line goes through Feathers' face, with empty space on the right"><i></i><i></i></div>
-        <figcaption><b>3. On a line.</b> A white line goes through his face. He looks into the empty space, so we wonder what he's planning.</figcaption></figure>
+      <figure><div class="r3-pic"><img data-img="wg_cell" class="r3-mid" alt="Feathers McGraw the penguin in the middle of the picture, with the same empty space on each side">
+          <svg viewBox="0 0 160 90" aria-hidden="true"><g class="r3-halo"><path d="M8 80H58M102 80H152"/><circle cx="80" cy="38" r="15"/></g><g><path d="M8 80H58M102 80H152"/><circle cx="80" cy="38" r="15"/></g></svg></div>
+        <figcaption><b>1. In the middle: your eye stops.</b> The space is the same on both sides, so the picture is balanced. You see Feathers, and there is nowhere else to look. <span class="r3-feel">It feels still and calm, like a passport photo.</span></figcaption></figure>
+      <figure><div class="r3-pic"><img data-img="wg_cell" class="r3-line" alt="The same picture moved along, so Feathers is a third of the way across and looks into a big empty space on the right">
+          <svg viewBox="0 0 160 90" aria-hidden="true"><g class="r3-halo"><circle cx="53.3" cy="38" r="15"/><path d="M72 38H128M120 31l8 7l-8 7"/></g><g><circle cx="53.3" cy="38" r="15"/><path d="M72 38H128M120 31l8 7l-8 7"/></g><text x="143" y="47">?</text></svg></div>
+        <figcaption><b>2. A third of the way across: your eye moves.</b> One side has a lot more space. You see Feathers, then look where he is looking, into the gap. <span class="r3-feel">It feels as if something is about to happen. What is he planning?</span></figcaption></figure>
+      <figure><div class="r3-pic"><img data-img="wg_cell" class="r3-line" alt="The second picture again, with two upright white lines cutting it into three: the left line goes through Feathers' face"><i></i><i></i></div>
+        <figcaption><b>3. The lines help you find the spot.</b> They cut the picture into three. Move the crop until one goes through the main face. Either line works.</figcaption></figure>
     </div>
-    <p><b>To do it:</b> find the most important face, then move the crop until a white line goes through it. Either line counts.</p>
+    <p><b>Then choose what goes in the gap,</b> because that is where the audience looks next. Empty space makes us wonder. Another character makes us ask what is going on between the two of them.</p>
+    <p><b>Is the middle wrong?</b> No. Use it when you want someone to look still, powerful or creepy.</p>
     <p class="credit">Wallace &amp; Gromit: Vengeance Most Fowl (2024) · Aardman / BBC / Netflix</p>
   </div>
   <p class="goal">🎯 One still from the trailer, two crops, two meanings. Drag the box and zoom it (− / +, the slider or the mouse wheel) for each crop, then check. You'll do the same in Photoshop next.</p>
