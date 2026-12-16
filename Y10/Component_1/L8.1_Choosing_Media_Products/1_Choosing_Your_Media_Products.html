@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ACTIVITY
+title:  Choosing Your Media Products
+type:   Practice
+stars:  2
+desc:   Pick products that fit your theme, and prove each one is a good choice before you tick it off.
+color:  red
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choosing Your Media Products — Y10 BTEC Creative Media</title>
+<link rel="stylesheet" href="../../../shared.css">
+<style>
+  body { background: var(--bg); color: var(--text); font-size: 17px; line-height: 1.5; }
+  .masthead { background: var(--surface); color: var(--text-inv); padding: 14px 28px 12px; border-bottom: 6px solid var(--accent); }
+  .masthead .folio { display: flex; justify-content: space-between; gap: 12px; font-size: .74rem; font-weight: 700;
+    letter-spacing: .18em; text-transform: uppercase; color: #B9B3A8; border-bottom: 2px solid #3A3A42; padding-bottom: 6px; }
+  .masthead h1 { font-family: var(--font-head); font-weight: 600; font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.05; margin: 10px 0 2px; }
+  .masthead .standfirst { font-family: var(--font-quote); font-style: italic; color: #D8D2C6; font-size: 1.05rem; }
+  .meter { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-weight: 700; font-size: .9rem; }
+  .meter .track { flex: 1; max-width: 420px; height: 10px; background: #3A3A42; }
+  .meter .fill { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s ease; }
+
+  .tab-bar { display: flex; overflow-x: auto; border-bottom: 3px solid var(--text); padding: 0 20px; }
+  .tab { padding: 11px 14px 9px; border: none; background: transparent; color: var(--muted); font: 700 .86rem var(--font-body);
+    letter-spacing: .04em; text-transform: uppercase; cursor: pointer; border-bottom: 4px solid transparent; margin-bottom: -3px; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+  .tab.done::after { content: ' ✓'; color: var(--green-dark); }
+  .tab:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+  .panel { display: none; max-width: 980px; margin: 0 auto; padding: 26px 24px 56px; position: relative; z-index: 1; }
+  .panel.active { display: block; }
+  .task-head { display: flex; align-items: baseline; gap: 14px; border-bottom: 3px solid var(--text); padding-bottom: 6px; margin-bottom: 14px; }
+  .kicker { font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .task-title { font-family: var(--font-head); font-weight: 600; font-size: 1.8rem; line-height: 1.1; }
+  .goal { border-left: 6px solid var(--accent); background: #fff; padding: 10px 14px; margin: 0 0 18px; font-weight: 600; }
+  details.help { background: #fff; border: 1.5px dashed #A9A293; padding: 8px 12px; margin: 0 0 18px; }
+  details.help summary { cursor: pointer; font-weight: 700; }
+  details.help ul { margin: 6px 0 0 20px; }
+
+  .box { background: #fff; border: 1.5px solid var(--text); padding: 14px 16px; margin: 0 0 14px; }
+  .box .ask { display: block; font-weight: 700; margin-bottom: 4px; }
+  .box input[type=text], .box textarea { width: 100%; font: inherit; color: var(--text); padding: 8px 10px; border: 1.5px solid #8A8375; background: var(--bg); }
+  .box input[type=text] { margin-bottom: 12px; }
+  .box textarea { min-height: 72px; resize: vertical; display: block; }
+  .box textarea.tall { min-height: 150px; }
+  .box input[type=text]:focus, .box textarea:focus { outline: 3px solid var(--accent); border-color: var(--text); }
+  .tip { font-size: .92rem; margin: 2px 0 8px; color: var(--muted); }
+  .msg { font-size: .92rem; margin: 8px 0 0; font-weight: 600; min-height: 1.4em; }
+  .msg.bad { color: var(--accent-dark); }
+  .msg.good { color: var(--green-dark); }
+  .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; border: 0; padding: 0; margin: 0; }
+  .types legend { font-weight: 700; margin-bottom: 4px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1.5px solid #B9B1A1; background: var(--bg); cursor: pointer; }
+  .opt:hover { border-color: var(--text); }
+  .opt input { margin-top: 5px; accent-color: var(--accent); }
+  .opt:has(input:checked) { border-color: var(--text); background: #fff; box-shadow: inset 4px 0 0 var(--text); }
+  .opt small { display: block; color: var(--green-dark); font-weight: 700; }
+  .reuse { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .95rem; }
+  .reuse:not(:empty) { margin: 0 0 12px; }
+  .reuse button { font: inherit; font-weight: 700; padding: 6px 12px; border: 1.5px solid var(--text); background: #fff; color: var(--text); cursor: pointer; }
+  .reuse button:hover, .reuse button:focus-visible { background: var(--text); color: var(--text-inv); }
+
+  .req { border-left: 8px solid #B9B1A1; }
+  .req.proven { border-left-color: var(--gold); }
+  .req.done { border-color: var(--green); background: var(--green-bg); }
+  .req[hidden] { display: none; }
+  .tick { display: inline-flex; gap: 10px; align-items: center; margin-top: 10px; padding: 6px 12px; border: 1.5px solid #8A8375; background: var(--bg); font-weight: 700; cursor: pointer; }
+  .tick input { width: 22px; height: 22px; accent-color: var(--green-dark); }
+  .tick:has(input:disabled) { color: var(--muted); cursor: not-allowed; border-style: dashed; }
+  .tick:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .sum { width: 100%; border-collapse: collapse; background: #fff; }
+  .sum th, .sum td { border: 1.5px solid var(--text); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .sum thead th { background: var(--surface); color: var(--text-inv); }
+  .sum-wrap { overflow-x: auto; margin-top: 14px; }
+  .left { margin: 14px 0; }
+  .left ul { margin: 6px 0 0 20px; }
+  .left a { color: var(--accent-dark); font-weight: 700; }
+  .next-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+  .gl { border-bottom: 2px dotted currentColor; cursor: help; }
+  .gl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .gl-tip { position: fixed; z-index: 60; pointer-events: none; max-width: min(300px, 90vw); background: var(--surface); color: var(--text-inv);
+    border-left: 5px solid var(--accent); padding: 8px 12px; font-size: .92rem; line-height: 1.4; display: none; }
+  .gl-tip.show { display: block; }
+  @media (max-width: 600px) { .masthead, .panel { padding-left: 16px; padding-right: 16px; } }
+  @media (prefers-reduced-motion: reduce) { .meter .fill { transition: none; } }
+  @media print {
+    .masthead .meter, .tab-bar, .no-print, .ac-banner, .ac-toast, #classroom-banner { display: none !important; }
+    .panel { display: none !important; }
+    #panel-all { display: block !important; padding: 0; max-width: none; }
+    .masthead { background: none; color: #000; padding: 0 0 8px; }
+  }
+</style>
+</head>
+<body>
+<div id="done-banner" class="ac-banner gold">🏆 All your products are chosen and proven. Great work!</div>
+
+<header class="masthead">
+  <div class="folio"><span>Component 1 · Exploring Media Products</span><span>Lesson 8.1</span></div>
+  <h1>Choosing Your Media Products</h1>
+  <p class="standfirst">Pick products you can write plenty about, and prove each one is a good choice.</p>
+  <div class="meter"><span class="track"><span class="fill" id="fill"></span></span><span id="pct">0% proven</span></div>
+</header>
+<nav class="tab-bar" id="tab-bar" aria-label="Steps"></nav>
+<main id="panels"></main>
+<div class="ac-toast" id="toast"></div>
+<div class="gl-tip" id="gl-tip" role="tooltip"></div>
+
+<script src="../../../error-reporter.js"></script>
+<script src="../../../activity-ui.js"></script>
+<script src="../../../classroom.js"></script>
+<script type="module">
+import { TABS, SECTORS, T1_REQS, T2_REQS, T2_KINDS, KIND_NOTES, GLOSSARY, reqsFor, reqProblem, productProblem,
+  fillValue, briefDone, sameName, tabSteps, tabDone, percent } from './checkers.js';
+
+const STORAGE_KEY    = 'y10_l8_1_choosing_media_products';
+const ACTIVITY_TITLE = 'Choosing Your Media Products';
+const NAMES = { brief: 'The theme', mi: 'Moving image', pr: 'Print', in: 'Interactive', a: 'Task 2: first', b: 'Task 2: second', all: 'My choices' };
+const PRODUCTS = ['mi', 'pr', 'in', 'a', 'b'];
+
+const state = { answers: {}, ticks: {}, best: 0, celebrated: false };
+try {
+  const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (s && s.answers && s.ticks) Object.assign(state, s);
+} catch {}
+const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const $ = id => document.getElementById(id);
+const val = id => esc(state.answers[id]);
+
+// ── Markup ─────────────────────────────────────────────
+// Questions hold live slots for the product, theme and audience, refreshed as the student types.
+const slots = (text, tab) => esc(text).replace(/\{(name|theme|audience)\}/g, (_, k) => `<span data-fill="${k}" data-tab="${tab}"></span>`);
+const textBox = (id, label, tip, title) => `<label class="ask" for="${id}">${label}</label>${tip ? `<p class="tip">${tip}</p>` : ''}
+  <input type="text" id="${id}" data-a="${id}" data-title="${title}" value="${val(id)}" autocomplete="off">`;
+const radios = (id, legend, opts, title) => `<fieldset class="types"><legend>${legend}</legend>${opts.map(([k, label, note]) =>
+  `<label class="opt"><input type="radio" name="${id}" data-title="${title}" value="${k}"${state.answers[id] === k ? ' checked' : ''}><span>${label}${note ? `<small>${note}</small>` : ''}</span></label>`).join('')}</fieldset>`;
+const reqBox = (tab, r) => {
+  const id = `${tab}.${r.id}`;
+  return `<section class="box req" data-req="${id}">
+    <label class="ask" for="${id}">${slots(r.ask, tab)}</label><p class="tip">${esc(r.tip)}</p>
+    <textarea id="${id}" data-a="${id}" data-title="${NAMES[tab]}: ${esc(r.tick)}"${r.list ? ' class="tall"' : ''}>${val(id)}</textarea>
+    <label class="tick"><input type="checkbox" data-tick="${id}"><span>${esc(r.tick)}</span></label>
+    <p class="msg" data-msg="${id}"></p></section>`;
+};
+const nextRow = tab => {
+  const next = TABS[TABS.indexOf(tab) + 1];
+  return next ? `<div class="next-row"><button class="ac-btn" data-go="${next}">Next: ${NAMES[next]} →</button></div>` : '';
+};
+const head = (kicker, title) => `<div class="task-head"><span class="kicker">${kicker}</span><h2 class="task-title">${title}</h2></div>`;
+const hints = list => `<details class="help"><summary>💡 Hints for choosing</summary><ul>${list.map(h => `<li>${h}</li>`).join('')}</ul></details>`;
+
+function task1Panel(tab) {
+  const s = SECTORS[tab];
+  return `${head('Task 1', s.label)}
+    <p class="goal">🎯 Choose one product from this sector. Write a sentence to prove each point, then tick it off.</p>
+    ${hints(['Choose something you already know and like. You will have more to say about it.', s.hint,
+      'Choose from different brands. Three products from one brand often have the same purpose and audience.',
+      'You can use a Task 1 product again in Task 2.'])}
+    <div class="box">${textBox(tab + '.name', 'Product name', 'Be exact.', NAMES[tab] + ': product')}
+      ${radios(tab + '.type', 'What type of product is it?', s.types.map(t => [t[0], t[1]]), NAMES[tab] + ': type')}
+      <p class="msg" data-prod="${tab}"></p></div>
+    ${T1_REQS.map(r => reqBox(tab, r)).join('')}`;
+}
+function task2Panel(tab) {
+  return `${head('Task 2', tab === 'a' ? 'First product' : 'Second product')}
+    <p class="goal">🎯 Start with moving image: a film, TV episode, music video or advert. It gives you the most to write about.</p>
+    ${hints(['Choose print or interactive only if you are really enthusiastic about a product and it clearly fits the theme.',
+      'Your two products should be different from each other. A film and its remake are often too alike.',
+      'You need to write equally well about both. Don’t choose one you hardly know.',
+      'If all you can do is tell the story, choose something else.'])}
+    <div class="box"><div class="reuse" data-reuse="${tab}"></div>
+      ${textBox(tab + '.name', 'Product name', 'Be exact.', NAMES[tab] + ': product')}
+      ${radios(tab + '.kind', 'What kind of product is it?', T2_KINDS, NAMES[tab] + ': kind')}
+      <p class="msg" data-prod="${tab}"></p></div>
+    ${T2_REQS.map(r => reqBox(tab, r)).join('')}`;
+}
+const PANELS = {
+  brief: () => `${head('Start here', 'What is your theme?')}
+    <p class="goal">🎯 Type in the theme and audience your teacher gives you. Every question on this page will use them.</p>
+    <div class="box">${textBox('brief.theme', 'Theme', '', 'Theme')}${textBox('brief.audience', 'Target audience', 'Who must the products be for?', 'Target audience')}</div>
+    <div class="box"><p class="ask">Three different things the theme could mean</p>
+      <p class="tip">Your first idea is not your only option. Less obvious ideas often lead to better products.</p>
+      ${[1, 2, 3].map(n => textBox('brief.m' + n, 'Idea ' + n, '', 'Theme idea ' + n)).join('')}
+      <p class="msg" id="brief-msg"></p></div>`,
+  mi: () => task1Panel('mi'), pr: () => task1Panel('pr'), in: () => task1Panel('in'),
+  a: () => task2Panel('a'), b: () => task2Panel('b'),
+  all: () => `${head('Finish', 'My choices')}
+    <p>Theme: <b data-raw="brief.theme"></b><br>Audience: <b data-raw="brief.audience"></b></p>
+    <div class="sum-wrap" id="sum"></div><div class="left" id="left"></div>
+    <div class="next-row no-print"><button class="ac-btn" id="print">🖨 Print my choices</button></div>`,
+};
+
+// ── Refresh what depends on the answers (never rebuilds a box, so typing is never interrupted) ──
+function refreshProduct(tab) {
+  const a = state.answers, prob = productProblem(tab, a), m = document.querySelector(`[data-prod="${tab}"]`);
+  m.textContent = prob || KIND_NOTES[a[tab + '.kind']] || '✓ That counts as a media product.';
+  m.className = 'msg ' + (prob ? 'bad' : 'good');
+  const live = new Set(reqsFor(tab, a).map(r => r.id));
+  for (const r of SECTORS[tab] ? T1_REQS : T2_REQS) {
+    const id = `${tab}.${r.id}`, box = document.querySelector(`[data-req="${id}"]`), tick = box.querySelector('[data-tick]');
+    box.hidden = !live.has(r.id);
+    const why = reqProblem(tab, r, a);
+    if (why) delete state.ticks[id];   // the answer changed, so it no longer proves the point
+    tick.disabled = !!(prob || why);
+    tick.checked = !!state.ticks[id];
+    box.classList.toggle('proven', !prob && !why);
+    box.classList.toggle('done', !prob && !!state.ticks[id]);
+    const msg = box.querySelector('[data-msg]');
+    msg.textContent = why || (prob ? 'Good. Now sort out the product at the top of the page.'
+      : state.ticks[id] ? '✓ Proven and ticked off.' : 'Does your answer prove it? Read it again, then tick it off.');
+    msg.className = 'msg ' + (!state.answers[id]?.trim() ? '' : why || prob ? 'bad' : 'good');   // untouched boxes stay neutral
+  }
+}
+function refreshReuse(tab) {
+  const a = state.answers, other = tab === 'b' ? a['a.name'] : a['b.name'];
+  const used = Object.keys(SECTORS).filter(s => !productProblem(s, a) && !sameName(a[s + '.name'], other) && !sameName(a[s + '.name'], a[tab + '.name']));
+  document.querySelector(`[data-reuse="${tab}"]`).innerHTML = used.length ? '<span>Use one from Task 1 again:</span>' + used.map(s =>
+    `<button type="button" data-use="${tab}|${s}">${esc(a[s + '.name'])}</button>`).join('') : '';
+}
+function refreshSummary() {
+  const a = state.answers;
+  $('sum').innerHTML = `<table class="sum"><thead><tr><th>For</th><th>Product</th><th>Ticked off</th></tr></thead><tbody>${PRODUCTS.map(t => {
+    const reqs = reqsFor(t, a), n = reqs.filter(r => state.ticks[`${t}.${r.id}`]).length;
+    return `<tr><th scope="row">${SECTORS[t] ? 'Task 1: ' + SECTORS[t].label : NAMES[t] + ' product'}</th><td>${val(t + '.name') || '–'}</td><td>${n} of ${reqs.length}</td></tr>`;
+  }).join('')}</tbody></table>`;
+  const todo = TABS.filter(t => t !== 'all' && !tabDone(t, a, state.ticks));
+  $('left').innerHTML = todo.length ? `<b>Still to finish:</b><ul>${todo.map(t => `<li><a href="#${t}" data-go="${t}">${NAMES[t]}</a></li>`).join('')}</ul>`
+    : '<b>✓ Everything is proven.</b> You have products you can write plenty about.';
+}
+function refresh() {
+  const a = state.answers;
+  document.querySelectorAll('[data-fill]').forEach(el => { el.textContent = fillValue(el.dataset.fill, a, el.dataset.tab); });
+  document.querySelectorAll('[data-raw]').forEach(el => { el.textContent = a[el.dataset.raw]?.trim() || 'not filled in yet'; });
+  const ideas = ['m1', 'm2', 'm3'].filter(m => briefDone(m, a)).length;
+  $('brief-msg').textContent = ideas === 3 ? '✓ Three different ideas.' : `${ideas} of 3 different ideas.`;
+  $('brief-msg').className = 'msg ' + (ideas === 3 ? 'good' : 'bad');
+  PRODUCTS.forEach(refreshProduct);
+  refreshReuse('a'); refreshReuse('b');
+  refreshSummary();
+  const pct = percent(a, state.ticks);
+  $('fill').style.width = pct + '%';
+  $('pct').textContent = pct + '% proven';
+  $('done-banner').classList.toggle('show', pct === 100);
+  TABS.forEach(t => document.querySelector(`.tab[data-tab="${t}"]`).classList.toggle('done', tabDone(t, a, state.ticks)));
+}
+
+// ── Scoring: each proven step adds its share; the score sent never drops ──
+const stepsDone = () => TABS.flatMap(t => tabSteps(t, state.answers, state.ticks)).filter(Boolean).length;
+let counted = 0;
+function changed() {
+  refresh();
+  const n = stepsDone(), moved = n !== counted;
+  counted = n;
+  if (moved) record();
+  save();
+}
+function record() {
+  const pct = percent(state.answers, state.ticks), tabs = TABS.filter(t => t !== 'all');
+  state.best = Math.max(state.best, pct);
+  window.ActivityUI?.setScore(state.best);
+  window.Classroom?.setLive?.({ task: `${tabs.filter(t => tabDone(t, state.answers, state.ticks)).length}/${tabs.length}` }, ACTIVITY_TITLE);
+  window.Classroom?.submitGrade(state.best, ACTIVITY_TITLE);
+  if (pct === 100 && !state.celebrated) { state.celebrated = true; window.ActivityUI?.launchCelebration({ percent: 100 }); }
+}
+
+// ── Glossary: a word's meaning shows on hover, focus or tap ──
+function glossify(root) {
+  const re = new RegExp(`\\b(?:${GLOSSARY.map(g => g[0]).join('|')})\\b`, 'i');
+  root.querySelectorAll('.goal, .tip, .help li').forEach(el => {
+    const node = [...el.childNodes].find(n => n.nodeType === 3 && re.test(n.data));
+    if (!node) return;
+    const m = node.data.match(re), rest = node.splitText(m.index), s = document.createElement('span');
+    rest.data = rest.data.slice(m[0].length);
+    s.className = 'gl'; s.tabIndex = 0; s.textContent = m[0];
+    s.dataset.def = GLOSSARY.find(([p]) => new RegExp(`^(?:${p})$`, 'i').test(m[0]))[1];
+    s.setAttribute('aria-label', `${m[0]}: ${s.dataset.def}`);
+    rest.before(s);
+  });
+}
+function showTip(e) {
+  const g = e.target.closest?.('.gl'), t = $('gl-tip');
+  t.classList.toggle('show', !!g);
+  if (!g) return;
+  t.textContent = g.dataset.def;
+  const r = g.getBoundingClientRect(), b = t.getBoundingClientRect();
+  t.style.left = Math.max(8, Math.min(r.left, innerWidth - b.width - 8)) + 'px';
+  t.style.top = (r.bottom + b.height + 8 < innerHeight ? r.bottom + 6 : r.top - b.height - 6) + 'px';
+}
+['mouseover', 'focusin', 'click'].forEach(n => document.addEventListener(n, showTip));
+document.addEventListener('scroll', () => $('gl-tip').classList.remove('show'), { passive: true });
+
+// ── Events ─────────────────────────────────────────────
+function go(tab) {
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tab);
+    if (t.dataset.tab === tab) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+  scrollTo({ top: 0 });
+}
+// Copy a Task 1 product into Task 2. Its kind follows from its sector, but the student says whether
+// a moving image product is live action or animation.
+function reuse(tab, from) {
+  const a = state.answers, kind = from === 'pr' ? 'print' : from === 'in' ? 'inter' : a['mi.type'] === 'audio' ? 'audio' : '';
+  a[tab + '.name'] = $(tab + '.name').value = a[from + '.name'];
+  a[tab + '.kind'] = kind;
+  document.querySelectorAll(`input[name="${tab}.kind"]`).forEach(r => { r.checked = r.value === kind; });
+  changed();
+  $(tab + '.name').focus();
+}
+document.addEventListener('input', e => {
+  if (!e.target.dataset.a) return;
+  state.answers[e.target.dataset.a] = e.target.value;
+  changed();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.type === 'radio') state.answers[t.name] = t.value;
+  else if (t.dataset.tick) { if (t.checked) state.ticks[t.dataset.tick] = true; else delete state.ticks[t.dataset.tick]; }
+  else return;
+  changed();
+});
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go], .tab'), u = e.target.closest('[data-use]');
+  if (g) { e.preventDefault(); go(g.dataset.go || g.dataset.tab); }
+  else if (u) reuse(...u.dataset.use.split('|'));
+  else if (e.target.id === 'print') print();
+});
+
+// ── Start ──────────────────────────────────────────────
+$('tab-bar').innerHTML = TABS.map((t, i) => `<button class="tab" data-tab="${t}">${i + 1} · ${NAMES[t]}</button>`).join('');
+$('panels').innerHTML = TABS.map(t => `<section class="panel" id="panel-${t}">${PANELS[t]()}${nextRow(t)}</section>`).join('');
+glossify($('panels'));
+refresh();
+counted = stepsDone();
+go('brief');
+window.ActivityUI?.setScore(state.best);
+</script>
+</body>
+</html>
