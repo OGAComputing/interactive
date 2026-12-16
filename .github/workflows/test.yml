@@ -37,8 +37,8 @@ jobs:
   test:
     # The E2E suite is CPU-bound (each Python activity boots Pyodide), so it is split
     # across six runners that work in parallel (free: the repo is public). Deploy waits
-    # for all six to pass. Playwright splits by test count, not time, so shards finish
-    # minutes apart; more shards shrink the slowest one.
+    # for all six to pass. shard-tests.mjs shares the slow tests out evenly
+    # (Playwright's own --shard left a third of them on the last runner).
     name: test (shard ${{ matrix.shard }}/6)
     runs-on: ubuntu-24.04
     # Playwright's own image has Chromium and its system libraries already installed.
@@ -76,7 +76,7 @@ jobs:
         run: npm ci
 
       - name: Run tests
-        run: npx playwright test --shard=${{ matrix.shard }}/6
+        run: node .github/scripts/shard-tests.mjs ${{ matrix.shard }}/6
 
       - name: Upload test report
         uses: actions/upload-artifact@v7
