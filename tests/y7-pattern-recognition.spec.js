@@ -156,6 +156,7 @@ test('rock concert: cards can be dragged into the bins, and a wrong one goes bac
   for (const c of CONCERT.filter(c => c.id !== 'c:tune')) await put(page, 3, c.id, c.id === 'c:bands' ? 'new' : c.kind);
   await page.locator('#check-2').click();
   await expect(page.locator('#area-3 [data-pile] .card[data-id="c:bands"]')).toHaveClass(/is-wrong/);
+  await expect(page.locator('#msg-2')).toContainText('same job, with new details');
   await expect(page.locator('#area-3 [data-zone="like"] .card[data-id="c:tickets"]')).toHaveClass(/is-right/);
 });
 
@@ -167,6 +168,7 @@ test('code patterns: a wrong answer explains, waits even after a refresh, then g
   await expect(page.locator('#area-4 mark').first()).toBeVisible();   // step 1 highlights what changes
   await clickOpt(page, '#area-4', q.opts.find(o => o !== q.a));
   await expect(page.locator('#area-4 .why')).toContainText(q.a);
+  await expect(page.locator('#area-4 .why')).toContainText(q.miss[q.opts.find(o => o !== q.a)]);   // why that option is wrong
   await page.reload();
   await expect(page.locator('#code-new')).toContainText('wait');
   await patch(page, s => { s.wait[3].until = 0; });
@@ -219,6 +221,7 @@ test('fill the code: wrong gaps are marked and wait, a right program stays solve
   await sec.locator('[data-check]').click();
   await expect(sec.locator('.gap[data-g="1"]')).toHaveClass(/is-wrong/);
   await expect(sec.locator('.gap[data-g="0"]')).toHaveClass(/is-right/);
+  await expect(sec.locator('.gap-hints')).toContainText('Line 4: Check the capitals');
   await expect(sec.locator('[data-check]')).toContainText('wait');
   await page.reload();
   await expect(page.locator(`#area-5 .puz[data-p="${p.id}"] [data-check]`)).toContainText('wait');
@@ -240,6 +243,7 @@ test('reuse a program: a wrong block goes back and waits, a right program runs a
   await put(page, 6, buildCards(BUILDS[0]).find(c => c.t === 'print("I like film")').id, 'z1');
   await page.locator('#check-5').click();
   await expect(page.locator('#msg-5')).toContainText('1 wrong block');
+  await expect(page.locator('#msg-5')).toContainText('film is just a word');
   await expect(page.locator('#area-6 [data-zone="z0"] .card')).toHaveClass(/is-right/);
   await expect(page.locator('#check-5')).toContainText('wait');
   await patch(page, s => { s.wait[5].until = 0; });

@@ -216,12 +216,21 @@ export function checkSort(place) {
   return { right, wrong, allPlaced: CONCERT.every(c => place[c.id]), allRight: right.length === CONCERT.length };
 }
 export const likeJobs = () => CONCERT.filter(c => c.kind === 'like');
+// What a wrong sort shows: most students put the alike jobs in New because their details differ.
+export function sortHint(place) {
+  const { wrong } = checkSort(place), kinds = new Set(wrong.map(id => CONCERT.find(c => c.id === id).kind));
+  const out = [];
+  if (kinds.has('like')) out.push('Some jobs you put in New are like a football job: the same job, with new details. Find each one in the football diagram.');
+  if (kinds.has('new')) out.push('Some jobs have nothing like them at the football match. If you can\'t find one like it in the diagram, it is new.');
+  return out.join(' ');
+}
 
 // ═══════════════ TASK 4: CODE PATTERNS ═══════════════
 // Each step makes a fresh version from the student's seed and how many tries they've had, so a wrong
 // answer brings the same kind of question with new names and numbers.
 // A question: { lines: [[code, output]], ask: code (predict its output) | out (pick the line that prints it),
-//   opts, a (the right option), why, mark (the part of each line that changes, for the highlighted step) }.
+//   opts, a (the right option), why, miss (what each wrong option shows the student has missed),
+//   mark (the part of each line that changes, for the highlighted step) }.
 const NAMES = ['Sam', 'Priya', 'Leo', 'Ava', 'Kai', 'Zara', 'Omar', 'Ella', 'Ben', 'Maya', 'Finn', 'Isla'];
 const GREET = ['Hello', 'Hi', 'Welcome'];
 const WORDS = ['Level', 'Lap', 'Round', 'Day', 'Page'];
@@ -229,12 +238,15 @@ const LAUGH = ['ha', 'la', 'ho', 'na'];
 const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
 const picks = (r, arr, n) => { const a = arr.slice(), out = []; while (out.length < n) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; };
 const int = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+const QUOTES_HIDDEN = 'The quotes are not printed. They only show Python where the words start and end.';
 export const CODE_STEPS = [
   { title: 'Same words, new name', help: 'Yellow = the part that changes.', mark: true,
     make: r => {
       const g = pick(r, GREET), [n1, n2, n3] = picks(r, NAMES, 3);
       return { lines: [[`print("${g} ${n1}")`, `${g} ${n1}`], [`print("${g} ${n2}")`, `${g} ${n2}`]], ask: `print("${g} ${n3}")`, marks: [n1, n2, n3],
         a: `${g} ${n3}`, w: [`"${g} ${n3}"`, `${g} ${n2}`, `print ${g} ${n3}`],
+        miss: { [`"${g} ${n3}"`]: QUOTES_HIDDEN, [`${g} ${n2}`]: 'That is what the line before prints. Only the name changes.',
+          [`print ${g} ${n3}`]: 'print is the command. It is not shown on the screen.' },
         why: `The words inside the quotes are printed exactly, without the quotes. Only the name changed, so it prints ${g} ${n3}.` };
     } },
   { title: 'Numbers with no quotes', help: 'What did Python do with the numbers?',
@@ -242,6 +254,8 @@ export const CODE_STEPS = [
       const b = int(r, 1, 9), [a1, a2] = picks(r, [2, 3, 4, 5, 6, 7, 8, 9], 2), a3 = int(r, 10, 30);
       return { lines: [[`print(${a1} + ${b})`, `${a1 + b}`], [`print(${a2} + ${b})`, `${a2 + b}`]], ask: `print(${a3} + ${b})`,
         a: `${a3 + b}`, w: [`${a3} + ${b}`, `${a3}${b}`, `${a2 + b}`],
+        miss: { [`${a3} + ${b}`]: 'There are no quotes, so Python does not print the sum as it is written.',
+          [`${a3}${b}`]: 'The + adds the numbers. It does not stick them together.', [`${a2 + b}`]: 'That is the line before\'s answer. Work out the new sum.' },
         why: `There are no quotes, so Python works out the sum and prints the answer: ${a3} + ${b} = ${a3 + b}.` };
     } },
   { title: 'Numbers in quotes', help: 'Careful: look for quotes.',
@@ -249,6 +263,8 @@ export const CODE_STEPS = [
       const b = int(r, 1, 9), [a1, a2] = picks(r, [2, 3, 4, 5, 6, 7, 8, 9], 2), a3 = int(r, 10, 30);
       return { lines: [[`print("${a1} + ${b}")`, `${a1} + ${b}`], [`print("${a2} + ${b}")`, `${a2} + ${b}`]], ask: `print("${a3} + ${b}")`,
         a: `${a3} + ${b}`, w: [`${a3 + b}`, `"${a3} + ${b}"`, `${a3}${b}`],
+        miss: { [`${a3 + b}`]: 'Look for the quotes! The sum is inside quotes, so Python does not work it out.',
+          [`"${a3} + ${b}"`]: QUOTES_HIDDEN, [`${a3}${b}`]: 'Inside quotes, everything is printed as it is written: the spaces and the + too.' },
         why: 'Quotes mean "print this exactly as it is written", so Python does not work out the sum.' };
     } },
   { title: 'Which line?', help: 'Now pick the code.',
@@ -256,6 +272,9 @@ export const CODE_STEPS = [
       const w = pick(r, WORDS), n = int(r, 4, 9);
       return { lines: [[`print("${w}", 1)`, `${w} 1`], [`print("${w}", 2)`, `${w} 2`]], out: `${w} ${n}`,
         a: `print("${w}", ${n})`, w: [`print("${w} ${n}", ${n})`, `print(${w}, ${n})`, `print("${w}", 2)`],
+        miss: { [`print("${w} ${n}", ${n})`]: `That prints ${w} ${n} ${n}: the number comes out twice.`,
+          [`print(${w}, ${n})`]: `A word needs quotes. Without them, Python looks for an answer saved as ${w}.`,
+          [`print("${w}", 2)`]: 'That is the line before. Change the number.' },
         why: `The pattern is print("${w}", number). Only the number changes, so ${w} ${n} needs print("${w}", ${n}).` };
     } },
   { title: 'Repeat it', help: '',
@@ -263,6 +282,9 @@ export const CODE_STEPS = [
       const s = pick(r, LAUGH), k = int(r, 4, 6);
       return { lines: [[`print("${s}" * 2)`, s.repeat(2)], [`print("${s}" * 3)`, s.repeat(3)]], ask: `print("${s}" * ${k})`,
         a: s.repeat(k), w: [`${s}${k}`, Array(k).fill(s).join(' '), s.repeat(k - 1)],
+        miss: { [`${s}${k}`]: `* ${k} prints the words ${k} times. The number itself is not printed.`,
+          [Array(k).fill(s).join(' ')]: `There is no space inside "${s}", so the copies join up with no spaces.`,
+          [s.repeat(k - 1)]: `Count again: * ${k} makes ${k} copies.` },
         why: `* ${k} prints the words in quotes ${k} times, with no spaces: ${s.repeat(k)}.` };
     } },
 ];
@@ -282,18 +304,23 @@ export const BUILDS = [
       notes: ['Asks, then saves the answer as name.', 'Prints Hello, then the saved answer.'] },
     lines: [[{ g: 'film = input("What is your favourite film? ")' }], [{ g: 'print("I like", film)' }]],
     spare: ['print("I like", name)', 'print("I like film")'], answers: ['Star Wars'],
+    hints: { 'print("I like", name)': 'This program saves the answer as film, not name.',
+      'print("I like film")': 'Inside quotes, film is just a word. The saved answer goes outside the quotes.' },
     why: 'Use the name the answer is saved as, with no quotes.' },
   { id: 'age', title: 'Age bot', icon: '🎂', ask: 'Build a program that asks for an age, then says it is not old.',
     from: { title: 'Film bot', lines: ['film = input("What is your favourite film? ")', 'print("I like", film)'], answers: ['Star Wars'],
       notes: ['Asks, then saves the answer as film.', 'Prints I like, then the saved answer.'] },
     lines: [[{ g: 'age' }, ' = input(', { g: '"How old are you? "' }, ')'], ['print(', { g: 'age' }, ', ', { g: '"is not old!"' }, ')']],
     spare: ['film', '"age"'], answers: ['12'],
+    hints: { film: 'film was the old program. This one saves the answer as age.',
+      '"age"': 'With quotes, Python prints the word age. The saved answer has no quotes.' },
     why: 'Look at what is printed first: the saved answer, then the words.' },
   { id: 'pet', title: 'Silly sentence bot', icon: '🍕', ask: 'Build a program that asks 2 questions, then uses both answers.',
     from: { title: 'Full name bot', lines: ['first = input("First name? ")', 'last = input("Last name? ")', 'print("Hello", first, last)'], answers: ['Zara', 'Khan'],
       notes: ['Saves the first answer as first.', 'Saves the second answer as last.', 'Prints Hello, then both answers.'] },
     lines: [[{ g: 'animal = input("What animal do you like? ")' }], [{ g: 'food = input("What food do you like? ")' }], [{ g: 'print("My", animal, "eats", food)' }]],
     spare: ['print("My", food, "eats", animal)', 'print("My animal eats food")'], answers: ['cat', 'pizza'],
+    hints: { 'print("My animal eats food")': 'Inside quotes, animal and food are just words. The saved answers go outside the quotes.' },
     why: 'Follow the order on the screen: which question comes first?' },
 ];
 const slotsOf = b => b.lines.flat().filter(x => typeof x === 'object');
@@ -305,6 +332,12 @@ export function checkBuild(b, place) {
   for (const [id, z] of Object.entries(place)) (cards.find(c => c.id === id)?.t === slots[+z.slice(1)]?.g ? right : wrong).push(id);
   const allPlaced = slots.every((_, i) => Object.values(place).includes('z' + i));
   return { right, wrong, allPlaced, allRight: allPlaced && !wrong.length };
+}
+// Why a build is wrong: a spare block's own reason if one was used, else the build's why.
+export function buildHint(b, place) {
+  const cards = buildCards(b), { wrong } = checkBuild(b, place);
+  const spare = wrong.map(id => cards.find(c => c.id === id)?.t).find(t => b.hints?.[t]);
+  return spare ? b.hints[spare] : b.why;
 }
 // Runs the only two kinds of line these programs have: x = input("…") and print(words and saved answers).
 // Returns what is on the screen so far ([{ t, a? }], a = what was typed) and the question it is waiting on, if any.
@@ -454,7 +487,7 @@ export const PUZZLES = [
     lines: [['print("ha" * 2)'], ['print("ha" * 3)'], ['print("ho" * ', { g: '3' }, ')'], ['print(', { g: '"la"' }, ' * 4)'], [{ g: 'print("na" * 5)', alt: ['print("nanananana")'] }]] },
   { id: 'laps', title: 'A race', out: ['Lap 1 of 3', 'Lap 2 of 3', 'Lap 3 of 3'],
     lines: [['print("Lap", 1, "of", 3)'], ['print("Lap", 2, ', { g: '"of"' }, ', 3)'], ['print(', { g: '"Lap"' }, ', 3, "of", 3)']],
-    then: { ask: 'The race is now 4 laps. Write its last line.', line: [{ g: 'print("Lap", 4, "of", 4)' }] } },
+    then: { ask: 'The race is now 4 laps. Write its last line.', line: [{ g: 'print("Lap", 4, "of", 4)', nums: 'The race now has 4 laps. Which lap is the last one, and out of how many?' }] } },
 ];
 const gapsOf = p => [...p.lines, ...(p.then ? [p.then.line] : [])].flat().filter(x => typeof x === 'object');
 export const puzzleGaps = p => gapsOf(p).map(x => x.g);
@@ -463,6 +496,35 @@ export const puzzleGaps = p => gapsOf(p).map(x => x.g);
 export function normCode(s) {
   return String(s ?? '').replace(/[\u2018\u2019\u201C\u201D']/g, '"').split('"')
     .map((part, i) => (i % 2 ? part.replace(/\s+/g, ' ') : part.replace(/\s+/g, ''))).join('"');
+}
+// What a wrong gap shows the student has missed: the first rule it breaks, in the order Y7s trip over them.
+const count = (s, ch) => s.split(ch).length - 1;
+export function gapHint(gap, raw) {
+  const want = gap.g, got = String(raw ?? '').trim(), n = normCode(got), quotes = s => count(normCode(s), '"');
+  if (!got) return 'This gap is empty.';
+  if (/[[\]{}]/.test(got)) return 'print uses round brackets: ( and ).';
+  if (got.includes("''")) return "Use one \" at each end, not two '.";
+  if (n.toLowerCase() === normCode(want).toLowerCase()) return 'Check the capitals. Python prints them exactly as you type them.';
+  if (n.replace(/\s/g, '') === normCode(want).replace(/\s/g, '')) {
+    return quotes(got) === quotes(want) ? 'Check the spaces inside the quotes: they are printed exactly as you type them. Match what it prints.' : 'Check the quotes.';
+  }
+  if (quotes(got) !== quotes(want)) {
+    if (!quotes(want)) return 'The quotes are already in the code round this gap. Take yours out.';
+    if (!quotes(got) && /\d \+ \d/.test(want)) return 'With no quotes, Python works out the sum. To print the sum as it is written, put it in quotes.';
+    return quotes(got) < quotes(want) ? 'Words need a " at each end.' : 'There are too many quotes.';
+  }
+  if (count(got, '(') !== count(got, ')') || count(got, '(') !== count(want, '(')) return 'Check the brackets: every ( needs a ).';
+  if (/,\s*,/.test(got)) return 'There are two commas in a row.';
+  if (got.endsWith(',') && !want.endsWith(',')) return 'Take out the comma at the end: it is already in the code.';
+  if ((got.match(/\d+/g) || []).join() !== (want.match(/\d+/g) || []).join()) return gap.nums || 'Check the numbers. Look at what this line prints.';
+  return 'Compare it with the lines above and what they print.';
+}
+// [{ gap, line: 'Line 3' | 'Your new line', msg }] for each wrong gap.
+export function puzzleHints(p, answers) {
+  const where = [...p.lines.flatMap((l, n) => l.filter(x => typeof x === 'object').map(() => `Line ${n + 1}`)),
+    ...(p.then ? p.then.line.filter(x => typeof x === 'object').map(() => 'Your new line') : [])];
+  const gaps = gapsOf(p);
+  return checkPuzzle(p, answers).wrong.map(i => ({ gap: i, line: where[i], msg: gapHint(gaps[i], answers[i]) }));
 }
 // answers: [string] in gap order.
 export function checkPuzzle(p, answers) {

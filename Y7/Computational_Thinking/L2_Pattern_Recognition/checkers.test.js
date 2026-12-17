@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import {
   TASK_COUNT, UNLOCK_WORDS, calcScore, taskSteps, cooldownSeconds, isUnlockWord, shuffle,
   CHAINS, drawChain, chainOptions, allChainQuestions,
-  DAYS, GENERAL, pairsOf, checkPairs, FOOTBALL, CONCERT, CONCERT_PARTS, BINS, checkSort, likeJobs,
+  DAYS, GENERAL, pairsOf, checkPairs, FOOTBALL, CONCERT, CONCERT_PARTS, BINS, checkSort, sortHint, likeJobs,
   CODE_STEPS, codeQuestion, LADDERS, slotRows, slotCards, checkSlots,
-  sharedStep, checkThirdDay, PUZZLES, puzzleGaps, checkPuzzle, normCode, PUZZLE_TASK,
-  BUILDS, buildCards, buildCode, checkBuild, runProgram, ownCode, checkOwn, upgradeSave,
+  sharedStep, checkThirdDay, PUZZLES, puzzleGaps, checkPuzzle, puzzleHints, gapHint, normCode, PUZZLE_TASK,
+  BUILDS, buildCards, buildCode, checkBuild, buildHint, runProgram, ownCode, checkOwn, upgradeSave,
   TT_KEY, TT_APPLY, TT_KEY_DEC, TT_APPLY_DEC, TT_RECENT, TT_DISTRICTS, TT_SQUARES, ttDistrict, ttQuestion, ttPick, ttIsRight, ttAnswerText,
   ttPay, ttLapCoins, ttMove, ttStart, ttAllBadges, ttNewTag, ttLiveFields, ttGhostsFrom,
 } from './checkers.js';
@@ -124,6 +124,13 @@ describe('Task 3: rock concert', () => {
     expect(checkSort(place).allRight).toBe(true);
     expect(checkSort({ ...place, 'c:bands': 'new' }).wrong).toEqual(['c:bands']);
   });
+  it('a wrong sort says which way round the mistake was', () => {
+    const place = Object.fromEntries(CONCERT.map(c => [c.id, c.kind]));
+    expect(sortHint(place)).toBe('');
+    expect(sortHint({ ...place, 'c:bands': 'new' })).toMatch(/same job, with new details/);   // the usual one (17 Dec)
+    expect(sortHint({ ...place, 'c:mics': 'like' })).toMatch(/nothing like them/);
+    expect(sortHint({ ...place, 'c:bands': 'new', 'c:mics': 'like' })).toMatch(/new details.*nothing like/);
+  });
   it('no concert job is word for word a football job: the details always change', () => {
     const fb = FOOTBALL.parts.flatMap(p => p.jobs.map(j => j.t));
     for (const c of CONCERT) expect(fb).not.toContain(c.t);
@@ -146,6 +153,12 @@ describe('Task 4: code patterns', () => {
       expect(new Set(q.opts).size, `${step}:${attempt}`).toBe(4);
       expect(q.opts).toContain(q.a);
       expect(codeQuestion(step, seed, attempt)).toEqual(q);
+    }
+  });
+  it('every wrong option says what it misses', () => {
+    for (let step = 0; step < CODE_STEPS.length; step++) for (let a = 0; a < 20; a++) {
+      const q = codeQuestion(step, 11, a);
+      for (const o of q.opts.filter(o => o !== q.a)) expect(q.miss[o], `${step}:${a} ${o}`).toBeTruthy();
     }
   });
   it('a wrong answer brings a new version of the step', () => {
@@ -211,6 +224,24 @@ describe('Task 5: fill the code', () => {
     expect(checkPuzzle(sums, ['print(8 + 1)', '"3 + 3"']).wrong).toEqual([0]);   // no quotes prints 9
     expect(checkPuzzle(sums, ['print("8 + 1")', '3 + 3']).wrong).toEqual([1]);
   });
+  it('a wrong gap says what to fix, as students got them wrong on 17 Dec', () => {
+    const hint = (id, ans) => puzzleHints(PUZZLES.find(p => p.id === id), ans).map(h => `${h.line}: ${h.msg}`);
+    expect(hint('names', ['leo', '"Hello Zara"', 'print("Hello Omar")'])).toEqual(['Line 3: Check the capitals. Python prints them exactly as you type them.']);
+    expect(hint('names', ['Leo', "''Hello Zara''", 'print["Hello Omar"]'])).toEqual([
+      'Line 4: Use one " at each end, not two \'.', 'Line 5: print uses round brackets: ( and ).']);
+    expect(hint('names', ['Leo"', '"Hello Zara"', 'print("Hello Omar ")'])).toEqual([
+      'Line 3: The quotes are already in the code round this gap. Take yours out.',
+      'Line 5: Check the spaces inside the quotes: they are printed exactly as you type them. Match what it prints.']);
+    expect(hint('sums', ['print("8+1")', '"3 + 3"'])[0]).toMatch(/spaces inside the quotes/);
+    expect(hint('sums', ['print(9)', '"3 + 3"'])[0]).toMatch(/Python works out the sum/);
+    expect(hint('repeat', ['3', 'la', 'print("na" * 5']).map(h => h.replace(/^[^:]+: /, ''))).toEqual(['Words need a " at each end.', 'Check the brackets: every ( needs a ).']);
+    expect(hint('laps', ['"of",', '"Lap"', 'print("Lap", 4, "of", 3)'])).toEqual([
+      'Line 2: Take out the comma at the end: it is already in the code.',
+      'Your new line: The race now has 4 laps. Which lap is the last one, and out of how many?']);
+    expect(hint('laps', ['"of"', '"Lap"', 'print("Lap",,4,"of",4)'])).toEqual(['Your new line: There are two commas in a row.']);
+    expect(gapHint({ g: 'Leo' }, '')).toBe('This gap is empty.');
+    for (const p of PUZZLES) expect(puzzleHints(p, puzzleGaps(p))).toEqual([]);
+  });
   it('the gaps are code, not sums: no gap is a number worked out from other numbers', () => {
     for (const p of PUZZLES) for (const g of puzzleGaps(p)) if (/^\d+$/.test(g)) expect(p.lines.flat().join('') + p.out.join(''), p.id).toContain(g);
   });
@@ -253,6 +284,12 @@ describe('Task 6: reuse a program', () => {
       delete bad[first];
       expect(checkBuild(b, bad)).toMatchObject({ wrong: [spare], allPlaced: true, allRight: false });
     }
+  });
+  it('a wrong program names the spare block used, else gives the program\'s reason', () => {
+    const age = BUILDS.find(x => x.id === 'age'), cards = buildCards(age), id = t => cards.find(c => c.t === t).id;
+    expect(buildHint(age, { [id('"age"')]: 'z0', b1: 'z1', b2: 'z2', b3: 'z3' })).toMatch(/prints the word age/);
+    expect(buildHint(age, { b0: 'z0', b1: 'z1', b3: 'z2', b2: 'z3' })).toBe(age.why);   // the words before the age
+    for (const b of BUILDS) for (const t of Object.keys(b.hints || {})) expect(b.spare, b.id).toContain(t);
   });
   it('two blocks that say the same can be swapped', () => {
     const b = BUILDS.find(x => x.id === 'age');

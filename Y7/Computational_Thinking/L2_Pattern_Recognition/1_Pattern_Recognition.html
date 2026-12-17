@@ -116,6 +116,9 @@ color:  red
   .msg.ok { color: var(--ok); } .msg.bad { color: var(--err); }
   .why { margin-top: 12px; background: var(--err-bg); border: 3px dashed var(--err); padding: 12px 14px; }
   .why b { color: var(--err); }
+  .idea .not { font-style: italic; }
+  .gap-hints { margin: 6px 0 0; padding-left: 20px; text-align: left; }
+  .gap-hints li { margin: 2px 0; }
   .done-card { text-align: center; background: var(--ok-bg); border: 3px solid var(--ink); padding: 18px; box-shadow: 6px 6px 0 var(--ink); }
   .done-card.gold { background: var(--gold-bg); }
   .done-card .big { display: block; font-size: 2.6rem; line-height: 1.1; }
@@ -470,7 +473,8 @@ color:  red
   <section class="panel" id="panel-0" aria-labelledby="title-0">
     <div class="task-header"><div class="badge">1</div><h2 class="task-title" id="title-0">Key ideas</h2></div>
     <div class="idea"><span class="ic" aria-hidden="true">🔍</span><div><b>Pattern recognition … spotting similarities.</b>
-      When two problems are alike, a programmer can reuse a solution.</div></div>
+      When two problems are alike, a programmer can reuse a solution.
+      <br><span class="not">Not to be mixed up with decomposition (Lesson 1), which is breaking one problem into parts.</span></div></div>
     <p class="goal">🎯 4 in a row. A wrong answer starts a new set.</p>
     <div id="area-0"></div>
     <input type="text" class="ev" id="ev-0" readonly tabindex="-1" data-title="Task 1 Key ideas: answers" aria-hidden="true">
@@ -506,7 +510,8 @@ color:  red
   <section class="panel" id="panel-4" aria-labelledby="title-4">
     <div class="task-header"><div class="badge">4</div><h2 class="task-title" id="title-4">Code patterns</h2></div>
     <div class="idea"><span class="ic" aria-hidden="true">🐍</span><div><b>Code has patterns too.</b> <span class="mono">print( )</span> shows something on the screen.
-      Spot what changes, then predict the next line.</div></div>
+      Spot what changes, then predict the next line.
+      <br>The quotes are never printed: they show Python where the words start and end.</div></div>
     <div id="area-4"></div>
     <input type="text" class="ev" id="ev-4" readonly tabindex="-1" data-title="Task 4 Code patterns: answers" aria-hidden="true">
   </section>
@@ -514,7 +519,7 @@ color:  red
   <!-- ── Task 5 ── -->
   <section class="panel" id="panel-5" aria-labelledby="title-5">
     <div class="task-header"><div class="badge">5</div><h2 class="task-title" id="title-5">Fill the code</h2></div>
-    <p class="goal">🎯 Use the pattern to fill the gaps. Capitals and quotes matter.</p>
+    <p class="goal">🎯 Use the pattern to fill the gaps. Capitals, quotes, and spaces inside quotes matter.</p>
     <div id="area-5"></div>
     <input type="text" class="ev" id="ev-5" readonly tabindex="-1" data-title="Task 5 Fill the code: answers" aria-hidden="true">
   </section>
@@ -579,10 +584,10 @@ color:  red
 import {
   TASK_COUNT, calcScore, taskSteps, cooldownSeconds, isUnlockWord, shuffle,
   CHAINS, chainQuestion, drawChain, chainOptions,
-  LADDERS, DAYS, pairsOf, checkPairs, FOOTBALL, CONCERT, BINS, checkSort,
+  LADDERS, DAYS, pairsOf, checkPairs, FOOTBALL, CONCERT, BINS, checkSort, sortHint,
   slotRows, slotCards, checkSlots, CODE_STEPS, codeQuestion,
-  sharedStep, checkThirdDay, THIRD_MIN, THIRD_MAX, PUZZLES, puzzleGaps, checkPuzzle, PUZZLE_TASK,
-  BUILDS, buildCards, buildCode, checkBuild, runProgram, ownCode, cleanOwn, checkOwn, upgradeSave,
+  sharedStep, checkThirdDay, THIRD_MIN, THIRD_MAX, PUZZLES, puzzleGaps, checkPuzzle, puzzleHints, PUZZLE_TASK,
+  BUILDS, buildCards, buildCode, checkBuild, buildHint, runProgram, ownCode, cleanOwn, checkOwn, upgradeSave,
   TT_SQUARES, TT_WAIT, TT_RECENT, TT_SPECIAL, TT_SHORTCUT, TT_DISTRICTS, ttDistrict, ttStart, ttQuestion, ttPick, ttIsRight, ttAnswerText,
   ttMultiplier, ttPay, ttLapCoins, ttMove, ttAllBadges, ttNewTag, ttLiveFields, ttGhostsFrom, TT_GHOST_WRONG,
 } from './checkers.js';
@@ -836,7 +841,7 @@ function renderLadder(task) {
     };
     html += `<div class="days">${col('L', L.a)}${col('R', L.b)}</div>` + checkRow(task);
   } else if (L.kind === 'bins') {
-    html += todo('👉', L.help) + footballHTML();
+    html += todo('👉', L.help) + '<p class="help">💡 Example: "Pick the singers" is like "Pick the players". It is the same job, with a new detail, so it goes in <b>Like a football job</b>.</p>' + footballHTML();
     html += `<div class="pile" data-pile aria-label="Cards to sort">${pileHTML(CONCERT, b, 'pile' + task)}</div>`;
     html += `<div class="bins">${BINS.map(x => `<div class="bin"><h4><span aria-hidden="true">${x.icon}</span>${esc(x.t)}</h4><p class="tip">${esc(x.tip)}</p>${
       zoneHTML(x.id, 'Drop jobs here', CONCERT.filter(c => b.place[c.id] === x.id).map(c => cardHTML(c, b)).join(''))}</div>`).join('')}</div>` + checkRow(task);
@@ -912,6 +917,7 @@ function check(task, step) {
   if (window.Classroom?.verifyAuth?.() === false) return;
   const L = LADDERS[task][step], b = board(task, step), r = judge(task, step);
   b.wrong = {};
+  const placed = { ...b.place };   // before wrong cards go back, so the message can say why they were wrong
   if (L.kind === 'pairs') {
     for (const [l, x] of r.right) b.right[l] = b.right[x] = true;
     for (const [l, x] of r.wrong) b.wrong[l] = b.wrong[x] = true;
@@ -939,7 +945,8 @@ function check(task, step) {
   let text;
   if (L.kind === 'pairs') text = `✗ ${n} wrong ${n === 1 ? 'link' : 'links'}: undone. Try again.`;
   else text = `✗ ${n} wrong ${n === 1 ? 'card' : 'cards'}: back in the pile.`;
-  if (L.kind === 'build') text = `✗ ${n} wrong ${n === 1 ? 'block' : 'blocks'}: back in the pile. ${BUILDS[L.build].why}`;
+  if (L.kind === 'bins') text += ' ' + sortHint(placed);
+  if (L.kind === 'build') text = `✗ ${n} wrong ${n === 1 ? 'block' : 'blocks'}: back in the pile. ${buildHint(BUILDS[L.build], placed)}`;
   startWait(task);
   S.wait[task].text = text;
   save(); renderLadder(task);
@@ -957,7 +964,7 @@ function renderCode(task, step, html) {
     ${q.ask ? `<div class="code ask">${mk(q.ask)}</div><span class="arrow" aria-label="prints">→</span><div class="out ask qm" aria-label="unknown">?</div>`
       : `<div class="code ask qm" aria-label="unknown">?</div><span class="arrow" aria-label="prints">→</span><div class="out ask">${esc(q.out)}</div>`}</div>`;
   if (msg) {
-    html += `<div class="why"><b>✗ Not quite.</b> The answer was <span class="mono">${esc(msg.a)}</span>.<br>${esc(msg.why)}</div>
+    html += `<div class="why"><b>✗ Not quite.</b>${msg.picked && msg.miss ? ` You picked <span class="mono">${esc(msg.picked)}</span>. ${esc(msg.miss)}<br>` : ' '}The answer was <span class="mono">${esc(msg.a)}</span>.<br>${esc(msg.why)}</div>
       <div class="row"><button class="btn" id="code-new">Try a new one</button></div>`;
     area.innerHTML = html;
     const btn = $('code-new');
@@ -982,7 +989,7 @@ function renderCode(task, step, html) {
       setTimeout(() => { if (last) markDone(task); else { S.ld[task].step++; save(); report(); } renderLadder(task); }, 1300);
     } else {
       b.classList.add('is-wrong'); S.first[task] = false;
-      S.cmsg[task] = { a: q.a, why: q.why };
+      S.cmsg[task] = { a: q.a, why: q.why, picked: b.dataset.o, miss: q.miss?.[b.dataset.o] };
       S.att[step] = (S.att[step] || 0) + 1;
       startWait(task);   // saves straight away, so a refresh can't dodge the wait
       setTimeout(() => renderLadder(task), 900);
@@ -1124,7 +1131,8 @@ function renderPuzzles() {
       S.first[task] = false;
       startWait(task);   // saves straight away, so a refresh can't dodge the wait
       const m = $('pz-msg-' + p.id); m.className = 'msg bad';
-      m.textContent = `✗ ${r.wrong.length} wrong ${r.wrong.length === 1 ? 'gap' : 'gaps'}. Capitals, quotes and commas matter.`;
+      const hints = puzzleHints(p, puzzleGaps(p).map((_, i) => st.ans[i]));
+      m.innerHTML = `✗ ${r.wrong.length} wrong ${r.wrong.length === 1 ? 'gap' : 'gaps'}.<ul class="gap-hints">${hints.map(h => `<li><b>${esc(h.line)}:</b> ${esc(h.msg)}</li>`).join('')}</ul>`;
       area.querySelectorAll('[data-check]').forEach(b => tickButton(b, task, '✔ Check', () => true));
     };
   });
