@@ -257,5 +257,9 @@ stars, lightning bolts, thick black outlines and hard offset shadows. Buttons pr
 - Recap & Recall "Last lesson" questions (Nick, 2026-12-15): ask what last lesson's key term means and/or what it is for (why programmers use it), never the details of one example or diagram (Lesson 2's football "which is a Level 2 part?" was too specific). The Everyday question stays.
 - An example before the first Show me (Nick, 2026-12-15): the definition slide is followed by a worked example slide, then the Show me questions, even if two Show me slides end up back to back (Lesson 2: "Alike, not the same" moved up).
 
+## Decisions (2026-12-17, after teaching L2)
+- **Pattern recognition: feedback aimed at where a Y7 class got stuck** (commit `7f629bd`). The class's work evidence showed four sticking points. Almost everyone put the alike concert jobs in New, because the details differ. About half thought quotes are printed, or that a sum in quotes still gets worked out. Fill the code was the biggest time sink, mostly on capitals, brackets and spaces inside quotes. The Age bot's word order caught most of the class. Each wrong answer now names its own misconception (`miss`, `gapHint`, `sortHint`, `buildHint` in `checkers.js`). The concert sort shows a worked example first, and Key ideas says that pattern recognition is not decomposition. The marking stays as strict as Python: `"8+1"` is still wrong, but the hint says why.
+- **Nick on the approach:** he likes analysing how a class engages with the materials, then fixing the pain points and friction. In future it must not expose student personal data (see memory `feedback_class_analysis_no_personal_data`).
+
 ## Questions for Nick
 None open. Nick approved the look and the Lesson 1 build (2026-12-04).
