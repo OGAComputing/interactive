@@ -125,6 +125,10 @@ test('"Watch it" plays each step group under its heading, and the ★ card carri
 
   await page.locator('.tab[data-idx="6"]').click();
   await expect(page.locator('#panel-6 .watch')).toHaveCount(5);
+  // "When it's done" under each ★ touch; the glitter's also shows the mistake (not clipped: over the whole card)
+  await expect(page.locator('#panel-6 .end-ex:not(.wrong)')).toHaveCount(4);
+  await expect(page.locator('#panel-6 li[data-end="inside"] .end-ex:not(.wrong) .doc img.L-gl')).toHaveCount(0);
+  await expect(page.locator('#panel-6 li[data-end="inside"] .end-ex.wrong .doc img.L-gl')).toHaveCount(1);
   await page.locator('#panel-6 .watch[data-clip="inside"]').click();
   const star = page.locator('#panel-6 li.anim');
   await expect(star.locator('.doc .words')).toContainText('Merry Christmas');                     // Task 4's words are there
