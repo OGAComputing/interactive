@@ -3151,7 +3151,9 @@ function storeArtist(a) {
   Object.assign(state.answers, artistAnswers(a));
   save();
   if (!artistProblem(a)) {
-    try { localStorage.setItem(ARTIST_KEY, JSON.stringify({ v: 1, name: a.name.trim(), genre: a.genre, moods: cleanMoods(a.moods), photo: a.photo, from: a.from || null })); } catch {}
+    const artist = { v: 1, name: a.name.trim(), genre: a.genre, moods: cleanMoods(a.moods), photo: a.photo, from: a.from || null };
+    try { localStorage.setItem(ARTIST_KEY, JSON.stringify(artist)); } catch {}
+    window.Classroom?.submitResults?.(artist, 'Y9CM Artist');   // in their Drive too, for Lesson 2 on another computer
   }
   renderAssets();
 }

@@ -2090,6 +2090,26 @@
       }
       if (!accessToken) return null;
       return fetchResultsFromDrive(activityName);
+    },
+
+    /**
+     * Read the student's own work evidence for another activity as plain text (the newest one, whichever computer it was
+     * made on), so a later page can pick up an answer. Never throws: null when signed out, missing or unreadable.
+     *
+     * @param {string} activityName  Same name that activity passed to submitGrade.
+     * @returns {Promise<string|null>}
+     */
+    async readEvidence(activityName) {
+      if (!accessToken) return null;
+      try {
+        const headers = { Authorization: `Bearer ${accessToken}` }, api = 'https://www.googleapis.com/drive/v3/files';
+        const q = `name='${safeActivityName(activityName)} — Work Evidence' and mimeType='application/vnd.google-apps.document' and 'me' in owners and trashed=false`;
+        const found = await fetch(`${api}?` + new URLSearchParams({ q, fields: 'files(id)', orderBy: 'modifiedTime desc', pageSize: 1 }), { headers });
+        const id = found.ok && (await found.json()).files?.[0]?.id;
+        if (!id) return null;
+        const res = await fetch(`${api}/${encodeURIComponent(id)}/export?mimeType=text/plain`, { headers });
+        return res.ok ? await res.text() : null;
+      } catch (_) { return null; }
     }
   };
 

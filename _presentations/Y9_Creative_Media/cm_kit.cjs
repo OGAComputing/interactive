@@ -128,9 +128,9 @@ function createDeck({ lesson, title, setup = [], author = 'Nicholas Houlton' }) 
   }
   // 2–3 columns: [{ head, points: [text, …], img?, alt? }], one column per click. foot = a dark band on the last click.
   // A column with img shows the picture (whole, never cropped) under its heading; credit = one small line under the cards.
-  function columns({ title: t, lead, cols, foot: f, credit, pillar = 'info', reveal = true, notes }) {
+  function columns({ title: t, lead, cols, foot: f, credit, imgH = 1.6, pillar = 'info', reveal = true, notes }) {
     const s = slide('CM', 'Content', t);
-    const pics = cols.some((c) => c.img), ih = pics ? 1.6 : 0;
+    const pics = cols.some((c) => c.img), ih = pics ? imgH : 0;
     text(s, lead, { x: M, y: 1.45, w: pics ? CW : 11, h: pics ? 0.55 : 0.75, fontSize: 22, valign: 'middle' });
     const gap = 0.3, w = (CW - gap * (cols.length - 1)) / cols.length, y = pics ? 2.15 : 2.4, h = f ? 3.35 : credit ? 6.42 - y : 4.2;
     cols.forEach((c, i) => {
@@ -151,15 +151,59 @@ function createDeck({ lesson, title, setup = [], author = 'Nicholas Houlton' }) 
     return done(s, pillar, notes);
   }
   // Hinge question: students show the letter. answer must match "Answer X" in the notes.
-  function hinge({ title: t, question, options, answer, notes }) {
+  function hinge({ title: t, question, options, answer, img, alt, credit, notes }) {
     if (!(notes || '').includes(`Answer ${answer}`)) throw new Error(`hinge "${t}": the notes must say Answer ${answer}`);
-    const s = slide('CM', 'Content', t);
-    text(s, question, { x: M, y: 1.6, w: CW, h: 1.35, fontFace: HEAD, fontSize: 28, bold: true, valign: 'middle' });
+    const s = slide('CM', 'Content', t), w = img ? 6.1 : CW;   // img: the picture the question is about, beside the options
+    if (img) {
+      pic(s, img, alt, { x: M + w + 0.35, y: 1.75, w: CW - w - 0.35, h: 4.4 });
+      text(s, credit, { x: M + w + 0.35, y: 6.2, w: CW - w - 0.35, h: 0.32, fontSize: 16, color: P.muted, align: 'center' });
+    }
+    text(s, question, { x: M, y: 1.6, w, h: 1.35, fontFace: HEAD, fontSize: 28, bold: true, valign: 'middle' });
     options.forEach((o, i) => {
-      const b = ticket(s, { x: M, y: 3.15 + i * 1.15, w: CW, h: 0.95, stub: 'ABCD'[i], fill: tone(i) });
+      const b = ticket(s, { x: M, y: 3.15 + i * 1.15, w, h: 0.95, stub: 'ABCD'[i], fill: tone(i) });
       text(s, o, { x: b.x, y: b.y, w: b.w, h: b.h, fontSize: 22, valign: 'middle' });
     });
     return done(s, 'feedback', notes);
+  }
+  // 2–3 wide pictures (16:9), each with its name and what we see, one per click after the first: [{ img, alt, name, see }, …].
+  function frames({ title: t, lead, list, foot: f, pillar = 'info', notes }) {
+    const s = slide('CM', 'Content', t);
+    text(s, lead, { x: M, y: 1.42, w: 11, h: 0.6, fontSize: 22, valign: 'middle' });
+    const gap = 0.35, w = Math.min(5.6, (CW - gap * (list.length - 1)) / list.length), h = w * 9 / 16, x0 = M + (CW - w * list.length - gap * (list.length - 1)) / 2, y = 2.2;
+    list.forEach((p, i) => {
+      const x = x0 + i * (w + gap), n = i;
+      card(s, { x, y, w, h: h + 1.35, n });
+      pic(s, p.img, p.alt, { x: x + 0.06, y: y + 0.06, w: w - 0.12, h: h - 0.06 }, n);
+      text(s, p.name, { x: x + 0.2, y: y + h + 0.1, w: w - 0.4, h: 0.5, fontFace: HEAD, fontSize: 22, bold: true, valign: 'middle', ...at(n) });
+      text(s, p.see, { x: x + 0.2, y: y + h + 0.62, w: w - 0.4, h: 0.6, fontSize: 20, ...at(n) });
+    });
+    if (f) text(s, f, { x: M, y: 6.6, w: CW, h: 0.3, fontSize: 16, color: P.muted, align: 'center', valign: 'middle' });
+    return done(s, pillar, notes);
+  }
+  // Premiere's timeline, drawn: four clips on V1; click 1 stretches the Look over them on V3; click 2 puts the artist on V2,
+  // above clip n (1–4). clips: [{ img, alt, name }, …]; the artist: { img, alt, name }.
+  function timeline({ title: t, lead, clips, look: lk, artist, over, notes }) {
+    const s = slide('CM', 'Content', t), x0 = 1.75, w = 2.7, rows = { V3: 2.35, V2: 3.5, V1: 4.65 }, h = { V3: 1.0, V2: 1.0, V1: 1.75 };
+    text(s, lead, { x: M, y: 1.42, w: 11, h: 0.6, fontSize: 22, valign: 'middle' });
+    for (const [k, y] of Object.entries(rows)) {
+      card(s, { x: M, y, w: CW, h: h[k], r: 0.06 });
+      card(s, { x: M, y, w: 0.95, h: h[k], r: 0.06, fill: P.dark, line: P.dark });
+      text(s, k, { x: M, y, w: 0.95, h: h[k], fontFace: HEAD, fontSize: 24, bold: true, color: P.onDark, align: 'center', valign: 'middle' });
+    }
+    clips.forEach((c, i) => {
+      const x = x0 + i * w;
+      card(s, { x, y: rows.V1 + 0.08, w: w - 0.05, h: h.V1 - 0.16, r: 0.05, fill: P.pinkLt });
+      pic(s, c.img, c.alt, { x: x + 0.1, y: rows.V1 + 0.14, w: w - 0.25, h: 1.1 });
+      text(s, c.name, { x, y: rows.V1 + 1.24, w: w - 0.05, h: 0.38, fontSize: 18, bold: true, align: 'center', valign: 'middle' });
+    });
+    card(s, { x: x0, y: rows.V3 + 0.1, w: 4 * w - 0.05, h: 0.8, r: 0.05, fill: P.coral, n: 1 });
+    text(s, lk, { x: x0 + 0.25, y: rows.V3 + 0.1, w: 4 * w - 0.5, h: 0.8, fontSize: 20, bold: true, valign: 'middle', ...at(1) });
+    const ax = x0 + (over - 1) * w;
+    card(s, { x: ax, y: rows.V2 + 0.06, w: w - 0.05, h: 0.88, r: 0.05, fill: P.pink, n: 2 });
+    pic(s, artist.img, artist.alt, { x: ax + 0.05, y: rows.V2 + 0.09, w: 1.35, h: 0.82 }, 2);
+    text(s, artist.name, { x: ax + 1.3, y: rows.V2 + 0.06, w: w - 1.4, h: 0.88, fontSize: 18, bold: true, valign: 'middle', ...at(2) });
+    text(s, 'It plays from left to right  →', { x: x0, y: 6.48, w: 6, h: 0.35, fontSize: 18, bold: true, color: P.pinkText, valign: 'middle' });
+    return done(s, 'info', notes);
   }
   // Pictures in a row with captions, one per click after the first. link = the sign between them ('+', '=', '→').
   function pictures({ title: t, lead, pics, foot: f, pillar = 'info', reveal = true, notes }) {
@@ -255,6 +299,6 @@ function createDeck({ lesson, title, setup = [], author = 'Nicholas Houlton' }) 
     await placeTitles(out, titleAt);
     console.log(`Wrote ${out} (${pres.slides.length} slides)`);
   }
-  return { pres, P, recall, cover, questions, columns, hinge, pictures, artists, look, task, plenary, isys: (s, o) => ISYS.add(s, o), write };
+  return { pres, P, recall, cover, questions, columns, hinge, frames, timeline, pictures, artists, look, task, plenary, isys: (s, o) => ISYS.add(s, o), write };
 }
 module.exports = { createDeck, P };
